@@ -1,0 +1,922 @@
+[
+  {
+    "key": "2-tahun-pemerintahan",
+    "name": "2 Tahun Pemerintahan",
+    "short_name": "2 Tahun",
+    "kind": "agenda_prioritas",
+    "responsible_kl": [
+      "Bakom",
+      "Kemensetneg"
+    ],
+    "snapshot": {
+      "vm": 91.9,
+      "vm_prev": null,
+      "tier": "red",
+      "level": "Waspada",
+      "kontra_pct": 41,
+      "pro_pct": null,
+      "online_share": 12.4,
+      "social_share": 11.4,
+      "trigger": "Hari-H 2 tahun pemerintahan (20 Okt); percakapan 24 jam sekitar 7 kali lipat hari sebelumnya.",
+      "summary": "Hari-H hari ini. Capaian ramai diberitakan (investasi Rp3.923 T, hilirisasi Rp480 T). Pembandingnya YLBHI (\"Rakyat Semakin Menderita\"), pakar yang memberi \"nilai minus\", dan wacana \"Indonesia bubar\" di daerah.",
+      "analysis": [
+        "Capaian diberitakan luas: Seskab Teddy: realisasi investasi Rp3.923 T (Antara); investasi hilirisasi Rp480 T, didominasi luar Jawa (Media Indonesia, Pasardana); rumah subsidi tembus 459.468 unit (Aktual); 106,3 juta orang ikut cek kesehatan gratis (Kompas TV); Gerindra memaparkan capaian dan PR pemerintah (BeritaSatu).",
+        "Survei: Poltracking mencatat 55,3% puas dan 64,8% percaya pada pemerintahan, tetapi 57,8% tidak puas kinerja ekonomi; bansos tepat sasaran dan MBG disebut \"penyelamat\" kepuasan (VIVA, Antara). PPI: 65,4% puas. SMRC: \"tidak pernah saya temukan rakyat begitu marah\" (Warta Ekonomi); IPS menyoroti perbedaan tajam PPI vs SMRC.",
+        "Kritik: YLBHI menggelar catatan 2 tahun \"Rakyat Semakin Menderita, Oligarki dan Militer Semakin Berkuasa\"; pakar memberi \"nilai minus\" (Warta Ekonomi); wacana \"Indonesia bubar\" menggema di daerah; Bisnis: 9.600 desa masih tertinggal dan program 3 juta rumah dibayangi tantangan.",
+        "Aksi hari ini: BEM UI bersama kampus lain dan koalisi masyarakat sipil berdemo pukul 09.00 WIB di dua titik dengan 5 tuntutan, dari karhutla hingga biaya pendidikan. Koalisi buruh KBPBI memutuskan tidak ikut. Polisi menyekat pelajar di Tangerang dan Bogor.",
+        "Media sosial: kritik ekonomi dan seruan lengser paling menonjol; aksi 20 Okt mendominasi unggahan (\"BEM UI akan demo besok\", 89 ribu tayangan); dukungan paling kuat muncul pada MBG. Pola komentar pujian seragam tanpa suka di satu video 2 tahun terdeteksi dan tidak dihitung."
+      ],
+      "dos": [
+        "Narasi utama: Dalam dua tahun, Pemerintahan Prabowo-Gibran melakukan transformasi, membenahi fondasi negara agar kekayaan Indonesia kembali untuk rakyat.",
+        "Jelaskan tujuan yang ingin dicapai dari program tersebut. Jelaskan alasan kenapa program tersebut dibuat dan apa manfaatnya untuk masyarakat.",
+        "Perbanyak penggunaan kata kunci.",
+        "Orkestrasikan KOL dan whitelabel untuk mengisi ruang publik digital dengan narasi 2 tahun pemerintahan.",
+        "Gunakan tagar resmi #2TahunGerakNyata atau #GerakNyata atau #TransformasiBangsa.",
+        "[Baru 20 Okt] Pagi ini: satu pesan Presiden yang mengakui tantangan ekonomi dan membuka dialog dengan mahasiswa, lalu kisah penerima manfaat per program (MBG, Sekolah Rakyat, CKG, rumah).",
+        "[Baru 20 Okt] Pakai data Poltracking secara utuh (puas 55,3%, percaya 64,8%) dan akui catatan ekonomi (57,8% tidak puas) dengan langkah yang sedang berjalan.",
+        "[Baru 20 Okt] Serahkan isu IHSG dan rupiah kepada otoritas ekonomi; konten 2 tahun tidak perlu membahas bursa."
+      ],
+      "donts": [
+        "Jangan menyebutkan angka capaian saja tanpa konteks kebermanfaatannya untuk masyarakat.",
+        "Jangan membalas kritik dengan menyalahkan pemerintahan sebelumnya.",
+        "Jangan menyerang lembaga survei (SMRC) atau responden yang tidak puas.",
+        "Jangan melabeli aksi mahasiswa \"ditunggangi\" atau \"anarko\" tanpa bukti; jangan pakai akun pujian seragam."
+      ],
+      "rank": 1
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 5
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "summary": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "online_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      },
+      "social_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      },
+      "kontra_pct": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 8
+      },
+      "analysis": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 8
+      },
+      "dos": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 9
+      }
+    }
+  },
+  {
+    "key": "ihsg-msci-danantara",
+    "name": "IHSG/MSCI & Danantara",
+    "short_name": "IHSG/MSCI",
+    "kind": "tantangan",
+    "responsible_kl": [
+      "Kemenkeu",
+      "BI",
+      "OJK",
+      "BEI",
+      "Danantara"
+    ],
+    "snapshot": {
+      "vm": 89.0,
+      "vm_prev": null,
+      "tier": "red",
+      "level": "Siaga",
+      "kontra_pct": 73,
+      "pro_pct": null,
+      "online_share": 19.3,
+      "social_share": 17.2,
+      "trigger": "IHSG mencatat penurunan terbesar sejak krisis 1998; rupiah menyentuh Rp18 ribu; bursa dibuka hari ini dengan langkah baru BEI.",
+      "summary": "IHSG ditutup di 4.996 kemarin (turun 3,64%), penurunan terbesar sejak 1998; asing keluar Rp2,28 T; rupiah Rp18.027 per dolar. BEI keluarkan 80 saham HSC dari IHSG; Presiden memanggil OJK dan Danantara.",
+      "analysis": [
+        "Tekanan pasar: IHSG mencatat penurunan terbesar sejak krisis 1998 (TintaHijau, Kompas TV); dana asing keluar Rp2,28 T dengan saham bank besar jadi sasaran jual (Kompas); Tempo: \"IHSG Anjlok Lagi\". Pemicu utama: rencana MSCI terkait status bursa Indonesia.",
+        "Langkah otoritas: usai bertemu MSCI, BEI mengeluarkan 80 saham HSC dari perhitungan IHSG (Kontan, detikFinance); batas auto rejection bawah disesuaikan menjadi 7% (Pikiran Rakyat). Menkeu, BI, OJK, dan Danantara memaparkan kondisi RI (CNBC); Presiden memanggil OJK dan Danantara (SINDOnews).",
+        "Rembetan ke rumah tangga: rupiah menyentuh Rp18 ribu dan harga bahan pokok di pasar tradisional naik (detik Jatim); Kontan: rupiah Selasa masih akan tertekan.",
+        "Peluang narasi: analis memperkirakan pelemahan mulai terbatas dan IHSG berpeluang rebound (Kompas, CNN Indonesia, KabarBursa); Danantara melihat peluang di saham murah (CNBC).",
+        "Media sosial: kemarahan diarahkan ke Presiden (video \"IHSG hari ini masih anjlok\", 335 ribu tayangan); investor ritel panik tetapi sebagian bertahan, celah untuk edukasi investasi jangka panjang; Danantara dikaitkan dengan aliran dana asing yang kabur."
+      ],
+      "dos": [
+        "Narasi utama: Pemerintah, BI, OJK, dan BEI bergerak bersama menjaga stabilitas pasar dan rupiah; fundamental ekonomi dan program prioritas tetap berjalan.",
+        "Satu juru bicara per otoritas, satu jadwal konferensi pers, satu set data (langkah BEI 80 saham HSC, auto rejection 7%, intervensi BI).",
+        "Jelaskan dampak ke rumah tangga dengan bahasa sederhana: stok dan harga bahan pokok, langkah pengendalian inflasi pangan.",
+        "Orkestrasi ekonom dan KOL literasi keuangan untuk edukasi investasi jangka panjang bagi investor ritel.",
+        "[Baru 20 Okt] Kabarkan pertemuan Presiden dengan OJK dan Danantara sebagai bukti pemerintah turun tangan, tanpa janji angka IHSG."
+      ],
+      "donts": [
+        "Jangan menjanjikan level IHSG atau kurs tertentu.",
+        "Jangan menyalahkan MSCI atau investor asing secara terbuka.",
+        "Jangan menyebut ekonomi \"aman sepenuhnya\"; akui tekanan dan sebut langkahnya.",
+        "Hindari pejabat non-ekonomi berkomentar soal bursa."
+      ],
+      "rank": 2
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 5
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "summary": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "online_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      },
+      "social_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      },
+      "kontra_pct": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 12
+      },
+      "analysis": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 12
+      },
+      "dos": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 13
+      }
+    }
+  },
+  {
+    "key": "demo-20-oktober",
+    "name": "Demo 20 Oktober",
+    "short_name": "Demo 20 Okt",
+    "kind": "isu",
+    "responsible_kl": [
+      "Kemensetneg",
+      "Kemenko Polkam",
+      "Polri",
+      "Kemendikdasmen"
+    ],
+    "snapshot": {
+      "vm": 80.8,
+      "vm_prev": null,
+      "tier": "red",
+      "level": "Siaga",
+      "kontra_pct": 93,
+      "pro_pct": null,
+      "online_share": 5.5,
+      "social_share": 1.7,
+      "trigger": "Aksi BEM UI dkk pukul 09.00 WIB di dua titik Jakarta dengan 5 tuntutan.",
+      "summary": "Aksi BEM UI bersama mahasiswa kampus lain dan koalisi masyarakat sipil hari ini pukul 09.00 WIB di dua titik (Tugu Tani dan Tugu Proklamasi) dengan 5 tuntutan, dari karhutla hingga biaya pendidikan. Penyekatan pelajar di Tangerang, Bogor, dan Banten ikut diberitakan.",
+      "analysis": [],
+      "dos": [],
+      "donts": [],
+      "rank": 3
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 5
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "summary": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "online_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      },
+      "social_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      },
+      "kontra_pct": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 18
+      }
+    }
+  },
+  {
+    "key": "survei-kepuasan",
+    "name": "Survei Kepuasan",
+    "short_name": "Survei",
+    "kind": "isu",
+    "responsible_kl": [
+      "Bakom"
+    ],
+    "snapshot": {
+      "vm": 77.4,
+      "vm_prev": null,
+      "tier": "red",
+      "level": "Waspada",
+      "kontra_pct": null,
+      "pro_pct": null,
+      "online_share": 6.4,
+      "social_share": 17.4,
+      "trigger": "Rilis Poltracking dan PPI; percakapan survei melonjak sekitar 22 kali dibanding 24 jam sebelumnya.",
+      "summary": "Poltracking: 55,3% puas, 64,8% percaya, tetapi 57,8% tidak puas kinerja ekonomi. PPI 65,4% puas. SMRC: \"tidak pernah rakyat begitu marah\". Perbedaan PPI vs SMRC jadi bahan perdebatan.",
+      "analysis": [],
+      "dos": [],
+      "donts": [],
+      "rank": 4
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 5
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "summary": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "online_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      },
+      "social_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      }
+    }
+  },
+  {
+    "key": "karhutla",
+    "name": "Karhutla",
+    "short_name": "Karhutla",
+    "kind": "tantangan",
+    "responsible_kl": [
+      "Kemenhut",
+      "KLH",
+      "BNPB",
+      "Kemenkes",
+      "Kemlu"
+    ],
+    "snapshot": {
+      "vm": 72.0,
+      "vm_prev": null,
+      "tier": "gold",
+      "level": "Siaga",
+      "kontra_pct": 86,
+      "pro_pct": null,
+      "online_share": 9.0,
+      "social_share": 19.7,
+      "trigger": "Singapura ancam bekukan akses pendanaan perusahaan terkait karhutla; Malaysia minta ASEAN turun tangan.",
+      "summary": "Singapura ancam bekukan akses pendanaan perusahaan terkait karhutla; Malaysia minta ASEAN turun tangan; asap ganggu 5 bandara Sumatera. Massa menerobos kantor Gubernur Kalteng; Presiden minta penanganan tidak menunggu hujan.",
+      "analysis": [
+        "Dimensi regional menguat: Singapura mengancam membekukan akses pendanaan perusahaan yang terkait karhutla Indonesia (Kontan); RRI menyebut nama sejumlah korporasi terseret; Malaysia meminta ASEAN turun tangan.",
+        "Dampak di dalam negeri: asap mengganggu 5 bandara di Sumatera; penerbangan di Bandara Rembele dihentikan sementara; kualitas udara Palembang dan PALI terburuk; sekolah di Karo belajar dari rumah; siswa SD di Dogiyai, Papua turun ke jalan.",
+        "Respons pemerintah: Presiden memimpin rapat terbatas karhutla dan meminta penanganan tidak menunggu hujan (Menko Polkam, Antara); Mendagri mengancam menindak tegas korporasi nakal. Di Riau, asap menipis seiring hujan.",
+        "Kritik: forum intelektual mendesak status bencana nasional (Pontianak Post); massa menerobos kantor Gubernur Kalteng; guru besar ULM mengingatkan bahaya PM2.5.",
+        "Media sosial: unggahan aksi Kalteng paling menyebar (13 ribu tayangan, 609 suka); korban anak memicu empati dan kemarahan (BBC Indonesia: setidaknya tiga anak meninggal); narasi pembanding kecil: pembagian masker oleh ormas dan bantuan ojol di Pontianak."
+      ],
+      "dos": [
+        "Narasi utama: Presiden memimpin langsung penanganan karhutla dan meminta semua pihak bergerak tanpa menunggu hujan; keselamatan warga, terutama anak, adalah prioritas.",
+        "Update harian satu pintu pukul 10.00 WIB: titik api, pemadaman, water bombing, kualitas udara, posko ISPA.",
+        "Penegakan hukum korporasi: sampaikan langkah konkret (penyegelan, sanksi, proses hukum) dengan nama yang sudah resmi diumumkan.",
+        "Kemlu menyiapkan respons tenang untuk Singapura dan Malaysia: kerja sama ASEAN, data penanganan, tanpa sikap defensif.",
+        "[Baru 20 Okt] Layanan kesehatan anak: masker, ruang bersih, rujukan ISPA; sampaikan duka dan bantuan untuk keluarga korban anak."
+      ],
+      "donts": [
+        "Jangan menyebut asap \"tidak parah\" atau menunggu hujan sebagai solusi.",
+        "Jangan menyalahkan negara tetangga atau warga lokal.",
+        "Jangan mengumumkan nama perusahaan yang belum resmi diproses hukum.",
+        "Jangan menanggapi aksi di kantor gubernur dengan narasi represif."
+      ],
+      "rank": 5
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 5
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "summary": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "online_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      },
+      "social_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      },
+      "kontra_pct": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 15
+      },
+      "analysis": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 15
+      },
+      "dos": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 16
+      }
+    }
+  },
+  {
+    "key": "mbg",
+    "name": "MBG",
+    "short_name": "MBG",
+    "kind": "program",
+    "responsible_kl": [
+      "BGN",
+      "Kemenkes",
+      "Pemda"
+    ],
+    "snapshot": {
+      "vm": 71.7,
+      "vm_prev": null,
+      "tier": "gold",
+      "level": "Waspada",
+      "kontra_pct": 24,
+      "pro_pct": 76,
+      "online_share": 8.0,
+      "social_share": 12.9,
+      "trigger": null,
+      "summary": "Uji coba prasmanan di 66 SPPG, CCTV dapur bisa diakses orang tua, insentif SPPG Rp2.000 per porsi. Sorotan: keracunan berulang, calo MBG, penutupan permanen dapur bermasalah.",
+      "analysis": [],
+      "dos": [],
+      "donts": [],
+      "rank": 6
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 5
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "summary": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "online_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      },
+      "social_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      },
+      "kontra_pct": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 7
+      }
+    }
+  },
+  {
+    "key": "swasembada-pangan",
+    "name": "Swasembada & Pangan",
+    "short_name": "Swasembada",
+    "kind": "program",
+    "responsible_kl": [],
+    "snapshot": {
+      "vm": 69.7,
+      "vm_prev": null,
+      "tier": "gold",
+      "level": "Waspada",
+      "kontra_pct": null,
+      "pro_pct": null,
+      "online_share": 3.9,
+      "social_share": 2.4,
+      "trigger": null,
+      "summary": "Cenderung positif (panen raya, pembagian tugas wamen). Risiko: rupiah melemah mulai mengerek harga bahan pokok di pasar tradisional.",
+      "analysis": [],
+      "dos": [],
+      "donts": [],
+      "rank": 7
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 5
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "summary": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "online_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      },
+      "social_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      }
+    }
+  },
+  {
+    "key": "sekolah-rakyat",
+    "name": "Sekolah Rakyat",
+    "short_name": "Sekolah Rakyat",
+    "kind": "program",
+    "responsible_kl": [],
+    "snapshot": {
+      "vm": 67.3,
+      "vm_prev": null,
+      "tier": "gold",
+      "level": "Waspada",
+      "kontra_pct": null,
+      "pro_pct": null,
+      "online_share": 4.4,
+      "social_share": null,
+      "trigger": null,
+      "summary": "Cenderung positif (pembangunan tahap III, kisah guru). Waspadai dugaan penganiayaan tiga siswa Sekolah Rakyat Jember oleh mahasiswa Unhan.",
+      "analysis": [],
+      "dos": [],
+      "donts": [],
+      "rank": 8
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 5
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "summary": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "online_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      },
+      "social_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      }
+    }
+  },
+  {
+    "key": "kopdes-gaji-asn",
+    "name": "Kopdes & Gaji ASN",
+    "short_name": "Kopdes",
+    "kind": "program",
+    "responsible_kl": [
+      "Kemenkop",
+      "KemenPANRB",
+      "Kemenkeu"
+    ],
+    "snapshot": {
+      "vm": 66.3,
+      "vm_prev": null,
+      "tier": "gold",
+      "level": "Siaga",
+      "kontra_pct": 52,
+      "pro_pct": null,
+      "online_share": 9.4,
+      "social_share": 5.5,
+      "trigger": "Wacana gaji ASN lewat Kopdes dipertanyakan Sri Sultan dan ditolak PDIP.",
+      "summary": "Gaji ASN via Kopdes dipertanyakan Sri Sultan, ditolak PDIP (tak dijamin LPS) dan Deddy Sitorus; bank daerah mitigasi dampak. Penyeimbang: Kopdes boleh jual obat bebas, akses pupuk sesuai HET.",
+      "analysis": [],
+      "dos": [],
+      "donts": [],
+      "rank": 9
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 5
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "summary": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "online_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      },
+      "social_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      },
+      "kontra_pct": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 18
+      }
+    }
+  },
+  {
+    "key": "hilirisasi-bbm",
+    "name": "Hilirisasi & BBM",
+    "short_name": "BBM",
+    "kind": "program",
+    "responsible_kl": [
+      "ESDM",
+      "Pertamina",
+      "Polri"
+    ],
+    "snapshot": {
+      "vm": 65.3,
+      "vm_prev": null,
+      "tier": "gold",
+      "level": "Siaga",
+      "kontra_pct": null,
+      "pro_pct": null,
+      "online_share": 9.8,
+      "social_share": 2.0,
+      "trigger": "Antrean BBM Bali meluas ke Jawa Timur.",
+      "summary": "Antrean BBM Bali meluas ke Jawa Timur; ganjil-genap Bali diperpanjang hingga 23 Okt; Polda Bali amankan tujuh orang terkait penyalahgunaan BBM subsidi. Pertamina tambah kapal; distribusi berangsur pulih.",
+      "analysis": [],
+      "dos": [],
+      "donts": [],
+      "rank": 10
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 5
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "summary": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "online_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      },
+      "social_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      }
+    }
+  },
+  {
+    "key": "ckg",
+    "name": "Cek Kesehatan Gratis",
+    "short_name": "CKG",
+    "kind": "program",
+    "responsible_kl": [],
+    "snapshot": {
+      "vm": 61.8,
+      "vm_prev": null,
+      "tier": "gold",
+      "level": "Waspada",
+      "kontra_pct": null,
+      "pro_pct": null,
+      "online_share": null,
+      "social_share": null,
+      "trigger": null,
+      "summary": "Peserta melonjak (106,3 juta orang dicek); pertanyaan soal pembiayaan dan capaian daerah di bawah target.",
+      "analysis": [],
+      "dos": [],
+      "donts": [],
+      "rank": 11
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 5
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "summary": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "online_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      },
+      "social_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      }
+    }
+  },
+  {
+    "key": "ijazah-posisi-wapres",
+    "name": "Ijazah & Posisi Wapres",
+    "short_name": "Ijazah Gibran",
+    "kind": "isu",
+    "responsible_kl": [],
+    "snapshot": {
+      "vm": 53.3,
+      "vm_prev": null,
+      "tier": "grey",
+      "level": null,
+      "kontra_pct": null,
+      "pro_pct": null,
+      "online_share": null,
+      "social_share": null,
+      "trigger": null,
+      "summary": "Ijazah Gibran melandai; desakan mundur pasca-putusan MK.",
+      "analysis": [],
+      "dos": [],
+      "donts": [],
+      "rank": 12
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 5
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "summary": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "online_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      },
+      "social_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      }
+    }
+  },
+  {
+    "key": "korupsi-hukum",
+    "name": "Korupsi & Penegakan Hukum",
+    "short_name": "Korupsi & Hukum",
+    "kind": "isu",
+    "responsible_kl": [],
+    "snapshot": {
+      "vm": 52.9,
+      "vm_prev": null,
+      "tier": "grey",
+      "level": null,
+      "kontra_pct": null,
+      "pro_pct": null,
+      "online_share": null,
+      "social_share": null,
+      "trigger": null,
+      "summary": "OTT dana BNPB; desakan MAKI soal Nusron.",
+      "analysis": [],
+      "dos": [],
+      "donts": [],
+      "rank": 13
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 5
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "summary": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "online_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      },
+      "social_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      }
+    }
+  },
+  {
+    "key": "serangan-saudi",
+    "name": "Serangan Saudi",
+    "short_name": "Serangan Saudi",
+    "kind": "isu",
+    "responsible_kl": [],
+    "snapshot": {
+      "vm": 51.0,
+      "vm_prev": null,
+      "tier": "grey",
+      "level": null,
+      "kontra_pct": null,
+      "pro_pct": null,
+      "online_share": null,
+      "social_share": 5.5,
+      "trigger": null,
+      "summary": "Serangan Saudi melandai; Dubes Saudi: jemaah aman.",
+      "analysis": [],
+      "dos": [],
+      "donts": [],
+      "rank": 14
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 5
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "summary": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "online_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      },
+      "social_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      }
+    }
+  },
+  {
+    "key": "3-juta-rumah",
+    "name": "3 Juta Rumah",
+    "short_name": "3 Juta Rumah",
+    "kind": "program",
+    "responsible_kl": [],
+    "snapshot": {
+      "vm": 46.6,
+      "vm_prev": null,
+      "tier": "grey",
+      "level": null,
+      "kontra_pct": null,
+      "pro_pct": null,
+      "online_share": null,
+      "social_share": null,
+      "trigger": null,
+      "summary": "Rumah subsidi tembus 459.468 unit.",
+      "analysis": [],
+      "dos": [],
+      "donts": [],
+      "rank": 15
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 5
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "summary": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "online_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      },
+      "social_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      }
+    }
+  },
+  {
+    "key": "kabinet-reshuffle",
+    "name": "Kabinet & Reshuffle",
+    "short_name": "Kabinet",
+    "kind": "isu",
+    "responsible_kl": [],
+    "snapshot": {
+      "vm": 46.0,
+      "vm_prev": null,
+      "tier": "grey",
+      "level": null,
+      "kontra_pct": null,
+      "pro_pct": null,
+      "online_share": null,
+      "social_share": null,
+      "trigger": null,
+      "summary": "4 wamen baru dilantik; Kepala BNPB baru.",
+      "analysis": [],
+      "dos": [],
+      "donts": [],
+      "rank": 16
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 5
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "summary": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      },
+      "online_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      },
+      "social_share": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 3
+      }
+    }
+  }
+]

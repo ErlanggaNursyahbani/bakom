@@ -1,0 +1,735 @@
+[
+  {
+    "official_slug": "prabowo-subianto",
+    "institution_abbr": null,
+    "scope": "umum",
+    "net_news": 21,
+    "net_comments": null,
+    "n": 456,
+    "note": "Pusat narasi capaian dua tahun dan survei; memimpin ratas karhutla dan ekonomi.",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "official_slug": "gibran-rakabuming-raka",
+    "institution_abbr": null,
+    "scope": "umum",
+    "net_news": -11,
+    "net_comments": null,
+    "n": 96,
+    "note": "Desakan mundur Forum Guru Besar dan polemik ijazah pascaputusan MK.",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "official_slug": "suyudi-ario-seto",
+    "institution_abbr": null,
+    "scope": "umum",
+    "net_news": 35,
+    "net_comments": null,
+    "n": 89,
+    "note": "98 kasus karhutla korporasi naik penyidikan; dugaan keterlibatan asing didalami.",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "official_slug": "bahlil-lahadalia",
+    "institution_abbr": null,
+    "scope": "umum",
+    "net_news": 40,
+    "net_comments": null,
+    "n": 85,
+    "note": "Tujuh kapal untuk BBM Bali; membantah kuota Bali dipangkas 50%.",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "official_slug": "joko-widodo",
+    "institution_abbr": null,
+    "scope": "umum",
+    "net_news": -5,
+    "net_comments": null,
+    "n": 22,
+    "note": "Dikaitkan dengan isu Wapres; tudingan \"operasi politik\" dari Denny Indrayana.",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "official_slug": "kristomei-sianturi",
+    "institution_abbr": null,
+    "scope": "umum",
+    "net_news": -19,
+    "net_comments": null,
+    "n": 16,
+    "note": "BNPB disorot kasus korupsi dana bencana; gandeng BMKG untuk mitigasi.",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "official_slug": "rosan-roeslani",
+    "institution_abbr": null,
+    "scope": "umum",
+    "net_news": 36,
+    "net_comments": null,
+    "n": 14,
+    "note": "Investasi dua tahun Rp3.923,2 triliun; hilirisasi Rp480 triliun.",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "official_slug": "syahganda-nainggolan",
+    "institution_abbr": null,
+    "scope": "umum",
+    "net_news": 50,
+    "net_comments": null,
+    "n": 14,
+    "note": "Membanggakan survei Poltracking dan PPI; minta kementerian buka capaian.",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "official_slug": "raja-juli-antoni",
+    "institution_abbr": null,
+    "scope": "umum",
+    "net_news": -27,
+    "net_comments": null,
+    "n": 11,
+    "note": "Dikritik DPR soal karhutla; disebut \"rapor merah\" dalam survei PPI.",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "official_slug": "sudaryono",
+    "institution_abbr": null,
+    "scope": "umum",
+    "net_news": -14,
+    "net_comments": null,
+    "n": 7,
+    "note": "Membongkar yayasan calo MBG; CCTV dapur MBG terhubung ke pusat.",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "official_slug": "andi-amran-sulaiman",
+    "institution_abbr": null,
+    "scope": "umum",
+    "net_news": 100,
+    "net_comments": null,
+    "n": 7,
+    "note": "Menteri berkinerja terbaik versi survei PPI.",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "official_slug": "teddy-indra-wijaya",
+    "institution_abbr": null,
+    "scope": "umum",
+    "net_news": 80,
+    "net_comments": null,
+    "n": 5,
+    "note": "Masuk tiga besar pejabat terbaik versi PPI; paparkan realisasi investasi.",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "official_slug": "nusron-wahid",
+    "institution_abbr": null,
+    "scope": "umum",
+    "net_news": -100,
+    "net_comments": null,
+    "n": 5,
+    "note": "MAKI mendesak KPK menangkap setelah dua kali mangkir; \"rapor merah\" PPI.",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "official_slug": "erick-thohir",
+    "institution_abbr": null,
+    "scope": "umum",
+    "net_news": 100,
+    "net_comments": null,
+    "n": 5,
+    "note": "Masuk tiga besar pejabat berkinerja terbaik versi survei PPI.",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "official_slug": "deddy-sitorus",
+    "institution_abbr": null,
+    "scope": "umum",
+    "net_news": -80,
+    "net_comments": null,
+    "n": 5,
+    "note": "Menolak gaji ASN lewat Kopdes dan meminta program dievaluasi.",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "official_slug": "budi-gunadi-sadikin",
+    "institution_abbr": null,
+    "scope": "umum",
+    "net_news": -20,
+    "net_comments": null,
+    "n": 5,
+    "note": "Imbauan beradaptasi dengan kabut asap dikritik DPRD Kalteng.",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "official_slug": "denny-indrayana",
+    "institution_abbr": null,
+    "scope": "umum",
+    "net_news": -25,
+    "net_comments": null,
+    "n": 4,
+    "note": "Menyebut cara Gibran menjadi Wapres sebagai \"operasi politik\".",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "official_slug": "said-abdullah",
+    "institution_abbr": null,
+    "scope": "umum",
+    "net_news": -75,
+    "net_comments": null,
+    "n": 4,
+    "note": "Mengkritik sikap MSCI: \"pengurus MSCI bukan nabi\".",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "official_slug": "sudaryono",
+    "institution_abbr": null,
+    "scope": "mbg",
+    "net_news": 65,
+    "net_comments": null,
+    "n": null,
+    "note": "Wajah utama MBG: prasmanan, CCTV-AI, bongkar yayasan calo, copot pejabat KPPG, dapur 3T.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "official_slug": null,
+    "institution_abbr": "Polri",
+    "scope": "mbg",
+    "net_news": 56,
+    "net_comments": null,
+    "n": null,
+    "note": "Polres/Polda di daerah: memeriksa keamanan pangan SPPG, ikut menyalurkan MBG, meluruskan hoaks.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "official_slug": null,
+    "institution_abbr": "Ombudsman",
+    "scope": "mbg",
+    "net_news": -71,
+    "net_comments": null,
+    "n": null,
+    "note": "Mencatat 789 korban keracunan di Sumut sepanjang 2026; meminta BGN mengevaluasi KPPG Sumut–Aceh.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "official_slug": null,
+    "institution_abbr": "BPOM",
+    "scope": "mbg",
+    "net_news": 57,
+    "net_comments": null,
+    "n": null,
+    "note": "Memimpin pengawasan MBG di NTB dan menerbitkan aturan kemasan pangan; dikritik soal data kasus keracunan.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "official_slug": "irma-suryani-chaniago",
+    "institution_abbr": null,
+    "scope": "mbg",
+    "net_news": -100,
+    "net_comments": null,
+    "n": null,
+    "note": "Saat reses di Kalsel menyebut menu MBG \"tak berbumbu\"; minta evaluasi total.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "official_slug": null,
+    "institution_abbr": "Pemda",
+    "scope": "mbg",
+    "net_news": 75,
+    "net_comments": null,
+    "n": null,
+    "note": "Meresmikan SPPG (232 dapur di Sumut), menggelar rakor evaluasi, menegakkan SOP.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "official_slug": null,
+    "institution_abbr": "Kejaksaan",
+    "scope": "mbg",
+    "net_news": -15,
+    "net_comments": null,
+    "n": null,
+    "note": "Kasus motor listrik BGN masuk tahap II (5 tersangka); kejari di daerah mengawal pelaksanaan MBG.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "official_slug": null,
+    "institution_abbr": "BPK",
+    "scope": "mbg",
+    "net_news": -14,
+    "net_comments": null,
+    "n": null,
+    "note": "Temuan kelebihan dana di SPPG (Rp18,19 miliar) berujung suspend 91 SPPG.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "official_slug": "suahasil-nazara",
+    "institution_abbr": null,
+    "scope": "mbg",
+    "net_news": 9,
+    "net_comments": null,
+    "n": null,
+    "note": "Menilai pengelolaan MBG makin efisien; realisasi Rp153,2 triliun.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "official_slug": null,
+    "institution_abbr": "JPPI",
+    "scope": "mbg",
+    "net_news": -78,
+    "net_comments": null,
+    "n": null,
+    "note": "Menagih putusan MK: MBG harus dipisah dari 20% anggaran pendidikan.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "official_slug": null,
+    "institution_abbr": "CORE",
+    "scope": "mbg",
+    "net_news": -100,
+    "net_comments": null,
+    "n": null,
+    "note": "Menilai dampak MBG \"belum nyata\" dan belum ada data tunggal kasus keracunan.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "official_slug": null,
+    "institution_abbr": "DPR",
+    "scope": "mbg",
+    "net_news": -21,
+    "net_comments": null,
+    "n": null,
+    "note": "Komisi X minta anggaran MBG dievaluasi; Komisi IX menyoroti PJJ, menu, dan keracunan.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "official_slug": "yahya-zaini",
+    "institution_abbr": null,
+    "scope": "mbg",
+    "net_news": -29,
+    "net_comments": null,
+    "n": null,
+    "note": "Khawatir penghentian MBG saat PJJ karhutla mengganggu gizi.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "official_slug": "hashim-djojohadikusumo",
+    "institution_abbr": null,
+    "scope": "mbg",
+    "net_news": 67,
+    "net_comments": null,
+    "n": null,
+    "note": "Memaparkan MBG di hadapan peraih Nobel Ekonomi 2024.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "official_slug": "prabowo-subianto",
+    "institution_abbr": null,
+    "scope": "mbg",
+    "net_news": -4,
+    "net_comments": null,
+    "n": null,
+    "note": "Disebut dalam capaian dua tahun, survei Poltracking/PPI, sekaligus catatan kritis dua tahun.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "official_slug": "gibran-rakabuming-raka",
+    "institution_abbr": null,
+    "scope": "mbg",
+    "net_news": 33,
+    "net_comments": null,
+    "n": null,
+    "note": "Meninjau korban keracunan di Batang, meminta investigasi transparan.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "official_slug": null,
+    "institution_abbr": "CELIOS",
+    "scope": "mbg",
+    "net_news": -100,
+    "net_comments": null,
+    "n": null,
+    "note": "Survei: mayoritas ahli dan publik minta MBG dihentikan.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "official_slug": "rocky-gerung",
+    "institution_abbr": null,
+    "scope": "mbg",
+    "net_news": 0,
+    "net_comments": null,
+    "n": null,
+    "note": "Menyatakan dukungan pada MBG dan Kopdes; dibalas kritik P2G soal anggaran pendidikan.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "official_slug": "angga-raka-prabowo",
+    "institution_abbr": null,
+    "scope": "mbg",
+    "net_news": 100,
+    "net_comments": null,
+    "n": null,
+    "note": "Meninjau MBG bagi anak berkebutuhan khusus.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "official_slug": "pramono-anung",
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": 29,
+    "net_comments_like_weighted": 26,
+    "n": null,
+    "note": null,
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 12
+    }
+  },
+  {
+    "official_slug": "lawrence-wong",
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": 26,
+    "net_comments_like_weighted": 28,
+    "n": null,
+    "note": null,
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 12
+    }
+  },
+  {
+    "official_slug": "kristomei-sianturi",
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": 2.8,
+    "net_comments_like_weighted": 4,
+    "n": null,
+    "note": "19 Okt: +16,0; tanpa balasan berpola seragam −52,2",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 3
+    }
+  },
+  {
+    "official_slug": null,
+    "institution_abbr": "Bakom",
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -4.2,
+    "net_comments_like_weighted": 85,
+    "n": null,
+    "note": "Akun @bakom.ri (institusional); sebelumnya +29,4",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 54
+    }
+  },
+  {
+    "official_slug": null,
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -43.1,
+    "net_comments_like_weighted": -70,
+    "n": null,
+    "note": "Pemerintah (umum), tidak dipetakan ke K/L; 19 Okt: −44,5",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 3
+    }
+  },
+  {
+    "official_slug": "prabowo-subianto",
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -65.8,
+    "net_comments_like_weighted": -60,
+    "n": null,
+    "note": "19 Okt: −65,8 (sedikit komentar baru)",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 3
+    }
+  },
+  {
+    "official_slug": "mohamad-hasan",
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -68,
+    "net_comments_like_weighted": -71,
+    "n": null,
+    "note": null,
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 12
+    }
+  },
+  {
+    "official_slug": "yusril-ihza-mahendra",
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -68.4,
+    "net_comments_like_weighted": -81,
+    "n": null,
+    "note": null,
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 60
+    }
+  },
+  {
+    "official_slug": null,
+    "institution_abbr": "Polri",
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -72.8,
+    "net_comments_like_weighted": -72,
+    "n": null,
+    "note": "Polri (Bareskrim, Kapolri); 19 Okt: −67,4",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 3
+    }
+  },
+  {
+    "official_slug": "raja-juli-antoni",
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -75.2,
+    "net_comments_like_weighted": -94,
+    "n": null,
+    "note": "tanpa komentar baru 19–20 Okt",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 3
+    }
+  },
+  {
+    "official_slug": "arrmanatha-nasir",
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -77.8,
+    "net_comments_like_weighted": -82,
+    "n": null,
+    "note": null,
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 60
+    }
+  },
+  {
+    "official_slug": "herman-deru",
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -77.8,
+    "net_comments_like_weighted": -90,
+    "n": null,
+    "note": null,
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 60
+    }
+  },
+  {
+    "official_slug": "jumhur-hidayat",
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -83.3,
+    "net_comments_like_weighted": -82,
+    "n": null,
+    "note": null,
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 60
+    }
+  },
+  {
+    "official_slug": null,
+    "institution_abbr": "BNPB",
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -90.8,
+    "net_comments_like_weighted": -97,
+    "n": null,
+    "note": "Akun @bnpb_indonesia (institusional); berbobot −96,6",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 58
+    }
+  },
+  {
+    "official_slug": "syahganda-nainggolan",
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -91.0,
+    "net_comments_like_weighted": -92,
+    "n": null,
+    "note": "tanpa komentar baru 19–20 Okt",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 3
+    }
+  },
+  {
+    "official_slug": "dudung-abdurachman",
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -92.6,
+    "net_comments_like_weighted": -95,
+    "n": 27,
+    "note": "baru terukur 20 Okt; 25 dari 27 komentar negatif",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 59
+    }
+  },
+  {
+    "official_slug": "budi-gunadi-sadikin",
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -93.8,
+    "net_comments_like_weighted": -100,
+    "n": null,
+    "note": "tanpa komentar baru 19–20 Okt",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 3
+    }
+  },
+  {
+    "official_slug": "agustiar-sabran",
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -95.7,
+    "net_comments_like_weighted": -96,
+    "n": null,
+    "note": null,
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 60
+    }
+  }
+]

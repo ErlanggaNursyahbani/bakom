@@ -1,0 +1,347 @@
+[
+  {
+    "key": "evaluasi-2-tahun-survei",
+    "name": "Evaluasi 2 Tahun & Survei",
+    "share_pct": 17.0,
+    "score": 26,
+    "positive_narrative": "Rilis capaian Bakom (kemiskinan 8,07%); survei PPI 65,4% puas; Adidaya 60,3%.",
+    "critical_narrative": "YLBHI: \"makin jeblok\"; SMRC: kepuasan 44,5%; Paramadina menyoroti komunikasi pemerintah.",
+    "scope": "umum",
+    "issue_key": "2-tahun-pemerintahan",
+    "window": "18–20 Okt 2026 (48 jam), berita daring",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 4
+    }
+  },
+  {
+    "key": "karhutla-bencana",
+    "name": "Karhutla & Bencana",
+    "share_pct": 12.1,
+    "score": -28,
+    "positive_narrative": "Bantuan masker, siaga sarpras daerah, dan bantuan pemadaman dari luar negeri.",
+    "critical_narrative": "Asap berbulan-bulan hingga IKN dan Jakarta; penerbangan terganggu; DPR kritik Menhut.",
+    "scope": "umum",
+    "issue_key": "karhutla",
+    "window": "18–20 Okt 2026 (48 jam), berita daring",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 4
+    }
+  },
+  {
+    "key": "ihsg-msci-danantara",
+    "name": "IHSG, MSCI & Danantara",
+    "share_pct": 11.0,
+    "score": 4,
+    "positive_narrative": "Danantara siap membeli saham; pimpinan DPR, Danantara, dan Kapolri ke BEI.",
+    "critical_narrative": "IHSG −11,57% sehari, dibandingkan krisis 1998; risiko status MSCI.",
+    "scope": "umum",
+    "issue_key": "ihsg-msci-danantara",
+    "window": "18–20 Okt 2026 (48 jam), berita daring",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 4
+    }
+  },
+  {
+    "key": "bbm-energi",
+    "name": "BBM & Energi",
+    "share_pct": 10.2,
+    "score": 40,
+    "positive_narrative": "Stok nasional 16–18 hari; armada kapal ditambah; Polda Bali menindak penyalahgunaan.",
+    "critical_narrative": "Antrean dan kelangkaan di Bali, penjatahan; YLKI minta Menteri ESDM dicopot.",
+    "scope": "umum",
+    "issue_key": "hilirisasi-bbm",
+    "window": "18–20 Okt 2026 (48 jam), berita daring",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 4
+    }
+  },
+  {
+    "key": "korupsi-penegakan-hukum",
+    "name": "Korupsi & Penegakan Hukum",
+    "share_pct": 10.1,
+    "score": -22,
+    "positive_narrative": "Pemerintah hormati KPK; Kejagung tetapkan Dirut Toba Pulp tersangka (Rp2 T).",
+    "critical_narrative": "KPK tahan 5 tersangka kasus BNPB; Menteri ATR/BPN dua kali tak hadir panggilan KPK.",
+    "scope": "umum",
+    "issue_key": "korupsi-hukum",
+    "window": "18–20 Okt 2026 (48 jam), berita daring",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 4
+    }
+  },
+  {
+    "key": "layanan-dasar",
+    "name": "Layanan Dasar (SR, CKG, Rumah)",
+    "share_pct": 9.4,
+    "score": 60,
+    "positive_narrative": "CKG 106,3 juta orang; open house Sekolah Rakyat; 3 Juta Rumah 324.213 unit.",
+    "critical_narrative": "Hampir tidak ada kritik dalam 48 jam.",
+    "scope": "umum",
+    "issue_key": null,
+    "window": "18–20 Okt 2026 (48 jam), berita daring",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 4
+    }
+  },
+  {
+    "key": "makan-bergizi-gratis",
+    "name": "Makan Bergizi Gratis",
+    "share_pct": 7.8,
+    "score": -1,
+    "positive_narrative": "57 juta penerima; MBG prasmanan; 1.276 SPPG ditutup sementara demi SLHS.",
+    "critical_narrative": "Keracunan (Sukabumi, Konawe Selatan); dugaan pencambukan Kepala SPPG; CELIOS minta MBG dihentikan.",
+    "scope": "umum",
+    "issue_key": "mbg",
+    "window": "18–20 Okt 2026 (48 jam), berita daring",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 4
+    }
+  },
+  {
+    "key": "kopdes-merah-putih",
+    "name": "Kopdes Merah Putih",
+    "share_pct": 4.8,
+    "score": 28,
+    "positive_narrative": "10.070 koperasi beroperasi; jaminan sosial bagi pengurus.",
+    "critical_narrative": "Wacana gaji ASN lewat Kopdes ditolak PDIP dan DPRD, dipertanyakan Sultan HB X.",
+    "scope": "umum",
+    "issue_key": "kopdes-gaji-asn",
+    "window": "18–20 Okt 2026 (48 jam), berita daring",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 4
+    }
+  },
+  {
+    "key": "wapres-gibran",
+    "name": "Wapres Gibran",
+    "share_pct": 4.1,
+    "score": -16,
+    "positive_narrative": "Kunjungan ke pesantren; dorongan santri kuasai AI; klarifikasi hoaks.",
+    "critical_narrative": "Kepuasan 49% (PPI); suket ijazah disidik Bareskrim; tudingan \"operasi politik\".",
+    "scope": "umum",
+    "issue_key": "ijazah-posisi-wapres",
+    "window": "18–20 Okt 2026 (48 jam), berita daring",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 4
+    }
+  },
+  {
+    "key": "hilirisasi-investasi",
+    "name": "Hilirisasi & Investasi",
+    "share_pct": 3.9,
+    "score": 54,
+    "positive_narrative": "Rp225 T untuk 26 proyek; target ekspor nikel US$45 miliar.",
+    "critical_narrative": "CORE: nilai tambah belum tentu tinggal di dalam negeri.",
+    "scope": "umum",
+    "issue_key": "hilirisasi-bbm",
+    "window": "18–20 Okt 2026 (48 jam), berita daring",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 4
+    }
+  },
+  {
+    "key": "presiden-istana-kabinet",
+    "name": "Presiden, Istana & Kabinet",
+    "share_pct": 3.6,
+    "score": 0,
+    "positive_narrative": "HUT ke-75 dan ucapan tokoh; reshuffle ke-8; Bakom meluruskan acara Istana Bogor.",
+    "critical_narrative": "Media Rusia (TASS) menyebut ada perayaan HUT; catatan DPR atas reshuffle.",
+    "scope": "umum",
+    "issue_key": "kabinet-reshuffle",
+    "window": "18–20 Okt 2026 (48 jam), berita daring",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 4
+    }
+  },
+  {
+    "key": "pangan-swasembada",
+    "name": "Pangan & Swasembada",
+    "share_pct": 1.8,
+    "score": 53,
+    "positive_narrative": "Impor beras umum dihentikan; produksi 2025 34,69 juta ton.",
+    "critical_narrative": "Inflasi pangan 5,03%; harga diperkirakan naik hingga 2027.",
+    "scope": "umum",
+    "issue_key": "swasembada-pangan",
+    "window": "18–20 Okt 2026 (48 jam), berita daring",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 4
+    }
+  },
+  {
+    "key": "isu-lain",
+    "name": "Isu lain",
+    "share_pct": 4.2,
+    "score": 38,
+    "positive_narrative": "Pertumbuhan ekonomi, ketenagakerjaan, pendidikan, dan diplomasi.",
+    "critical_narrative": "Beragam; tidak membentuk satu narasi besar.",
+    "scope": "umum",
+    "issue_key": null,
+    "window": "18–20 Okt 2026 (48 jam), berita daring",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 4
+    }
+  },
+  {
+    "key": "mbg-pengawasan-bpk-hukum",
+    "name": "Pengawasan, Temuan BPK & Kasus Hukum",
+    "share_pct": 19.1,
+    "score": 53,
+    "positive_narrative": "Korwil dan Kepala SPPG Purwakarta dicopot; CCTV-AI di 70 dapur; yayasan calo dibongkar.",
+    "critical_narrative": "Video motor listrik terbengkalai dikaitkan dengan kerugian Rp863,8 M; daftar korupsi dua tahun.",
+    "scope": "mbg",
+    "issue_key": "mbg",
+    "window": "13–20 Okt 2026, berita daring MBG/BGN",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 5
+    }
+  },
+  {
+    "key": "mbg-sppg-dapur-mitra",
+    "name": "SPPG, Dapur & Mitra",
+    "share_pct": 14.9,
+    "score": 53,
+    "positive_narrative": "26.385 dapur dinyatakan layak; 1.460 SPPG baru di 3T; insentif Rp2.000 per porsi.",
+    "critical_narrative": "1.000 dapur di Jabar belum beroperasi; mitra merugi dan mengancam melapor; SPPG Majalengka berhenti.",
+    "scope": "mbg",
+    "issue_key": "mbg",
+    "window": "13–20 Okt 2026, berita daring MBG/BGN",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 5
+    }
+  },
+  {
+    "key": "mbg-prasmanan",
+    "name": "MBG Prasmanan",
+    "share_pct": 14.6,
+    "score": 82,
+    "positive_narrative": "Uji coba 66 SPPG di 10 provinsi; siswa boleh tambah porsi; target 1.000–5.000 SPPG.",
+    "critical_narrative": "Tantangan keamanan pangan; efisiensi biaya prasmanan belum dihitung.",
+    "scope": "mbg",
+    "issue_key": "mbg",
+    "window": "13–20 Okt 2026, berita daring MBG/BGN",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 5
+    }
+  },
+  {
+    "key": "mbg-keracunan-keamanan-pangan",
+    "name": "Keracunan & Keamanan Pangan",
+    "share_pct": 11.9,
+    "score": -32,
+    "positive_narrative": "Hasil lab negatif di Toraja Utara; dapur bermasalah ditutup; SOP ompreng dan air diperketat.",
+    "critical_narrative": "E. coli di air dan alat makan SPPG Sukabumi; dapur Semarang dan Batang ditutup permanen; bakteri di Karo.",
+    "scope": "mbg",
+    "issue_key": "mbg",
+    "window": "13–20 Okt 2026, berita daring MBG/BGN",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 5
+    }
+  },
+  {
+    "key": "mbg-kritik-politik-opini",
+    "name": "Kritik, Politik & Opini Publik",
+    "share_pct": 10.3,
+    "score": -35,
+    "positive_narrative": "Survei Poltracking dan PPI: MBG pendorong kepuasan publik; hoaks MBG diluruskan.",
+    "critical_narrative": "Catatan kritis dua tahun: Amnesty, PKS, PMII, pengamat; usul anggaran MBG dialihkan ke karhutla.",
+    "scope": "mbg",
+    "issue_key": "mbg",
+    "window": "13–20 Okt 2026, berita daring MBG/BGN",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 5
+    }
+  },
+  {
+    "key": "mbg-sekolah-penerima-pjj",
+    "name": "Sekolah, Data Penerima & PJJ",
+    "share_pct": 9.1,
+    "score": 18,
+    "positive_narrative": "Babinsa dan sekolah memantau distribusi; respons positif di Jakarta Selatan dan Sikka.",
+    "critical_narrative": "MBG dihentikan saat PJJ karhutla di Sumut, Aceh, Kendari, dan Meranti.",
+    "scope": "mbg",
+    "issue_key": "mbg",
+    "window": "13–20 Okt 2026, berita daring MBG/BGN",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 5
+    }
+  },
+  {
+    "key": "mbg-capaian-dampak-gizi",
+    "name": "Capaian & Dampak Gizi",
+    "share_pct": 6.4,
+    "score": 96,
+    "positive_narrative": "57 juta penerima; protein hewani anak disebut naik ke 84%; kisah Papua.",
+    "critical_narrative": "Hampir tidak ada berita negatif; klaim belum disertai kajian terbuka.",
+    "scope": "mbg",
+    "issue_key": "mbg",
+    "window": "13–20 Okt 2026, berita daring MBG/BGN",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 5
+    }
+  },
+  {
+    "key": "mbg-anggaran-efisiensi",
+    "name": "Anggaran & Efisiensi",
+    "share_pct": 5.6,
+    "score": -30,
+    "positive_narrative": "Menkeu: pengelolaan MBG makin efisien; realisasi Rp153,2 T hingga September.",
+    "critical_narrative": "JPPI: anggaran pendidikan dibebani MBG; Komisi X DPR minta evaluasi; pejabat Kemenkeu ditegur.",
+    "scope": "mbg",
+    "issue_key": "mbg",
+    "window": "13–20 Okt 2026, berita daring MBG/BGN",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 5
+    }
+  },
+  {
+    "key": "mbg-ekonomi-lokal",
+    "name": "Ekonomi Lokal (UMKM, Petani, Peternak)",
+    "share_pct": 5.0,
+    "score": 94,
+    "positive_narrative": "52.689 UMKM pemasok; telur Kendal dari peternak lokal; peluang HACCP UMKM Sultra.",
+    "critical_narrative": "INDEF menyoroti akses UMKM ke MBG.",
+    "scope": "mbg",
+    "issue_key": "mbg",
+    "window": "13–20 Okt 2026, berita daring MBG/BGN",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 5
+    }
+  },
+  {
+    "key": "mbg-perluasan-sasaran",
+    "name": "Perluasan Sasaran (3B & Kelompok Khusus)",
+    "share_pct": 3.1,
+    "score": 91,
+    "positive_narrative": "10 juta ibu dan balita terlayani; MBG masuk pesantren di Jawa mulai 25 Okt.",
+    "critical_narrative": "Tidak ada sorotan negatif berarti pekan ini.",
+    "scope": "mbg",
+    "issue_key": "mbg",
+    "window": "13–20 Okt 2026, berita daring MBG/BGN",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 5
+    }
+  }
+]

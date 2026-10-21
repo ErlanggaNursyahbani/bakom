@@ -1,0 +1,959 @@
+[
+  {
+    "slug": "prabowo-subianto",
+    "name": "Prabowo Subianto",
+    "position": "Presiden RI",
+    "institution_abbr": "Presiden",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "slug": "gibran-rakabuming-raka",
+    "name": "Gibran Rakabuming Raka",
+    "position": "Wakil Presiden RI",
+    "institution_abbr": "Wapres",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "slug": "joko-widodo",
+    "name": "Joko Widodo",
+    "position": "Presiden ke-7 RI",
+    "institution_abbr": null,
+    "group": "non_pemerintah",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "slug": "suyudi-ario-seto",
+    "name": "Suyudi Ario Seto",
+    "position": "Kapolri",
+    "institution_abbr": "Polri",
+    "group": "aparat",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "slug": "bahlil-lahadalia",
+    "name": "Bahlil Lahadalia",
+    "position": "Menko Hilirisasi & Transisi Energi / Menteri ESDM",
+    "institution_abbr": "ESDM",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "slug": "kristomei-sianturi",
+    "name": "Kristomei Sianturi",
+    "position": "Kepala BNPB",
+    "institution_abbr": "BNPB",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "slug": "rosan-roeslani",
+    "name": "Rosan Roeslani",
+    "position": "Menteri Investasi & Hilirisasi",
+    "institution_abbr": "Kementerian Investasi & Hilirisasi",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "slug": "syahganda-nainggolan",
+    "name": "Syahganda Nainggolan",
+    "position": "Kepala Bakom",
+    "institution_abbr": "Bakom",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "slug": "raja-juli-antoni",
+    "name": "Raja Juli Antoni",
+    "position": "Menteri Kehutanan",
+    "institution_abbr": "Kemenhut",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "slug": "sudaryono",
+    "name": "Sudaryono",
+    "position": "Kepala Badan Gizi Nasional",
+    "institution_abbr": "BGN",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "slug": "andi-amran-sulaiman",
+    "name": "Andi Amran Sulaiman",
+    "position": "Menteri Pertanian",
+    "institution_abbr": "Kementan",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "slug": "teddy-indra-wijaya",
+    "name": "Teddy Indra Wijaya",
+    "position": "Sekretaris Kabinet",
+    "institution_abbr": "Setkab",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "slug": "nusron-wahid",
+    "name": "Nusron Wahid",
+    "position": "Menteri ATR/BPN",
+    "institution_abbr": "ATR/BPN",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "slug": "erick-thohir",
+    "name": "Erick Thohir",
+    "position": "Menpora",
+    "institution_abbr": "Kemenpora",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "slug": "deddy-sitorus",
+    "name": "Deddy Sitorus",
+    "position": "Anggota DPR (PDIP)",
+    "institution_abbr": "DPR",
+    "group": "legislatif",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "slug": "budi-gunadi-sadikin",
+    "name": "Budi Gunadi Sadikin",
+    "position": "Menteri Kesehatan",
+    "institution_abbr": "Kemenkes",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "slug": "denny-indrayana",
+    "name": "Denny Indrayana",
+    "position": "Pakar hukum tata negara",
+    "institution_abbr": null,
+    "group": "non_pemerintah",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "slug": "said-abdullah",
+    "name": "Said Abdullah",
+    "position": "Ketua Banggar DPR",
+    "institution_abbr": "DPR",
+    "group": "legislatif",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "slug": "irma-suryani-chaniago",
+    "name": "Irma Suryani Chaniago",
+    "position": "Anggota Komisi IX DPR RI",
+    "institution_abbr": "DPR",
+    "group": "legislatif",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "slug": "suahasil-nazara",
+    "name": "Suahasil Nazara",
+    "position": "Menteri Keuangan (sebagaimana diberitakan)",
+    "institution_abbr": "Kemenkeu",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "slug": "yahya-zaini",
+    "name": "Yahya Zaini",
+    "position": "Wakil Ketua Komisi IX DPR RI",
+    "institution_abbr": "DPR",
+    "group": "legislatif",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "slug": "hashim-djojohadikusumo",
+    "name": "Hashim Djojohadikusumo",
+    "position": "Utusan Khusus Presiden (Iklim & Energi)",
+    "institution_abbr": null,
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "slug": "rocky-gerung",
+    "name": "Rocky Gerung",
+    "position": "Akademisi, pengamat politik",
+    "institution_abbr": null,
+    "group": "non_pemerintah",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "slug": "angga-raka-prabowo",
+    "name": "Angga Raka Prabowo",
+    "position": "Wakil Menteri Komunikasi dan Digital",
+    "institution_abbr": "Komdigi",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "slug": "zulkifli-hasan",
+    "name": "Zulkifli Hasan",
+    "position": "Menko Pangan",
+    "institution_abbr": "Kemenko Pangan",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 2
+    }
+  },
+  {
+    "slug": "rizka-aprianti",
+    "name": "AKBP Rizka Aprianti",
+    "position": "Kapolres Ogan Ilir",
+    "institution_abbr": "Polri",
+    "group": "aparat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 20
+    }
+  },
+  {
+    "slug": "abdul-muti",
+    "name": "Abdul Mu'ti",
+    "position": "Mendikdasmen",
+    "institution_abbr": "Kemendikdasmen",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 21
+    }
+  },
+  {
+    "slug": "achmad-taufik-husein",
+    "name": "Achmad Taufik Husein",
+    "position": "Plt Direktur Penyidikan KPK",
+    "institution_abbr": "KPK",
+    "group": "aparat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 42
+    }
+  },
+  {
+    "slug": "agustiar-sabran",
+    "name": "Agustiar Sabran",
+    "position": "Gubernur Kalimantan Tengah",
+    "institution_abbr": "Pemda",
+    "group": "daerah",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 28
+    }
+  },
+  {
+    "slug": "ahmad-sahroni",
+    "name": "Ahmad Sahroni",
+    "position": "Wakil Ketua Komisi III DPR",
+    "institution_abbr": "DPR",
+    "group": "legislatif",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 39
+    }
+  },
+  {
+    "slug": "ahmad-zahid-hamidi",
+    "name": "Ahmad Zahid Hamidi",
+    "position": "Wakil Perdana Menteri Malaysia",
+    "institution_abbr": "Malaysia",
+    "group": "negara_lain",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 49
+    }
+  },
+  {
+    "slug": "aji-muhawarman",
+    "name": "Aji Muhawarman",
+    "position": "Kepala Biro Komunikasi dan Informasi Publik Kemenkes",
+    "institution_abbr": "Kemenkes",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 23
+    }
+  },
+  {
+    "slug": "alex-indra-lukman",
+    "name": "Alex Indra Lukman",
+    "position": "Wakil Ketua Komisi IV DPR",
+    "institution_abbr": "DPR",
+    "group": "legislatif",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 48
+    }
+  },
+  {
+    "slug": "andrew-chen-kah-eng",
+    "name": "Andrew Chen Kah Eng",
+    "position": "ADUN Stulang, Johor",
+    "institution_abbr": "Malaysia",
+    "group": "negara_lain",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 49
+    }
+  },
+  {
+    "slug": "anwar-ibrahim",
+    "name": "Anwar Ibrahim",
+    "position": "Perdana Menteri Malaysia",
+    "institution_abbr": "Malaysia",
+    "group": "negara_lain",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 50
+    }
+  },
+  {
+    "slug": "ardhasena-sopaheluwakan",
+    "name": "Ardhasena Sopaheluwakan",
+    "position": "Deputi Klimatologi BMKG",
+    "institution_abbr": "BMKG",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 28
+    }
+  },
+  {
+    "slug": "arifah-fauzi",
+    "name": "Arifah Fauzi",
+    "position": "Menteri PPPA",
+    "institution_abbr": "KemenPPPA",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 23
+    }
+  },
+  {
+    "slug": "arrmanatha-nasir",
+    "name": "Arrmanatha Nasir",
+    "position": "Menteri Luar Negeri",
+    "institution_abbr": "Kemlu",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 47
+    }
+  },
+  {
+    "slug": "arthur-joseph-kurup",
+    "name": "Arthur Joseph Kurup",
+    "position": "Menteri SDA Malaysia",
+    "institution_abbr": "Malaysia",
+    "group": "negara_lain",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 48
+    }
+  },
+  {
+    "slug": "ateng-sutisna",
+    "name": "Ateng Sutisna",
+    "position": "Anggota Komisi XII DPR (F-PKS)",
+    "institution_abbr": "DPR",
+    "group": "legislatif",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 40
+    }
+  },
+  {
+    "slug": "berton-sp-panjaitan",
+    "name": "Berton SP Panjaitan",
+    "position": "Plt Kapusdatin BNPB",
+    "institution_abbr": "BNPB",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 29
+    }
+  },
+  {
+    "slug": "moh-irhamni",
+    "name": "Brigjen Pol Moh Irhamni",
+    "position": "Dirtipidter Bareskrim Polri",
+    "institution_abbr": "Polri",
+    "group": "aparat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 40
+    }
+  },
+  {
+    "slug": "honi-havana",
+    "name": "Brigjen TNI Honi Havana",
+    "position": "Karo Humas Kemenko Polkam",
+    "institution_abbr": "Kemenko Polkam",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 38
+    }
+  },
+  {
+    "slug": "budi-prasetyo",
+    "name": "Budi Prasetyo",
+    "position": "Juru Bicara KPK",
+    "institution_abbr": "KPK",
+    "group": "aparat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 41
+    }
+  },
+  {
+    "slug": "daniel-johan",
+    "name": "Daniel Johan",
+    "position": "Anggota Komisi IV DPR (PKB)",
+    "institution_abbr": "DPR",
+    "group": "legislatif",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 32
+    }
+  },
+  {
+    "slug": "dante-saksono-harbuwono",
+    "name": "Dante Saksono Harbuwono",
+    "position": "Wakil Menteri Kesehatan",
+    "institution_abbr": "Kemenkes",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 22
+    }
+  },
+  {
+    "slug": "diaz-hendropriyono",
+    "name": "Diaz Hendropriyono",
+    "position": "Wakil Menteri LH",
+    "institution_abbr": "KLH",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 39
+    }
+  },
+  {
+    "slug": "dudung-abdurachman",
+    "name": "Dudung Abdurachman",
+    "position": "Menko Polkam",
+    "institution_abbr": "Kemenko Polkam",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 31
+    }
+  },
+  {
+    "slug": "dwi-januanto-nugroho",
+    "name": "Dwi Januanto Nugroho",
+    "position": "Dirjen Penegakan Hukum Kehutanan",
+    "institution_abbr": "Kemenhut",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 40
+    }
+  },
+  {
+    "slug": "grace-fu",
+    "name": "Grace Fu",
+    "position": "Menteri Lingkungan Singapura",
+    "institution_abbr": "Singapura",
+    "group": "negara_lain",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 48
+    }
+  },
+  {
+    "slug": "guswanto",
+    "name": "Guswanto",
+    "position": "Sestama BMKG",
+    "institution_abbr": "BMKG",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 29
+    }
+  },
+  {
+    "slug": "hamdani",
+    "name": "Hamdani",
+    "position": "EVP Sekper Hutama Karya (BUMN)",
+    "institution_abbr": "BUMN",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 21
+    }
+  },
+  {
+    "slug": "hanif-faisol-nurofiq",
+    "name": "Hanif Faisol Nurofiq",
+    "position": "Wakil Menko Pangan",
+    "institution_abbr": "Kemenko Pangan",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 29
+    }
+  },
+  {
+    "slug": "hendro-nugroho",
+    "name": "Hendro Nugroho",
+    "position": "Kepala BBMKG Wilayah I Medan",
+    "institution_abbr": "BMKG",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 20
+    }
+  },
+  {
+    "slug": "herman-deru",
+    "name": "Herman Deru",
+    "position": "Gubernur Sumatera Selatan",
+    "institution_abbr": "Pemda",
+    "group": "daerah",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 31
+    }
+  },
+  {
+    "slug": "irawati",
+    "name": "Irawati",
+    "position": "Wakil Bupati Kotawaringin Timur",
+    "institution_abbr": "Pemda",
+    "group": "daerah",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 33
+    }
+  },
+  {
+    "slug": "johnny-eddizon-isir",
+    "name": "Irjen Pol. Johnny Eddizon Isir",
+    "position": "Kadiv Humas Polri",
+    "institution_abbr": "Polri",
+    "group": "aparat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 30
+    }
+  },
+  {
+    "slug": "johan-rosihan",
+    "name": "Johan Rosihan",
+    "position": "Anggota Komisi IV DPR (PKS)",
+    "institution_abbr": "DPR",
+    "group": "legislatif",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 33
+    }
+  },
+  {
+    "slug": "jumhur-hidayat",
+    "name": "Jumhur Hidayat",
+    "position": "Menteri LH / Kepala BPLH",
+    "institution_abbr": "KLH",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 32
+    }
+  },
+  {
+    "slug": "k-shanmugam",
+    "name": "K. Shanmugam",
+    "position": "Menteri Senior dan Menko Keamanan Nasional Singapura",
+    "institution_abbr": "Singapura",
+    "group": "negara_lain",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 50
+    }
+  },
+  {
+    "slug": "khofifah-indar-parawansa",
+    "name": "Khofifah Indar Parawansa",
+    "position": "Gubernur Jawa Timur",
+    "institution_abbr": "Pemda",
+    "group": "daerah",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 24
+    }
+  },
+  {
+    "slug": "erwin-sinaga",
+    "name": "Kombes Pol Erwin Sinaga",
+    "position": "Kabag Puljianta Rodalops Polri",
+    "institution_abbr": "Polri",
+    "group": "aparat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 40
+    }
+  },
+  {
+    "slug": "pipit-subiyanto",
+    "name": "Kombes Pol Pipit Subiyanto",
+    "position": "Kasubdit III Tipidter Bareskrim",
+    "institution_abbr": "Polri",
+    "group": "aparat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 41
+    }
+  },
+  {
+    "slug": "lawrence-wong",
+    "name": "Lawrence Wong",
+    "position": "Perdana Menteri Singapura",
+    "institution_abbr": "Singapura",
+    "group": "negara_lain",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 49
+    }
+  },
+  {
+    "slug": "lim-guan-eng",
+    "name": "Lim Guan Eng",
+    "position": "Anggota Parlemen Malaysia (Bagan)",
+    "institution_abbr": "Malaysia",
+    "group": "negara_lain",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 50
+    }
+  },
+  {
+    "slug": "lukman-f-laisa",
+    "name": "Lukman F. Laisa",
+    "position": "Dirjen Perhubungan Udara",
+    "institution_abbr": "Kemenhub",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 20
+    }
+  },
+  {
+    "slug": "mohamad-hasan",
+    "name": "Mohamad Hasan",
+    "position": "Menteri Luar Negeri Malaysia",
+    "institution_abbr": "Malaysia",
+    "group": "negara_lain",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 49
+    }
+  },
+  {
+    "slug": "muhammad-qodari",
+    "name": "Muhammad Qodari",
+    "position": "Kepala Bakom (27 Apr–2 Okt 2026)",
+    "institution_abbr": "Bakom",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 28
+    }
+  },
+  {
+    "slug": "tito-karnavian",
+    "name": "Muhammad Tito Karnavian",
+    "position": "Menteri Dalam Negeri",
+    "institution_abbr": "Kemendagri",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 28
+    }
+  },
+  {
+    "slug": "muhidin",
+    "name": "Muhidin",
+    "position": "Gubernur Kalimantan Selatan",
+    "institution_abbr": "Pemda",
+    "group": "daerah",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 31
+    }
+  },
+  {
+    "slug": "naufal-rieki",
+    "name": "Naufal Rieki",
+    "position": "Prakirawan BMKG Jayapura",
+    "institution_abbr": "BMKG",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 29
+    }
+  },
+  {
+    "slug": "noer-adi-wardojo",
+    "name": "Noer Adi Wardojo",
+    "position": "Deputi PPKL KLH",
+    "institution_abbr": "KLH",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 22
+    }
+  },
+  {
+    "slug": "pramono-anung",
+    "name": "Pramono Anung",
+    "position": "Gubernur DKI Jakarta",
+    "institution_abbr": "Pemda",
+    "group": "daerah",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 23
+    }
+  },
+  {
+    "slug": "prasetyo-hadi",
+    "name": "Prasetyo Hadi",
+    "position": "Menteri Sekretaris Negara",
+    "institution_abbr": "Kemensetneg",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 28
+    }
+  },
+  {
+    "slug": "puan-maharani",
+    "name": "Puan Maharani",
+    "position": "Ketua DPR RI",
+    "institution_abbr": "DPR",
+    "group": "legislatif",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 32
+    }
+  },
+  {
+    "slug": "rajiv",
+    "name": "Rajiv",
+    "position": "Anggota Komisi IV DPR (NasDem)",
+    "institution_abbr": "DPR",
+    "group": "legislatif",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 29
+    }
+  },
+  {
+    "slug": "rano-karno",
+    "name": "Rano Karno",
+    "position": "Wakil Gubernur DKI Jakarta",
+    "institution_abbr": "Pemda",
+    "group": "daerah",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 24
+    }
+  },
+  {
+    "slug": "rudy-masud",
+    "name": "Rudy Mas’ud",
+    "position": "Gubernur Kalimantan Timur",
+    "institution_abbr": "Pemda",
+    "group": "daerah",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 32
+    }
+  },
+  {
+    "slug": "satyawan-pudyatmoko",
+    "name": "Satyawan Pudyatmoko",
+    "position": "Kepala BPGMN",
+    "institution_abbr": "BPGMN",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 29
+    }
+  },
+  {
+    "slug": "setyo-budiyanto",
+    "name": "Setyo Budiyanto",
+    "position": "Ketua KPK",
+    "institution_abbr": "KPK",
+    "group": "aparat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 41
+    }
+  },
+  {
+    "slug": "sugiono",
+    "name": "Sugiono",
+    "position": "Menko PMK",
+    "institution_abbr": "Kemenko PMK",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 24
+    }
+  },
+  {
+    "slug": "suharyanto",
+    "name": "Suharyanto",
+    "position": "eks Kepala BNPB",
+    "institution_abbr": "BNPB",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 28
+    }
+  },
+  {
+    "slug": "then-suyanti",
+    "name": "Then Suyanti",
+    "position": "Direktur Kesling Kemenkes",
+    "institution_abbr": "Kemenkes",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 22
+    }
+  },
+  {
+    "slug": "ulta-levenia",
+    "name": "Ulta Levenia",
+    "position": "Deputi Bakom RI",
+    "institution_abbr": "Bakom",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 47
+    }
+  },
+  {
+    "slug": "widyawati",
+    "name": "Widyawati",
+    "position": "Juru Bicara Kemenkes",
+    "institution_abbr": "Kemenkes",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 22
+    }
+  },
+  {
+    "slug": "yusril-ihza-mahendra",
+    "name": "Yusril Ihza Mahendra",
+    "position": "Menko Kumham Imipas",
+    "institution_abbr": "Kemenko Kumham",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 41
+    }
+  },
+  {
+    "slug": "yvonne-mewengkang",
+    "name": "Yvonne Mewengkang",
+    "position": "Juru Bicara Kemlu",
+    "institution_abbr": "Kemlu",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 46
+    }
+  }
+]

@@ -1,0 +1,470 @@
+[
+  {
+    "name": "ANTARA",
+    "type": "publik",
+    "articles": null,
+    "score": 46,
+    "scope": "umum",
+    "volume_rank": 1,
+    "note": "Klaster terbanyak: Evaluasi 2 Tahun & Survei (16%), Layanan Dasar (SR, CKG, Rumah) (16%). Paling negatif: Karhutla & Bencana (2 berita negatif).",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 14
+    }
+  },
+  {
+    "name": "Kompas.com",
+    "type": "nasional_swasta",
+    "articles": null,
+    "score": -7,
+    "scope": "umum",
+    "volume_rank": 2,
+    "note": "Klaster terbanyak: Evaluasi 2 Tahun & Survei (32%), Karhutla & Bencana (14%). Paling negatif: Karhutla & Bencana (7 berita negatif).",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 14
+    }
+  },
+  {
+    "name": "Tribunnews",
+    "type": null,
+    "articles": null,
+    "score": -6,
+    "scope": "umum",
+    "volume_rank": 3,
+    "note": "Klaster terbanyak: Evaluasi 2 Tahun & Survei (31%), Layanan Dasar (SR, CKG, Rumah) (23%). Paling negatif: Makan Bergizi Gratis (6 berita negatif).",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 14
+    }
+  },
+  {
+    "name": "RRI",
+    "type": "publik",
+    "articles": null,
+    "score": 45,
+    "scope": "umum",
+    "volume_rank": 4,
+    "note": "Klaster terbanyak: Karhutla & Bencana (25%), Layanan Dasar (SR, CKG, Rumah) (23%). Paling negatif: Karhutla & Bencana (4 berita negatif).",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 14
+    }
+  },
+  {
+    "name": "Warta Ekonomi",
+    "type": null,
+    "articles": null,
+    "score": 4,
+    "scope": "umum",
+    "volume_rank": 5,
+    "note": "Klaster terbanyak: Evaluasi 2 Tahun & Survei (31%), IHSG, MSCI & Danantara (22%). Paling negatif: Wapres Gibran (4 berita negatif).",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 14
+    }
+  },
+  {
+    "name": "Bisnis.com",
+    "type": null,
+    "articles": null,
+    "score": 24,
+    "scope": "umum",
+    "volume_rank": 6,
+    "note": "Klaster terbanyak: IHSG, MSCI & Danantara (29%), Evaluasi 2 Tahun & Survei (24%). Paling negatif: Evaluasi 2 Tahun & Survei (1 berita negatif).",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 14
+    }
+  },
+  {
+    "name": "detikcom",
+    "type": "nasional_swasta",
+    "articles": null,
+    "score": 0,
+    "scope": "umum",
+    "volume_rank": 7,
+    "note": "Klaster terbanyak: Karhutla & Bencana (22%), BBM & Energi (20%). Paling negatif: Karhutla & Bencana (3 berita negatif).",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 14
+    }
+  },
+  {
+    "name": "Jawa Pos",
+    "type": null,
+    "articles": null,
+    "score": -5,
+    "scope": "umum",
+    "volume_rank": 8,
+    "note": "Klaster terbanyak: Karhutla & Bencana (18%), Korupsi & Penegakan Hukum (16%). Paling negatif: Karhutla & Bencana (5 berita negatif).",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 14
+    }
+  },
+  {
+    "name": "CNBC Indonesia",
+    "type": null,
+    "articles": null,
+    "score": 22,
+    "scope": "umum",
+    "volume_rank": 9,
+    "note": null,
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 14
+    }
+  },
+  {
+    "name": "iNews",
+    "type": null,
+    "articles": null,
+    "score": 10,
+    "scope": "umum",
+    "volume_rank": 10,
+    "note": null,
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 14
+    }
+  },
+  {
+    "name": "RMOL",
+    "type": null,
+    "articles": null,
+    "score": 0,
+    "scope": "umum",
+    "volume_rank": 11,
+    "note": null,
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 14
+    }
+  },
+  {
+    "name": "Metro TV",
+    "type": "nasional_swasta",
+    "articles": null,
+    "score": 48,
+    "scope": "umum",
+    "volume_rank": 12,
+    "note": null,
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 14
+    }
+  },
+  {
+    "name": "VIVA",
+    "type": null,
+    "articles": null,
+    "score": 24,
+    "scope": "umum",
+    "volume_rank": 13,
+    "note": null,
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 14
+    }
+  },
+  {
+    "name": "Kontan",
+    "type": null,
+    "articles": null,
+    "score": -13,
+    "scope": "umum",
+    "volume_rank": 14,
+    "note": null,
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 14
+    }
+  },
+  {
+    "name": "Suara.com",
+    "type": null,
+    "articles": null,
+    "score": -35,
+    "scope": "umum",
+    "volume_rank": 15,
+    "note": null,
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 14
+    }
+  },
+  {
+    "name": "KompasTV",
+    "type": null,
+    "articles": null,
+    "score": 0,
+    "scope": "umum",
+    "volume_rank": 16,
+    "note": null,
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 14
+    }
+  },
+  {
+    "name": "Investortrust",
+    "type": null,
+    "articles": null,
+    "score": 21,
+    "scope": "umum",
+    "volume_rank": 17,
+    "note": null,
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 14
+    }
+  },
+  {
+    "name": "CNN Indonesia",
+    "type": "nasional_swasta",
+    "articles": null,
+    "score": -22,
+    "scope": "umum",
+    "volume_rank": 18,
+    "note": null,
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 14
+    }
+  },
+  {
+    "name": "Media Indonesia",
+    "type": null,
+    "articles": null,
+    "score": 62,
+    "scope": "umum",
+    "volume_rank": null,
+    "note": "Penguat narasi positif (di luar 18 media terbanyak).",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 13
+    }
+  },
+  {
+    "name": "Kompas.com",
+    "type": "nasional_swasta",
+    "articles": null,
+    "score": 12,
+    "scope": "mbg",
+    "volume_rank": 1,
+    "note": "Sub-klaster terbanyak: Keracunan & Keamanan Pangan (19%), MBG Prasmanan (19%). Paling negatif: Keracunan & Keamanan Pangan.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 17
+    }
+  },
+  {
+    "name": "ANTARA",
+    "type": "publik",
+    "articles": null,
+    "score": 81,
+    "scope": "mbg",
+    "volume_rank": 2,
+    "note": "Sub-klaster terbanyak: MBG Prasmanan (28%), SPPG, Dapur & Mitra (17%). Tidak ada berita negatif.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 17
+    }
+  },
+  {
+    "name": "Tribunnews",
+    "type": null,
+    "articles": null,
+    "score": -12,
+    "scope": "mbg",
+    "volume_rank": 3,
+    "note": "Sub-klaster terbanyak: Kritik, Politik & Opini Publik (24%), Sekolah, Data Penerima & PJJ (21%). Paling negatif: Kritik, Politik & Opini Publik.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 17
+    }
+  },
+  {
+    "name": "RRI",
+    "type": "publik",
+    "articles": null,
+    "score": 65,
+    "scope": "mbg",
+    "volume_rank": 4,
+    "note": "Sub-klaster terbanyak: SPPG, Dapur & Mitra (39%), Capaian & Dampak Gizi (13%). Paling negatif: SPPG, Dapur & Mitra.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 17
+    }
+  },
+  {
+    "name": "detikcom",
+    "type": "nasional_swasta",
+    "articles": null,
+    "score": 33,
+    "scope": "mbg",
+    "volume_rank": 5,
+    "note": "Sub-klaster terbanyak: Pengawasan, Temuan BPK & Kasus Hukum (30%), Sekolah, Data Penerima & PJJ (20%). Paling negatif: Keracunan & Keamanan Pangan.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 17
+    }
+  },
+  {
+    "name": "iNews",
+    "type": null,
+    "articles": null,
+    "score": 61,
+    "scope": "mbg",
+    "volume_rank": 6,
+    "note": "Sub-klaster terbanyak: Capaian & Dampak Gizi (30%), MBG Prasmanan (17%). Paling negatif: Kritik, Politik & Opini Publik.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 17
+    }
+  },
+  {
+    "name": "Jawa Pos",
+    "type": null,
+    "articles": null,
+    "score": 10,
+    "scope": "mbg",
+    "volume_rank": 7,
+    "note": "Sub-klaster terbanyak: Pengawasan, Temuan BPK & Kasus Hukum (24%), Kritik, Politik & Opini Publik (19%). Paling negatif: Kritik, Politik & Opini Publik.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 17
+    }
+  },
+  {
+    "name": "Metro TV",
+    "type": "nasional_swasta",
+    "articles": null,
+    "score": 100,
+    "scope": "mbg",
+    "volume_rank": 8,
+    "note": "Sub-klaster terbanyak: Pengawasan, Temuan BPK & Kasus Hukum (38%), Capaian & Dampak Gizi (19%). Tidak ada berita negatif.",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 17
+    }
+  },
+  {
+    "name": "Pikiran Rakyat",
+    "type": null,
+    "articles": null,
+    "score": 40,
+    "scope": "mbg",
+    "volume_rank": 9,
+    "note": null,
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 17
+    }
+  },
+  {
+    "name": "Warta Ekonomi",
+    "type": null,
+    "articles": null,
+    "score": 18,
+    "scope": "mbg",
+    "volume_rank": 10,
+    "note": null,
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 17
+    }
+  },
+  {
+    "name": "InfoPublik",
+    "type": "publik",
+    "articles": null,
+    "score": 90,
+    "scope": "mbg",
+    "volume_rank": 11,
+    "note": null,
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 17
+    }
+  },
+  {
+    "name": "Bisnis.com",
+    "type": null,
+    "articles": null,
+    "score": 78,
+    "scope": "mbg",
+    "volume_rank": 12,
+    "note": null,
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 17
+    }
+  },
+  {
+    "name": "inilah.com",
+    "type": null,
+    "articles": null,
+    "score": 62,
+    "scope": "mbg",
+    "volume_rank": 13,
+    "note": null,
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 17
+    }
+  },
+  {
+    "name": "chatnews.id",
+    "type": null,
+    "articles": null,
+    "score": 75,
+    "scope": "mbg",
+    "volume_rank": 14,
+    "note": null,
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 17
+    }
+  },
+  {
+    "name": "Bloomberg Technoz",
+    "type": null,
+    "articles": null,
+    "score": 62,
+    "scope": "mbg",
+    "volume_rank": 15,
+    "note": null,
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 17
+    }
+  },
+  {
+    "name": "Investortrust",
+    "type": null,
+    "articles": null,
+    "score": 71,
+    "scope": "mbg",
+    "volume_rank": 16,
+    "note": null,
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 17
+    }
+  },
+  {
+    "name": "Suara.com",
+    "type": null,
+    "articles": null,
+    "score": -83,
+    "scope": "mbg",
+    "volume_rank": null,
+    "note": "Paling kritis (motor listrik, keracunan, kritik dua tahun).",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 16
+    }
+  }
+]

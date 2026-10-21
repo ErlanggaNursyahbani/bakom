@@ -1,0 +1,679 @@
+[
+  {
+    "series_key": "ms-score-narasi-harian",
+    "label": "Score Narasi Positif harian, berita daring (Media Summary)",
+    "unit": "poin (% positif − % negatif)",
+    "note": "Volume berita harian (batang) tidak berlabel angka di PDF, sehingga tidak diekstrak.",
+    "points": [
+      {
+        "ts": "2026-10-13",
+        "value": 27
+      },
+      {
+        "ts": "2026-10-14",
+        "value": 26
+      },
+      {
+        "ts": "2026-10-15",
+        "value": 25
+      },
+      {
+        "ts": "2026-10-16",
+        "value": 31
+      },
+      {
+        "ts": "2026-10-17",
+        "value": 40
+      },
+      {
+        "ts": "2026-10-18",
+        "value": 25
+      },
+      {
+        "ts": "2026-10-19",
+        "value": 16
+      },
+      {
+        "ts": "2026-10-20",
+        "value": 11,
+        "label": "20 Okt (pagi), 00.00–07.15 WIB"
+      }
+    ],
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 9
+    }
+  },
+  {
+    "series_key": "mbg-score-narasi-harian",
+    "label": "Score Narasi Positif harian, berita MBG/BGN",
+    "unit": "poin (% positif − % negatif)",
+    "note": "Volume berita harian (batang) tidak berlabel angka di PDF.",
+    "points": [
+      {
+        "ts": "2026-10-13",
+        "value": 27
+      },
+      {
+        "ts": "2026-10-14",
+        "value": 39
+      },
+      {
+        "ts": "2026-10-15",
+        "value": -4
+      },
+      {
+        "ts": "2026-10-16",
+        "value": 41
+      },
+      {
+        "ts": "2026-10-17",
+        "value": 32
+      },
+      {
+        "ts": "2026-10-18",
+        "value": 42
+      },
+      {
+        "ts": "2026-10-19",
+        "value": 41,
+        "label": "19–20 Okt (berita 20 Okt dini hari digabung ke 19 Okt)"
+      }
+    ],
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 11
+    }
+  },
+  {
+    "series_key": "mbg-score-narasi-mingguan-30h",
+    "label": "Score Narasi Positif per minggu, berita MBG kata kunci umum (30 hari)",
+    "unit": "poin (% positif − % negatif)",
+    "note": "ts = tanggal awal pekan.",
+    "points": [
+      {
+        "ts": "2026-09-20",
+        "value": -27,
+        "label": "20–29 Sep"
+      },
+      {
+        "ts": "2026-09-30",
+        "value": 0,
+        "label": "30 Sep–6 Okt"
+      },
+      {
+        "ts": "2026-10-07",
+        "value": -15,
+        "label": "7–13 Okt"
+      },
+      {
+        "ts": "2026-10-14",
+        "value": 40,
+        "label": "14–20 Okt"
+      }
+    ],
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 13
+    }
+  },
+  {
+    "series_key": "mbg-volume-medsos-harian",
+    "label": "Volume unggahan MBG di media sosial per hari",
+    "unit": "unggahan",
+    "note": "Dicetak dibulatkan dalam ribuan (rb); hari = 07.00–07.00 WIB.",
+    "points": [
+      {
+        "ts": "2026-10-15",
+        "value": 3800,
+        "label": "3,8 rb"
+      },
+      {
+        "ts": "2026-10-16",
+        "value": 4000,
+        "label": "4,0 rb"
+      },
+      {
+        "ts": "2026-10-17",
+        "value": 3300,
+        "label": "3,3 rb"
+      },
+      {
+        "ts": "2026-10-18",
+        "value": 2800,
+        "label": "2,8 rb"
+      },
+      {
+        "ts": "2026-10-19",
+        "value": 3900,
+        "label": "3,9 rb"
+      }
+    ],
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 18
+    }
+  },
+  {
+    "series_key": "karhutla-porsi-judul:penegakan-hukum-korporasi",
+    "label": "Porsi judul berita karhutla: Penegakan hukum dan korporasi",
+    "unit": "% judul (multi-label)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-19",
+        "value": 9.9,
+        "label": "18–19 Okt"
+      },
+      {
+        "ts": "2026-10-20",
+        "value": 15.7,
+        "label": "19–20 Okt"
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 8
+    }
+  },
+  {
+    "series_key": "karhutla-porsi-judul:asap-lintas-batas",
+    "label": "Porsi judul berita karhutla: Asap lintas batas",
+    "unit": "% judul (multi-label)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-19",
+        "value": 8.9,
+        "label": "18–19 Okt"
+      },
+      {
+        "ts": "2026-10-20",
+        "value": 14.4,
+        "label": "19–20 Okt"
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 8
+    }
+  },
+  {
+    "series_key": "karhutla-porsi-judul:status-bencana-nasional",
+    "label": "Porsi judul berita karhutla: Status bencana nasional",
+    "unit": "% judul (multi-label)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-19",
+        "value": 1.2,
+        "label": "18–19 Okt"
+      },
+      {
+        "ts": "2026-10-20",
+        "value": 4.0,
+        "label": "19–20 Okt"
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 8
+    }
+  },
+  {
+    "series_key": "karhutla-porsi-judul:pjj-mbg",
+    "label": "Porsi judul berita karhutla: PJJ dan MBG",
+    "unit": "% judul (multi-label)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-19",
+        "value": 3.9,
+        "label": "18–19 Okt"
+      },
+      {
+        "ts": "2026-10-20",
+        "value": 5.5,
+        "label": "19–20 Okt"
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 8
+    }
+  },
+  {
+    "series_key": "karhutla-porsi-judul:pemadaman-omc-dry-ice",
+    "label": "Porsi judul berita karhutla: Pemadaman, OMC, dan dry ice",
+    "unit": "% judul (multi-label)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-19",
+        "value": 13.7,
+        "label": "18–19 Okt"
+      },
+      {
+        "ts": "2026-10-20",
+        "value": 9.2,
+        "label": "19–20 Okt"
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 8
+    }
+  },
+  {
+    "series_key": "karhutla-porsi-judul:asap-sampai-jakarta",
+    "label": "Porsi judul berita karhutla: Asap sampai Jakarta",
+    "unit": "% judul (multi-label)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-19",
+        "value": 5.4,
+        "label": "18–19 Okt"
+      },
+      {
+        "ts": "2026-10-20",
+        "value": 2.8,
+        "label": "19–20 Okt"
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 8
+    }
+  },
+  {
+    "series_key": "karhutla-porsi-judul:korupsi-dana",
+    "label": "Porsi judul berita karhutla: Korupsi dana",
+    "unit": "% judul (multi-label)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-19",
+        "value": 4.2,
+        "label": "18–19 Okt"
+      },
+      {
+        "ts": "2026-10-20",
+        "value": 2.6,
+        "label": "19–20 Okt"
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 8
+    }
+  },
+  {
+    "series_key": "karhutla-porsi-judul:penerbangan",
+    "label": "Porsi judul berita karhutla: Penerbangan",
+    "unit": "% judul (multi-label)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-19",
+        "value": 6.5,
+        "label": "18–19 Okt"
+      },
+      {
+        "ts": "2026-10-20",
+        "value": 4.9,
+        "label": "19–20 Okt"
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 8
+    }
+  },
+  {
+    "series_key": "karhutla-porsi-judul:pesta-ulang-tahun-presiden",
+    "label": "Porsi judul berita karhutla: Pesta ulang tahun Presiden",
+    "unit": "% judul (multi-label)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-19",
+        "value": 0.7,
+        "label": "18–19 Okt"
+      },
+      {
+        "ts": "2026-10-20",
+        "value": 0.0,
+        "label": "19–20 Okt"
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 8
+    }
+  },
+  {
+    "series_key": "vm-kl-karhutla:presiden",
+    "label": "Viral Meter K/L isu karhutla: Presiden",
+    "unit": "Viral Meter (0–100)",
+    "note": "Nilai 19 Okt dari laporan 19 Okt (data per 19 Okt 2026, 08.00 WIB); dihitung ulang dengan jendela 13–20 Okt.",
+    "points": [
+      {
+        "ts": "2026-10-19",
+        "value": 93.9
+      },
+      {
+        "ts": "2026-10-20",
+        "value": 94.0
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 3
+    }
+  },
+  {
+    "series_key": "vm-kl-karhutla:bnpb",
+    "label": "Viral Meter K/L isu karhutla: BNPB",
+    "unit": "Viral Meter (0–100)",
+    "note": "Nilai 19 Okt dari laporan 19 Okt (data per 19 Okt 2026, 08.00 WIB); dihitung ulang dengan jendela 13–20 Okt.",
+    "points": [
+      {
+        "ts": "2026-10-19",
+        "value": 84.4
+      },
+      {
+        "ts": "2026-10-20",
+        "value": 85.1
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 3
+    }
+  },
+  {
+    "series_key": "vm-kl-karhutla:polri",
+    "label": "Viral Meter K/L isu karhutla: Polri",
+    "unit": "Viral Meter (0–100)",
+    "note": "Nilai 19 Okt dari laporan 19 Okt (data per 19 Okt 2026, 08.00 WIB); dihitung ulang dengan jendela 13–20 Okt.",
+    "points": [
+      {
+        "ts": "2026-10-19",
+        "value": 78.4
+      },
+      {
+        "ts": "2026-10-20",
+        "value": 83.7
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 3
+    }
+  },
+  {
+    "series_key": "vm-kl-karhutla:kemenko-polkam",
+    "label": "Viral Meter K/L isu karhutla: Kemenko Polkam",
+    "unit": "Viral Meter (0–100)",
+    "note": "Nilai 19 Okt dari laporan 19 Okt (data per 19 Okt 2026, 08.00 WIB); dihitung ulang dengan jendela 13–20 Okt.",
+    "points": [
+      {
+        "ts": "2026-10-19",
+        "value": 74.0
+      },
+      {
+        "ts": "2026-10-20",
+        "value": 75.6
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 3
+    }
+  },
+  {
+    "series_key": "vm-kl-karhutla:bakom",
+    "label": "Viral Meter K/L isu karhutla: Bakom",
+    "unit": "Viral Meter (0–100)",
+    "note": "Nilai 19 Okt dari laporan 19 Okt (data per 19 Okt 2026, 08.00 WIB); dihitung ulang dengan jendela 13–20 Okt.",
+    "points": [
+      {
+        "ts": "2026-10-19",
+        "value": 77.6
+      },
+      {
+        "ts": "2026-10-20",
+        "value": 75.9
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 3
+    }
+  },
+  {
+    "series_key": "vm-kl-karhutla:singapura",
+    "label": "Viral Meter K/L isu karhutla: Singapura",
+    "unit": "Viral Meter (0–100)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-20",
+        "value": 97.7
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 11
+    }
+  },
+  {
+    "series_key": "vm-kl-karhutla:malaysia",
+    "label": "Viral Meter K/L isu karhutla: Malaysia",
+    "unit": "Viral Meter (0–100)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-20",
+        "value": 91.2
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 11
+    }
+  },
+  {
+    "series_key": "vm-kl-karhutla:pemda",
+    "label": "Viral Meter K/L isu karhutla: Pemda",
+    "unit": "Viral Meter (0–100)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-20",
+        "value": 90.2
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 11
+    }
+  },
+  {
+    "series_key": "vm-kl-karhutla:bmkg",
+    "label": "Viral Meter K/L isu karhutla: BMKG",
+    "unit": "Viral Meter (0–100)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-20",
+        "value": 82.9
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 11
+    }
+  },
+  {
+    "series_key": "vm-kl-karhutla:kemenhut",
+    "label": "Viral Meter K/L isu karhutla: Kemenhut",
+    "unit": "Viral Meter (0–100)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-20",
+        "value": 81.7
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 11
+    }
+  },
+  {
+    "series_key": "vm-kl-karhutla:kemenkes",
+    "label": "Viral Meter K/L isu karhutla: Kemenkes",
+    "unit": "Viral Meter (0–100)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-20",
+        "value": 80.8
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 11
+    }
+  },
+  {
+    "series_key": "vm-kl-karhutla:kpk",
+    "label": "Viral Meter K/L isu karhutla: KPK",
+    "unit": "Viral Meter (0–100)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-20",
+        "value": 74.9
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 11
+    }
+  },
+  {
+    "series_key": "vm-kl-karhutla:kemendikdasmen-bgn",
+    "label": "Viral Meter K/L isu karhutla: Kemendikdasmen/BGN",
+    "unit": "Viral Meter (0–100)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-20",
+        "value": 71.5
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 11
+    }
+  },
+  {
+    "series_key": "vm-kl-karhutla:dpr",
+    "label": "Viral Meter K/L isu karhutla: DPR",
+    "unit": "Viral Meter (0–100)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-20",
+        "value": 67.3
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 11
+    }
+  },
+  {
+    "series_key": "vm-kl-karhutla:kemenhub",
+    "label": "Viral Meter K/L isu karhutla: Kemenhub",
+    "unit": "Viral Meter (0–100)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-20",
+        "value": 66.6
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 11
+    }
+  },
+  {
+    "series_key": "vm-kl-karhutla:kemlu",
+    "label": "Viral Meter K/L isu karhutla: Kemlu",
+    "unit": "Viral Meter (0–100)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-20",
+        "value": 64.8
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 11
+    }
+  },
+  {
+    "series_key": "vm-kl-karhutla:klh",
+    "label": "Viral Meter K/L isu karhutla: KLH",
+    "unit": "Viral Meter (0–100)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-20",
+        "value": 64.0
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 11
+    }
+  },
+  {
+    "series_key": "vm-kl-karhutla:kemenko-kumham",
+    "label": "Viral Meter K/L isu karhutla: Kemenko Kumham",
+    "unit": "Viral Meter (0–100)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-20",
+        "value": 61.2
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 11
+    }
+  },
+  {
+    "series_key": "vm-kl-karhutla:kemendagri",
+    "label": "Viral Meter K/L isu karhutla: Kemendagri",
+    "unit": "Viral Meter (0–100)",
+    "note": null,
+    "points": [
+      {
+        "ts": "2026-10-20",
+        "value": 57.6
+      }
+    ],
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 11
+    }
+  }
+]

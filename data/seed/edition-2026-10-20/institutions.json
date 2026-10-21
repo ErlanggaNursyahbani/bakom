@@ -1,0 +1,497 @@
+[
+  {
+    "abbr": "Presiden",
+    "name": "Presiden Republik Indonesia",
+    "type": "presiden",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 31
+    }
+  },
+  {
+    "abbr": "Wapres",
+    "name": "Wakil Presiden Republik Indonesia",
+    "type": "presiden",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 33
+    }
+  },
+  {
+    "abbr": "Kemensetneg",
+    "name": "Kementerian Sekretariat Negara",
+    "type": "kementerian",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 28
+    }
+  },
+  {
+    "abbr": "Setkab",
+    "name": "Sekretariat Kabinet",
+    "type": "lembaga",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "abbr": "Bakom",
+    "name": "Badan Komunikasi Pemerintah RI",
+    "type": "lembaga",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 22
+    }
+  },
+  {
+    "abbr": "Kemenko Polkam",
+    "name": "Kementerian Koordinator Bidang Politik dan Keamanan",
+    "type": "kemenko",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 31
+    }
+  },
+  {
+    "abbr": "Kemenko PMK",
+    "name": "Kementerian Koordinator Bidang Pembangunan Manusia dan Kebudayaan",
+    "type": "kemenko",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 24
+    }
+  },
+  {
+    "abbr": "Kemenko Pangan",
+    "name": "Kementerian Koordinator Bidang Pangan",
+    "type": "kemenko",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 29
+    }
+  },
+  {
+    "abbr": "Kemenko Kumham",
+    "name": "Kementerian Koordinator Bidang Hukum, HAM, Imigrasi, dan Pemasyarakatan",
+    "type": "kemenko",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 41
+    }
+  },
+  {
+    "abbr": "Kemenko Perekonomian",
+    "name": "Kementerian Koordinator Bidang Perekonomian",
+    "type": "kemenko",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 2
+    }
+  },
+  {
+    "abbr": "Kemenhut",
+    "name": "Kementerian Kehutanan",
+    "type": "kementerian",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 28
+    }
+  },
+  {
+    "abbr": "KLH",
+    "name": "Kementerian Lingkungan Hidup / Badan Pengendalian Lingkungan Hidup",
+    "type": "kementerian",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 22
+    }
+  },
+  {
+    "abbr": "Kemenkes",
+    "name": "Kementerian Kesehatan",
+    "type": "kementerian",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 22
+    }
+  },
+  {
+    "abbr": "Kemendikdasmen",
+    "name": "Kementerian Pendidikan Dasar dan Menengah",
+    "type": "kementerian",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 21
+    }
+  },
+  {
+    "abbr": "KemenPPPA",
+    "name": "Kementerian Pemberdayaan Perempuan dan Perlindungan Anak",
+    "type": "kementerian",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 23
+    }
+  },
+  {
+    "abbr": "Kemendagri",
+    "name": "Kementerian Dalam Negeri",
+    "type": "kementerian",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 28
+    }
+  },
+  {
+    "abbr": "Kemlu",
+    "name": "Kementerian Luar Negeri",
+    "type": "kementerian",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 46
+    }
+  },
+  {
+    "abbr": "Kemenhub",
+    "name": "Kementerian Perhubungan",
+    "type": "kementerian",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 20
+    }
+  },
+  {
+    "abbr": "Kemenkeu",
+    "name": "Kementerian Keuangan",
+    "type": "kementerian",
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 12
+    }
+  },
+  {
+    "abbr": "Kemenkop",
+    "name": "Kementerian Koperasi",
+    "type": "kementerian",
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 11
+    }
+  },
+  {
+    "abbr": "KemenPANRB",
+    "name": "Kementerian Pendayagunaan Aparatur Negara dan Reformasi Birokrasi",
+    "type": "kementerian",
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 2
+    }
+  },
+  {
+    "abbr": "ESDM",
+    "name": "Kementerian Energi dan Sumber Daya Mineral",
+    "type": "kementerian",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 5
+    }
+  },
+  {
+    "abbr": "Kementan",
+    "name": "Kementerian Pertanian",
+    "type": "kementerian",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "abbr": "Kemenpora",
+    "name": "Kementerian Pemuda dan Olahraga",
+    "type": "kementerian",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "abbr": "ATR/BPN",
+    "name": "Kementerian Agraria dan Tata Ruang/Badan Pertanahan Nasional",
+    "type": "kementerian",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "abbr": "Kemensos",
+    "name": "Kementerian Sosial",
+    "type": "kementerian",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 27
+    }
+  },
+  {
+    "abbr": "Komdigi",
+    "name": "Kementerian Komunikasi dan Digital",
+    "type": "kementerian",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 34
+    }
+  },
+  {
+    "abbr": "Kementerian PKP",
+    "name": "Kementerian Perumahan dan Kawasan Permukiman",
+    "type": "kementerian",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 8
+    }
+  },
+  {
+    "abbr": "Kementerian Investasi & Hilirisasi",
+    "name": "Kementerian Investasi dan Hilirisasi",
+    "type": "kementerian",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 12
+    }
+  },
+  {
+    "abbr": "BNPB",
+    "name": "Badan Nasional Penanggulangan Bencana",
+    "type": "lembaga",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 24
+    }
+  },
+  {
+    "abbr": "BMKG",
+    "name": "Badan Meteorologi, Klimatologi, dan Geofisika",
+    "type": "lembaga",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 20
+    }
+  },
+  {
+    "abbr": "BGN",
+    "name": "Badan Gizi Nasional",
+    "type": "lembaga",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 21
+    }
+  },
+  {
+    "abbr": "BPGMN",
+    "name": "BPGMN",
+    "type": "lembaga",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 29
+    }
+  },
+  {
+    "abbr": "BPOM",
+    "name": "Badan Pengawas Obat dan Makanan",
+    "type": "lembaga",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "abbr": "BPK",
+    "name": "Badan Pemeriksa Keuangan",
+    "type": "lembaga",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "abbr": "Ombudsman",
+    "name": "Ombudsman RI",
+    "type": "lembaga",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "abbr": "Danantara",
+    "name": "Danantara",
+    "type": "lembaga",
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 12
+    }
+  },
+  {
+    "abbr": "OJK",
+    "name": "Otoritas Jasa Keuangan",
+    "type": "lembaga",
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 12
+    }
+  },
+  {
+    "abbr": "BI",
+    "name": "Bank Indonesia",
+    "type": "lembaga",
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 12
+    }
+  },
+  {
+    "abbr": "BEI",
+    "name": "Bursa Efek Indonesia",
+    "type": "lembaga",
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 12
+    }
+  },
+  {
+    "abbr": "Polri",
+    "name": "Kepolisian Negara Republik Indonesia",
+    "type": "aparat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 20
+    }
+  },
+  {
+    "abbr": "TNI",
+    "name": "Tentara Nasional Indonesia",
+    "type": "aparat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 7
+    }
+  },
+  {
+    "abbr": "KPK",
+    "name": "Komisi Pemberantasan Korupsi",
+    "type": "aparat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 41
+    }
+  },
+  {
+    "abbr": "Kejaksaan",
+    "name": "Kejaksaan Agung dan kejaksaan negeri",
+    "type": "aparat",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "abbr": "Pertamina",
+    "name": "Pertamina",
+    "type": "bumn",
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 2
+    }
+  },
+  {
+    "abbr": "BUMN",
+    "name": "Badan Usaha Milik Negara (Hutama Karya)",
+    "type": "bumn",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 21
+    }
+  },
+  {
+    "abbr": "Pemda",
+    "name": "Pemerintah daerah",
+    "type": "pemda",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 22
+    }
+  },
+  {
+    "abbr": "DPR",
+    "name": "Dewan Perwakilan Rakyat RI",
+    "type": "legislatif",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 29
+    }
+  },
+  {
+    "abbr": "Malaysia",
+    "name": "Pemerintah Malaysia",
+    "type": "negara_lain",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 24
+    }
+  },
+  {
+    "abbr": "Singapura",
+    "name": "Pemerintah Singapura",
+    "type": "negara_lain",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 48
+    }
+  },
+  {
+    "abbr": "Jepang",
+    "name": "Pemerintah Jepang",
+    "type": "negara_lain",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 48
+    }
+  },
+  {
+    "abbr": "JPPI",
+    "name": "Jaringan Pemantau Pendidikan Indonesia",
+    "type": "masyarakat_sipil",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "abbr": "CORE",
+    "name": "CORE Indonesia (lembaga riset ekonomi)",
+    "type": "masyarakat_sipil",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "abbr": "CELIOS",
+    "name": "Center of Economic and Law Studies",
+    "type": "masyarakat_sipil",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 15
+    }
+  },
+  {
+    "abbr": "YLBHI",
+    "name": "YLBHI",
+    "type": "masyarakat_sipil",
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 8
+    }
+  }
+]

@@ -1,0 +1,70 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { LogOut, UserRound } from "lucide-react";
+import { logoutAction } from "@/lib/auth/actions";
+
+export function ProfileMenu({ name, email, role }: { name: string; email: string; role: "admin" | "user" }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const initials = (name || email).split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((s) => s[0]!.toUpperCase()).join("");
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label="Menu akun"
+        className="inline-flex size-10 items-center justify-center rounded-full bg-brand text-sm font-bold text-on-brand hover:bg-brand-hover"
+      >
+        {initials}
+      </button>
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 z-40 mt-2 w-64 rounded-[var(--radius-md)] border border-line bg-surface p-1.5 shadow-2"
+        >
+          <div className="px-3 py-2">
+            <p className="truncate text-sm font-bold text-fg">{name || email}</p>
+            <p className="truncate text-xs text-fg-subtle">
+              {email} · {role === "admin" ? "Admin" : "Pengguna"}
+            </p>
+          </div>
+          <div className="my-1 h-px bg-line" />
+          <Link
+            role="menuitem"
+            href="/profil"
+            onClick={() => setOpen(false)}
+            className="flex h-10 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-sm font-semibold text-fg hover:bg-sunken"
+          >
+            <UserRound aria-hidden className="size-4" /> Profil &amp; keamanan
+          </Link>
+          <form action={logoutAction}>
+            <button
+              role="menuitem"
+              type="submit"
+              className="flex h-10 w-full items-center gap-2 rounded-[var(--radius-sm)] px-3 text-sm font-semibold text-negative-fg hover:bg-negative-soft"
+            >
+              <LogOut aria-hidden className="size-4" /> Keluar
+            </button>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,265 @@
+@import "tailwindcss";
+
+/*
+ * Bakom COMINT design tokens. Source of truth: /DESIGN.md.
+ * Components use the Tailwind utilities mapped below (bg-surface, text-fg, border-line, ...)
+ * or var(--token) directly. Never hardcode hex values in components.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: #f5f3ee;
+  --surface: #ffffff;
+  --surface-2: #f7f1e3; /* cream panel (brand) */
+  --sunken: #edf0f3;
+  --overlay: rgb(10 20 36 / 0.45);
+
+  /* Lines */
+  --line: #dde2e7;
+  --line-strong: #c9d0d6;
+
+  /* Text */
+  --fg: #0e1b2e;
+  --fg-muted: #46546a;
+  --fg-subtle: #5b6878;
+
+  /* Brand */
+  --brand: #112a4f; /* navy */
+  --brand-hover: #0b1f3d;
+  --on-brand: #ffffff;
+  --gold: #b8912f;
+  --gold-fg: #7a5c12;
+  --gold-soft: #f5ebcf;
+
+  /* Semantic */
+  --positive: #40817a;
+  --positive-fg: #2c625c;
+  --positive-soft: #ddeeeb;
+  --negative: #ba231d;
+  --negative-fg: #a01d18;
+  --negative-soft: #f9e0de;
+  --neutral: #c9d0d6;
+  --neutral-fg: #46546a;
+  --neutral-soft: #eceff2;
+
+  --ring: #112a4f;
+
+  /* Charts — categorical order */
+  --chart-1: #112a4f;
+  --chart-2: #a8842a; /* brand gold darkened to 3:1 on white */
+  --chart-3: #40817a;
+  --chart-4: #5b7db1;
+  --chart-5: #ba231d;
+  --chart-6: #8a96a3;
+  --chart-grid: #e6e9ed;
+
+  /* Elevation */
+  --shadow-1: 0 1px 2px rgb(17 42 79 / 0.06), 0 1px 1px rgb(17 42 79 / 0.04);
+  --shadow-2: 0 4px 12px rgb(17 42 79 / 0.08), 0 1px 3px rgb(17 42 79 / 0.06);
+  --shadow-3: 0 16px 40px rgb(17 42 79 / 0.16), 0 4px 12px rgb(17 42 79 / 0.08);
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --dur-fast: 120ms;
+  --dur-normal: 200ms;
+  --dur-slow: 320ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Layout */
+  --sidebar-w: 248px;
+  --topbar-h: 60px;
+  --content-max: 1360px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0a1424;
+  --surface: #0f1e36;
+  --surface-2: #142744;
+  --sunken: #0c192e;
+  --overlay: rgb(2 6 14 / 0.6);
+
+  --line: #213656;
+  --line-strong: #2d4669;
+
+  --fg: #e8edf4;
+  --fg-muted: #b1bdcc;
+  --fg-subtle: #94a3b8;
+
+  --brand: #e4bf75; /* seal-rim gold from the official logo */
+  --brand-hover: #edcf91;
+  --on-brand: #0a1424;
+  --gold: #e4bf75;
+  --gold-fg: #ebcb8b;
+  --gold-soft: rgb(228 191 117 / 0.16);
+
+  --positive: #5fb3a9;
+  --positive-fg: #7cc8be;
+  --positive-soft: rgb(95 179 169 / 0.16);
+  --negative: #ef6b63;
+  --negative-fg: #f58d86;
+  --negative-soft: rgb(239 107 99 / 0.16);
+  --neutral: #6b7d95;
+  --neutral-fg: #b1bdcc;
+  --neutral-soft: rgb(148 163 184 / 0.14);
+
+  --ring: #e4bf75;
+
+  --chart-1: #8fb0e0;
+  --chart-2: #e4bf75;
+  --chart-3: #5fb3a9;
+  --chart-4: #b49ae0;
+  --chart-5: #ef6b63;
+  --chart-6: #8a96a3;
+  --chart-grid: #1c2f4d;
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-2: 0 4px 14px rgb(0 0 0 / 0.35);
+  --shadow-3: 0 18px 48px rgb(0 0 0 / 0.5);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-sunken: var(--sunken);
+  --color-overlay: var(--overlay);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-on-brand: var(--on-brand);
+  --color-gold: var(--gold);
+  --color-gold-fg: var(--gold-fg);
+  --color-gold-soft: var(--gold-soft);
+  --color-positive: var(--positive);
+  --color-positive-fg: var(--positive-fg);
+  --color-positive-soft: var(--positive-soft);
+  --color-negative: var(--negative);
+  --color-negative-fg: var(--negative-fg);
+  --color-negative-soft: var(--negative-soft);
+  --color-neutral: var(--neutral);
+  --color-neutral-fg: var(--neutral-fg);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
+
+  /* Type scale — nothing below 12px. */
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 13px;
+  --text-sm--line-height: 18px;
+  --text-base: 15px;
+  --text-base--line-height: 22px;
+  --text-md: 17px;
+  --text-md--line-height: 24px;
+  --text-lg: 20px;
+  --text-lg--line-height: 28px;
+  --text-xl: 24px;
+  --text-xl--line-height: 32px;
+  --text-2xl: 30px;
+  --text-2xl--line-height: 36px;
+  --text-3xl: 38px;
+  --text-3xl--line-height: 44px;
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+
+  --shadow-1: var(--shadow-1);
+  --shadow-2: var(--shadow-2);
+  --shadow-3: var(--shadow-3);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: var(--gold-soft);
+    color: var(--fg);
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--fg-subtle);
+    opacity: 1;
+  }
+  button,
+  [role="button"],
+  a,
+  summary,
+  select {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@layer utilities {
+  /* Tabular numerals for every number shown in tables, KPIs and charts. */
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "zero" 0;
+    letter-spacing: -0.01em;
+  }
+  .eyebrow {
+    font-size: var(--text-xs);
+    line-height: 16px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-subtle);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}

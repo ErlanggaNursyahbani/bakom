@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+.env*
+!.env.example
+pipeline/.venv/
+__pycache__/
+*.pyc
+data/raw/
+data/private/
+*.pdf
+*.tsbuildinfo
+.DS_Store
+coverage/
+test-results/
+playwright-report/

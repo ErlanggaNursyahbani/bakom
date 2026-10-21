@@ -1,0 +1,1362 @@
+[
+  {
+    "issue_key": "2-tahun-pemerintahan",
+    "priority": 1,
+    "priority_label": null,
+    "timing": "Selasa 20 Okt, sebelum 09.00 WIB",
+    "action": "Pesan Presiden hari-H 2 tahun yang membuka ruang dialog dengan mahasiswa; info titik aksi dan pengamanan humanis.",
+    "actors": [
+      "Mensesneg",
+      "Kepala Bakom",
+      "Polri"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "daily",
+    "kind": "arahan_ringkas",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 2
+    }
+  },
+  {
+    "issue_key": "ihsg-msci-danantara",
+    "priority": 2,
+    "priority_label": null,
+    "timing": "20 Okt, saat bursa dibuka",
+    "action": "Pesan seragam stabilitas pasar dan rupiah: langkah BEI (80 saham HSC), OJK, BI, dan Danantara.",
+    "actors": [
+      "Menkeu",
+      "BI",
+      "OJK",
+      "BEI",
+      "Danantara"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "daily",
+    "kind": "arahan_ringkas",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 2
+    }
+  },
+  {
+    "issue_key": "karhutla",
+    "priority": 3,
+    "priority_label": null,
+    "timing": "20 Okt, 10.00 WIB, harian",
+    "action": "Update karhutla dan respons Singapura/Malaysia: arahan Presiden, penegakan hukum korporasi, posko ISPA.",
+    "actors": [
+      "Menko Polkam",
+      "Kemenhut",
+      "KLH",
+      "Kemlu",
+      "BNPB"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "daily",
+    "kind": "arahan_ringkas",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 2
+    }
+  },
+  {
+    "issue_key": "2-tahun-pemerintahan",
+    "priority": 4,
+    "priority_label": null,
+    "timing": "20 Okt sepanjang hari",
+    "action": "Konten 2 tahun berbasis kisah penerima manfaat (MBG, Sekolah Rakyat, CKG, rumah); survei hanya data pendukung.",
+    "actors": [
+      "Kepala Bakom",
+      "menteri teknis"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "daily",
+    "kind": "arahan_ringkas",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 2
+    }
+  },
+  {
+    "issue_key": "hilirisasi-bbm",
+    "priority": 5,
+    "priority_label": null,
+    "timing": "20–21 Okt",
+    "action": "Kepastian distribusi BBM Bali–Jatim dan status wacana gaji ASN lewat Kopdes.",
+    "actors": [
+      "ESDM",
+      "Pertamina",
+      "Menkop",
+      "MenPANRB"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "daily",
+    "kind": "arahan_ringkas",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 2
+    }
+  },
+  {
+    "issue_key": "2-tahun-pemerintahan",
+    "priority": 1,
+    "priority_label": null,
+    "timing": "Selasa 20 Okt pagi–malam",
+    "action": "Satu pesan Presiden + kisah penerima MBG, Sekolah Rakyat, CKG, rumah; investasi Rp3.923 T sebagai penguat",
+    "actors": [
+      "Kepala Bakom",
+      "Mensesneg",
+      "menteri teknis"
+    ],
+    "kpi": null,
+    "goal": "Hari-H 2 Tahun: manfaat yang dirasakan",
+    "channel": "TV & online nasional; video pendek; KOL daerah",
+    "risk": null,
+    "product": "daily",
+    "kind": "usulan_agenda",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 18
+    }
+  },
+  {
+    "issue_key": "ihsg-msci-danantara",
+    "priority": 2,
+    "priority_label": null,
+    "timing": "20 Okt sebelum & saat bursa dibuka",
+    "action": "Otoritas bergerak bersama; langkah BEI (80 saham HSC, auto rejection 7%); harga bahan pokok dipantau",
+    "actors": [
+      "Menkeu",
+      "Gubernur BI",
+      "OJK",
+      "BEI",
+      "Danantara"
+    ],
+    "kpi": null,
+    "goal": "Stabilitas pasar & rupiah",
+    "channel": "Konpers bersama; media ekonomi",
+    "risk": null,
+    "product": "daily",
+    "kind": "usulan_agenda",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 18
+    }
+  },
+  {
+    "issue_key": "demo-20-oktober",
+    "priority": 3,
+    "priority_label": null,
+    "timing": "20 Okt sepanjang hari",
+    "action": "Pemerintah mendengar aspirasi; aparat humanis; tuntutan dijawab per topik (karhutla, pendidikan, ekonomi)",
+    "actors": [
+      "Mensesneg",
+      "Menko Polkam",
+      "Polri"
+    ],
+    "kpi": null,
+    "goal": "Aksi damai & ruang dialog",
+    "channel": "Media nasional; kanal kampus; info lalu lintas",
+    "risk": null,
+    "product": "daily",
+    "kind": "usulan_agenda",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 18
+    }
+  },
+  {
+    "issue_key": "karhutla",
+    "priority": 4,
+    "priority_label": null,
+    "timing": "Harian 20–22 Okt",
+    "action": "Presiden: tak tunggu hujan; penegakan hukum korporasi; posko ISPA anak; kerja sama ASEAN",
+    "actors": [
+      "Menko Polkam",
+      "Kemenhut",
+      "KLH",
+      "Kemenkes",
+      "Kemlu"
+    ],
+    "kpi": null,
+    "goal": "Karhutla: tindakan & kerja sama kawasan",
+    "channel": "Update harian 10.00; media lokal & regional",
+    "risk": null,
+    "product": "daily",
+    "kind": "usulan_agenda",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 18
+    }
+  },
+  {
+    "issue_key": "survei-kepuasan",
+    "priority": 5,
+    "priority_label": null,
+    "timing": "20–21 Okt",
+    "action": "Akui catatan ekonomi, tunjukkan langkah; survei hanya data pendukung",
+    "actors": [
+      "Kepala Bakom"
+    ],
+    "kpi": null,
+    "goal": "Survei sebagai cermin, bukan klaim",
+    "channel": "Rilis singkat; media daring",
+    "risk": null,
+    "product": "daily",
+    "kind": "usulan_agenda",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 18
+    }
+  },
+  {
+    "issue_key": "mbg",
+    "priority": 6,
+    "priority_label": null,
+    "timing": "20–22 Okt",
+    "action": "Orang tua bisa memantau dapur; dapur bermasalah ditutup; insentif SPPG Rp2.000/porsi",
+    "actors": [
+      "BGN",
+      "pemda"
+    ],
+    "kpi": null,
+    "goal": "MBG: perbaikan yang terlihat",
+    "channel": "Media daerah; video pendek SPPG",
+    "risk": null,
+    "product": "daily",
+    "kind": "usulan_agenda",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 18
+    }
+  },
+  {
+    "issue_key": "hilirisasi-bbm",
+    "priority": 7,
+    "priority_label": null,
+    "timing": "20 Okt, lalu harian",
+    "action": "Pasokan ditambah (kapal), titik layanan, penindakan penyalahgunaan BBM subsidi",
+    "actors": [
+      "Menteri ESDM",
+      "Pertamina",
+      "Polri"
+    ],
+    "kpi": null,
+    "goal": "Kepastian BBM Bali–Jatim",
+    "channel": "Media Bali & Jatim; video pendek",
+    "risk": null,
+    "product": "daily",
+    "kind": "usulan_agenda",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 18
+    }
+  },
+  {
+    "issue_key": "kopdes-gaji-asn",
+    "priority": 8,
+    "priority_label": null,
+    "timing": "20–21 Okt",
+    "action": "Masih opsi; jaminan hak ASN; tonjolkan obat bebas & pupuk sesuai HET di Kopdes",
+    "actors": [
+      "Menkop",
+      "MenPANRB",
+      "Kemenkeu"
+    ],
+    "kpi": null,
+    "goal": "Status wacana gaji ASN & layanan Kopdes",
+    "channel": "Rilis bersama; FAQ grafis; media daerah",
+    "risk": null,
+    "product": "daily",
+    "kind": "usulan_agenda",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 18
+    }
+  },
+  {
+    "issue_key": "2-tahun-pemerintahan",
+    "priority": 1,
+    "priority_label": null,
+    "timing": "Selasa 20 Okt (hari-H)",
+    "action": "“Dua tahun Gerak Nyata: transformasi membenahi fondasi agar kekayaan Indonesia kembali untuk rakyat.” Pesan Presiden mengakui tantangan ekonomi dan membuka dialog; kisah penerima MBG, Sekolah Rakyat, CKG, rumah subsidi.",
+    "actors": [
+      "Kepala Bakom",
+      "Mensesneg",
+      "menteri teknis"
+    ],
+    "kpi": "Tagar resmi ikut dipakai warganet; seruan lengser tidak membesar; porsi negatif turun dari 40%.",
+    "goal": "Hari-H dibuka dengan bukti manfaat yang dirasakan, bukan hanya angka.",
+    "channel": "TV & online nasional; video pendek; KOL daerah; #2TahunGerakNyata · #GerakNyata · #TransformasiBangsa.",
+    "risk": "Dinilai pencitraan bila hanya angka; puncak percakapan bertemu aksi dan IHSG.",
+    "product": "daily",
+    "kind": "arahan_isu",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 19
+    }
+  },
+  {
+    "issue_key": "ihsg-msci-danantara",
+    "priority": 2,
+    "priority_label": null,
+    "timing": "20 Okt sebelum 09.00 WIB, lalu harian",
+    "action": "Otoritas bergerak bersama; langkah BEI (80 saham HSC, auto rejection 7%) dan OJK berjalan; harga bahan pokok dipantau harian.",
+    "actors": [
+      "Menkeu",
+      "Gubernur BI",
+      "OJK",
+      "BEI",
+      "CEO Danantara"
+    ],
+    "kpi": "Judul “krisis 1998” melandai; komentar “tak becus” tidak bertambah; pergerakan IHSG sesi I.",
+    "goal": "Menjaga kepercayaan pasar dan rumah tangga setelah penurunan terbesar sejak 1998.",
+    "channel": "Konpers bersama; media ekonomi; FAQ investor ritel.",
+    "risk": "Pesan berbeda antar-lembaga; janji level IHSG atau kurs.",
+    "product": "daily",
+    "kind": "arahan_isu",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 19
+    }
+  },
+  {
+    "issue_key": "demo-20-oktober",
+    "priority": 3,
+    "priority_label": null,
+    "timing": "20 Okt sepanjang hari",
+    "action": "Pemerintah menghormati aspirasi mahasiswa; 5 tuntutan dijawab per topik oleh K/L terkait; aparat humanis.",
+    "actors": [
+      "Mensesneg",
+      "Menko Polkam",
+      "Polri",
+      "Mendikdasmen"
+    ],
+    "kpi": "Tidak ada insiden kekerasan yang viral; nada negatif terhadap aparat stabil.",
+    "goal": "Aksi berlangsung damai dan pemerintah terlihat mendengar.",
+    "channel": "Media nasional; kanal kampus; info lalu lintas & titik aksi.",
+    "risk": "Label “ditunggangi” atau “anarko” tanpa bukti; penyekatan pelajar dibaca sebagai pembungkaman.",
+    "product": "daily",
+    "kind": "arahan_isu",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 19
+    }
+  },
+  {
+    "issue_key": "survei-kepuasan",
+    "priority": 4,
+    "priority_label": null,
+    "timing": "20–21 Okt",
+    "action": "Survei adalah cermin: kepercayaan 64,8% dijaga, catatan ekonomi 57,8% dijawab dengan langkah nyata.",
+    "actors": [
+      "Kepala Bakom"
+    ],
+    "kpi": "Kluster “survei pesanan” tidak membesar.",
+    "goal": "Memakai survei secara utuh tanpa memperuncing perang survei.",
+    "channel": "Rilis singkat; media daring; kanal resmi pemerintah.",
+    "risk": "Menyerang SMRC atau responden justru memperbesar isu.",
+    "product": "daily",
+    "kind": "arahan_isu",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 19
+    }
+  },
+  {
+    "issue_key": "karhutla",
+    "priority": 5,
+    "priority_label": null,
+    "timing": "Harian 10.00 WIB, 20–22 Okt",
+    "action": "Presiden memimpin penanganan tanpa menunggu hujan; posko ISPA anak; korporasi pelanggar ditindak; kerja sama ASEAN.",
+    "actors": [
+      "Menko Polkam",
+      "Kemenhut",
+      "KLH",
+      "Kemenkes",
+      "Kemlu",
+      "BNPB"
+    ],
+    "kpi": "Pemberitaan ancaman Singapura tidak meluas; tidak ada korban anak baru yang viral.",
+    "goal": "Menunjukkan negara hadir di dalam negeri dan bertanggung jawab di kawasan.",
+    "channel": "Update harian; media lokal Kalimantan/Sumatra; media Singapura & Malaysia.",
+    "risk": "Diksi “tidak parah” atau “tunggu hujan”; menyebut nama perusahaan sebelum proses resmi.",
+    "product": "daily",
+    "kind": "arahan_isu",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 19
+    }
+  },
+  {
+    "issue_key": "mbg",
+    "priority": 6,
+    "priority_label": null,
+    "timing": "20–22 Okt",
+    "action": "CCTV dapur bisa dipantau orang tua; prasmanan di 66 SPPG; dapur bermasalah ditutup permanen; calo ditindak.",
+    "actors": [
+      "BGN",
+      "Kemenkes",
+      "pemda"
+    ],
+    "kpi": "Tidak ada kasus keracunan baru yang viral; komentar dukungan tetap dominan.",
+    "goal": "Menjaga dukungan publik dengan perbaikan tata kelola yang terlihat.",
+    "channel": "Media daerah; video pendek SPPG; kanal BGN.",
+    "risk": "Konten menu dinilai pencitraan bila kasus keracunan belum tuntas.",
+    "product": "daily",
+    "kind": "arahan_isu",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 20
+    }
+  },
+  {
+    "issue_key": "hilirisasi-bbm",
+    "priority": 7,
+    "priority_label": null,
+    "timing": "20 Okt, lalu pembaruan harian",
+    "action": "Pasokan ditambah, ganjil-genap Bali dijelaskan hingga 23 Okt, penyalahgunaan BBM subsidi ditindak.",
+    "actors": [
+      "Menteri ESDM",
+      "Pertamina",
+      "Polri"
+    ],
+    "kpi": "Laporan antrean Bali dan Jatim berkurang.",
+    "goal": "Memastikan publik tahu pasokan bertambah dan di mana mendapatkan BBM.",
+    "channel": "Video pendek; media Bali & Jatim.",
+    "risk": "Klaim “aman” bertentangan dengan antrean di lapangan.",
+    "product": "daily",
+    "kind": "arahan_isu",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 20
+    }
+  },
+  {
+    "issue_key": "kopdes-gaji-asn",
+    "priority": 8,
+    "priority_label": null,
+    "timing": "20–21 Okt",
+    "action": "Masih salah satu opsi: tujuan dan jaminan hak ASN dijelaskan terbuka. Kopdes melayani warga (obat bebas, pupuk sesuai HET).",
+    "actors": [
+      "Menkop",
+      "MenPANRB",
+      "Kemenkeu"
+    ],
+    "kpi": "Tidak ada penolakan baru dari pemda/DPRD; pertanyaan Sri Sultan terjawab.",
+    "goal": "Menjernihkan status wacana dan menggeser perhatian ke layanan Kopdes.",
+    "channel": "Rilis bersama; FAQ grafis; media daerah.",
+    "risk": "Pernyataan antar-K/L tidak seragam.",
+    "product": "daily",
+    "kind": "arahan_isu",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 20
+    }
+  },
+  {
+    "issue_key": "2-tahun-pemerintahan",
+    "priority": 1,
+    "priority_label": null,
+    "timing": "20 Okt pagi–malam",
+    "action": "Puncak pesan dua tahun: data survei dan capaian disampaikan bersama pengakuan atas kritik; dialog terbuka dengan perwakilan mahasiswa, pengamanan humanis.",
+    "actors": [
+      "Kepala Bakom",
+      "Mensesneg",
+      "Kapolri"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "media_summary",
+    "kind": "arahan_ringkas",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 2
+    }
+  },
+  {
+    "issue_key": "karhutla",
+    "priority": 2,
+    "priority_label": null,
+    "timing": "Harian 10.00 WIB",
+    "action": "Update karhutla terpadu: titik api, kualitas udara, layanan ISPA, penegakan hukum 98 kasus korporasi; hindari diksi \"beradaptasi dengan asap\".",
+    "actors": [
+      "BNPB",
+      "Menhut",
+      "Menkes",
+      "Kapolri"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "media_summary",
+    "kind": "arahan_ringkas",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 2
+    }
+  },
+  {
+    "issue_key": "mbg",
+    "priority": 3,
+    "priority_label": null,
+    "timing": "20–21 Okt",
+    "action": "Jelaskan langkah keamanan pangan MBG pascakasus Sukabumi dan Pati: hasil lab, tindak lanjut SPPG, CCTV dapur.",
+    "actors": [
+      "Kepala BGN",
+      "Dinkes daerah"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "media_summary",
+    "kind": "arahan_ringkas",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 2
+    }
+  },
+  {
+    "issue_key": "kopdes-gaji-asn",
+    "priority": 4,
+    "priority_label": null,
+    "timing": "20–22 Okt",
+    "action": "Satu pintu penjelasan wacana gaji ASN lewat Kopdes: status kajian, jaminan hak ASN, dan jadwal uji coba.",
+    "actors": [
+      "Menkop",
+      "MenPANRB",
+      "Kemenkeu"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "media_summary",
+    "kind": "arahan_ringkas",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 2
+    }
+  },
+  {
+    "issue_key": "ihsg-msci-danantara",
+    "priority": 5,
+    "priority_label": null,
+    "timing": "Sepekan ke depan",
+    "action": "Briefing teknis reformasi bursa dan peran Danantara untuk media ekonomi; perbarui stok dan distribusi BBM per daerah.",
+    "actors": [
+      "Menko Perekonomian",
+      "OJK/BEI",
+      "ESDM"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "media_summary",
+    "kind": "arahan_ringkas",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 2
+    }
+  },
+  {
+    "issue_key": "2-tahun-pemerintahan",
+    "priority": 1,
+    "priority_label": "Tinggi",
+    "timing": "20 Okt pagi (rilis), siang (respons aksi), malam (rangkuman); 21 Okt tindak lanjut tuntutan.",
+    "action": "\"Dua tahun kerja, terus mendengar\": survei PPI 65,4% puas dan kepercayaan 64,8% (Poltracking), disertai pengakuan pekerjaan rumah di bidang ekonomi.",
+    "actors": [
+      "Kepala Bakom",
+      "Mensesneg",
+      "menteri teknis sesuai program"
+    ],
+    "kpi": "Score Narasi Positif klaster tetap di atas +20; tuntutan mahasiswa dijawab dalam 24 jam; tidak ada berita insiden pengamanan.",
+    "goal": "Menjaga narasi positif pada hari genap dua tahun (20 Okt) sambil meredam narasi \"rapor merah\" dan aksi mahasiswa.",
+    "channel": "ANTARA, RRI, Metro TV untuk jangkauan; Kompas.com, Tribunnews, detikcom dengan paket data lengkap dan akses wawancara.",
+    "risk": null,
+    "product": "media_summary",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "evaluasi-2-tahun-survei",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 17
+    }
+  },
+  {
+    "issue_key": "karhutla",
+    "priority": 2,
+    "priority_label": "Tinggi",
+    "timing": "Update harian 10.00 WIB; respons cepat atas kritik DPR.",
+    "action": "Keselamatan warga nomor satu: penanganan titik api, layanan ISPA dan masker, air bersih, serta penegakan hukum terhadap korporasi pembakar.",
+    "actors": [
+      "Kepala BNPB",
+      "Menhut",
+      "Menkes",
+      "Kapolri (penegakan hukum)",
+      "kepala daerah terdampak"
+    ],
+    "kpi": "Porsi berita negatif turun di bawah 35% dalam 72 jam; diksi \"beradaptasi\" tidak muncul lagi di pemberitaan.",
+    "goal": "Menunjukkan kehadiran negara dan menurunkan narasi pembiaran di tengah asap yang meluas.",
+    "channel": "RRI dan ANTARA biro daerah (Kalimantan, Sumatera, Papua), Kompas.id, detikcom, CNN Indonesia; infografik harian.",
+    "risk": null,
+    "product": "media_summary",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "karhutla-bencana",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 17
+    }
+  },
+  {
+    "issue_key": "korupsi-hukum",
+    "priority": 3,
+    "priority_label": "Tinggi",
+    "timing": "Saat ada perkembangan perkara.",
+    "action": "Pemerintah mendukung penuh KPK dan tidak mengintervensi; pejabat diminta kooperatif memenuhi panggilan penegak hukum.",
+    "actors": [
+      "Menko Kumham Imipas",
+      "Mensesneg"
+    ],
+    "kpi": "Tidak muncul narasi intervensi; berita pejabat mangkir panggilan tidak berlanjut.",
+    "goal": "Membingkai penindakan sebagai komitmen pemerintah, bukan kegagalan, khususnya kasus dana bencana BNPB.",
+    "channel": "Kompas.com, KompasTV, Tempo, ANTARA.",
+    "risk": null,
+    "product": "media_summary",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "korupsi-penegakan-hukum",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 17
+    }
+  },
+  {
+    "issue_key": "ijazah-posisi-wapres",
+    "priority": 4,
+    "priority_label": "Sedang",
+    "timing": "20–22 Okt, mengikuti agenda Wapres.",
+    "action": "Pemerintah menghormati putusan MK; Wapres fokus pada kerja lapangan (industri, pesantren, talenta digital).",
+    "actors": [
+      "Setwapres",
+      "isu hukum oleh lembaga berwenang"
+    ],
+    "kpi": "Berita kegiatan Wapres lebih banyak daripada berita desakan mundur.",
+    "goal": "Menurunkan eskalasi desakan mundur dan polemik ijazah.",
+    "channel": "ANTARA, media daerah lokasi kunjungan; hindari panggung debat.",
+    "risk": null,
+    "product": "media_summary",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "wapres-gibran",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 17
+    }
+  },
+  {
+    "issue_key": "mbg",
+    "priority": 5,
+    "priority_label": "Sedang",
+    "timing": "Respons maksimal 24 jam per kasus.",
+    "action": "Keamanan pangan nomor satu: hasil lab diumumkan terbuka, SPPG bermasalah ditutup, CCTV dapur dan uji coba prasmanan berjalan.",
+    "actors": [
+      "Kepala BGN Sudaryono",
+      "Dinkes dan Pemda setempat"
+    ],
+    "kpi": "Setiap kasus direspons dengan data korban dan tindak lanjut dalam 24 jam.",
+    "goal": "Menjaga kepercayaan orang tua pascakasus keracunan Sukabumi dan Pati.",
+    "channel": "detikcom, Kompas.id, RRI; media daerah lokasi kejadian.",
+    "risk": null,
+    "product": "media_summary",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "makan-bergizi-gratis",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 17
+    }
+  },
+  {
+    "issue_key": "kopdes-gaji-asn",
+    "priority": 6,
+    "priority_label": "Sedang",
+    "timing": "20–22 Okt; briefing Pemda sepekan.",
+    "action": "Status kebijakan dijelaskan apa adanya; hak dan gaji ASN dijamin tidak terganggu; skema diuji bertahap.",
+    "actors": [
+      "Menkop",
+      "MenPANRB",
+      "Kemenkeu"
+    ],
+    "kpi": "Berita penolakan menurun; kepala daerah dan DPR merujuk penjelasan resmi.",
+    "goal": "Mengakhiri kebingungan soal wacana gaji ASN lewat Kopdes.",
+    "channel": "Kompas.com, detikcom, Suara.com, Bisnis; FAQ grafis di kanal resmi.",
+    "risk": null,
+    "product": "media_summary",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "kopdes-merah-putih",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 18
+    }
+  },
+  {
+    "issue_key": "ihsg-msci-danantara",
+    "priority": 7,
+    "priority_label": "Sedang",
+    "timing": "Konsisten setiap sesi pasar; briefing teknis sepekan.",
+    "action": "Reformasi bursa berjalan (saham HSC, batas ARB), fundamental terjaga, Danantara berinvestasi jangka panjang.",
+    "actors": [
+      "Menko Perekonomian",
+      "OJK",
+      "BEI",
+      "Danantara"
+    ],
+    "kpi": "Score Narasi Positif media ekonomi naik ke netral atau lebih baik.",
+    "goal": "Meredam kepanikan pasar dan meluruskan narasi kapasitas dana Danantara.",
+    "channel": "Kontan, Bisnis, CNBC Indonesia, Bloomberg Technoz, Investor Daily.",
+    "risk": null,
+    "product": "media_summary",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "ihsg-msci-danantara",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 18
+    }
+  },
+  {
+    "issue_key": "hilirisasi-bbm",
+    "priority": 8,
+    "priority_label": "Rendah",
+    "timing": "Update harian hingga antrean normal.",
+    "action": "Tujuh kapal dan cadangan Bali 15 hari; pantau daerah antrean baru (Jatim, Malang).",
+    "actors": [
+      "Menteri ESDM",
+      "Pertamina",
+      "BPH Migas"
+    ],
+    "kpi": "Berita antrean baru di luar Bali tidak bertambah.",
+    "goal": "Mempertahankan narasi pemulihan pasokan yang sudah positif.",
+    "channel": "Bali Post, detikcom, Jawa Pos, Bisnis.",
+    "risk": null,
+    "product": "media_summary",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "bbm-energi",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 18
+    }
+  },
+  {
+    "issue_key": null,
+    "priority": 9,
+    "priority_label": "Rendah",
+    "timing": "Rapat koordinasi juru bicara mingguan.",
+    "action": "Satu narasi lintas kementerian; data capaian diverifikasi sebelum dirilis.",
+    "actors": [
+      "Kepala Bakom",
+      "Mensesneg"
+    ],
+    "kpi": "Tidak ada klaim angka yang saling bertentangan antar-pejabat.",
+    "goal": "Menjawab kritik komunikasi yang tidak sinkron.",
+    "channel": "Kanal resmi; ANTARA; Kompas.com.",
+    "risk": null,
+    "product": "media_summary",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "presiden-istana-kabinet",
+    "source": {
+      "pdf": "Media_Summary.pdf",
+      "page": 18
+    }
+  },
+  {
+    "issue_key": "mbg",
+    "priority": 1,
+    "priority_label": null,
+    "timing": "Hari ini",
+    "action": "Motor listrik: Satu klarifikasi bersama BGN–Kejagung (asal-usul, status, dan lokasi motor) dalam format visual, karena video terus diangkat ulang dengan angka kerugian Rp863,8 miliar.",
+    "actors": [
+      "BGN",
+      "Kejagung"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "topic",
+    "kind": "arahan_ringkas",
+    "cluster_key": "mbg-pengawasan-bpk-hukum",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 2
+    }
+  },
+  {
+    "issue_key": "mbg",
+    "priority": 2,
+    "priority_label": null,
+    "timing": "≤ 24 jam",
+    "action": "Keracunan: Umumkan tindak lanjut temuan E. coli Sukabumi dan penutupan permanen dapur Semarang–Batang, termasuk jaminan biaya korban, dalam satu rilis BGN–Kemenkes.",
+    "actors": [
+      "BGN",
+      "Kemenkes"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "topic",
+    "kind": "arahan_ringkas",
+    "cluster_key": "mbg-keracunan-keamanan-pangan",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 2
+    }
+  },
+  {
+    "issue_key": "mbg",
+    "priority": 3,
+    "priority_label": null,
+    "timing": "≤ 48 jam",
+    "action": "Prasmanan & CCTV: Jadikan uji coba prasmanan dan CCTV dapur yang bisa diakses orang tua sebagai cerita utama pekan ini, lengkap dengan SOP keamanan pangan.",
+    "actors": [
+      "BGN"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "topic",
+    "kind": "arahan_ringkas",
+    "cluster_key": "mbg-prasmanan",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 2
+    }
+  },
+  {
+    "issue_key": "mbg",
+    "priority": 4,
+    "priority_label": null,
+    "timing": "≤ 72 jam",
+    "action": "Anggaran: Jawab kritik JPPI dan Komisi X dengan rincian anggaran MBG yang terpisah dari hak pendidikan, bersama Kemenkeu dan Kemendikdasmen.",
+    "actors": [
+      "BGN",
+      "Kemenkeu",
+      "Kemendikdasmen"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "topic",
+    "kind": "arahan_ringkas",
+    "cluster_key": "mbg-anggaran-efisiensi",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 2
+    }
+  },
+  {
+    "issue_key": "mbg",
+    "priority": 5,
+    "priority_label": null,
+    "timing": "≤ 48 jam",
+    "action": "PJJ karhutla: Terbitkan satu panduan distribusi MBG saat PJJ (daerah terdampak, opsi pengambilan, gizi pengganti) agar penghentian tidak dibaca sebagai pengabaian.",
+    "actors": [
+      "BGN"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "topic",
+    "kind": "arahan_ringkas",
+    "cluster_key": "mbg-sekolah-penerima-pjj",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 2
+    }
+  },
+  {
+    "issue_key": "mbg",
+    "priority": 1,
+    "priority_label": "Tinggi",
+    "timing": "Rilis rekap hari ini sebelum 12.00 WIB; pembaruan harian 16.00 WIB selama kasus aktif.",
+    "action": "Setiap kasus ditangani: korban dirawat tanpa biaya, dapur dihentikan, sampel diuji, hasil diumumkan (contoh: E. coli Sukabumi, dapur Semarang–Batang ditutup permanen, hasil lab negatif Toraja Utara).",
+    "actors": [
+      "Kepala BGN",
+      "Jubir BGN",
+      "Dinkes dan Satgas MBG daerah"
+    ],
+    "kpi": "Porsi berita negatif klaster ini turun; berita kasus memuat tanggapan BGN dalam hari yang sama.",
+    "goal": "Menurunkan porsi berita negatif dan mencegah narasi \"MBG tidak aman\" meluas jelang tahun ketiga.",
+    "channel": "Kompas.com, detikcom, Kompas regional, media lokal Sultra/Jabar/Jateng; RRI dan ANTARA untuk rilis resmi.",
+    "risk": null,
+    "product": "topic",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "mbg-keracunan-keamanan-pangan",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 21
+    }
+  },
+  {
+    "issue_key": "mbg",
+    "priority": 2,
+    "priority_label": "Tinggi",
+    "timing": "Pembaruan berkala tiap pekan; hasil sidang etik segera setelah diputuskan.",
+    "action": "Klarifikasi motor listrik bersama Kejagung; umumkan hasil sidang etik Korwil Purwakarta; jelaskan CCTV-AI tanpa pengadaan baru dan status 91 SPPG temuan BPK.",
+    "actors": [
+      "Kepala BGN",
+      "Inspektorat Utama BGN",
+      "Biro Hukum BGN"
+    ],
+    "kpi": "Berita tindak lanjut lebih banyak daripada berita temuan baru.",
+    "goal": "Menjaga kepercayaan bahwa BGN menindak tegas pelanggaran.",
+    "channel": "CNBC Indonesia, detikcom, Metro TV, Kompas.com; konferensi pers singkat.",
+    "risk": null,
+    "product": "topic",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "mbg-pengawasan-bpk-hukum",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 21
+    }
+  },
+  {
+    "issue_key": "mbg",
+    "priority": 3,
+    "priority_label": "Tinggi",
+    "timing": "Pernyataan sikap ≤ 48 jam; diskusi publik pekan ini.",
+    "action": "MBG terus dievaluasi; sampaikan jadwal kajian dampak (termasuk instrumen kajian dampak 10/10–15/11 yang diberitakan BBPMP Jatim) dan perbaikan yang sudah berjalan.",
+    "actors": [
+      "Kepala BGN",
+      "ahli gizi independen",
+      "Bakom untuk konteks kebijakan"
+    ],
+    "kpi": "Lebih banyak berita kritik yang memuat tanggapan pemerintah.",
+    "goal": "Menjawab catatan kritis dua tahun dengan data, bukan sanggahan.",
+    "channel": "Bloomberg Technoz, Kompas.com, Tempo, media daerah Kalbar/Kalimantan.",
+    "risk": null,
+    "product": "topic",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "mbg-kritik-politik-opini",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 21
+    }
+  },
+  {
+    "issue_key": "mbg",
+    "priority": 4,
+    "priority_label": "Sedang",
+    "timing": "Infografis pekan ini; menjelang pembahasan APBN 2027.",
+    "action": "Rincian Rp15.000 per porsi (Rp10.000 bahan, Rp3.000 operasional, Rp2.000 insentif); realisasi Rp153,2 triliun (66,9% pagu); prasmanan tidak menambah anggaran.",
+    "actors": [
+      "Kemenkeu",
+      "Kepala BGN"
+    ],
+    "kpi": "Narasi klaster anggaran naik mendekati netral.",
+    "goal": "Meluruskan persepsi pemborosan dan polemik anggaran pendidikan.",
+    "channel": "Bisnis.com, Kontan, CNBC Indonesia, Katadata; infografis Bakom.",
+    "risk": null,
+    "product": "topic",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "mbg-anggaran-efisiensi",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 21
+    }
+  },
+  {
+    "issue_key": "mbg",
+    "priority": 5,
+    "priority_label": "Sedang",
+    "timing": "≤ 48 jam, utamakan daerah terdampak asap.",
+    "action": "Satu panduan: kapan distribusi dihentikan saat PJJ, opsi pengambilan di sekolah (usulan DPR) bila disetujui, dan cara sekolah memperbarui data dalam 1×24 jam.",
+    "actors": [
+      "BGN",
+      "Kemendikdasmen",
+      "dinas pendidikan daerah"
+    ],
+    "kpi": "Berkurangnya berita \"MBG dihentikan\" tanpa penjelasan.",
+    "goal": "Mencegah kebingungan sekolah dan orang tua saat PJJ karhutla dan pembaruan data.",
+    "channel": "Kompas.com, detikcom, RRI daerah; grup sekolah dan dinas pendidikan.",
+    "risk": null,
+    "product": "topic",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "mbg-sekolah-penerima-pjj",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 21
+    }
+  },
+  {
+    "issue_key": "mbg",
+    "priority": 6,
+    "priority_label": "Sedang",
+    "timing": "Saat hasil evaluasi uji coba siap.",
+    "action": "Prasmanan berbasis persetujuan sekolah, pelatihan, dan batas waktu masak–santap; tampilkan hasil evaluasi uji coba.",
+    "actors": [
+      "Kepala BGN",
+      "kepala sekolah uji coba",
+      "ahli keamanan pangan"
+    ],
+    "kpi": "Narasi positif tetap tinggi; kritik keamanan dijawab dalam berita yang sama.",
+    "goal": "Menjaga sambutan positif prasmanan sambil menjawab soal keamanan.",
+    "channel": "Kompas.com, ANTARA English, The Jakarta Post/ANN.",
+    "risk": null,
+    "product": "topic",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "mbg-prasmanan",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 22
+    }
+  },
+  {
+    "issue_key": "mbg",
+    "priority": 7,
+    "priority_label": "Sedang",
+    "timing": "Imbauan ulang pekan ini.",
+    "action": "Aktivasi SPPG hanya lewat jalur resmi; tidak ada pungutan; kanal pengaduan dan daftar SPPG resmi.",
+    "actors": [
+      "Jubir BGN",
+      "Satgas MBG daerah"
+    ],
+    "kpi": "Laporan penipuan ditindaklanjuti; berita izin dapur menurun.",
+    "goal": "Menekan penipuan calon mitra dan persoalan izin dapur.",
+    "channel": "RRI, media daerah, media sosial BGN dan Pemda.",
+    "risk": null,
+    "product": "topic",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "mbg-sppg-dapur-mitra",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 22
+    }
+  },
+  {
+    "issue_key": "mbg",
+    "priority": 8,
+    "priority_label": "Rendah",
+    "timing": "Bersama rilis kajian dampak.",
+    "action": "Sertakan sumber data dan metode untuk klaim protein naik dan siswa lapar turun.",
+    "actors": [
+      "BGN bersama peneliti/universitas"
+    ],
+    "kpi": "Klaim capaian dikutip tanpa disanggah.",
+    "goal": "Membuat klaim capaian lebih dipercaya.",
+    "channel": "Kompas.com, ANTARA, Metro TV.",
+    "risk": null,
+    "product": "topic",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "mbg-capaian-dampak-gizi",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 22
+    }
+  },
+  {
+    "issue_key": "mbg",
+    "priority": 9,
+    "priority_label": "Rendah",
+    "timing": "Menjelang 1 November.",
+    "action": "Kisah pemasok UMKM dan peternak susu lokal (wajib 80% mulai 1 November) dari berbagai provinsi.",
+    "actors": [
+      "Pemda",
+      "pelaku UMKM",
+      "peternak"
+    ],
+    "kpi": "Lebih banyak berita ekonomi lokal di media daerah.",
+    "goal": "Memperluas narasi manfaat ekonomi daerah.",
+    "channel": "Media daerah, RRI, Bisnis.com.",
+    "risk": null,
+    "product": "topic",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "mbg-ekonomi-lokal",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 22
+    }
+  },
+  {
+    "issue_key": "mbg",
+    "priority": 10,
+    "priority_label": "Rendah",
+    "timing": "Bertahap, pekan ini dan berikutnya.",
+    "action": "Cara mendapatkan MBG lewat posyandu dan panti; contoh dari Bangka, Mimika, dan Lingga.",
+    "actors": [
+      "Kader posyandu",
+      "BKKBN/Dinkes daerah"
+    ],
+    "kpi": "Bertambahnya berita positif 3B.",
+    "goal": "Memperkenalkan layanan MBG bagi ibu hamil, menyusui, balita, dan ABK.",
+    "channel": "RRI, media daerah, kanal kesehatan ibu dan anak.",
+    "risk": null,
+    "product": "topic",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "mbg-perluasan-sasaran",
+    "source": {
+      "pdf": "Media_Summary_MBG.pdf",
+      "page": 22
+    }
+  },
+  {
+    "issue_key": "karhutla",
+    "priority": 1,
+    "priority_label": null,
+    "timing": null,
+    "action": "Status bencana: ganti \"masih sanggup\" dengan apa yang dikerahkan hari ini dan ambang kapan status dinaikkan.",
+    "actors": [
+      "Kemenko Polkam"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "statement_map",
+    "kind": "arahan_ringkas",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 2
+    }
+  },
+  {
+    "issue_key": "karhutla",
+    "priority": 2,
+    "priority_label": null,
+    "timing": null,
+    "action": "\"Pihak asing\": Polri sebut korporasi dan tahap perkara, bukan negara; Kemlu menyelaraskan dengan kerja sama Malaysia–Singapura.",
+    "actors": [
+      "Polri",
+      "Kemlu"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "statement_map",
+    "kind": "arahan_ringkas",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 2
+    }
+  },
+  {
+    "issue_key": "karhutla",
+    "priority": 3,
+    "priority_label": null,
+    "timing": null,
+    "action": "\"Oksigen\": satu kalimat jembatan dari Kepala Bakom berisi empati ke warga kawasan, lalu berhenti membahas.",
+    "actors": [
+      "Kepala Bakom"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "statement_map",
+    "kind": "arahan_ringkas",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 2
+    }
+  },
+  {
+    "issue_key": "karhutla",
+    "priority": 4,
+    "priority_label": null,
+    "timing": null,
+    "action": "Satukan angka sanksi Kemenhut (32 vs 26) dan sajikan ISPA per kelompok rentan bersama lokasi rumah oksigen.",
+    "actors": [
+      "Kemenhut",
+      "Kemenkes"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "statement_map",
+    "kind": "arahan_ringkas",
+    "cluster_key": null,
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 2
+    }
+  },
+  {
+    "issue_key": "karhutla",
+    "priority": 1,
+    "priority_label": null,
+    "timing": "Harian 16.00 WIB",
+    "action": "Lembar Layanan Dasar per provinsi: bandara, jalan, sekolah, faskes, rumah oksigen, masker, pangan, BBM",
+    "actors": [
+      "Jubir Kemenkes (kesehatan)",
+      "Jubir Kemenhub (mobilitas)"
+    ],
+    "kpi": null,
+    "goal": "Pemilik pesan: Kemenko PMK sebagai simpul, dengan Kemenko IPK (transportasi), Kemenko Pangan, dan Kemenko Hilirisasi dan Transisi Energi. Doktrin: Menenangkan.",
+    "channel": null,
+    "risk": null,
+    "product": "statement_map",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "kebutuhan-dasar",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 61
+    }
+  },
+  {
+    "issue_key": "karhutla",
+    "priority": 2,
+    "priority_label": null,
+    "timing": "Harian 16.00 WIB",
+    "action": "Lembar Status Harian dengan definisi tiap angka, jam data, dan keselamatan petugas",
+    "actors": [
+      "Kapusdatin BNPB"
+    ],
+    "kpi": null,
+    "goal": "Pemilik pesan: BNPB, dengan data Kemenhut, BMKG, dan KLH. Doktrin: Menjelaskan.",
+    "channel": null,
+    "risk": null,
+    "product": "statement_map",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "status-karhutla",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 61
+    }
+  },
+  {
+    "issue_key": "karhutla",
+    "priority": 3,
+    "priority_label": null,
+    "timing": "Mingguan, Rabu",
+    "action": "Tabel penegakan hukum dari indikasi sampai vonis, dengan basis tiap angka",
+    "actors": [
+      "Karo Humas Kemenko Polkam"
+    ],
+    "kpi": null,
+    "goal": "Pemilik pesan: Kemenko Polkam, dengan Polri, KLH, Kemenhut, ATR/BPN, Kemenko Kumham. Doktrin: Menegaskan.",
+    "channel": null,
+    "risk": null,
+    "product": "statement_map",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "penegakan-hukum",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 61
+    }
+  },
+  {
+    "issue_key": "karhutla",
+    "priority": 4,
+    "priority_label": null,
+    "timing": "Mingguan dan sebelum forum ASEAN",
+    "action": "Posisi Indonesia satu halaman (ID, EN, MS), termasuk sikap atas THPA Singapura",
+    "actors": [
+      "Jubir Kemlu"
+    ],
+    "kpi": null,
+    "goal": "Pemilik pesan: Kemlu, dengan KLH sebagai focal point AATHP. Doktrin: Menjelaskan dan menegaskan.",
+    "channel": null,
+    "risk": null,
+    "product": "statement_map",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "respons-internasional",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 61
+    }
+  },
+  {
+    "issue_key": "karhutla",
+    "priority": 5,
+    "priority_label": null,
+    "timing": "Harian",
+    "action": "Narasi induk, kalimat jembatan, uji kalimat dan angka sebelum rilis, pemantauan sentimen harian per pejabat",
+    "actors": [
+      "Kepala Bakom untuk narasi induk"
+    ],
+    "kpi": null,
+    "goal": "Pemilik pesan: Bakom RI (orkestrasi komunikasi pemerintah, Perpres 96/2025). Doktrin: Menyatukan.",
+    "channel": null,
+    "risk": null,
+    "product": "statement_map",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "lintas-klaster",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 61
+    }
+  },
+  {
+    "issue_key": "karhutla",
+    "priority": 6,
+    "priority_label": null,
+    "timing": "≤ 24 jam setelah sentimen net < −50",
+    "action": "Paket mitigasi (halaman 03): pemicu, reframe, pesan kunci, DO dan DON'T",
+    "actors": [
+      "Pejabat yang bersangkutan, di lokasi"
+    ],
+    "kpi": null,
+    "goal": "Pemilik pesan: Bakom bersama humas K/L terkait. Doktrin: Memulihkan.",
+    "channel": null,
+    "risk": null,
+    "product": "statement_map",
+    "kind": "rekomendasi_klaster",
+    "cluster_key": "mitigasi-pejabat",
+    "source": {
+      "pdf": "Peta_Pernyataan.pdf",
+      "page": 61
+    }
+  }
+]

@@ -1,0 +1,83 @@
+{
+  "date": "2026-10-20",
+  "as_of": "2026-10-20T07:30:00+07:00",
+  "window": {
+    "start": "2026-10-19T07:00:00+07:00",
+    "end": "2026-10-20T07:30:00+07:00",
+    "label": "Periode data: 19 Okt 07.00 – 20 Okt 07.30 WIB (berita); media sosial 24–48 jam. Waktu dalam WIB."
+  },
+  "headline": "Hari-H 2 tahun: capaian memimpin berita, IHSG dan aksi mahasiswa memimpin kekhawatiran",
+  "summary": "Hari ini (20 Okt) genap 2 tahun pemerintahan. 2 Tahun Pemerintahan memiliki Viral Meter tertinggi (91,9), disusul IHSG/MSCI (89,0, Siaga), Demo 20 Oktober (80,8, Siaga), dan Survei Kepuasan (77,4). Media daring paling banyak memberitakan IHSG/MSCI, capaian 2 tahun, BBM, dan Kopdes. Di media sosial, karhutla, survei, dan IHSG paling ramai; percakapan survei dan 2 tahun melonjak berlipat dibanding sehari sebelumnya.",
+  "cover_sentence": "Hari ini genap 2 tahun pemerintahan. Capaian dan survei ramai diberitakan, tetapi aksi mahasiswa hari ini, IHSG yang mencatat penurunan terbesar sejak 1998, rupiah yang menyentuh Rp18 ribu, dan asap karhutla lintas negara ikut membentuk persepsi publik.",
+  "status_level": "Siaga",
+  "status_note": "Level tertinggi di antara isu edisi ini adalah Siaga (L2); tidak ada isu yang memenuhi kriteria label Krisis (L3).",
+  "level_rule": "Siaga bila Viral Meter >72 dan porsi nada negatif ≥60%, atau Viral Meter ≥60 dan porsi negatif ≥50%; selain itu Waspada.",
+  "findings": [
+    {
+      "title": "Perubahan vs 19 Okt",
+      "body": "IHSG/MSCI naik ke posisi kedua (89,0, Siaga) setelah IHSG mencatat penurunan terbesar sejak krisis 1998 dan rupiah menyentuh Rp18 ribu. 2 Tahun tetap teratas (91,9). Demo 20 Oktober tetap Siaga (80,8). Karhutla turun ke sedang (72,0) karena percakapan 6 jam terakhir melambat, tetapi tekanan lintas negara bertambah (Singapura, Malaysia)."
+    },
+    {
+      "title": "Media Monitoring",
+      "body": "Media daring didominasi IHSG/MSCI, capaian 2 tahun, BBM (antrean Bali dan Jatim), dan Kopdes (gaji ASN). Di media sosial, karhutla paling ramai, disusul survei kepuasan, IHSG/MSCI, MBG, dan 2 tahun. Video soal IHSG anjlok ditonton lebih dari 330 ribu kali."
+    },
+    {
+      "title": "Potensi Isu 24 jam",
+      "body": "Empat isu di level tinggi: 2 Tahun Pemerintahan (hari-H), IHSG/MSCI (bursa dibuka hari ini, 80 saham HSC dikeluarkan dari IHSG), Demo 20 Oktober (aksi BEM UI dkk pukul 09.00 WIB di dua titik Jakarta), dan Survei Kepuasan (Poltracking, PPI vs SMRC)."
+    },
+    {
+      "title": "Program Prioritas",
+      "body": "MBG cenderung didukung di kolom komentar (manfaat bagi anak), tetapi berita keracunan dan penutupan SPPG bermasalah tetap muncul. Kopdes masih tertekan wacana gaji ASN (PDIP, Sri Sultan, Deddy Sitorus). Swasembada, Sekolah Rakyat, CKG, dan Hilirisasi cenderung positif di berita."
+    },
+    {
+      "title": "Agenda & Tantangan",
+      "body": "2 Tahun: komentar warganet bernada kontra (ekonomi, korupsi, seruan lengser), sementara media memberitakan investasi Rp3.923 T dan survei Poltracking. Tantangan: IHSG/rupiah (kekhawatiran ekonomi) dan karhutla (Singapura ancam bekukan pendanaan perusahaan terkait karhutla)."
+    }
+  ],
+  "products": [
+    {
+      "kind": "daily",
+      "title": "Daily Brief",
+      "as_of": "2026-10-20T07:30:00+07:00",
+      "pages": 21,
+      "source": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 1
+      }
+    },
+    {
+      "kind": "media_summary",
+      "title": "Media Summary",
+      "as_of": "2026-10-20T07:15:00+07:00",
+      "pages": 20,
+      "source": {
+        "pdf": "Media_Summary.pdf",
+        "page": 1
+      }
+    },
+    {
+      "kind": "topic",
+      "title": "Media Summary MBG/BGN",
+      "as_of": "2026-10-20T07:00:00+07:00",
+      "pages": 24,
+      "source": {
+        "pdf": "Media_Summary_MBG.pdf",
+        "page": 1
+      }
+    },
+    {
+      "kind": "statement_map",
+      "title": "Peta Pernyataan Pejabat dan Kebutuhan Komunikasi Karhutla",
+      "as_of": "2026-10-20T07:15:00+07:00",
+      "pages": 70,
+      "source": {
+        "pdf": "Peta_Pernyataan.pdf",
+        "page": 1
+      }
+    }
+  ],
+  "source": {
+    "pdf": "Daily_Brief.pdf",
+    "page": 2
+  }
+}

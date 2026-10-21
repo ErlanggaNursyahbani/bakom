@@ -1,0 +1,349 @@
+[
+  {
+    "key": "kopdes",
+    "name": "Koperasi Desa Merah Putih",
+    "issue_key": "kopdes-gaji-asn",
+    "snapshot": {
+      "social_pro": 29,
+      "social_kontra": 71,
+      "social_note": null,
+      "news_verdict": "cenderung berimbang",
+      "subtopics": [
+        {
+          "label": "Wacana gaji ASN/PNS lewat Kopdes",
+          "sentiment": "negatif"
+        },
+        {
+          "label": "Layanan pupuk, obat & sembako di desa",
+          "sentiment": "positif"
+        },
+        {
+          "label": "10.070 koperasi beroperasi & dukungan operasional",
+          "sentiment": "positif"
+        }
+      ],
+      "top_comment_paraphrase": "Top unggahan: “Sri Sultan Hamengku Buwono X mempertanyakan mekanisme penyaluran gaji ASN…” (@kompascom, 171 suka)",
+      "vm": 66.3,
+      "level": "Siaga"
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 7
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      }
+    }
+  },
+  {
+    "key": "ckg",
+    "name": "Cek Kesehatan Gratis",
+    "issue_key": "ckg",
+    "snapshot": {
+      "social_pro": 31,
+      "social_kontra": 69,
+      "social_note": null,
+      "news_verdict": "cenderung positif",
+      "subtopics": [
+        {
+          "label": "Layanan dekat warga & sekolah",
+          "sentiment": "positif"
+        },
+        {
+          "label": "Capaian jangkauan skrining",
+          "sentiment": "positif"
+        },
+        {
+          "label": "Warga enggan/takut ikut CKG",
+          "sentiment": "negatif"
+        }
+      ],
+      "top_comment_paraphrase": "Top unggahan: “324 ribu rumah subsidi FLPP tersalurkan, JKN makin luas, Cek Kesehatan…” (akun publik, 0 suka)",
+      "vm": 61.8,
+      "level": "Waspada"
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 7
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      }
+    }
+  },
+  {
+    "key": "mbg",
+    "name": "MBG (Makan Bergizi Gratis)",
+    "issue_key": "mbg",
+    "snapshot": {
+      "social_pro": 76,
+      "social_kontra": 24,
+      "social_note": null,
+      "news_verdict": "cenderung berimbang",
+      "subtopics": [
+        {
+          "label": "Menu, prasmanan & manfaat bagi siswa",
+          "sentiment": "positif"
+        },
+        {
+          "label": "Keracunan & keamanan pangan",
+          "sentiment": "negatif"
+        },
+        {
+          "label": "Anggaran Rp153 T & dugaan korupsi",
+          "sentiment": "negatif"
+        }
+      ],
+      "top_comment_paraphrase": "Top komentar: “program mbg bikin anak rajin sekolah terima kasih buat Pak parabowo” (akun publik, 4.406 suka)",
+      "vm": 71.7,
+      "level": "Waspada",
+      "news_sentiment": {
+        "positive_pct": 56.9,
+        "neutral_pct": 22.5,
+        "negative_pct": 20.6,
+        "score": 36,
+        "window": "13–20 Okt 2026, berita daring nasional",
+        "source": {
+          "pdf": "Media_Summary_MBG.pdf",
+          "page": 3
+        }
+      }
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 7
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      }
+    }
+  },
+  {
+    "key": "danantara",
+    "name": "Danantara",
+    "issue_key": "ihsg-msci-danantara",
+    "snapshot": {
+      "social_pro": null,
+      "social_kontra": null,
+      "social_note": "percakapan sangat sedikit",
+      "news_verdict": "cenderung berimbang",
+      "subtopics": [
+        {
+          "label": "Respons IHSG anjlok & aksi beli saham",
+          "sentiment": "negatif"
+        },
+        {
+          "label": "IPO BUMN, akuisisi Sritex/Bayan & modal APBN",
+          "sentiment": "negatif"
+        },
+        {
+          "label": "Pembiayaan PSEL, filantropi & CX100",
+          "sentiment": "positif"
+        }
+      ],
+      "top_comment_paraphrase": "Top unggahan: “omong besar soal kekuatan Danantara kalah telak oleh realita aliran dana…” (akun publik, 1 suka)",
+      "vm": null,
+      "level": null
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 7
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      }
+    }
+  },
+  {
+    "key": "sekolah-rakyat",
+    "name": "Sekolah Rakyat",
+    "issue_key": "sekolah-rakyat",
+    "snapshot": {
+      "social_pro": null,
+      "social_kontra": null,
+      "social_note": "percakapan sangat sedikit",
+      "news_verdict": "cenderung positif",
+      "subtopics": [
+        {
+          "label": "Akses pendidikan & asrama bagi anak miskin",
+          "sentiment": "positif"
+        },
+        {
+          "label": "Gedung & sarana belum rampung",
+          "sentiment": "negatif"
+        },
+        {
+          "label": "Rekrutmen PPPK guru Sekolah Rakyat",
+          "sentiment": "positif"
+        }
+      ],
+      "top_comment_paraphrase": "Top berita: “Mereka Punya Keinginan Besar untuk Belajar: Kisah Guru … Menjaga Harapan…” (Kompas.com, 19 Okt; nama guru tidak ditampilkan)",
+      "vm": 67.3,
+      "level": "Waspada"
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 7
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      }
+    }
+  },
+  {
+    "key": "swasembada-pangan",
+    "name": "Swasembada Pangan",
+    "issue_key": "swasembada-pangan",
+    "snapshot": {
+      "social_pro": null,
+      "social_kontra": null,
+      "social_note": "percakapan sangat sedikit",
+      "news_verdict": "cenderung positif",
+      "subtopics": [
+        {
+          "label": "Swasembada beras-jagung & surplus",
+          "sentiment": "positif"
+        },
+        {
+          "label": "Pupuk turun, NTP petani & mafia pangan",
+          "sentiment": "positif"
+        },
+        {
+          "label": "Harga pangan & inflasi naik",
+          "sentiment": "negatif"
+        }
+      ],
+      "top_comment_paraphrase": "Top unggahan: “Capaian surplus beras, perluasan Cek Kesehatan Gratis, dan program rumah…” (akun publik, 0 suka)",
+      "vm": 69.7,
+      "level": "Waspada"
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 7
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      }
+    }
+  },
+  {
+    "key": "3-juta-rumah",
+    "name": "3 Juta Rumah",
+    "issue_key": "3-juta-rumah",
+    "snapshot": {
+      "social_pro": null,
+      "social_kontra": null,
+      "social_note": "percakapan sangat sedikit",
+      "news_verdict": "cenderung negatif",
+      "subtopics": [
+        {
+          "label": "Realisasi 324.213 unit & KPR FLPP",
+          "sentiment": "positif"
+        },
+        {
+          "label": "Kualitas rumah subsidi (panas, sempit, lokasi)",
+          "sentiment": "negatif"
+        },
+        {
+          "label": "Gentengisasi & BSPS",
+          "sentiment": "positif"
+        }
+      ],
+      "top_comment_paraphrase": "Top unggahan: “program rumah subsidi dan cek kesehatan gratis semoga bisa terus menjangkau…” (akun publik, 0 suka)",
+      "vm": 46.6,
+      "level": null
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 7
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      }
+    }
+  },
+  {
+    "key": "hilirisasi-energi",
+    "name": "Hilirisasi & Swasembada Energi",
+    "issue_key": "hilirisasi-bbm",
+    "snapshot": {
+      "social_pro": null,
+      "social_kontra": null,
+      "social_note": "percakapan sangat sedikit",
+      "news_verdict": "cenderung positif",
+      "subtopics": [
+        {
+          "label": "Investasi hilirisasi Rp225 T (26 proyek)",
+          "sentiment": "positif"
+        },
+        {
+          "label": "RUU Migas & kemandirian energi",
+          "sentiment": "positif"
+        },
+        {
+          "label": "Antrean & penyalahgunaan BBM subsidi",
+          "sentiment": "negatif"
+        }
+      ],
+      "top_comment_paraphrase": "Top unggahan: “Polda Bali bersama jajaran mengamankan tujuh orang dalam pengungkapan kasus…” (@DivHumas_Polri, 265 suka)",
+      "vm": 65.3,
+      "level": "Siaga"
+    },
+    "source": {
+      "pdf": "Daily_Brief.pdf",
+      "page": 7
+    },
+    "field_sources": {
+      "vm": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 5
+      },
+      "level": {
+        "pdf": "Daily_Brief.pdf",
+        "page": 6
+      }
+    }
+  }
+]
