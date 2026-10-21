@@ -1,0 +1,9 @@
+# BuildKit picks this up for pipeline.Dockerfile only (context = repo root). Only pipeline/ is copied.
+*
+!pipeline
+pipeline/.venv
+pipeline/tests
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.env*

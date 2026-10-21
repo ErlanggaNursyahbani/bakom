@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, ChevronDown } from "lucide-react";
 import { fmtDate } from "@/lib/format";
 
 export interface EditionOption {
@@ -20,7 +20,7 @@ export function EditionPicker({ editions }: { editions: EditionOption[] }) {
   }
 
   return (
-    <label className="relative inline-flex items-center">
+    <label className="group/ed relative inline-flex min-w-0 items-center">
       <span className="sr-only">Pilih edisi</span>
       <CalendarDays aria-hidden className="pointer-events-none absolute left-2.5 size-4 text-fg-subtle" />
       <select
@@ -32,7 +32,7 @@ export function EditionPicker({ editions }: { editions: EditionOption[] }) {
           const qs = p.toString();
           router.push(qs ? `${pathname}?${qs}` : pathname);
         }}
-        className="h-10 appearance-none rounded-[var(--radius-md)] border border-line-strong bg-surface pr-3 pl-8 text-sm font-semibold text-fg hover:bg-sunken"
+        className="h-10 max-w-full min-w-0 appearance-none truncate rounded-[var(--radius-md)] border border-line-strong bg-surface pr-8 pl-8 text-sm font-semibold text-fg shadow-1 transition-colors duration-[var(--dur-fast)] hover:bg-sunken"
       >
         <option value="">Edisi terbaru · {fmtDate(editions[0].date)}</option>
         {editions.map((e) => (
@@ -41,6 +41,7 @@ export function EditionPicker({ editions }: { editions: EditionOption[] }) {
           </option>
         ))}
       </select>
+      <ChevronDown aria-hidden className="pointer-events-none absolute right-2.5 size-4 text-fg-subtle" />
     </label>
   );
 }

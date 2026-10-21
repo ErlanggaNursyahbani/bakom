@@ -19,6 +19,8 @@ export interface TabsProps {
   defaultValue?: string;
   /** Accessible name for the tab list. */
   label: string;
+  /** "underline" (default) = page-level sections; "segmented" = compact filter inside a card/table header. */
+  variant?: "underline" | "segmented";
   className?: string;
 }
 
@@ -26,7 +28,7 @@ export interface TabsProps {
  * URL-synced tabs: each tab is a link that sets `?<param>=<value>` (other params kept).
  * The page reads searchParams[param] on the server and renders the matching panel.
  */
-export function Tabs({ tabs, param = "tab", defaultValue, label, className }: TabsProps) {
+export function Tabs({ tabs, param = "tab", defaultValue, label, variant = "underline", className }: TabsProps) {
   const pathname = usePathname();
   const search = useSearchParams();
   const fallback = defaultValue ?? tabs[0]?.value;
@@ -40,26 +42,45 @@ export function Tabs({ tabs, param = "tab", defaultValue, label, className }: Ta
     return qs ? `${pathname}?${qs}` : pathname;
   };
 
+  const segmented = variant === "segmented";
   return (
-    <nav aria-label={label} className={cn("border-b border-line", className)}>
-      <ul className="-mb-px flex gap-1 overflow-x-auto">
+    <nav
+      aria-label={label}
+      className={cn(segmented ? "inline-flex max-w-full rounded-[var(--radius-md)] bg-sunken p-1" : "border-b border-line", className)}
+    >
+      <ul className={cn("flex overflow-x-auto", segmented ? "gap-0.5" : "-mb-px gap-1")}>
         {tabs.map((t) => {
           const active = t.value === current;
           return (
-            <li key={t.value}>
+            <li key={t.value} className="shrink-0">
               <Link
                 href={hrefFor(t.value)}
                 scroll={false}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-10 items-center gap-2 border-b-2 px-3 text-sm font-semibold whitespace-nowrap",
-                  "transition-colors duration-[var(--dur-fast)]",
-                  active ? "border-brand text-fg" : "border-transparent text-fg-muted hover:text-fg",
+                  "inline-flex items-center gap-2 text-sm font-semibold whitespace-nowrap",
+                  "transition-[color,background-color,border-color,box-shadow] duration-[var(--dur-fast)] ease-[var(--ease-out)]",
+                  segmented
+                    ? cn(
+                        "h-9 rounded-[var(--radius-sm)] px-3 md:h-8",
+                        active ? "bg-surface text-fg shadow-1" : "text-fg-muted hover:bg-surface/60 hover:text-fg",
+                      )
+                    : cn(
+                        "h-11 border-b-2 px-3",
+                        active ? "border-brand text-fg" : "border-transparent text-fg-muted hover:border-line-strong hover:text-fg",
+                      ),
                 )}
               >
                 {t.label}
                 {t.count !== undefined && t.count !== null && (
-                  <span className="num rounded-full bg-sunken px-1.5 text-xs text-fg-muted">{fmtNumber(t.count)}</span>
+                  <span
+                    className={cn(
+                      "num rounded-full px-1.5 text-xs leading-5",
+                      active ? "bg-brand text-on-brand" : "bg-line/70 text-fg-muted",
+                    )}
+                  >
+                    {fmtNumber(t.count)}
+                  </span>
                 )}
               </Link>
             </li>

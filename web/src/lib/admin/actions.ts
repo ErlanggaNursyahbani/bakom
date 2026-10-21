@@ -1,0 +1,211 @@
+"use server";
+
+// Every export is a public server-action endpoint: each one calls requireAdmin() and validates with zod.
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { sql } from "@/lib/db";
+import { verifyAuditChain, writeAudit } from "@/lib/audit";
+import { requireAdmin } from "@/lib/auth";
+import { hashPassword } from "@/lib/auth/password";
+import { revokeUserSessions } from "@/lib/auth/session";
+import { updateSetting } from "@/lib/settings";
+import { updateSessionSetting } from "@/lib/queries/admin";
+import type { ActionState, ChainState } from "./form-state";
+import {
+  ROLE_LABEL,
+  checkCredentialReset,
+  checkRoleChange,
+  checkSetActive,
+  generateTempPassword,
+  type Role,
+  type RuleResult,
+} from "./rules";
+import { parseFormNumber, viralFromForm, viralProblem } from "./settings-form";
+
+const done = (r: Omit<ActionState, "at">): ActionState => ({ ...r, at: Date.now() });
+
+function errorMessage(e: unknown): string {
+  if (e instanceof z.ZodError) return e.issues[0]?.message ?? "Data tidak valid.";
+  return e instanceof Error ? e.message : "Terjadi kesalahan. Coba lagi.";
+}
+
+// ---------------------------------------------------------------------------
+// Users
+// ---------------------------------------------------------------------------
+
+const createSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Email tidak valid.").max(254),
+  name: z.string().trim().min(2, "Nama minimal 2 karakter.").max(120),
+  role: z.enum(["admin", "user"]),
+});
+
+export async function createUserAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const parsed = createSchema.safeParse({ email: form.get("email"), name: form.get("name"), role: form.get("role") });
+  if (!parsed.success) return done({ error: parsed.error.issues[0]?.message });
+  const { email, name, role } = parsed.data;
+
+  const temp = generateTempPassword();
+  const [created] = await sql<{ id: string }[]>`
+    insert into users (email, name, role, password_hash, mfa_enabled)
+    values (${email}, ${name}, ${role}, ${await hashPassword(temp)}, false)
+    on conflict (email) do nothing
+    returning id`;
+  if (!created) return done({ error: "Email sudah terdaftar." });
+
+  await writeAudit({ actorId: admin.id, action: "user.create", targetType: "user", targetId: created.id, meta: { email, role } });
+  revalidatePath("/admin/pengguna");
+  return done({ ok: true, message: `${name} ditambahkan sebagai ${ROLE_LABEL[role]}.`, secret: temp });
+}
+
+const OPS = ["role", "deactivate", "reactivate", "reset_mfa", "reset_password"] as const;
+type Op = (typeof OPS)[number];
+
+const updateSchema = z.object({
+  userId: z.string().uuid(),
+  op: z.enum(OPS),
+  role: z.enum(["admin", "user"]).optional(),
+});
+
+const OP_AUDIT: Record<Op, string> = {
+  role: "user.role_change",
+  deactivate: "user.deactivate",
+  reactivate: "user.reactivate",
+  reset_mfa: "user.mfa_reset",
+  reset_password: "user.password_reset",
+};
+
+export async function updateUserAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const parsed = updateSchema.safeParse({
+    userId: form.get("userId"),
+    op: form.get("op"),
+    role: form.get("role") || undefined,
+  });
+  if (!parsed.success) return done({ error: "Permintaan tidak valid." });
+  const { userId, op, role } = parsed.data;
+  if (op === "role" && !role) return done({ error: "Pilih peran baru." });
+
+  const temp = op === "reset_password" ? generateTempPassword() : null;
+  const tempHash = temp ? await hashPassword(temp) : null;
+
+  // Lock all active admins + the target so two admins can't demote each other at the same moment.
+  const result = await sql.begin(async (tx) => {
+    const admins = await tx`select id from users where role = 'admin' and active for update`;
+    const [target] = await tx<{ id: string; email: string; name: string; role: Role; active: boolean }[]>`
+      select id, email, name, role, active from users where id = ${userId} for update`;
+    if (!target) return { error: "Pengguna tidak ditemukan." } as const;
+
+    const rule: RuleResult =
+      op === "role"
+        ? checkRoleChange(admin.id, target, role!, admins.length)
+        : op === "deactivate" || op === "reactivate"
+          ? checkSetActive(admin.id, target, op === "reactivate", admins.length)
+          : checkCredentialReset(admin.id, target);
+    if (!rule.ok) return { error: rule.error } as const;
+
+    if (op === "role") await tx`update users set role = ${role!}, updated_at = now() where id = ${userId}`;
+    if (op === "deactivate") await tx`update users set active = false, updated_at = now() where id = ${userId}`;
+    if (op === "reactivate") await tx`update users set active = true, updated_at = now() where id = ${userId}`;
+    if (op === "reset_mfa") {
+      await tx`update users set mfa_enabled = false, totp_secret = null, totp_last_step = null, updated_at = now()
+               where id = ${userId}`;
+    }
+    if (op === "reset_password") {
+      await tx`update users set password_hash = ${tempHash!}, password_changed_at = now(), updated_at = now()
+               where id = ${userId}`;
+    }
+    return { target } as const;
+  });
+  if ("error" in result) return done({ error: result.error });
+  const { target } = result;
+
+  if (op !== "reactivate") await revokeUserSessions(userId);
+  await writeAudit({
+    actorId: admin.id,
+    action: OP_AUDIT[op],
+    targetType: "user",
+    targetId: userId,
+    meta: op === "role" ? { email: target.email, from: target.role, to: role } : { email: target.email },
+  });
+  revalidatePath("/admin/pengguna");
+
+  const who = target.name || target.email;
+  const message: Record<Op, string> = {
+    role: `Peran ${who} kini ${ROLE_LABEL[role ?? "user"]}. Semua sesinya diakhiri.`,
+    deactivate: `${who} dinonaktifkan dan semua sesinya diakhiri.`,
+    reactivate: `${who} aktif kembali.`,
+    reset_mfa: `MFA ${who} diatur ulang. Ia wajib mendaftarkan MFA saat masuk berikutnya.`,
+    reset_password: `Kata sandi sementara untuk ${who} dibuat. Semua sesinya diakhiri.`,
+  };
+  return done({ ok: true, message: message[op], secret: temp ?? undefined });
+}
+
+// ---------------------------------------------------------------------------
+// Audit chain
+// ---------------------------------------------------------------------------
+
+export async function verifyChainAction(): Promise<ChainState> {
+  const admin = await requireAdmin();
+  try {
+    const r = await verifyAuditChain();
+    await writeAudit({ actorId: admin.id, action: "audit.verify", meta: r });
+    return { ...r, at: Date.now() };
+  } catch (e) {
+    return { error: errorMessage(e), at: Date.now() };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Settings
+// ---------------------------------------------------------------------------
+
+function versionOf(form: FormData): number {
+  const v = Number.parseInt(String(form.get("version") ?? ""), 10);
+  return Number.isFinite(v) && v >= 0 ? v : -1;
+}
+
+export async function saveViralAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const cfg = viralFromForm(form);
+  const problem = viralProblem(cfg);
+  if (problem) return done({ error: problem });
+  try {
+    const saved = await updateSetting("viral_meter", cfg, admin.id, versionOf(form));
+    revalidatePath("/admin/pengaturan");
+    return done({ ok: true, message: `Ambang Viral Meter tersimpan (versi ${saved.version}).` });
+  } catch (e) {
+    return done({ error: errorMessage(e) });
+  }
+}
+
+export async function saveFourEyesAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const enabled = form.get("enabled") === "on";
+  try {
+    const saved = await updateSetting("four_eyes", { enabled }, admin.id, versionOf(form));
+    revalidatePath("/admin/pengaturan");
+    return done({
+      ok: true,
+      message: `Prinsip empat mata ${enabled ? "diaktifkan" : "dimatikan"} (versi ${saved.version}).`,
+    });
+  } catch (e) {
+    return done({ error: errorMessage(e) });
+  }
+}
+
+export async function saveSessionAction(_prev: ActionState, form: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  try {
+    await updateSessionSetting(
+      { idleMinutes: parseFormNumber(form.get("idleMinutes")), absoluteHours: parseFormNumber(form.get("absoluteHours")) },
+      admin.id,
+      versionOf(form),
+    );
+    revalidatePath("/admin/pengaturan");
+    return done({ ok: true, message: "Batas waktu sesi tersimpan." });
+  } catch (e) {
+    return done({ error: errorMessage(e) });
+  }
+}

@@ -6,7 +6,7 @@ import { NextResponse, type NextRequest } from "next/server";
  *  2. Optimistic auth gate: no session cookie -> /login (pages) or 401 (API).
  *     Real validation happens in requireUser()/requireAdmin()/getApiUser() — never rely on this alone.
  */
-const PUBLIC_PATHS = ["/login", "/setup-mfa"];
+const PUBLIC_PATHS = ["/login", "/setup-mfa", "/api/health"];
 const SESSION_COOKIES = ["__Host-bakom_session", "bakom_session"];
 
 function isPublic(pathname: string): boolean {
@@ -49,6 +49,8 @@ export function proxy(request: NextRequest) {
   const csp = buildCsp(nonce);
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
+  // Lets (app)/layout 404 non-admins on /admin/* before streaming starts (set here, so never client-controlled).
+  requestHeaders.set("x-pathname", pathname);
   requestHeaders.set("Content-Security-Policy", csp);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);

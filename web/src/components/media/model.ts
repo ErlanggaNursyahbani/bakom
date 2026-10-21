@@ -1,0 +1,216 @@
+/** Media & Bukti domain logic. Pure: unit-tested, usable by server pages and client charts. */
+import { scopeLabel, type Provenance } from "@/components/people/model";
+
+/** Daily series per media scope. Volume keys that don't exist yet simply render "Belum ada data". */
+const SCOPE_SERIES: Record<string, { score: string; volume: string }> = {
+  umum: { score: "ms-score-narasi-harian", volume: "ms-volume-berita-harian" },
+  mbg: { score: "mbg-score-narasi-harian", volume: "mbg-volume-medsos-harian" },
+};
+
+export function seriesKeysFor(scope: string): {
+  score: string;
+  volume: string;
+} {
+  return (
+    SCOPE_SERIES[scope] ?? {
+      score: `${scope}-score-narasi-harian`,
+      volume: `${scope}-volume-harian`,
+    }
+  );
+}
+
+const SCOPE_NAME: Record<string, string> = {
+  umum: "berita daring nasional",
+  mbg: "berita MBG/BGN",
+};
+
+export function mediaScopeName(scope: string): string {
+  return SCOPE_NAME[scope] ?? `berita ${scopeLabel(scope)}`;
+}
+
+export function mediaScopeTab(scope: string): string {
+  return scope === "mbg" ? "MBG/BGN" : scopeLabel(scope);
+}
+
+/** Scopes ordered: umum first, then alphabetical. */
+export function orderScopes(scopes: readonly string[]): string[] {
+  return [...new Set(scopes)].sort((a, b) => (a === "umum" ? -1 : b === "umum" ? 1 : a.localeCompare(b)));
+}
+
+// ---------------------------------------------------------------- time series
+
+/** The n WIB calendar days ending at `date` (inclusive), ascending: 'YYYY-MM-DD'. */
+export function lastNDays(date: string, n: number): string[] {
+  const end = Date.parse(`${date}T00:00:00Z`);
+  return Array.from({ length: n }, (_, i) => new Date(end - (n - 1 - i) * 86_400_000).toISOString().slice(0, 10));
+}
+
+export interface DayValue {
+  day: string;
+  value: number;
+}
+
+export interface TrendPoint {
+  day: string;
+  score: number | null;
+  volume: number | null;
+}
+
+/** One row per day in the window; missing days stay null (never interpolated). */
+export function buildTrend(days: readonly string[], score: readonly DayValue[], volume: readonly DayValue[]): TrendPoint[] {
+  const s = new Map(score.map((p) => [p.day, p.value]));
+  const v = new Map(volume.map((p) => [p.day, p.value]));
+  return days.map((day) => ({
+    day,
+    score: s.get(day) ?? null,
+    volume: v.get(day) ?? null,
+  }));
+}
+
+/** Latest value and its change vs the previous available point. */
+export function latestWithDelta(points: readonly DayValue[]): { value: number; day: string; delta: number | null } | null {
+  const sorted = [...points].sort((a, b) => a.day.localeCompare(b.day));
+  const last = sorted.at(-1);
+  if (!last) return null;
+  const prev = sorted.at(-2);
+  return {
+    value: last.value,
+    day: last.day,
+    delta: prev ? Math.round((last.value - prev.value) * 10) / 10 : null,
+  };
+}
+
+// ---------------------------------------------------------------- clusters
+
+export interface ClusterRow {
+  key: string;
+  name: string;
+  scope: string;
+  issueKey: string | null;
+  window: string | null;
+  sharePct: number | null;
+  score: number | null;
+  positiveNarrative: string | null;
+  criticalNarrative: string | null;
+  provenance: Provenance | null;
+}
+
+/** Most positive first; clusters without a score go last. */
+export function rankClusters<T extends { score: number | null; name: string }>(rows: readonly T[]): T[] {
+  return [...rows].sort((a, b) => {
+    if (a.score === null || b.score === null) return a.score === null ? (b.score === null ? 0 : 1) : -1;
+    return b.score - a.score || a.name.localeCompare(b.name, "id");
+  });
+}
+
+function toneWord(score: number): string {
+  if (score > 20) return "positif";
+  if (score > 5) return "positif tipis";
+  if (score >= -5) return "berimbang";
+  if (score >= -20) return "negatif tipis";
+  return "negatif";
+}
+
+/** /media takeaway: tone of the scope's narrative + where the pressure comes from. No raw numbers (KPIs carry them). */
+export function mediaTakeaway(scope: string, score: number | null, clusters: readonly ClusterRow[]): string {
+  const head = score === null ? `Narasi ${mediaScopeName(scope)}` : `Narasi ${mediaScopeName(scope)} ${toneWord(score)}`;
+  const negative = clusters
+    .filter((c) => c.score !== null && c.score < 0)
+    .sort((a, b) => (a.score as number) - (b.score as number))
+    .slice(0, 2)
+    .map((c) => c.name);
+  if (clusters.length === 0) return `${head}; klaster narasi belum ada data.`;
+  if (negative.length === 0) return `${head}; tidak ada klaster yang bernada negatif.`;
+  return `${head}; tekanan terbesar dari ${negative.join(" dan ")}.`;
+}
+
+// ---------------------------------------------------------------- outlets
+
+export interface OutletRow {
+  outlet: string;
+  type: string | null;
+  articles: number | null;
+  score: number | null;
+  volumeRank: number | null;
+  note: string | null;
+  provenance: Provenance | null;
+}
+
+const OUTLET_TYPE_LABEL: Record<string, string> = {
+  publik: "Media publik",
+  nasional_swasta: "Nasional swasta",
+  daerah: "Media daerah",
+  internasional: "Internasional",
+};
+
+export function outletTypeLabel(type: string | null): string {
+  if (!type) return "Belum dikategorikan";
+  return OUTLET_TYPE_LABEL[type] ?? type.replace(/[-_]+/g, " ");
+}
+
+export interface TypeComparison {
+  type: string | null;
+  label: string;
+  outlets: number;
+  /** Mean Score Narasi of outlets with a score (1 decimal), null when none. */
+  meanScore: number | null;
+}
+
+/** Score Narasi per media type (unweighted mean across outlets; article counts aren't printed). */
+export function compareOutletTypes(rows: readonly OutletRow[]): TypeComparison[] {
+  const groups = new Map<string | null, OutletRow[]>();
+  for (const r of rows) groups.set(r.type, [...(groups.get(r.type) ?? []), r]);
+  return [...groups]
+    .map(([type, list]) => {
+      const scored = list.filter((r) => r.score !== null).map((r) => r.score as number);
+      const mean = scored.length ? Math.round((scored.reduce((a, b) => a + b, 0) / scored.length) * 10) / 10 : null;
+      return {
+        type,
+        label: outletTypeLabel(type),
+        outlets: list.length,
+        meanScore: mean,
+      };
+    })
+    .sort((a, b) => (a.type === null ? 1 : b.type === null ? -1 : (b.meanScore ?? -999) - (a.meanScore ?? -999)));
+}
+
+// ---------------------------------------------------------------- articles
+
+export type ArticleSentiment = "positif" | "netral" | "negatif";
+
+export interface ArticleRow {
+  id: number;
+  title: string;
+  url: string | null;
+  outlet: string | null;
+  publishedAt: Date | null;
+  sentiment: ArticleSentiment | null;
+  category: string | null;
+  bullets: unknown;
+  issueKey: string | null;
+  clusterKey: string | null;
+  /** Scope of the article's cluster in this edition (null when its cluster isn't in the edition). */
+  clusterScope: string | null;
+  provenance: Provenance | null;
+}
+
+/** Which media scope an article belongs to: its cluster's scope, else its issue when that is a scope, else 'umum'. */
+export function articleScope(a: Pick<ArticleRow, "clusterScope" | "issueKey">, scopes: readonly string[]): string {
+  if (a.clusterScope) return a.clusterScope;
+  if (a.issueKey && scopes.includes(a.issueKey)) return a.issueKey;
+  return "umum";
+}
+
+/** jsonb bullets -> clean string list (anything else is ignored). */
+export function bulletList(raw: unknown): string[] {
+  return Array.isArray(raw) ? raw.filter((b): b is string => typeof b === "string" && b.trim() !== "").map((b) => b.trim()) : [];
+}
+
+/** http(s) URL or null — never render other schemes as links. */
+export function safeUrl(url: string | null): string | null {
+  return url && /^https?:\/\//i.test(url) ? url : null;
+}
+
+export function isArticleSentiment(v: unknown): v is ArticleSentiment {
+  return v === "positif" || v === "netral" || v === "negatif";
+}

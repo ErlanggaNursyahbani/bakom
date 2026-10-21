@@ -1,0 +1,94 @@
+# Bakom COMINT edge proxy. Env (docker-compose.prod.yml): APP_DOMAIN, ADMIN_DOMAIN, ACME_EMAIL, ADMIN_ALLOWLIST.
+#
+# CSP: the app sends a per-request nonce CSP from src/proxy.ts. Caddy never sets or alters
+# Content-Security-Policy. The other security headers below use `?` = "only if the app did not
+# already send one", so the app stays the source of truth and Caddy only fills gaps.
+#
+# Admin plane: Prefect UI/API is served ONLY on ADMIN_DOMAIN and ONLY to ADMIN_ALLOWLIST (VPN / office
+# CIDRs), behind Prefect's own basic auth. Postgres has no published port at all: reach it with
+# `docker compose exec postgres psql` over SSH.
+{
+	email {$ACME_EMAIL}
+	order rate_limit before basic_auth
+	servers {
+		# Only if the VM sits behind a cloud load balancer: trust its CIDR so {client_ip} is the real client.
+		# trusted_proxies static 10.0.0.0/8
+	}
+}
+
+(security_headers) {
+	header {
+		?Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		?X-Content-Type-Options "nosniff"
+		?X-Frame-Options "DENY"
+		?Referrer-Policy "strict-origin-when-cross-origin"
+		?Cross-Origin-Opener-Policy "same-origin"
+		?Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		-Server
+		-X-Powered-By
+	}
+}
+
+(access_log) {
+	# Caddy redacts Cookie/Authorization headers in logs by default (log_credentials is off).
+	log {
+		output stdout
+		format json
+	}
+}
+
+{$APP_DOMAIN} {
+	import security_headers
+	import access_log
+	encode zstd gzip
+
+	request_body {
+		max_size 5MB
+	}
+
+	# Coarse flood protection per client IP. Real brute-force control is in the app
+	# (5 failures / 15 min per email, 20 per IP, MFA lockout) and keeps working behind this.
+	# Login, MFA and MFA-setup are server actions = POST to the page path.
+	rate_limit {
+		zone auth {
+			match {
+				method POST
+				path /login /login/* /setup-mfa
+			}
+			key {client_ip}
+			events 10
+			window 1m
+		}
+		zone pdf {
+			match {
+				path_regexp ^/api/laporan/[^/]+/pdf$
+			}
+			key {client_ip}
+			events 10
+			window 1m
+		}
+		zone api {
+			match {
+				path /api/*
+			}
+			key {client_ip}
+			events 120
+			window 1m
+		}
+	}
+
+	reverse_proxy web:3000 {
+		# Single trusted value: the app reads the last X-Forwarded-For entry as the client IP (audit/throttle).
+		header_up X-Forwarded-For {client_ip}
+	}
+}
+
+{$ADMIN_DOMAIN} {
+	import security_headers
+	import access_log
+
+	@outside not client_ip {$ADMIN_ALLOWLIST}
+	abort @outside
+
+	reverse_proxy prefect-server:4200
+}

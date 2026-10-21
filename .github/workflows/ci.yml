@@ -1,0 +1,292 @@
+# Bakom COMINT CI. No deploy step: there is no remote/registry; deploys follow deploy/README.md.
+# Third-party actions are pinned by commit SHA (tag in the trailing comment); tools by exact version + checksum.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      e2e:
+        description: Run the Playwright e2e suite
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22.23.3"
+  PYTHON_VERSION: "3.14"
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    services:
+      postgres:
+        image: postgres:16.15-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: bakom_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/bakom_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Ephemeral test secrets
+        run: |
+          echo "SESSION_SECRET=$(openssl rand -base64 48)" >> "$GITHUB_ENV"
+          echo "TOTP_ENC_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+      - name: Lint
+        run: npx eslint .
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Integration tests (migrates bakom_test first)
+        run: npm run test:int
+
+  pipeline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16.15-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: bakom_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/bakom_test
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/bakom_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Apply db/migrations with the app's own migrator
+        working-directory: web
+        run: |
+          npm ci --no-audit --no-fund
+          npx tsx scripts/migrate.ts --test
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: pipeline/pyproject.toml
+      - name: Install
+        run: pip install -e "./pipeline[dev]" ruff==0.17.1
+      - name: Lint
+        run: ruff check pipeline
+      - name: Tests
+        working-directory: pipeline
+        run: pytest -q
+
+  deploy-config:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compose file renders with the placeholder env
+        run: docker compose --env-file deploy/compose/.env.prod.example -f deploy/compose/docker-compose.prod.yml --profile ops config -q
+      - name: pdf-renderer Playwright == web playwright-core (wire protocol is version-locked)
+        run: |
+          lock=$(jq -r '.packages["node_modules/playwright-core"].version' web/package-lock.json)
+          img=$(sed -n 's/^ARG PLAYWRIGHT_VERSION=//p' deploy/docker/pdf.Dockerfile)
+          echo "lockfile=$lock pdf.Dockerfile=$img"
+          test "$lock" = "$img" || { echo "::error::Bump PLAYWRIGHT_VERSION in deploy/docker/pdf.Dockerfile to $lock"; exit 1; }
+      - name: actionlint
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12 -color
+      - name: Trivy misconfiguration scan (Dockerfiles, compose)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: deploy
+          severity: HIGH,CRITICAL
+          exit-code: "1"
+
+  security:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      OSV_SCANNER_VERSION: "2.7.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # gitleaks scans the full history
+          persist-credentials: false
+      - name: gitleaks (secrets, full history)
+        run: |
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          tarball="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfLO "$base/$tarball"
+          curl -sSfL "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt" | grep " ${tarball}\$" | sha256sum -c -
+          tar -xzf "$tarball" gitleaks
+          ./gitleaks git . --redact --no-banner --verbose
+      - name: osv-scanner (npm + Python lockfiles)
+        run: |
+          base="https://github.com/google/osv-scanner/releases/download/v${OSV_SCANNER_VERSION}"
+          curl -sSfLO "$base/osv-scanner_linux_amd64"
+          curl -sSfL "$base/osv-scanner_SHA256SUMS" | grep " osv-scanner_linux_amd64\$" | sha256sum -c -
+          chmod +x osv-scanner_linux_amd64
+          ./osv-scanner_linux_amd64 scan source --recursive .
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: npm audit (production deps)
+        working-directory: web
+        run: npm audit --omit=dev --audit-level=high
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: pip-audit (pipeline)
+        run: |
+          pip install pip-audit==2.10.1
+          pip-audit ./pipeline
+
+  semgrep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container:
+      image: semgrep/semgrep:1.182.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: semgrep scan --config p/default --config p/dockerfile --error --metrics=off
+
+  images:
+    needs: [web, pipeline, deploy-config]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: web, context: ., file: deploy/docker/web.Dockerfile, target: runtime }
+          - { name: web-migrate, context: ., file: deploy/docker/web.Dockerfile, target: migrate }
+          - { name: pipeline, context: ., file: deploy/docker/pipeline.Dockerfile, target: "" }
+          - { name: pdf-renderer, context: deploy, file: deploy/docker/pdf.Dockerfile, target: "" }
+          - { name: caddy, context: deploy, file: deploy/docker/caddy.Dockerfile, target: "" }
+          - { name: backup, context: deploy, file: deploy/docker/backup.Dockerfile, target: "" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build ${{ matrix.name }}
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
+          load: true
+          push: false
+          tags: bakom/${{ matrix.name }}:ci
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+      - name: Caddyfile validates
+        if: matrix.name == 'caddy'
+        run: >-
+          docker run --rm -e APP_DOMAIN=app.example.test -e ADMIN_DOMAIN=ops.example.test
+          -e ACME_EMAIL=ci@example.test -e ADMIN_ALLOWLIST=10.0.0.0/8
+          bakom/caddy:ci caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      - name: Trivy image scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: bakom/${{ matrix.name }}:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: SBOM (syft, SPDX)
+        uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
+        with:
+          image: bakom/${{ matrix.name }}:ci
+          format: spdx-json
+          artifact-name: sbom-${{ matrix.name }}.spdx.json
+
+  e2e:
+    if: github.event_name == 'workflow_dispatch' && inputs.e2e
+    needs: [web]
+    runs-on: ubuntu-24.04 # ships Google Chrome: playwright-core uses channel "chrome", no browser download
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: web
+    services:
+      postgres:
+        image: postgres:16.15-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: bakom_e2e
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/bakom_e2e
+      APP_URL: http://localhost:3000
+      BAKOM_ADMIN_EMAIL: admin@bakom.test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Ephemeral secrets
+        run: |
+          echo "SESSION_SECRET=$(openssl rand -base64 48)" >> "$GITHUB_ENV"
+          echo "TOTP_ENC_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          pw="E2e-$(openssl rand -hex 16)"
+          echo "::add-mask::$pw"
+          echo "BAKOM_ADMIN_PASSWORD=$pw" >> "$GITHUB_ENV"
+      - run: npm run db:migrate && npm run db:seed
+      - run: npm run build
+      - name: Start app
+        run: |
+          npm run start > next.log 2>&1 &
+          for _ in $(seq 60); do curl -sf http://localhost:3000/login > /dev/null && exit 0; sleep 2; done
+          cat next.log; exit 1
+      - run: npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-output
+          path: |
+            web/test-results
+            web/next.log
+          if-no-files-found: ignore

@@ -1,0 +1,3 @@
+# The root .gitignore ignores .env*; keep the placeholder template tracked, never the real file.
+!compose/.env.prod.example
+compose/.env.prod

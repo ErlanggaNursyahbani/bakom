@@ -1,6 +1,102 @@
-import { Placeholder } from "@/components/Placeholder";
+import Link from "next/link";
+import { EmptyState, LevelChip, PageHeader, Table, TierChip, type Column } from "@/components/ui";
+import { FilterBar } from "@/components/issues/FilterBar";
+import { IssueDrawer } from "@/components/issues/IssueDrawer";
+import { Delta, IssueName, IssueStackList, Pct } from "@/components/issues/parts";
+import { LEVEL_SEVERITY, filterIssues, isIssueKey, hrefWith, issuesTakeaway, parseIssueFilters, type IssueRow } from "@/components/issues/model";
+import { auditView } from "@/lib/audit";
+import { requireUser } from "@/lib/auth";
+import { resolveEditionDate } from "@/lib/edition";
+import { fmtDateLong, fmtNumber } from "@/lib/format";
+import { first, type SearchParams } from "@/lib/page";
+import { getIssueDetail, listIssueSnapshots } from "@/lib/queries/issues";
+
+const QUESTION = "Isu mana yang paling viral dan kenapa berubah?";
 
 // Owner: overview-issues
-export default function IsuPage() {
-  return <Placeholder title="Isu" question="Isu mana yang paling viral dan kenapa berubah?" owner="overview-issues" />;
+export default async function IsuPage({ searchParams }: { searchParams: SearchParams }) {
+  const user = await requireUser();
+  const sp = await searchParams;
+  const date = await resolveEditionDate(sp.d);
+  if (!date) {
+    return (
+      <>
+        <PageHeader eyebrow={QUESTION} title="Belum ada edisi." />
+        <EmptyState description="Daftar isu akan muncul setelah edisi pertama dimuat." />
+      </>
+    );
+  }
+
+  const rows = await listIssueSnapshots(date);
+  const filters = parseIssueFilters(sp);
+  const shown = filterIssues(rows, filters);
+
+  const selected = first(sp.item);
+  const detail = isIssueKey(selected) ? await getIssueDetail(date, selected) : null;
+  if (detail) await auditView(user.id, `/isu/${detail.issue.key}`, { d: date, via: "drawer" });
+
+  const drawerHref = (r: IssueRow) => hrefWith("/isu", sp, { item: r.key });
+  const columns: Column<IssueRow>[] = [
+    { key: "isu", header: "Isu", render: (r) => <IssueName row={r} />, sortValue: (r) => r.label },
+    { key: "vm", header: "Viral Meter", render: (r) => <TierChip tier={r.tier} vm={r.vm} />, sortValue: (r) => r.vm },
+    { key: "delta", header: "Δ", align: "right", render: (r) => <Delta value={r.delta} />, sortValue: (r) => r.delta },
+    { key: "kontra", header: "Kontra", align: "right", render: (r) => <Pct value={r.kontraPct} />, sortValue: (r) => r.kontraPct },
+    { key: "online", header: "Daring", align: "right", className: "hidden lg:table-cell", render: (r) => <Pct value={r.onlineShare} />, sortValue: (r) => r.onlineShare },
+    { key: "social", header: "Medsos", align: "right", className: "hidden lg:table-cell", render: (r) => <Pct value={r.socialShare} />, sortValue: (r) => r.socialShare },
+    { key: "level", header: "Level", render: (r) => (r.level ? <LevelChip level={r.level} /> : <span className="text-fg-subtle">—</span>), sortValue: (r) => (r.level ? LEVEL_SEVERITY[r.level] : null) },
+    {
+      key: "trigger",
+      header: "Pemicu",
+      className: "hidden xl:table-cell max-w-[22rem]",
+      render: (r) => <span className="line-clamp-2 text-sm text-fg-muted">{r.trigger ?? "—"}</span>,
+    },
+  ];
+
+  return (
+    <>
+      <PageHeader
+        eyebrow={`${QUESTION.replace("?", "")} · ${fmtDateLong(date)}`}
+        title={issuesTakeaway(rows)}
+        description="Diurutkan menurut Viral Meter. Pilih isu untuk melihat alasan perubahan, arahan, dan bukti."
+      />
+
+      {rows.length === 0 ? (
+        <EmptyState description="Edisi ini belum memuat data isu." />
+      ) : (
+        <div className="space-y-5">
+          <FilterBar rows={rows} filters={filters} query={sp} />
+          <p className="text-sm text-fg-muted" aria-live="polite">
+            Menampilkan <span className="num font-semibold text-fg">{fmtNumber(shown.length)}</span> dari{" "}
+            <span className="num">{fmtNumber(rows.length)}</span> isu
+          </p>
+          {shown.length === 0 ? (
+            <EmptyState
+              title="Tidak ada isu yang cocok"
+              description="Ubah atau hapus filter untuk melihat isu lain."
+              action={
+                <Link href={hrefWith("/isu", sp, { level: null, tier: null, kind: null })} className="font-semibold text-fg underline">
+                  Hapus filter
+                </Link>
+              }
+            />
+          ) : (
+            <>
+              <IssueStackList rows={shown} hrefFor={drawerHref} label="Daftar isu" className="md:hidden" />
+              <Table
+                className="hidden md:block"
+                caption="Daftar isu menurut Viral Meter"
+                columns={columns}
+                rows={shown}
+                rowKey={(r) => r.key}
+                rowHref={drawerHref}
+                sort={first(sp.sort)}
+              />
+            </>
+          )}
+        </div>
+      )}
+
+      {detail && <IssueDrawer detail={detail} date={date} closeHref={hrefWith("/isu", sp, { item: null })} />}
+    </>
+  );
 }

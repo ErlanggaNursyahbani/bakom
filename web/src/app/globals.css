@@ -1,7 +1,10 @@
 @import "tailwindcss";
 
+/* `dark:` follows the theme cookie (<html data-theme="dark">), not the OS setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /*
- * Bakom COMINT design tokens. Source of truth: /DESIGN.md.
+ * Bakom COMINT design tokens. Source of truth: /DESIGN.md ("editorial intelligence briefing").
  * Components use the Tailwind utilities mapped below (bg-surface, text-fg, border-line, ...)
  * or var(--token) directly. Never hardcode hex values in components.
  */
@@ -9,10 +12,10 @@
 :root {
   color-scheme: light;
 
-  /* Surfaces */
+  /* Surfaces: warm paper canvas < white cards < cream callouts; sunken = wells & inputs. */
   --bg: #f5f3ee;
   --surface: #ffffff;
-  --surface-2: #f7f1e3; /* cream panel (brand) */
+  --surface-2: #f7f1e3; /* cream panel (brand, from the PDF briefs) */
   --sunken: #edf0f3;
   --overlay: rgb(10 20 36 / 0.45);
 
@@ -26,39 +29,59 @@
   --fg-subtle: #5b6878;
 
   /* Brand */
-  --brand: #112a4f; /* navy */
+  --brand: #112a4f; /* navy = seal */
   --brand-hover: #0b1f3d;
   --on-brand: #ffffff;
-  --gold: #b8912f;
+  --gold: #b8912f; /* PDF gold: lines/marks on light, never body text */
   --gold-fg: #7a5c12;
   --gold-soft: #f5ebcf;
 
-  /* Semantic */
+  /* Navigation surface (sidebar, rail, mobile sheet): navy in both themes. */
+  --nav-bg: #112a4f;
+  --nav-fg: #ffffff;
+  --nav-fg-muted: #b7c3d4;
+  --nav-accent: #e4bf75; /* seal-rim gold: highlights on navy */
+  --nav-hover: rgb(255 255 255 / 0.08);
+  --nav-line: rgb(255 255 255 / 0.12);
+  --nav-active-bg: #f7f1e3;
+  --nav-active-fg: #112a4f;
+
+  /* Semantic — teal = positive only, red = negative only. */
   --positive: #40817a;
   --positive-fg: #2c625c;
   --positive-soft: #ddeeeb;
   --negative: #ba231d;
   --negative-fg: #a01d18;
   --negative-soft: #f9e0de;
-  --neutral: #c9d0d6;
+  --negative-strong: #ba231d; /* solid fills with white text (Krisis, danger button) */
+  --negative-strong-hover: #9a1c17;
+  --neutral: #c9d0d6; /* fills (stacked bars) — only next to a direct label */
+  --neutral-mark: #8a96a3; /* lines/dots: 3:1 on white */
   --neutral-fg: #46546a;
   --neutral-soft: #eceff2;
 
   --ring: #112a4f;
 
-  /* Charts — categorical order */
+  /* Charts — categorical order (no teal/red: those are sentiment). CVD-checked, ≥3:1 on surface. */
   --chart-1: #112a4f;
-  --chart-2: #a8842a; /* brand gold darkened to 3:1 on white */
-  --chart-3: #40817a;
-  --chart-4: #5b7db1;
-  --chart-5: #ba231d;
-  --chart-6: #8a96a3;
+  --chart-2: #a8842a;
+  --chart-3: #4a86c8;
+  --chart-4: #7b4e9a;
+  --chart-5: #8a96a3;
+  --chart-6: var(--chart-5); /* deprecated alias: max 5 categories */
   --chart-grid: #e6e9ed;
+  /* Sequential (heatmap) — one navy ramp, light to dark. */
+  --seq-1: #eef1f5;
+  --seq-2: #c9d4e3;
+  --seq-3: #9cb0cc;
+  --seq-4: #6b87af;
+  --seq-5: #3d5e8c;
+  --seq-6: #112a4f;
 
-  /* Elevation */
-  --shadow-1: 0 1px 2px rgb(17 42 79 / 0.06), 0 1px 1px rgb(17 42 79 / 0.04);
-  --shadow-2: 0 4px 12px rgb(17 42 79 / 0.08), 0 1px 3px rgb(17 42 79 / 0.06);
-  --shadow-3: 0 16px 40px rgb(17 42 79 / 0.16), 0 4px 12px rgb(17 42 79 / 0.08);
+  /* Elevation: offset + soft blur, tinted navy. */
+  --shadow-1: 0 1px 2px rgb(17 42 79 / 0.05), 0 1px 1px rgb(17 42 79 / 0.03);
+  --shadow-2: 0 6px 16px -4px rgb(17 42 79 / 0.12), 0 2px 4px rgb(17 42 79 / 0.05);
+  --shadow-3: 0 24px 48px -12px rgb(17 42 79 / 0.24), 0 6px 14px rgb(17 42 79 / 0.08);
 
   /* Radius */
   --radius-sm: 6px;
@@ -71,10 +94,12 @@
   --dur-normal: 200ms;
   --dur-slow: 320ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
   /* Layout */
-  --sidebar-w: 248px;
+  --sidebar-w: 272px;
+  --rail-w: 76px;
   --topbar-h: 60px;
   --content-max: 1360px;
 }
@@ -86,7 +111,7 @@
   --surface: #0f1e36;
   --surface-2: #142744;
   --sunken: #0c192e;
-  --overlay: rgb(2 6 14 / 0.6);
+  --overlay: rgb(2 6 14 / 0.62);
 
   --line: #213656;
   --line-strong: #2d4669;
@@ -102,29 +127,46 @@
   --gold-fg: #ebcb8b;
   --gold-soft: rgb(228 191 117 / 0.16);
 
+  --nav-bg: #081325;
+  --nav-fg: #e8edf4;
+  --nav-fg-muted: #a9b6c9;
+  --nav-accent: #e4bf75;
+  --nav-hover: rgb(255 255 255 / 0.06);
+  --nav-line: rgb(255 255 255 / 0.08);
+  --nav-active-bg: #e4bf75;
+  --nav-active-fg: #0a1424;
+
   --positive: #5fb3a9;
   --positive-fg: #7cc8be;
   --positive-soft: rgb(95 179 169 / 0.16);
   --negative: #ef6b63;
   --negative-fg: #f58d86;
   --negative-soft: rgb(239 107 99 / 0.16);
+  --negative-strong: #c23a33;
+  --negative-strong-hover: #d2463f;
   --neutral: #6b7d95;
+  --neutral-mark: #7f8b99;
   --neutral-fg: #b1bdcc;
   --neutral-soft: rgb(148 163 184 / 0.14);
 
   --ring: #e4bf75;
 
-  --chart-1: #8fb0e0;
+  --chart-1: #a9c4ec;
   --chart-2: #e4bf75;
-  --chart-3: #5fb3a9;
-  --chart-4: #b49ae0;
-  --chart-5: #ef6b63;
-  --chart-6: #8a96a3;
+  --chart-3: #5a8fd6;
+  --chart-4: #c78bc4;
+  --chart-5: #7f8b99;
   --chart-grid: #1c2f4d;
+  --seq-1: #16263f;
+  --seq-2: #22406a;
+  --seq-3: #33598f;
+  --seq-4: #5079b0;
+  --seq-5: #7fa1d1;
+  --seq-6: #c2d4ee;
 
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
-  --shadow-2: 0 4px 14px rgb(0 0 0 / 0.35);
-  --shadow-3: 0 18px 48px rgb(0 0 0 / 0.5);
+  --shadow-2: 0 8px 20px -6px rgb(0 0 0 / 0.5), 0 2px 4px rgb(0 0 0 / 0.25);
+  --shadow-3: 0 28px 56px -12px rgb(0 0 0 / 0.65), 0 6px 14px rgb(0 0 0 / 0.3);
 }
 
 @theme inline {
@@ -144,13 +186,24 @@
   --color-gold: var(--gold);
   --color-gold-fg: var(--gold-fg);
   --color-gold-soft: var(--gold-soft);
+  --color-nav: var(--nav-bg);
+  --color-nav-fg: var(--nav-fg);
+  --color-nav-fg-muted: var(--nav-fg-muted);
+  --color-nav-accent: var(--nav-accent);
+  --color-nav-hover: var(--nav-hover);
+  --color-nav-line: var(--nav-line);
+  --color-nav-active: var(--nav-active-bg);
+  --color-nav-active-fg: var(--nav-active-fg);
   --color-positive: var(--positive);
   --color-positive-fg: var(--positive-fg);
   --color-positive-soft: var(--positive-soft);
   --color-negative: var(--negative);
   --color-negative-fg: var(--negative-fg);
   --color-negative-soft: var(--negative-soft);
+  --color-negative-strong: var(--negative-strong);
+  --color-negative-strong-hover: var(--negative-strong-hover);
   --color-neutral: var(--neutral);
+  --color-neutral-mark: var(--neutral-mark);
   --color-neutral-fg: var(--neutral-fg);
   --color-neutral-soft: var(--neutral-soft);
   --color-ring: var(--ring);
@@ -189,6 +242,10 @@
   html {
     background: var(--bg);
     -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--line-strong) transparent;
+    overflow-x: clip;
+    /* Keyboard focus never hides under the sticky top bar. */
+    scroll-padding-top: calc(var(--topbar-h) + 16px);
   }
   body {
     background: var(--bg);
@@ -197,7 +254,20 @@
     font-size: var(--text-base);
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+    caret-color: var(--brand);
+    accent-color: var(--brand);
   }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+  /* Focus ring shows instantly (never transitioned), 3:1+ in both themes. */
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
@@ -219,8 +289,24 @@
   select {
     cursor: pointer;
   }
+  button,
+  [role="button"],
+  a,
+  input,
+  select,
+  textarea,
+  summary {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
   button:disabled {
     cursor: not-allowed;
+  }
+  dialog::backdrop {
+    background: var(--overlay);
+  }
+  dialog[open]::backdrop {
+    animation: fade-in var(--dur-normal) var(--ease-out);
   }
 }
 
@@ -232,6 +318,7 @@
     font-feature-settings: "tnum" 1, "zero" 0;
     letter-spacing: -0.01em;
   }
+  /* The question a screen answers, above its takeaway. */
   .eyebrow {
     font-size: var(--text-xs);
     line-height: 16px;
@@ -239,6 +326,118 @@
     letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--fg-subtle);
+  }
+  /* Dateline / provenance / section meta: "DATA S.D. 07.00 WIB · 1.284 ARTIKEL". */
+  .meta {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: 16px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg-subtle);
+  }
+  /* The takeaway sentence (page h1). */
+  .takeaway {
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+    font-weight: 700;
+    letter-spacing: -0.012em;
+    color: var(--fg);
+    text-wrap: balance;
+    max-width: 44ch;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  @media (width >= 48rem) {
+    .takeaway {
+      font-size: var(--text-2xl);
+      line-height: var(--text-2xl--line-height);
+    }
+  }
+  /* One emphasised phrase inside a takeaway: semantic colour + drawn underline, never italic. */
+  .hl-negative,
+  .hl-positive,
+  .hl-gold {
+    font-style: normal;
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.16em;
+  }
+  .hl-negative {
+    color: var(--negative-fg);
+    text-decoration-color: color-mix(in srgb, var(--negative) 45%, transparent);
+  }
+  .hl-positive {
+    color: var(--positive-fg);
+    text-decoration-color: color-mix(in srgb, var(--positive) 45%, transparent);
+  }
+  .hl-gold {
+    color: var(--gold-fg);
+    text-decoration-color: color-mix(in srgb, var(--gold) 55%, transparent);
+  }
+  /* Skeleton shimmer: a transform-only sweep over a sunken block. */
+  .shimmer {
+    position: relative;
+    overflow: hidden;
+    background: var(--sunken);
+  }
+  .shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--surface) 70%, transparent), transparent);
+    animation: shimmer 1.4s var(--ease-in-out) infinite;
+  }
+}
+
+/*
+ * GSAP entrance hooks (lib/motion.ts). Content is hidden only until hydration starts the tween;
+ * the safety animation reveals it anyway if JS never runs. Reduced motion: always visible.
+ */
+[data-motion="reveal"] > *,
+[data-countup] {
+  visibility: hidden;
+  animation: motion-safety 0s linear 700ms forwards;
+}
+
+@keyframes motion-safety {
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 
@@ -251,15 +450,20 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  [data-motion="reveal"] > *,
+  [data-countup] {
+    visibility: visible;
+    animation: none !important;
+  }
+  .shimmer::after {
+    display: none;
+  }
 }
 
-@keyframes drawer-in {
-  from {
-    transform: translateX(24px);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
+@media print {
+  [data-motion="reveal"] > *,
+  [data-countup] {
+    visibility: visible;
+    animation: none;
   }
 }

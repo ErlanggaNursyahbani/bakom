@@ -1,4 +1,4 @@
-export { Button, ButtonLink, buttonClass } from "./Button";
+export { Button, ButtonLink, buttonClass, Spinner } from "./Button";
 export { Chip, TierChip, LevelChip, AlignmentChip, SentimentChip, BriefStatusChip } from "./Chip";
 export type { ChipTone, Alignment, Sentiment, BriefStatus } from "./Chip";
 export { Card } from "./Card";
@@ -18,3 +18,4 @@ export { Sparkline } from "./Sparkline";
 export { BarList } from "./BarList";
 export type { BarListItem } from "./BarList";
 export { ToastProvider, useToast } from "./Toast";
+export { Reveal, CountUp } from "./Motion";

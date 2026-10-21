@@ -13,6 +13,9 @@ const schema = z.object({
   APP_URL: z.string().url().optional(),
   COOKIE_SECURE: z.enum(["true", "false"]).optional(),
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+}).refine((e) => !(e.NODE_ENV === "production" && e.COOKIE_SECURE === "false"), {
+  message: "COOKIE_SECURE=false tidak diizinkan di production",
+  path: ["COOKIE_SECURE"],
 });
 
 export type ServerEnv = z.infer<typeof schema>;

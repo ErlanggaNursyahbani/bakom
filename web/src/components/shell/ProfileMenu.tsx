@@ -28,16 +28,16 @@ export function ProfileMenu({ name, email, role }: { name: string; email: string
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        aria-haspopup="menu"
-        aria-label="Menu akun"
-        className="inline-flex size-10 items-center justify-center rounded-full bg-brand text-sm font-bold text-on-brand hover:bg-brand-hover"
+        aria-controls="profile-menu"
+        aria-label={`${initials} · Menu akun`}
+        className="inline-flex size-10 items-center justify-center rounded-full bg-brand text-sm font-bold text-on-brand ring-2 ring-transparent ring-offset-2 ring-offset-bg transition-[background-color,box-shadow] duration-[var(--dur-fast)] hover:bg-brand-hover aria-expanded:ring-line-strong"
       >
         {initials}
       </button>
       {open && (
         <div
-          role="menu"
-          className="absolute right-0 z-40 mt-2 w-64 rounded-[var(--radius-md)] border border-line bg-surface p-1.5 shadow-2"
+          id="profile-menu"
+          className="absolute right-0 z-40 mt-2 w-64 origin-top-right animate-[rise-in_var(--dur-fast)_var(--ease-out)] rounded-[var(--radius-md)] border border-line bg-surface p-1.5 shadow-2"
         >
           <div className="px-3 py-2">
             <p className="truncate text-sm font-bold text-fg">{name || email}</p>
@@ -47,7 +47,6 @@ export function ProfileMenu({ name, email, role }: { name: string; email: string
           </div>
           <div className="my-1 h-px bg-line" />
           <Link
-            role="menuitem"
             href="/profil"
             onClick={() => setOpen(false)}
             className="flex h-10 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-sm font-semibold text-fg hover:bg-sunken"
@@ -56,8 +55,7 @@ export function ProfileMenu({ name, email, role }: { name: string; email: string
           </Link>
           <form action={logoutAction}>
             <button
-              role="menuitem"
-              type="submit"
+                type="submit"
               className="flex h-10 w-full items-center gap-2 rounded-[var(--radius-sm)] px-3 text-sm font-semibold text-negative-fg hover:bg-negative-soft"
             >
               <LogOut aria-hidden className="size-4" /> Keluar

@@ -1,0 +1,7 @@
+{"model": "jev-1.13.0",
+ "answers": {
+  "stance": {"type": "score", "score": 0.6, "probabilities": {"0": 0.5, "1": 0.3, "2": 0.2, "3": 0.0, "4": 0.0}, "confidence": 0.82},
+  "about_government": {"type": "noul", "noul": 0.93},
+  "issue": {"type": "choice", "choice": "Karhutla", "probabilities": {"Karhutla": 0.88, "MBG": 0.02, "none of these": 0.1}, "confidence": 0.88}
+ },
+ "usage": {"input_tokens": 512, "output_tokens": 0}}

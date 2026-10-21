@@ -1,0 +1,95 @@
+import { Table, Tabs, type Column } from "@/components/ui";
+import type { OfficialListRow } from "@/lib/queries/people";
+import { AlignmentBar, AlignmentLegend, NetValue } from "./bits";
+import { groupLabel } from "./model";
+import { withParams, type SearchRecord } from "./url";
+
+/** Pejabat tab: news and comment sentiment as two columns, statement mix per official; row -> /tokoh/[slug]. */
+export function OfficialsPanel({ rows, sp, date }: { rows: OfficialListRow[]; sp: SearchRecord; date: string }) {
+  const groups = [...new Set(rows.map((r) => r.group ?? "lainnya"))].sort();
+  const grp = typeof sp.grp === "string" && groups.includes(sp.grp) ? sp.grp : null;
+  const visible = grp ? rows.filter((r) => (r.group ?? "lainnya") === grp) : rows;
+  // Default order: officials with the most statements first, then those with any measured sentiment.
+  const ordered = [...visible].sort(
+    (a, b) =>
+      b.counts.total - a.counts.total ||
+      Number(!!b.news || !!b.comments) - Number(!!a.news || !!a.comments) ||
+      a.name.localeCompare(b.name, "id"),
+  );
+
+  const columns: Column<OfficialListRow>[] = [
+    {
+      key: "name",
+      header: "Pejabat",
+      sortValue: (r) => r.name,
+      render: (r) => (
+        <span className="block min-w-[12rem]">
+          <span className="font-semibold text-fg">{r.name}</span>
+          {r.position && <span className="block text-sm text-fg-subtle">{r.position}</span>}
+        </span>
+      ),
+    },
+    {
+      key: "inst",
+      header: "K/L",
+      sortValue: (r) => r.institutionAbbr,
+      render: (r) => r.institutionAbbr ?? "—",
+      className: "hidden md:table-cell",
+    },
+    {
+      key: "news",
+      header: "Sentimen berita",
+      align: "right",
+      sortValue: (r) => r.news?.value ?? null,
+      render: (r) => <NetValue value={r.news?.value ?? null} scope={r.news?.scope} />,
+    },
+    {
+      key: "comments",
+      header: "Sentimen komentar",
+      align: "right",
+      sortValue: (r) => r.comments?.value ?? null,
+      render: (r) => <NetValue value={r.comments?.value ?? null} scope={r.comments?.scope} />,
+    },
+    {
+      key: "statements",
+      header: "Pernyataan",
+      align: "right",
+      sortValue: (r) => r.counts.total || null,
+      render: (r) => <AlignmentBar counts={r.counts} />,
+      className: "hidden sm:table-cell",
+    },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Tabs
+          variant="segmented"
+          label="Kelompok pejabat"
+          param="grp"
+          defaultValue="semua"
+          tabs={[
+            { value: "semua", label: "Semua", count: rows.length },
+            ...groups.map((g) => ({
+              value: g,
+              label: groupLabel(g === "lainnya" ? null : g),
+              count: rows.filter((r) => (r.group ?? "lainnya") === g).length,
+            })),
+          ]}
+        />
+        <AlignmentLegend />
+      </div>
+      <Table
+        caption="Daftar pejabat dengan sentimen berita, sentimen komentar dan jumlah pernyataan"
+        columns={columns}
+        rows={ordered}
+        rowKey={(r) => r.slug}
+        rowHref={(r) => withParams(`/tokoh/${encodeURIComponent(r.slug)}`, { d: date })}
+        sort={typeof sp.urut === "string" ? sp.urut : null}
+        sortParam="urut"
+        maxHeightClass="max-h-[640px]"
+        dense
+      />
+    </div>
+  );
+}

@@ -1,0 +1,67 @@
+"""Postgres connection plus the pipeline_runs / source_status bookkeeping."""
+import json
+from collections.abc import Callable
+from typing import Any
+
+import psycopg
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+
+from .config import database_url
+
+
+def connect(url: str | None = None) -> psycopg.Connection:
+    """Autocommit connection: data writes open their own `with con.transaction()`, so a
+    failed step rolls back its data but its pipeline_runs row still lands."""
+    return psycopg.connect(url or database_url(), autocommit=True, row_factory=dict_row)
+
+
+def track(con: psycopg.Connection | None, flow: str, meta: dict, body: Callable[[], dict]) -> dict:
+    """Run one flow step and record it in pipeline_runs. `body` returns
+    {"rows_in", "rows_out", ...extra meta}. con=None (dry run) records nothing.
+    Never raises: a failed step is returned as {"status": "failed", "error": ...}."""
+    run_id = None
+    if con is not None:
+        run_id = con.execute(
+            "insert into pipeline_runs (flow, status, meta) values (%s, 'running', %s) returning id",
+            (flow, Jsonb(meta)),
+        ).fetchone()["id"]
+    try:
+        out = body()
+        status, error = "ok", None
+    except Exception as exc:  # noqa: BLE001 - the run row is the error report
+        out, status, error = {}, "failed", f"{type(exc).__name__}: {exc}"[:2000]
+    result = {"flow": flow, "status": status, "error": error, **out}
+    if con is not None:
+        extra = {k: v for k, v in out.items() if k not in ("rows_in", "rows_out")}
+        con.execute(
+            """update pipeline_runs set finished_at = now(), status = %s, rows_in = %s,
+                 rows_out = %s, error = %s, meta = meta || %s where id = %s""",
+            (status, out.get("rows_in"), out.get("rows_out"), error, Jsonb(_jsonable(extra)), run_id),
+        )
+        result["run_id"] = run_id
+    return result
+
+
+def source_ok(con: psycopg.Connection, source: str, items_24h: int) -> None:
+    con.execute(
+        """insert into source_status (source, last_ok_at, items_24h, updated_at)
+           values (%s, now(), %s, now())
+           on conflict (source) do update set last_ok_at = now(), items_24h = excluded.items_24h,
+             updated_at = now()""",
+        (source, items_24h),
+    )
+
+
+def source_error(con: psycopg.Connection, source: str, error: str) -> None:
+    con.execute(
+        """insert into source_status (source, last_error_at, last_error, updated_at)
+           values (%s, now(), %s, now())
+           on conflict (source) do update set last_error_at = now(), last_error = excluded.last_error,
+             updated_at = now()""",
+        (source, error[:500]),
+    )
+
+
+def _jsonable(value: Any) -> Any:
+    return json.loads(json.dumps(value, default=str))

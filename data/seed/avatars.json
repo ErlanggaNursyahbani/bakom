@@ -1,0 +1,809 @@
+{
+  "generated": "2026-10-21",
+  "source": "Wikimedia Commons via Wikidata (P18 / P154 / P94 / P158)",
+  "officials": [
+    {
+      "slug": "prabowo-subianto",
+      "file": "/avatars/officials/prabowo-subianto.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Prabowo_Subianto_2024_official_portrait.jpg",
+      "license": "Public domain",
+      "artist": "Darwis Triadi & Ministry of State Secretariat",
+      "wikidata": "Q2107268"
+    },
+    {
+      "slug": "gibran-rakabuming-raka",
+      "file": "/avatars/officials/gibran-rakabuming-raka.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Gibran_Rakabuming_2024_official_portrait.jpg",
+      "license": "Public domain",
+      "artist": "Darwis Triadi & Ministry of State Secretariat",
+      "wikidata": "Q18342893"
+    },
+    {
+      "slug": "joko-widodo",
+      "file": "/avatars/officials/joko-widodo.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Joko_Widodo_2019_official_portrait.jpg",
+      "license": "Public domain",
+      "artist": "Ministry of State Secretariat of the Republic of Indonesia (Kementerian Sekretariat Negara Republik Indonesia)",
+      "wikidata": "Q3318231"
+    },
+    {
+      "slug": "suyudi-ario-seto",
+      "file": "/avatars/officials/suyudi-ario-seto.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Kapolri_Jenderal_Polisi_Suyudi_Ario_Seto.jpg",
+      "license": "Public domain",
+      "artist": "Divisi Hubungan Masyarakat Kepolisian Negara Republik Indonesia",
+      "wikidata": "Q56399428"
+    },
+    {
+      "slug": "bahlil-lahadalia",
+      "file": "/avatars/officials/bahlil-lahadalia.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Bahlil_Lahadalia_HIPMI.jpg",
+      "license": "Public domain",
+      "artist": "Muchlis, staff of Ministry of Youth and Sports of the Republic of Indonesia",
+      "wikidata": "Q65204620"
+    },
+    {
+      "slug": "kristomei-sianturi",
+      "file": "/avatars/officials/kristomei-sianturi.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Brigadier_General_Kristomei_Sianturi_in_2025.jpg",
+      "license": "CC BY-SA 4.0",
+      "artist": "Jeromi Mikhael",
+      "wikidata": "Q124500072"
+    },
+    {
+      "slug": "rosan-roeslani",
+      "file": "/avatars/officials/rosan-roeslani.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Rosan_Perkasa_Roeslani,_Indonesian_Ambassador_to_the_United_States_of_America_(version_2).jpg",
+      "license": "Public domain",
+      "artist": "Embassy of the Republic of Indonesia in Washington, D.C",
+      "wikidata": "Q25464528"
+    },
+    {
+      "slug": "raja-juli-antoni",
+      "file": "/avatars/officials/raja-juli-antoni.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:RajaJuliAntoni.png",
+      "license": "CC BY-SA 4.0",
+      "artist": "Efwijaya",
+      "wikidata": "Q25464379"
+    },
+    {
+      "slug": "sudaryono",
+      "file": "/avatars/officials/sudaryono.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Sudaryono,_Wakil_Menteri_Pertanian_(2026).jpg",
+      "license": "Public domain",
+      "artist": "Ministry of Agriculture of the Republic of Indonesia",
+      "wikidata": "Q127599362"
+    },
+    {
+      "slug": "andi-amran-sulaiman",
+      "file": "/avatars/officials/andi-amran-sulaiman.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Amran_Sulaiman.jpg",
+      "license": "Public domain",
+      "artist": "Government of Banten",
+      "wikidata": "Q19752868"
+    },
+    {
+      "slug": "teddy-indra-wijaya",
+      "file": "/avatars/officials/teddy-indra-wijaya.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Teddy_Indra_Wijaya.jpg",
+      "license": "CC0",
+      "artist": "Unknown author",
+      "wikidata": "Q130421567"
+    },
+    {
+      "slug": "nusron-wahid",
+      "file": "/avatars/officials/nusron-wahid.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Anggota_DPR_Nusron_Wahid.jpg",
+      "license": "Public domain",
+      "artist": "KPU (General Election Commission)",
+      "wikidata": "Q17410884"
+    },
+    {
+      "slug": "erick-thohir",
+      "file": "/avatars/officials/erick-thohir.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Erick_Thohir,_Menteri_BUMN.png",
+      "license": "Public domain",
+      "artist": "Kementerian Badan Usaha Milik negara Republik Indonesia",
+      "wikidata": "Q5388188"
+    },
+    {
+      "slug": "deddy-sitorus",
+      "file": "/avatars/officials/deddy-sitorus.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Deddy_Yevri_Hanteru_Sitorus.jpg",
+      "license": "Public domain",
+      "artist": "Sekretariat Jenderal DPR RI",
+      "wikidata": "Q93315880"
+    },
+    {
+      "slug": "budi-gunadi-sadikin",
+      "file": "/avatars/officials/budi-gunadi-sadikin.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:2025_Budi_Gunadi_Sadikin_(cropped).png",
+      "license": "Public domain",
+      "artist": "Kementerian Kesehatan",
+      "wikidata": "Q85989277"
+    },
+    {
+      "slug": "denny-indrayana",
+      "file": "/avatars/officials/denny-indrayana.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Denny_Indrayana-INTEGRITY_Law_Firm_(cropped).jpg",
+      "license": "CC BY-SA 4.0",
+      "artist": "Denny Indrayana",
+      "wikidata": "Q12481262"
+    },
+    {
+      "slug": "said-abdullah",
+      "file": "/avatars/officials/said-abdullah.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Anggota_DPR_Muhammad_Said_Abdullah.jpg",
+      "license": "Public domain",
+      "artist": "KPU (General Election Commission)",
+      "wikidata": "Q17411193"
+    },
+    {
+      "slug": "irma-suryani-chaniago",
+      "file": "/avatars/officials/irma-suryani-chaniago.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:KPU_Irma_Suryani_Chaniago.jpg",
+      "license": "Public domain",
+      "artist": "General Elections Commission of the Republic of Indonesia",
+      "wikidata": "Q12486773"
+    },
+    {
+      "slug": "suahasil-nazara",
+      "file": "/avatars/officials/suahasil-nazara.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Wakil_Menteri_Keuangan_Republik_Indonesia_Suahasil_Nazara.jpg",
+      "license": "Public domain",
+      "artist": "Kementerian Keuangan Republik Indonesia",
+      "wikidata": "Q77195503"
+    },
+    {
+      "slug": "yahya-zaini",
+      "file": "/avatars/officials/yahya-zaini.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:M._YAHYA_ZAINI,_S.H.jpg",
+      "license": "Public domain",
+      "artist": "DPR RI",
+      "wikidata": "Q12524985"
+    },
+    {
+      "slug": "hashim-djojohadikusumo",
+      "file": "/avatars/officials/hashim-djojohadikusumo.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Hashim_Djojohadikusumo_(2010s).jpg",
+      "license": "Public domain",
+      "artist": "Lembaga Pendidikan Indonesia",
+      "wikidata": "Q12485398"
+    },
+    {
+      "slug": "rocky-gerung",
+      "file": "/avatars/officials/rocky-gerung.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Rocky_Gerung,_Sorgemagz.com_-_Rocky_Gerung_%22Perempuan_Punya_Pengetahuan_Riil_Tentang_Keadilan%22.jpg",
+      "license": "CC BY 3.0",
+      "artist": "Sorge Magazine",
+      "wikidata": "Q60175835"
+    },
+    {
+      "slug": "angga-raka-prabowo",
+      "file": "/avatars/officials/angga-raka-prabowo.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Angga_Raka_Prabowo,_Wakil_Menteri_Komunikasi_dan_Informatika_(2024).png",
+      "license": "Public domain",
+      "artist": "Directorate of Government Informatics Application Services, Ministry of Communication and Informatics of the Republic of Indonesia",
+      "wikidata": "Q129406394"
+    },
+    {
+      "slug": "zulkifli-hasan",
+      "file": "/avatars/officials/zulkifli-hasan.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Zulkifli_Hasan.jpg",
+      "license": "Public domain",
+      "artist": "Ministry of Forestry",
+      "wikidata": "Q4260406"
+    },
+    {
+      "slug": "abdul-muti",
+      "file": "/avatars/officials/abdul-muti.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Menteri_pendidikan_indonesia.jpg",
+      "license": "CC0",
+      "artist": "Ryuji takeda",
+      "wikidata": "Q114681867"
+    },
+    {
+      "slug": "agustiar-sabran",
+      "file": "/avatars/officials/agustiar-sabran.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Gubernur_Kalimantan_Tengah_Agustiar_Sabran.png",
+      "license": "Public domain",
+      "artist": "Provinsi Kalimantan Tengah",
+      "wikidata": "Q28723899"
+    },
+    {
+      "slug": "ahmad-sahroni",
+      "file": "/avatars/officials/ahmad-sahroni.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Ahmad_Sahroni.jpg",
+      "license": "CC BY-SA 4.0",
+      "artist": "Ayipfarouk",
+      "wikidata": "Q16164725"
+    },
+    {
+      "slug": "ahmad-zahid-hamidi",
+      "file": "/avatars/officials/ahmad-zahid-hamidi.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Dr_Ahmad_Zahid_Hamidi.png",
+      "license": "Public domain",
+      "artist": "US Embassy KL",
+      "wikidata": "Q4695503"
+    },
+    {
+      "slug": "alex-indra-lukman",
+      "file": "/avatars/officials/alex-indra-lukman.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:KPU_Alex_Indra_Lukman.jpg",
+      "license": "Public domain",
+      "artist": "KPU (General Election Commission)",
+      "wikidata": "Q19723853"
+    },
+    {
+      "slug": "andrew-chen-kah-eng",
+      "file": "/avatars/officials/andrew-chen-kah-eng.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Andrew_Chen_Kah_Eng.png",
+      "license": "CC BY-SA 4.0",
+      "artist": "Sooshiyang",
+      "wikidata": "Q99394670"
+    },
+    {
+      "slug": "anwar-ibrahim",
+      "file": "/avatars/officials/anwar-ibrahim.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Anwar_Ibrahim_in_June_2026.jpg",
+      "license": "CC BY 4.0",
+      "artist": "Cabinet Public Relations Office of the Cabinet Secretariat",
+      "wikidata": "Q299574"
+    },
+    {
+      "slug": "arifah-fauzi",
+      "file": "/avatars/officials/arifah-fauzi.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Arifatul_Choiri_Fauzi.jpg",
+      "license": "CC0",
+      "artist": "Irfan Sandy",
+      "wikidata": "Q130586056"
+    },
+    {
+      "slug": "arrmanatha-nasir",
+      "file": "/avatars/officials/arrmanatha-nasir.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Arrmanatha_Christiawan_Nasir.jpg",
+      "license": "Public domain",
+      "artist": "Embassy of the Republic of Indonesia in Paris",
+      "wikidata": "Q109752012"
+    },
+    {
+      "slug": "daniel-johan",
+      "file": "/avatars/officials/daniel-johan.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Daniel_Johan_DPR_2017_(cropped).jpg",
+      "license": "Public domain",
+      "artist": "DPR GO ID",
+      "wikidata": "Q96987329"
+    },
+    {
+      "slug": "dante-saksono-harbuwono",
+      "file": "/avatars/officials/dante-saksono-harbuwono.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Dantesaksono_(cropped).jpg",
+      "license": "CC BY-SA 4.0",
+      "artist": "Penulismedis",
+      "wikidata": "Q102147956"
+    },
+    {
+      "slug": "diaz-hendropriyono",
+      "file": "/avatars/officials/diaz-hendropriyono.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Diaz_Hendropriyono_Guitar.jpg",
+      "license": "CC BY-SA 4.0",
+      "artist": "Safiq Madihidj",
+      "wikidata": "Q20278383"
+    },
+    {
+      "slug": "dudung-abdurachman",
+      "file": "/avatars/officials/dudung-abdurachman.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Army_Chief_of_Staff_General_Dudung_Abdurachman.jpg",
+      "license": "Public domain",
+      "artist": "Indonesian Army Information Services",
+      "wikidata": "Q107001110"
+    },
+    {
+      "slug": "grace-fu",
+      "file": "/avatars/officials/grace-fu.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Grace_Fu_attends_the_2nd_EU-Singapore_Free_Trade_Agreement_Trade_Committee_Meeting_-_2024_(P064254-639033)_(cropped).jpg",
+      "license": "CC BY 4.0",
+      "artist": "Lukasz Kobus / European Union",
+      "wikidata": "Q5591179"
+    },
+    {
+      "slug": "hanif-faisol-nurofiq",
+      "file": "/avatars/officials/hanif-faisol-nurofiq.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Hanif_Faisol_Nurofiq,_Menteri_Lingkungan_Hidup_(2024).jpg",
+      "license": "Public domain",
+      "artist": "Dinas Perumahan Rakyat dan Kawasan Permukiman Provinsi Kalimantan Selatan",
+      "wikidata": "Q130603476"
+    },
+    {
+      "slug": "herman-deru",
+      "file": "/avatars/officials/herman-deru.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Herman_Deru,_Gubernur_Sumatera_Selatan.jpg",
+      "license": "Public domain",
+      "artist": "Pemerintah Provinsi Sumatera Selatan",
+      "wikidata": "Q16180910"
+    },
+    {
+      "slug": "irawati",
+      "file": "/avatars/officials/irawati.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Wakil_Bupati_Kotawaringin_Timur_Irawati.jpg",
+      "license": "Public domain",
+      "artist": "Kabupaten Kotawaringin Timur",
+      "wikidata": "Q112897000"
+    },
+    {
+      "slug": "johan-rosihan",
+      "file": "/avatars/officials/johan-rosihan.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:DPR_Johan_Rosihan.jpg",
+      "license": "Public domain",
+      "artist": "KPU (General Election Commission)",
+      "wikidata": "Q96989147"
+    },
+    {
+      "slug": "jumhur-hidayat",
+      "file": "/avatars/officials/jumhur-hidayat.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Jumhur_Hidayat,_Menteri_Lingkungan_Hidup_(2026)_(cropped).png",
+      "license": "Public domain",
+      "artist": "Kementerian Lingkungan Hidup/Badan Pengendalian Lingkungan Hidup Republik Indonesia",
+      "wikidata": "Q94640980"
+    },
+    {
+      "slug": "k-shanmugam",
+      "file": "/avatars/officials/k-shanmugam.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:K_Shanmugam_crop.jpg",
+      "license": "CC BY-SA 2.0",
+      "artist": "Cancillería Ecuador from Ecuador",
+      "wikidata": "Q6324008"
+    },
+    {
+      "slug": "khofifah-indar-parawansa",
+      "file": "/avatars/officials/khofifah-indar-parawansa.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Kabinet_Kerja_Khofifah_Indar_Parawansa.jpg",
+      "license": "Public domain",
+      "artist": "Office of the President of Indonesia",
+      "wikidata": "Q12491600"
+    },
+    {
+      "slug": "lawrence-wong",
+      "file": "/avatars/officials/lawrence-wong.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Lawrence_Wong,_August_2026_(cropped).jpg",
+      "license": "Public domain",
+      "artist": "Presidencia de la República del Ecuador",
+      "wikidata": "Q6504758"
+    },
+    {
+      "slug": "lim-guan-eng",
+      "file": "/avatars/officials/lim-guan-eng.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Lim_Guan_Eng_2019.jpg",
+      "license": "Public domain",
+      "artist": "US Embassy KL",
+      "wikidata": "Q707164"
+    },
+    {
+      "slug": "mohamad-hasan",
+      "file": "/avatars/officials/mohamad-hasan.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Tok_Mat_with_Ambassador_McFeeters.jpg",
+      "license": "Public domain",
+      "artist": "United States Embassy Kuala Lumpur",
+      "wikidata": "Q6890888"
+    },
+    {
+      "slug": "tito-karnavian",
+      "file": "/avatars/officials/tito-karnavian.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Kapolda_Papua_Tito_Karnavian.jpg",
+      "license": "Public domain",
+      "artist": "Polda Papua",
+      "wikidata": "Q12521705"
+    },
+    {
+      "slug": "muhidin",
+      "file": "/avatars/officials/muhidin.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Muhidin,_Wakil_Gubernur_Kalimantan_Selatan.jpg",
+      "license": "Public domain",
+      "artist": "Province Government of South Kalimantan",
+      "wikidata": "Q12499404"
+    },
+    {
+      "slug": "pramono-anung",
+      "file": "/avatars/officials/pramono-anung.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Pramono_Anung_Gubernur_DKI.jpg",
+      "license": "Public domain",
+      "artist": "Government of Jakarta",
+      "wikidata": "Q12506342"
+    },
+    {
+      "slug": "prasetyo-hadi",
+      "file": "/avatars/officials/prasetyo-hadi.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Prasetyo_Hadi.jpg",
+      "license": "Public domain",
+      "artist": "DPR RI",
+      "wikidata": "Q105969652"
+    },
+    {
+      "slug": "puan-maharani",
+      "file": "/avatars/officials/puan-maharani.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Puan_Maharani,_Ketua_DPR_RI.jpg",
+      "license": "Public domain",
+      "artist": "People's Representative Council, Republic of Indonesia",
+      "wikidata": "Q15646541"
+    },
+    {
+      "slug": "rano-karno",
+      "file": "/avatars/officials/rano-karno.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Rano_Karno_Wagub_DKJ.jpg",
+      "license": "Public domain",
+      "artist": "Government of Jakarta",
+      "wikidata": "Q517317"
+    },
+    {
+      "slug": "rudy-masud",
+      "file": "/avatars/officials/rudy-masud.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Foto_Rudy_Mas%27ud.jpg",
+      "license": "CC BY-SA 4.0",
+      "artist": "Jundev",
+      "wikidata": "Q96988704"
+    },
+    {
+      "slug": "setyo-budiyanto",
+      "file": "/avatars/officials/setyo-budiyanto.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Ketua_KPK_RI_Setyo_Budiyanto.jpg",
+      "license": "Public domain",
+      "artist": "Corruption Eradication Commission of Republic of Indonesia",
+      "wikidata": "Q120202087"
+    },
+    {
+      "slug": "sugiono",
+      "file": "/avatars/officials/sugiono.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:DPR_Sugiono.jpg",
+      "license": "Public domain",
+      "artist": "KPU (General Election Commission)",
+      "wikidata": "Q96987568"
+    },
+    {
+      "slug": "suharyanto",
+      "file": "/avatars/officials/suharyanto.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Letjen_TNI_Suharyanto.jpg",
+      "license": "Public domain",
+      "artist": "BNPB",
+      "wikidata": "Q85994588"
+    },
+    {
+      "slug": "yusril-ihza-mahendra",
+      "file": "/avatars/officials/yusril-ihza-mahendra.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Yusril_Ihza_Mahendra,_medcom_id,_01.49.jpg",
+      "license": "CC BY 3.0",
+      "artist": "Medcom.id",
+      "wikidata": "Q8061915"
+    }
+  ],
+  "institutions": [
+    {
+      "abbr": "Presiden",
+      "file": "/avatars/institutions/presiden.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Indonesian_Presidential_Seal_gold.svg",
+      "license": "Public domain",
+      "artist": "Gunkarta"
+    },
+    {
+      "abbr": "Wapres",
+      "file": "/avatars/institutions/wapres.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Indonesian_Vice_Presidential_Seal_gold.svg",
+      "license": "Public domain",
+      "artist": "Gunkarta"
+    },
+    {
+      "abbr": "Kemensetneg",
+      "file": "/avatars/institutions/kemensetneg.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_Setneg_RI.svg",
+      "license": "Public domain",
+      "artist": "Kementerian Sekretariat Negara Republik Indonesia"
+    },
+    {
+      "abbr": "Setkab",
+      "file": "/avatars/institutions/setkab.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Lambang_Sekretariat_Kabinet_Republik_Indonesia_(2025).svg",
+      "license": "Public domain",
+      "artist": "Sekretariat Kabinet Republik Indonesia"
+    },
+    {
+      "abbr": "Bakom",
+      "file": "/avatars/institutions/bakom.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Lambang_Badan_Komunikasi_Pemerintah_Republik_Indonesia_(2026).svg",
+      "license": "Public domain",
+      "artist": "Badan Komunikasi Pemerintah Republik Indonesia. Vector by MesinKetik"
+    },
+    {
+      "abbr": "Kemenko Polkam",
+      "file": "/avatars/institutions/kemenko-polkam.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Seal_of_the_Coordinating_Ministry_for_Political_and_Security_Affairs_of_the_Republic_of_Indonesia.svg",
+      "license": "CC0",
+      "artist": "Kementerian Koordinator Bidang Politik dan Keamanan RI"
+    },
+    {
+      "abbr": "Kemenko PMK",
+      "file": "/avatars/institutions/kemenko-pmk.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_of_the_Coordinating_Ministry_for_Human_Development_and_Culture_of_the_Republic_of_Indonesia.png",
+      "license": "Public domain",
+      "artist": "Government of Indonesia"
+    },
+    {
+      "abbr": "Kemenko Pangan",
+      "file": "/avatars/institutions/kemenko-pangan.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Lambang_Kementerian_Koordinator_Bidang_Pangan_Republik_Indonesia_(2025).svg",
+      "license": "Public domain",
+      "artist": "Kementerian Koordinator Bidang Pangan Republik Indonesia"
+    },
+    {
+      "abbr": "Kemenko Kumham",
+      "file": "/avatars/institutions/kemenko-kumham.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Seal_of_the_Coordinating_Ministry_for_Legal,_Human_Rights,_Immigration,_and_Correction_of_the_Republic_of_Indonesia_(2024).svg",
+      "license": "Public domain",
+      "artist": "Kementerian Koordinator Bidang Hukum, HAM, Imigrasi, dan Pemasyarakatan RI"
+    },
+    {
+      "abbr": "Kemenhut",
+      "file": "/avatars/institutions/kemenhut.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_Kementerian_Kehutanan_RI_(2024).png",
+      "license": "Public domain",
+      "artist": "Ministry of Forestry of the Republic of Indonesia"
+    },
+    {
+      "abbr": "KLH",
+      "file": "/avatars/institutions/klh.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_Kementerian_Lingkungan_Hidup_-_Badan_Pengendalian_Lingkungan_Hidup_(2024)_(cropped).png",
+      "license": "Public domain",
+      "artist": "Ministry of Environment"
+    },
+    {
+      "abbr": "Kemenkes",
+      "file": "/avatars/institutions/kemenkes.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_Kementerian_Kesehatan_Republik_Indonesia_(2024_rev).svg",
+      "license": "Public domain",
+      "artist": "Kementerian Kesehatan Republik Indonesia; SVG by MesinKetik"
+    },
+    {
+      "abbr": "Kemendikdasmen",
+      "file": "/avatars/institutions/kemendikdasmen.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_of_Ministry_of_Education_and_Culture_of_Republic_of_Indonesia.svg",
+      "license": "Public domain",
+      "artist": "Ministry of Education and Culture of the Republic of Indonesia"
+    },
+    {
+      "abbr": "KemenPPPA",
+      "file": "/avatars/institutions/kemenpppa.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_of_the_Ministry_of_Female_Empowerment_and_Child_Protection_of_the_Republic_of_Indonesia.svg",
+      "license": "Public domain",
+      "artist": "Kementerian Pemberdayaan Perempuan dan Perlindungan Anak; SVG by Ostiamare"
+    },
+    {
+      "abbr": "Kemendagri",
+      "file": "/avatars/institutions/kemendagri.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_of_the_Ministry_of_Home_Affairs_of_the_Republic_of_Indonesia.svg",
+      "license": "Public domain",
+      "artist": "Kementerian Dalam Negeri Republik Indonesia; SVG by Ostiamare"
+    },
+    {
+      "abbr": "Kemlu",
+      "file": "/avatars/institutions/kemlu.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Seal_of_the_Ministry_of_Foreign_Affairs_of_the_Republic_of_Indonesia_(2023_rev).svg",
+      "license": "Public domain",
+      "artist": "Ministry of Foreign Affairs of the Republic of Indonesia"
+    },
+    {
+      "abbr": "Kemenhub",
+      "file": "/avatars/institutions/kemenhub.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_Kementerian_Perhubungan_Indonesia_(Kemenhub).png",
+      "license": "CC BY-SA 4.0",
+      "artist": "Kementerian Perhubungan"
+    },
+    {
+      "abbr": "Kemenkeu",
+      "file": "/avatars/institutions/kemenkeu.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Seal_of_the_Ministry_of_Finance_of_the_Republic_of_Indonesia.svg",
+      "license": "Public domain",
+      "artist": "Ministry of Finance, Indonesia"
+    },
+    {
+      "abbr": "Kemenkop",
+      "file": "/avatars/institutions/kemenkop.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_Kementerian_Koperasi_Republik_Indonesia_(2024).svg",
+      "license": "Public domain",
+      "artist": "I Putu Nathan Wikandi; Kementerian Koperasi Republik Indonesia"
+    },
+    {
+      "abbr": "KemenPANRB",
+      "file": "/avatars/institutions/kemenpanrb.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_Ministry_of_Administrative_and_Bureaucratic_Reform_of_The_Republic_of_Indonesia_(2021).svg",
+      "license": "Public domain",
+      "artist": "Kementerian Pendayagunaan Aparatur Negara dan Reformasi Birokrasi"
+    },
+    {
+      "abbr": "ESDM",
+      "file": "/avatars/institutions/esdm.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_Kementerian_Energi_dan_Sumber_Daya_Mineral_Republik_Indonesia_(2025).svg",
+      "license": "Public domain",
+      "artist": "Kementerian Energi dan Sumber Daya Mineral Republik Indonesia (derived work)"
+    },
+    {
+      "abbr": "Kementan",
+      "file": "/avatars/institutions/kementan.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_Kementerian_Pertanian_Republik_Indonesia.svg",
+      "license": "Public domain",
+      "artist": "Ministry of Agriculture of the Republic of Indonesia"
+    },
+    {
+      "abbr": "Kemenpora",
+      "file": "/avatars/institutions/kemenpora.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_Kementerian_Pemuda_dan_Olahraga_RI_(2025)_(cropped).png",
+      "license": "Public domain",
+      "artist": "Ministry of Youth and Sports"
+    },
+    {
+      "abbr": "ATR/BPN",
+      "file": "/avatars/institutions/atr-bpn.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:The_Agrarian_Affairs_and_Spatial_Planning_(Indonesia).svg",
+      "license": "Public domain",
+      "artist": "Badan Pertanahan Nasional"
+    },
+    {
+      "abbr": "Kemensos",
+      "file": "/avatars/institutions/kemensos.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_of_the_Ministry_of_Social_Affairs_of_the_Republic_of_Indonesia.svg",
+      "license": "Public domain",
+      "artist": "Kementerian Sosial Republik Indonesia; SVG by Ostiamare"
+    },
+    {
+      "abbr": "Komdigi",
+      "file": "/avatars/institutions/komdigi.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_Kementerian_Komunikasi_dan_Digital_Republik_Indonesia_(2024).svg",
+      "license": "Public domain",
+      "artist": "Kementerian Komunikasi dan Digital Republik Indonesia"
+    },
+    {
+      "abbr": "Kementerian PKP",
+      "file": "/avatars/institutions/kementerian-pkp.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_Kementerian_Perumahan_dan_Kawasan_Permukiman_RI_(2025).svg",
+      "license": "Public domain",
+      "artist": "Kementerian Perumahan dan Kawasan Permukiman RI. Vector by MesinKetik"
+    },
+    {
+      "abbr": "Kementerian Investasi & Hilirisasi",
+      "file": "/avatars/institutions/kementerian-investasi-hilirisasi.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_Kementerian_Investasi_dan_Hilirisasi_BKPM_(2024)_(cropped).png",
+      "license": "CC0",
+      "artist": "Kementerian Investasi dan Hilirisasi/BKPM"
+    },
+    {
+      "abbr": "BNPB",
+      "file": "/avatars/institutions/bnpb.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_BNPB.png",
+      "license": "Public domain",
+      "artist": "Indonesian National Disaster Agency"
+    },
+    {
+      "abbr": "BMKG",
+      "file": "/avatars/institutions/bmkg.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_BMKG_(2010).png",
+      "license": "Public domain",
+      "artist": "Badan Meteorologi, Klimatologi, dan Geofisika"
+    },
+    {
+      "abbr": "BGN",
+      "file": "/avatars/institutions/bgn.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_Badan_Gizi_Nasional_(2024).svg",
+      "license": "CC0",
+      "artist": "Budi Yunior"
+    },
+    {
+      "abbr": "BPOM",
+      "file": "/avatars/institutions/bpom.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_Badan_POM.png",
+      "license": "Public domain",
+      "artist": "Badan Pengawas Obat dan Makanan Indonesian Food and Drug Authority"
+    },
+    {
+      "abbr": "BPK",
+      "file": "/avatars/institutions/bpk.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:BPK_insignia.svg",
+      "license": "Public domain",
+      "artist": "Barkah Yusuf, Gunkarta, and RaFaDa20631"
+    },
+    {
+      "abbr": "Ombudsman",
+      "file": "/avatars/institutions/ombudsman.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_Ombudsman_Republik_Indonesia_(2018).svg",
+      "license": "Public domain",
+      "artist": "Ombudsman Republik Indonesia (derived work)"
+    },
+    {
+      "abbr": "Danantara",
+      "file": "/avatars/institutions/danantara.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Danantara_Indonesia.svg",
+      "license": "Public domain",
+      "artist": "Badan Pengelola Investasi Daya Anagata Nusantara"
+    },
+    {
+      "abbr": "OJK",
+      "file": "/avatars/institutions/ojk.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:OJK_Logo.png",
+      "license": "Public domain",
+      "artist": "Otoritas Jasa Keuangan"
+    },
+    {
+      "abbr": "BI",
+      "file": "/avatars/institutions/bi.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Bankindonesialogo.svg",
+      "license": "Public domain",
+      "artist": "Bank Indonesia"
+    },
+    {
+      "abbr": "BEI",
+      "file": "/avatars/institutions/bei.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo-idx.png",
+      "license": "CC BY-SA 4.0",
+      "artist": "IDX"
+    },
+    {
+      "abbr": "Polri",
+      "file": "/avatars/institutions/polri.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Insignia_of_the_Indonesian_National_Police.svg",
+      "license": "Public domain",
+      "artist": "Indonesian National Police"
+    },
+    {
+      "abbr": "TNI",
+      "file": "/avatars/institutions/tni.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Insignia_of_the_Indonesian_National_Armed_Forces.svg",
+      "license": "Public domain",
+      "artist": "Tentara Nasional Indonesia"
+    },
+    {
+      "abbr": "KPK",
+      "file": "/avatars/institutions/kpk.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Logo_Resmi_KPK.svg",
+      "license": "Public domain",
+      "artist": "Isosantoman"
+    },
+    {
+      "abbr": "Kejaksaan",
+      "file": "/avatars/institutions/kejaksaan.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Insignia_of_the_Attorney_Office_of_the_Republic_of_Indonesia.svg",
+      "license": "Public domain",
+      "artist": "Attorney Office of Indonesia. Vector by RaFaDa20631"
+    },
+    {
+      "abbr": "Pertamina",
+      "file": "/avatars/institutions/pertamina.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Pertamina_Logo.svg",
+      "license": "Public domain",
+      "artist": "Pertamina"
+    },
+    {
+      "abbr": "DPR",
+      "file": "/avatars/institutions/dpr.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_the_People%27s_Representative_Council_of_Indonesia.svg",
+      "license": "Public domain",
+      "artist": "Barkah Yusuf"
+    },
+    {
+      "abbr": "Malaysia",
+      "file": "/avatars/institutions/malaysia.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Malaysia.svg",
+      "license": "Public domain",
+      "artist": "Government of Malaysia (derived work)"
+    },
+    {
+      "abbr": "Singapura",
+      "file": "/avatars/institutions/singapura.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Singapore.svg",
+      "license": "CC BY-SA 3.0",
+      "artist": "Own work"
+    },
+    {
+      "abbr": "Jepang",
+      "file": "/avatars/institutions/jepang.webp",
+      "source_url": "https://commons.wikimedia.org/wiki/File:JapanGov_logo_(variant).svg",
+      "license": "Public domain",
+      "artist": "Government of Japan"
+    }
+  ]
+}

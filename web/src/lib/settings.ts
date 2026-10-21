@@ -25,7 +25,7 @@ export type SettingValue<K extends SettingKey> = z.infer<(typeof schemas)[K]>;
 
 const DEFAULTS: { [K in SettingKey]: SettingValue<K> } = {
   viral_meter: DEFAULT_VIRAL_CONFIG,
-  four_eyes: { enabled: false },
+  four_eyes: { enabled: true },
 };
 
 export interface SettingRecord<K extends SettingKey> {

@@ -1,6 +1,228 @@
-import { Placeholder } from "@/components/Placeholder";
+import { notFound } from "next/navigation";
+import { ArrowLeft, MessageSquareQuote } from "lucide-react";
+import {
+  ButtonLink,
+  Card,
+  Chip,
+  EmptyState,
+  LevelChip,
+  PageHeader,
+  SectionLegend,
+  SentimentChip,
+  Sparkline,
+  TierChip,
+} from "@/components/ui";
+import { NetValue, ProvenanceNote } from "@/components/people/bits";
+import { withParams } from "@/components/people/url";
+import { Recommendations } from "@/components/programs/Recommendations";
+import { StackedBar } from "@/components/programs/StackedBar";
+import { parseNewsSentiment, parseSubtopics, proKontraSplit, programTakeaway, verdictSentiment } from "@/components/programs/model";
+import { auditView } from "@/lib/audit";
+import { requireUser } from "@/lib/auth";
+import { resolveEditionDate } from "@/lib/edition";
+import { fmtDate, fmtSigned } from "@/lib/format";
+import type { Params, SearchParams } from "@/lib/page";
+import { getProgram, getProgramScoreSeries, listProgramRecommendations } from "@/lib/queries/programs";
+import { getViralConfig } from "@/lib/settings";
+import { tierOf } from "@/lib/viral";
 
-// Owner: people-media-programs
-export default function ProgramKeyPage() {
-  return <Placeholder title="Detail program" question="Bagaimana persepsi program prioritas?" owner="people-media-programs" />;
+const TREND_DAYS = 7;
+const VERDICT_TONE = {
+  positif: "positive",
+  netral: "neutral",
+  negatif: "negative",
+} as const;
+
+export default async function ProgramKeyPage({ params, searchParams }: { params: Params<"key">; searchParams: SearchParams }) {
+  const user = await requireUser();
+  const [{ key }, sp] = await Promise.all([params, searchParams]);
+  const date = await resolveEditionDate(sp.d);
+  if (!date) return <EmptyState description="Belum ada edisi yang dimuat." />;
+
+  const program = await getProgram(date, decodeURIComponent(key));
+  if (!program) notFound();
+  await auditView(user.id, `/program/${program.key}`, { d: date });
+
+  const [recs, trend, cfg] = await Promise.all([
+    listProgramRecommendations(date, program.issueKey),
+    getProgramScoreSeries(date, program.key, TREND_DAYS),
+    getViralConfig(),
+  ]);
+  const split = proKontraSplit(program.socialPro, program.socialKontra);
+  const news = parseNewsSentiment(program.newsSentiment);
+  const subtopics = parseSubtopics(program.subtopics);
+  const verdict = verdictSentiment(program.newsVerdict);
+
+  return (
+    <>
+      <ButtonLink
+        href={withParams("/program", { d: date })}
+        variant="ghost"
+        size="sm"
+        icon={<ArrowLeft aria-hidden className="size-4" />}
+        className="mb-4 -ml-3"
+      >
+        Program prioritas
+      </ButtonLink>
+
+      <PageHeader
+        eyebrow="Bagaimana persepsi program prioritas?"
+        meta={`${program.name} · edisi ${fmtDate(date)}`}
+        chips={
+          <>
+            {program.level && <LevelChip level={program.level} />}
+            <TierChip tier={tierOf(program.vm, cfg)} vm={program.vm} />
+          </>
+        }
+        title={programTakeaway(program)}
+        actions={
+          program.issueKey ? (
+            <ButtonLink
+              href={withParams(`/isu/${encodeURIComponent(program.issueKey)}`, {
+                d: date,
+              })}
+              variant="secondary"
+              size="sm"
+            >
+              Buka isu terkait
+            </ButtonLink>
+          ) : undefined
+        }
+      />
+
+      <SectionLegend
+        className="mb-4"
+        items={[
+          { label: "Pro / positif", color: "var(--positive)" },
+          { label: "Netral", color: "var(--neutral)" },
+          { label: "Kontra / negatif", color: "var(--negative)" },
+        ]}
+      />
+
+      <div className="mb-10 grid gap-6 lg:grid-cols-2">
+        <Card title="Media sosial" description="Pro vs kontra di komentar dan unggahan">
+          {split ? (
+            <StackedBar
+              label="Media sosial"
+              segments={[
+                {
+                  key: "pro",
+                  label: "Pro",
+                  value: split.pro,
+                  color: "var(--positive)",
+                },
+                {
+                  key: "kontra",
+                  label: "Kontra",
+                  value: split.kontra,
+                  color: "var(--negative)",
+                },
+              ]}
+            />
+          ) : (
+            <EmptyState description={program.socialNote ? `Belum terukur: ${program.socialNote}.` : undefined} />
+          )}
+          {split && program.socialNote && <p className="mt-3 text-sm text-fg-muted">{program.socialNote}</p>}
+        </Card>
+
+        <Card
+          title="Berita"
+          description={news?.window ?? "Vonis pemberitaan"}
+          actions={program.newsVerdict ? <Chip tone={verdict ? VERDICT_TONE[verdict] : "neutral"}>{program.newsVerdict}</Chip> : undefined}
+        >
+          {news ? (
+            <div className="space-y-4">
+              <StackedBar
+                label="Sentimen berita"
+                segments={[
+                  {
+                    key: "pos",
+                    label: "Positif",
+                    value: news.positivePct,
+                    color: "var(--positive)",
+                  },
+                  {
+                    key: "neu",
+                    label: "Netral",
+                    value: news.neutralPct,
+                    color: "var(--neutral)",
+                  },
+                  {
+                    key: "neg",
+                    label: "Negatif",
+                    value: news.negativePct,
+                    color: "var(--negative)",
+                  },
+                ]}
+              />
+              <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-fg-muted">
+                <span className="inline-flex items-center gap-2">
+                  Score Narasi <NetValue value={news.score} className="justify-start" />
+                </span>
+                {trend.points.length > 1 && (
+                  <span className="inline-flex items-center gap-2">
+                    <span className="text-xs text-fg-subtle">{TREND_DAYS} hari</span>
+                    <Sparkline
+                      values={trend.points.map((p) => p.value)}
+                      label={`${trend.label ?? "Score Narasi harian"}: ${trend.points.map((p) => `${fmtDate(p.day, "d MMM")} ${fmtSigned(p.value)}`).join(", ")}`}
+                      className="text-[var(--chart-1)]"
+                    />
+                  </span>
+                )}
+              </div>
+            </div>
+          ) : (
+            <p className="text-sm text-fg-muted">
+              {program.newsVerdict ? "Rincian persentase sentimen berita belum ada data." : "Belum ada data."}
+            </p>
+          )}
+        </Card>
+      </div>
+
+      <div className="mb-10 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <section aria-labelledby="pg-sub">
+          <h2 id="pg-sub" className="mb-4 text-lg font-bold text-fg">
+            Subtopik yang dibicarakan
+          </h2>
+          {subtopics.length ? (
+            <ul className="divide-y divide-line rounded-[var(--radius-md)] border border-line bg-surface">
+              {subtopics.map((s) => (
+                <li key={s.label} className="flex items-center justify-between gap-3 px-4 py-3">
+                  <span className="text-fg">{s.label}</span>
+                  {s.sentiment ? <SentimentChip sentiment={s.sentiment} /> : <Chip>—</Chip>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState />
+          )}
+        </section>
+
+        <Card
+          tone="cream"
+          as="aside"
+          title="Percakapan teratas"
+          description="Kutipan diringkas; identitas warga tidak ditampilkan"
+          headingLevel={2}
+        >
+          {program.topCommentParaphrase ? (
+            <figure className="flex gap-3">
+              <MessageSquareQuote aria-hidden className="mt-0.5 size-5 shrink-0 text-gold-fg" />
+              <blockquote className="text-base text-fg">{program.topCommentParaphrase}</blockquote>
+            </figure>
+          ) : (
+            <p className="text-sm text-fg-muted">Belum ada data.</p>
+          )}
+          <ProvenanceNote provenance={program.provenance} className="mt-4" />
+        </Card>
+      </div>
+
+      <section aria-labelledby="pg-rec">
+        <h2 id="pg-rec" className="mb-4 text-lg font-bold text-fg">
+          Rekomendasi
+        </h2>
+        <Recommendations rows={recs} />
+      </section>
+    </>
+  );
 }

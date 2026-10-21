@@ -11,7 +11,7 @@ const tones: Record<ChipTone, string> = {
   gold: "bg-gold-soft text-gold-fg",
   positive: "bg-positive-soft text-positive-fg",
   negative: "bg-negative-soft text-negative-fg",
-  "negative-solid": "bg-negative text-white",
+  "negative-solid": "bg-negative-strong text-white",
   brand: "bg-brand text-on-brand",
 };
 
@@ -40,12 +40,13 @@ export function Chip({ tone = "neutral", dot, icon, children, className, title }
     <span
       title={title}
       className={cn(
-        "inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-xs font-bold whitespace-nowrap",
+        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs leading-none font-bold whitespace-nowrap",
+        "[&_svg]:size-3.5 [&_svg]:shrink-0",
         tones[tone],
         className,
       )}
     >
-      {dot && <span aria-hidden className={cn("size-1.5 rounded-full", dots[tone])} />}
+      {dot && <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", dots[tone])} />}
       {icon}
       {children}
     </span>

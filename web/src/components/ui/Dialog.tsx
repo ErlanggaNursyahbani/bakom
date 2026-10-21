@@ -42,7 +42,7 @@ export function CloseButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-label="Tutup"
-      className="inline-flex size-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-fg-muted hover:bg-sunken hover:text-fg"
+      className="-mt-1 -mr-2 inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-fg-muted transition-colors duration-[var(--dur-fast)] hover:bg-sunken hover:text-fg active:bg-line"
     >
       <X aria-hidden className="size-5" />
     </button>
@@ -62,21 +62,25 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
       onClick={(e) => e.target === e.currentTarget && onClose()}
       className={cn(
         "m-auto w-[calc(100%-32px)] max-w-lg rounded-[var(--radius-lg)] border border-line bg-surface p-0 text-fg shadow-3",
-        "backdrop:bg-overlay",
+        "open:animate-[rise-in_var(--dur-normal)_var(--ease-out)]",
         className,
       )}
     >
-      <div className="flex items-start justify-between gap-4 p-5 pb-3">
+      <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-3 md:px-6 md:pt-6">
         <div>
           <h2 id={titleId} className="text-lg font-bold">
             {title}
           </h2>
-          {description && <p className="mt-1 text-sm text-fg-muted">{description}</p>}
+          {description && <p className="mt-1 text-sm text-fg-muted text-pretty">{description}</p>}
         </div>
         <CloseButton onClick={onClose} />
       </div>
-      {children && <div className="px-5 pb-5">{children}</div>}
-      {footer && <div className="flex justify-end gap-2 border-t border-line bg-sunken/50 px-5 py-3">{footer}</div>}
+      {children && <div className="px-5 pb-5 md:px-6 md:pb-6">{children}</div>}
+      {footer && (
+        <div className="flex flex-wrap justify-end gap-2 rounded-b-[var(--radius-lg)] border-t border-line bg-sunken/50 px-5 py-3 md:px-6">
+          {footer}
+        </div>
+      )}
     </dialog>
   );
 }

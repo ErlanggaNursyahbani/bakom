@@ -1,0 +1,144 @@
+import { describe, expect, it } from "vitest";
+import {
+  articleScope,
+  buildTrend,
+  bulletList,
+  compareOutletTypes,
+  lastNDays,
+  latestWithDelta,
+  mediaTakeaway,
+  orderScopes,
+  rankClusters,
+  safeUrl,
+  seriesKeysFor,
+  type ClusterRow,
+  type OutletRow,
+} from "./model";
+
+function cl(over: Partial<ClusterRow>): ClusterRow {
+  return {
+    key: "k",
+    name: "Klaster",
+    scope: "umum",
+    issueKey: null,
+    window: null,
+    sharePct: null,
+    score: 0,
+    positiveNarrative: null,
+    criticalNarrative: null,
+    provenance: null,
+    ...over,
+  };
+}
+
+function out(over: Partial<OutletRow>): OutletRow {
+  return {
+    outlet: "X",
+    type: null,
+    articles: null,
+    score: null,
+    volumeRank: null,
+    note: null,
+    provenance: null,
+    ...over,
+  };
+}
+
+describe("time series helpers", () => {
+  it("lists the last n WIB days ending at the edition (across a month boundary)", () => {
+    expect(lastNDays("2026-11-02", 4)).toEqual(["2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02"]);
+  });
+
+  it("keeps missing days as null instead of interpolating", () => {
+    const t = buildTrend(
+      ["2026-10-18", "2026-10-19", "2026-10-20"],
+      [{ day: "2026-10-20", value: 29 }],
+      [{ day: "2026-10-18", value: 3800 }],
+    );
+    expect(t).toEqual([
+      { day: "2026-10-18", score: null, volume: 3800 },
+      { day: "2026-10-19", score: null, volume: null },
+      { day: "2026-10-20", score: 29, volume: null },
+    ]);
+  });
+
+  it("returns the latest value with its delta vs the previous point", () => {
+    expect(
+      latestWithDelta([
+        { day: "2026-10-20", value: 29 },
+        { day: "2026-10-19", value: 40 },
+      ]),
+    ).toEqual({ value: 29, day: "2026-10-20", delta: -11 });
+    expect(latestWithDelta([{ day: "2026-10-20", value: 29 }])).toEqual({
+      value: 29,
+      day: "2026-10-20",
+      delta: null,
+    });
+    expect(latestWithDelta([])).toBeNull();
+  });
+
+  it("maps scopes to their series keys with a convention fallback", () => {
+    expect(seriesKeysFor("mbg").volume).toBe("mbg-volume-medsos-harian");
+    expect(seriesKeysFor("kopdes").score).toBe("kopdes-score-narasi-harian");
+  });
+
+  it("orders umum first", () => {
+    expect(orderScopes(["mbg", "umum", "karhutla", "mbg"])).toEqual(["umum", "karhutla", "mbg"]);
+  });
+});
+
+describe("clusters", () => {
+  it("ranks most positive first and puts unscored last", () => {
+    const r = rankClusters([cl({ name: "A", score: -28 }), cl({ name: "B", score: null }), cl({ name: "C", score: 60 })]);
+    expect(r.map((c) => c.name)).toEqual(["C", "A", "B"]);
+  });
+
+  it("names the two most negative clusters in the takeaway", () => {
+    const clusters = [
+      cl({ name: "Karhutla", score: -28 }),
+      cl({ name: "Korupsi", score: -22 }),
+      cl({ name: "Wapres", score: -16 }),
+      cl({ name: "Layanan", score: 60 }),
+    ];
+    expect(mediaTakeaway("umum", 29, clusters)).toBe("Narasi berita daring nasional positif; tekanan terbesar dari Karhutla dan Korupsi.");
+    expect(mediaTakeaway("mbg", 3, [cl({ score: 10 })])).toBe("Narasi berita MBG/BGN berimbang; tidak ada klaster yang bernada negatif.");
+    expect(mediaTakeaway("umum", null, [])).toBe("Narasi berita daring nasional; klaster narasi belum ada data.");
+  });
+});
+
+describe("outlets", () => {
+  it("compares media types by mean score, uncategorised last", () => {
+    const rows = [
+      out({ type: "publik", score: 46 }),
+      out({ type: "publik", score: 45 }),
+      out({ type: "nasional_swasta", score: -7 }),
+      out({ type: null, score: 10 }),
+      out({ type: "nasional_swasta", score: null }),
+    ];
+    expect(compareOutletTypes(rows)).toEqual([
+      { type: "publik", label: "Media publik", outlets: 2, meanScore: 45.5 },
+      {
+        type: "nasional_swasta",
+        label: "Nasional swasta",
+        outlets: 2,
+        meanScore: -7,
+      },
+      { type: null, label: "Belum dikategorikan", outlets: 1, meanScore: 10 },
+    ]);
+  });
+});
+
+describe("articles", () => {
+  it("scopes an article by its cluster, then its issue, else umum", () => {
+    expect(articleScope({ clusterScope: "mbg", issueKey: null }, ["umum", "mbg"])).toBe("mbg");
+    expect(articleScope({ clusterScope: null, issueKey: "mbg" }, ["umum", "mbg"])).toBe("mbg");
+    expect(articleScope({ clusterScope: null, issueKey: "karhutla" }, ["umum", "mbg"])).toBe("umum");
+  });
+
+  it("cleans bullets and refuses non-http links", () => {
+    expect(bulletList(["  a ", 3, "", "b"])).toEqual(["a", "b"]);
+    expect(bulletList({ a: 1 })).toEqual([]);
+    expect(safeUrl("javascript:alert(1)")).toBeNull();
+    expect(safeUrl("https://kompas.id/x")).toBe("https://kompas.id/x");
+  });
+});

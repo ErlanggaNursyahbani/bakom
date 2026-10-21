@@ -1,0 +1,225 @@
+/* A4 print view of a brief (Bakom report style). Scoped to .print-root; owner: reports. */
+
+@page {
+  size: A4;
+  margin: 14mm 16mm 24mm;
+}
+
+/* The printed document is always light, whatever theme the viewer uses. Same values as the light tokens. */
+.print-root {
+  --bg: #edf0f3;
+  --surface: #ffffff;
+  --surface-2: #f7f1e3;
+  --sunken: #edf0f3;
+  --line: #dde2e7;
+  --line-strong: #c9d0d6;
+  --fg: #0e1b2e;
+  --fg-muted: #46546a;
+  --fg-subtle: #5b6878;
+  --brand: #112a4f;
+  --on-brand: #ffffff;
+  --gold: #b8912f;
+  --gold-fg: #7a5c12;
+  --gold-soft: #f5ebcf;
+  --positive-fg: #2c625c;
+  --positive-soft: #ddeeeb;
+  --negative-fg: #a01d18;
+  --negative-soft: #f9e0de;
+  --neutral-fg: #46546a;
+  --neutral-soft: #eceff2;
+  --rim-gold: #e4bf75;
+  --on-brand-muted: rgb(255 255 255 / 0.85);
+  --watermark: rgb(17 42 79 / 0.09);
+  color-scheme: light;
+  background: var(--bg);
+  color: var(--fg);
+  min-height: 100dvh;
+  padding: 24px 16px 48px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.pr-sheet {
+  position: relative;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 210mm;
+  min-height: 297mm;
+  background: var(--surface);
+  padding: clamp(16px, 4vw, 16mm) clamp(16px, 4vw, 16mm) 20mm;
+  box-shadow: var(--shadow-3);
+}
+
+.pr-head-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.pr-class {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--fg-muted);
+  max-width: 45%;
+}
+
+.pr-badge {
+  display: inline-block;
+  border: 1.5px solid var(--negative-fg);
+  color: var(--negative-fg);
+  border-radius: 4px;
+  padding: 2px 10px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.pr-band {
+  background: var(--brand);
+  color: var(--on-brand);
+  padding: 14px 18px 16px;
+  border-bottom: 3px solid var(--gold);
+}
+
+.pr-band .pr-eyebrow {
+  color: var(--rim-gold);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pr-band h1 {
+  margin-top: 6px;
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+.pr-band .pr-dateline {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--on-brand-muted);
+}
+
+.pr-draft {
+  margin-top: 12px;
+  background: var(--gold-soft);
+  color: var(--gold-fg);
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pr-section {
+  margin-top: 18px;
+}
+
+.pr-section > h2 {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--brand);
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--gold);
+  break-after: avoid;
+  break-inside: avoid;
+  text-wrap: balance;
+}
+
+/* Keep a heading with the start of its section (Chrome ignores break-after: avoid). */
+.pr-section > h2::after {
+  content: "";
+  display: block;
+  height: 72px;
+  margin-bottom: -72px;
+}
+
+.pr-section .md-body {
+  font-size: 13px;
+  gap: 8px;
+}
+
+.pr-section .md-body h3,
+.pr-section .md-body h4 {
+  break-after: avoid;
+}
+
+.pr-section tr,
+.pr-section li {
+  break-inside: avoid;
+}
+
+.pr-foot-screen {
+  margin-top: 28px;
+  padding-top: 8px;
+  border-top: 1px solid var(--gold);
+  font-size: 12px;
+  color: var(--fg-muted);
+}
+
+/* Per-download watermark, repeated across the page (position: fixed repeats on every printed page). */
+.pr-watermark {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pr-watermark > div {
+  transform: rotate(-30deg);
+  display: flex;
+  flex-direction: column;
+  gap: 110px;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--watermark);
+  text-align: center;
+}
+
+.pr-toolbar {
+  max-width: 210mm;
+  margin: 0 auto 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+@media print {
+  /* The app sets a tinted page background on <html>/<body>; paper is white. */
+  html:has(.print-root),
+  html:has(.print-root) body {
+    background: #fff;
+  }
+  .print-root {
+    background: none;
+    padding: 0;
+    min-height: 0;
+  }
+  .pr-sheet {
+    max-width: none;
+    min-height: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+  .pr-toolbar,
+  .pr-foot-screen {
+    display: none;
+  }
+}

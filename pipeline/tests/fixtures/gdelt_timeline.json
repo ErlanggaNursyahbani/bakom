@@ -1,0 +1,4 @@
+{"query_details": {"title": "karhutla sourcecountry:indonesia", "date_resolution": "15m"}, "timeline": [{"series": "Article Count", "data": [
+ {"date": "20261020T090000Z", "value": 3, "norm": 853},
+ {"date": "20261021T090000Z", "value": 7, "norm": 900}
+]}]}

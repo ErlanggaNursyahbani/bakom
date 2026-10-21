@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import { FRESH_AUTH_MS, isFreshAuth, readStepUp, readWatermark, signStepUp, signWatermark, stepUpNext, WATERMARK_TTL_MS } from "./tokens";
+
+const secret = "s".repeat(40);
+const now = Date.UTC(2026, 9, 21, 1, 0, 0);
+const briefId = "609e4a6c-5b17-43c9-b76f-e9181e1176e0";
+
+describe("step-up token", () => {
+  it("round-trips for the same session only", () => {
+    const t = signStepUp(secret, "hash-a", now);
+    expect(readStepUp(secret, "hash-a", t)).toBe(now);
+    expect(readStepUp(secret, "hash-b", t)).toBeNull();
+    expect(readStepUp("x".repeat(40), "hash-a", t)).toBeNull();
+  });
+
+  it("rejects tampered or malformed tokens", () => {
+    const t = signStepUp(secret, "hash-a", now);
+    expect(readStepUp(secret, "hash-a", t.replace(String(now), String(now + 1)))).toBeNull();
+    expect(readStepUp(secret, "hash-a", undefined)).toBeNull();
+    expect(readStepUp(secret, "hash-a", "garbage")).toBeNull();
+  });
+});
+
+describe("isFreshAuth", () => {
+  it("is fresh within 10 minutes of login or step-up", () => {
+    expect(isFreshAuth(now, now - FRESH_AUTH_MS + 1000, null)).toBe(true);
+    expect(isFreshAuth(now, now - FRESH_AUTH_MS - 1, null)).toBe(false);
+    expect(isFreshAuth(now, now - 3600_000, now - 60_000)).toBe(true);
+    expect(isFreshAuth(now, now - 3600_000, now - FRESH_AUTH_MS - 1)).toBe(false);
+  });
+
+  it("ignores timestamps from the future", () => {
+    expect(isFreshAuth(now, now - 3600_000, now + 3600_000)).toBe(false);
+  });
+});
+
+describe("watermark token", () => {
+  const wm = { e: "analis@bakom.test", b: briefId, i: "dl-1", t: now };
+
+  it("round-trips within its TTL for the same brief", () => {
+    const t = signWatermark(secret, wm);
+    expect(readWatermark(secret, t, briefId, now + 1000)).toEqual(wm);
+    expect(readWatermark(secret, t, briefId, now + WATERMARK_TTL_MS + 1)).toBeNull();
+    expect(readWatermark(secret, t, "00000000-0000-0000-0000-000000000000", now)).toBeNull();
+  });
+
+  it("rejects forged payloads", () => {
+    const t = signWatermark(secret, wm);
+    const [, sig] = t.split(".");
+    const forged = Buffer.from(JSON.stringify({ ...wm, e: "lain@x.id" })).toString("base64url");
+    expect(readWatermark(secret, `${forged}.${sig}`, briefId, now)).toBeNull();
+    expect(readWatermark(secret, undefined, briefId, now)).toBeNull();
+    expect(readWatermark(secret, "a.b.c", briefId, now)).toBeNull();
+  });
+});
+
+describe("stepUpNext", () => {
+  it("only allows brief pages and their PDF route", () => {
+    expect(stepUpNext(`/api/laporan/${briefId}/pdf`)).toBe(`/api/laporan/${briefId}/pdf`);
+    expect(stepUpNext(`/laporan/${briefId}`)).toBe(`/laporan/${briefId}`);
+    expect(stepUpNext("https://evil.example/")).toBe("/laporan");
+    expect(stepUpNext("//evil.example")).toBe("/laporan");
+    expect(stepUpNext(null)).toBe("/laporan");
+  });
+});

@@ -35,7 +35,7 @@ export function BarList({ items, max, className, label }: BarListProps) {
           <>
             <span
               aria-hidden
-              className="absolute inset-y-0 left-0 rounded-[var(--radius-sm)] opacity-15"
+              className="absolute inset-y-1 left-0 rounded-[var(--radius-sm)] opacity-[0.14] dark:opacity-25"
               style={{ width: `${pct}%`, background: it.color ?? "var(--chart-1)" }}
             />
             <span className="relative min-w-0 flex-1 truncate">
@@ -51,7 +51,10 @@ export function BarList({ items, max, className, label }: BarListProps) {
         return (
           <li key={it.key}>
             {it.href ? (
-              <Link href={it.href} className={cn(cls, "hover:bg-sunken")}>
+              <Link
+                href={it.href}
+                className={cn(cls, "transition-colors duration-[var(--dur-fast)] hover:bg-sunken active:bg-line/60")}
+              >
                 {row}
               </Link>
             ) : (

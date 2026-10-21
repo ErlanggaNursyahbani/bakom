@@ -59,7 +59,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
               key={t.id}
               role={t.tone === "error" ? "alert" : "status"}
-              className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-[var(--radius-md)] border border-line bg-surface px-4 py-3 shadow-2"
+              className="pointer-events-auto flex w-full max-w-sm animate-[toast-in_var(--dur-normal)_var(--ease-out)] items-start gap-3 rounded-[var(--radius-md)] border border-line bg-surface py-3 pr-3 pl-4 shadow-3"
             >
               <Icon aria-hidden className={cn("mt-0.5 size-5 shrink-0", TONES[t.tone])} />
               <p className="flex-1 text-sm font-semibold text-fg">{t.message}</p>
@@ -67,7 +67,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => dismiss(t.id)}
                 aria-label="Tutup notifikasi"
-                className="-m-1 rounded p-1 text-fg-subtle hover:text-fg"
+                className="-my-1 inline-flex size-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] text-fg-subtle transition-colors duration-[var(--dur-fast)] hover:bg-sunken hover:text-fg"
               >
                 <X aria-hidden className="size-4" />
               </button>

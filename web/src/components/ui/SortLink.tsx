@@ -30,7 +30,7 @@ export function SortLink({
       scroll={false}
       replace
       className={cn(
-        "inline-flex items-center gap-1 hover:text-fg",
+        "-mx-1 inline-flex items-center gap-1 rounded-[var(--radius-sm)] px-1 py-0.5 uppercase transition-colors duration-[var(--dur-fast)] hover:text-fg",
         align === "right" && "flex-row-reverse",
         active && "text-fg",
       )}

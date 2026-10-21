@@ -19,3 +19,15 @@ The block links to `/`. On a collapsed or mobile sidebar it shrinks to the seal 
 ## Design pipeline (all UI work)
 
 DESIGN.md is the binding design contract, and a design-lead agent is upgrading it while features are being built, so re-read it before each page. Build every page with the `impeccable` skill (shape → layout → typeset → animate). Use motion through `web/src/lib/motion.ts` (GSAP; a no-op under prefers-reduced-motion): section entrance stagger, KPI count-up, drawer slide. Animate transform/opacity only. Before reporting a page done, run `hallmark` in audit mode against it and fix what it finds. Charts follow the `dataviz` skill and the DESIGN.md data-viz rules.
+
+Before reporting done, integration and fix work must also go through `docs/KNOWN-ISSUES.md`.
+
+## Design system notes (after the design pass, binding)
+
+- Chart palette: `--chart-1..5` = navy, gold, steel blue, plum, slate. Teal and red are reserved for sentiment and never mean a category. Use at most 5 categories. Neutral lines/dots use `--neutral-mark`. Heatmaps use `--seq-1..6`.
+- KPIRow is one band split by hairlines. KPIs count up by default (`animate={false}` to opt out).
+- Takeaway emphasis: at most one phrase wrapped in `.hl-negative|.hl-positive|.hl-gold`. Datelines/provenance use `.meta` or the `meta` prop.
+- Entrance motion: wrap a group that appears together in `<Reveal>` (`components/ui/Motion.tsx`). Never wrap the page h1. GSAP only via `@/lib/motion`, in client components.
+- Krisis/danger solids use `bg-negative-strong` (plain `bg-negative` fails contrast in dark).
+- `dark:` means `data-theme="dark"`. On navy surfaces use `focus-visible:outline-nav-accent`.
+- The component gallery lives at `/design` (dev only).

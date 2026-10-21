@@ -1,0 +1,18 @@
+# BuildKit picks this up for web.Dockerfile only (context = repo root).
+**/.git
+**/node_modules
+**/.next
+**/.env*
+!**/.env.example
+**/*.tsbuildinfo
+**/coverage
+**/test-results
+**/playwright-report
+**/*.pdf
+pipeline
+data/raw
+data/private
+docs
+.github
+deploy/*
+!deploy/docker/healthcheck.cjs

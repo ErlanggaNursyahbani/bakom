@@ -1,35 +1,69 @@
 "use client";
 
-import { Suspense, useState } from "react";
-import { Menu } from "lucide-react";
-import { Dialog } from "@/components/ui/Dialog";
+import { Suspense, useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
+import { useNativeDialog } from "@/components/ui/Dialog";
+import { slideIn } from "@/lib/motion";
 import type { Theme } from "@/lib/theme";
 import { BrandMark } from "./BrandMark";
 import { EditionPicker, type EditionOption } from "./EditionPicker";
 import { ThemeToggle } from "./ThemeToggle";
 import { NavLinks } from "./NavLinks";
 
+/** < 768px: hamburger opens the navy navigation as a left sheet (never a stacked sidebar). */
 export function MobileNav({ isAdmin, editions, theme }: { isAdmin: boolean; editions: EditionOption[]; theme: Theme }) {
   const [open, setOpen] = useState(false);
+  const ref = useNativeDialog(open, () => setOpen(false));
+
+  useEffect(() => {
+    if (open && ref.current) slideIn(ref.current, "left");
+  }, [open, ref]);
+
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Buka menu"
-        className="inline-flex size-10 items-center justify-center rounded-[var(--radius-md)] text-fg-muted hover:bg-sunken hover:text-fg lg:hidden"
+        aria-expanded={open}
+        className="-ml-2 inline-flex size-10 items-center justify-center rounded-[var(--radius-md)] text-fg-muted transition-colors duration-[var(--dur-fast)] hover:bg-sunken hover:text-fg active:bg-line md:hidden"
       >
         <Menu aria-hidden className="size-5" />
       </button>
-      <Dialog open={open} onClose={() => setOpen(false)} title={<BrandMark />} className="max-w-sm">
-        <Suspense>
-          <div className="mb-5 flex items-center gap-2 sm:hidden">
-            <EditionPicker editions={editions} />
-            <ThemeToggle initial={theme} />
+      <dialog
+        ref={ref}
+        aria-label="Menu utama"
+        onClick={(e) => e.target === e.currentTarget && setOpen(false)}
+        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(320px,calc(100vw-48px))] max-w-none bg-nav p-0 text-nav-fg shadow-3"
+      >
+        <div className="flex h-full flex-col px-4 pt-5 pb-[max(16px,env(safe-area-inset-bottom))]">
+          <div className="mb-6 flex items-start justify-between gap-2">
+            <BrandMark />
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Tutup menu"
+              className="-mt-1 -mr-1 inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-nav-fg-muted hover:bg-nav-hover hover:text-nav-fg focus-visible:outline-nav-accent"
+            >
+              <X aria-hidden className="size-5" />
+            </button>
           </div>
-          <NavLinks isAdmin={isAdmin} onNavigate={() => setOpen(false)} />
-        </Suspense>
-      </Dialog>
+          <div className="-mx-1 flex-1 overflow-y-auto overscroll-contain px-1">
+            <Suspense>
+              <NavLinks isAdmin={isAdmin} onNavigate={() => setOpen(false)} />
+            </Suspense>
+          </div>
+          <div className="mt-4 flex items-center gap-2 border-t border-nav-line pt-4 sm:hidden">
+            <Suspense>
+              <EditionPicker editions={editions} />
+            </Suspense>
+            <ThemeToggle
+              initial={theme}
+              className="text-nav-fg-muted hover:bg-nav-hover hover:text-nav-fg focus-visible:outline-nav-accent"
+            />
+          </div>
+        </div>
+      </dialog>
     </>
   );
 }

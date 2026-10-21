@@ -1,0 +1,200 @@
+# Bakom COMINT production stack: one Jakarta VM (data residency: Permenkomdigi 5/2025).
+# Always run with the env file (never committed):
+#   docker compose --env-file deploy/compose/.env.prod -f deploy/compose/docker-compose.prod.yml <cmd>
+# Runbook: deploy/README.md.
+#
+# Networks: only caddy publishes ports. `app`, `backend` and `pdf` are internal (no internet egress);
+# web, postgres, prefect-server and pdf-renderer can't call out. pipeline/backup get egress via `public`.
+# Secrets are interpolated per service from .env.prod, so each container only sees what it needs.
+
+name: bakom
+
+x-base: &base
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+
+services:
+  caddy:
+    <<: *base
+    build: { context: .., dockerfile: docker/caddy.Dockerfile }
+    image: bakom/caddy:${IMAGE_TAG:-local}
+    cap_add: [NET_BIND_SERVICE]
+    read_only: true
+    tmpfs: [/tmp]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:?}
+      ACME_EMAIL: ${ACME_EMAIL:?}
+      ADMIN_ALLOWLIST: ${ADMIN_ALLOWLIST:?}
+    volumes:
+      - caddy_data:/data # ACME account + certificates: keep across deploys
+      - caddy_config:/config
+    networks: [public, app]
+    depends_on: [web, prefect-server]
+
+  web:
+    <<: *base
+    build: { context: ../.., dockerfile: deploy/docker/web.Dockerfile, target: runtime }
+    image: bakom/web:${IMAGE_TAG:-local}
+    read_only: true
+    tmpfs: ["/tmp", "/app/.next/cache:uid=65532,gid=65532,mode=0700"]
+    mem_limit: 1g
+    environment:
+      NODE_ENV: production
+      APP_URL: https://${APP_DOMAIN:?}
+      DATABASE_URL: postgres://bakom_app:${BAKOM_APP_DB_PASSWORD:?}@postgres:5432/bakom
+      SESSION_SECRET: ${SESSION_SECRET:?}
+      TOTP_ENC_KEY: ${TOTP_ENC_KEY:?}
+      # Brief PDFs: Chromium lives in pdf-renderer and prints the internal print URL.
+      PDF_BROWSER_WS_ENDPOINT: ws://pdf-renderer:3000/
+      PDF_RENDER_BASE_URL: http://web:3000
+    networks: [app, backend, pdf]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  pdf-renderer:
+    <<: *base
+    build: { context: .., dockerfile: docker/pdf.Dockerfile }
+    image: bakom/pdf-renderer:${IMAGE_TAG:-local}
+    init: true # reaps Chromium child processes
+    read_only: true
+    tmpfs: [/tmp]
+    shm_size: 512m
+    mem_limit: 1g
+    networks: [pdf] # internal only: can reach web, nothing else
+
+  postgres:
+    <<: *base
+    image: postgres:16.15-alpine
+    user: "70:70" # the image's postgres user; no root, no capabilities needed
+    shm_size: 256m
+    command:
+      - postgres
+      - -c
+      - log_connections=on
+      - -c
+      - log_disconnections=on
+      - -c
+      - log_min_duration_statement=1000
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?}
+      # Read by init/10-roles.sh on first start only (empty volume).
+      BAKOM_OWNER_DB_PASSWORD: ${BAKOM_OWNER_DB_PASSWORD:?}
+      BAKOM_APP_DB_PASSWORD: ${BAKOM_APP_DB_PASSWORD:?}
+      BAKOM_BACKUP_DB_PASSWORD: ${BAKOM_BACKUP_DB_PASSWORD:?}
+      PREFECT_DB_PASSWORD: ${PREFECT_DB_PASSWORD:?}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ../postgres/init:/docker-entrypoint-initdb.d:ro
+    networks: [backend] # no published port
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "bakom"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  prefect-server:
+    <<: *base
+    image: prefecthq/prefect:3.9.0-python3.14
+    user: "10003:10003"
+    command: ["prefect", "server", "start", "--host", "0.0.0.0", "--port", "4200"]
+    read_only: true
+    tmpfs: [/tmp]
+    environment:
+      HOME: /tmp
+      PREFECT_HOME: /tmp/prefect
+      PREFECT_API_DATABASE_CONNECTION_URL: postgresql+asyncpg://prefect:${PREFECT_DB_PASSWORD:?}@postgres:5432/prefect
+      PREFECT_SERVER_API_AUTH_STRING: ${PREFECT_AUTH_STRING:?}
+      PREFECT_UI_API_URL: https://${ADMIN_DOMAIN:?}/api
+      PREFECT_SERVER_ANALYTICS_ENABLED: "false"
+    networks: [app, backend]
+    depends_on:
+      postgres: { condition: service_healthy }
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import os,base64,urllib.request as u; a=base64.b64encode(os.environ['PREFECT_SERVER_API_AUTH_STRING'].encode()).decode(); u.urlopen(u.Request('http://127.0.0.1:4200/api/health', headers={'Authorization': 'Basic '+a}), timeout=5)"
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  pipeline:
+    <<: *base
+    build: { context: ../.., dockerfile: deploy/docker/pipeline.Dockerfile }
+    image: bakom/pipeline:${IMAGE_TAG:-local}
+    command: ["serve"]
+    read_only: true
+    tmpfs: [/tmp]
+    mem_limit: 1g
+    environment:
+      TZ: UTC
+      DATABASE_URL: postgresql://bakom_app:${BAKOM_APP_DB_PASSWORD:?}@postgres:5432/bakom
+      PREFECT_API_URL: http://prefect-server:4200/api
+      PREFECT_API_AUTH_STRING: ${PREFECT_AUTH_STRING:?}
+      PREFECT_HOME: /tmp/prefect
+      # Source API keys the pipeline needs go here as ${NAME:?} entries (and in .env.prod.example).
+    networks: [public, backend]
+    depends_on:
+      postgres: { condition: service_healthy }
+      prefect-server: { condition: service_healthy }
+
+  backup:
+    <<: *base
+    build: { context: .., dockerfile: docker/backup.Dockerfile }
+    image: bakom/backup:${IMAGE_TAG:-local}
+    read_only: true
+    tmpfs: [/tmp]
+    environment:
+      TZ: Asia/Jakarta
+      BACKUP_AT: ${BACKUP_AT:-01:30}
+      PGHOST: postgres
+      PGDATABASE: bakom
+      PGUSER: bakom_backup
+      PGPASSWORD: ${BAKOM_BACKUP_DB_PASSWORD:?}
+      BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:?}
+      BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:?}
+      AWS_ENDPOINT_URL: ${S3_ENDPOINT_URL:?}
+      AWS_REGION: ${S3_REGION:?}
+      AWS_ACCESS_KEY_ID: ${BACKUP_S3_WRITE_KEY_ID:?}
+      AWS_SECRET_ACCESS_KEY: ${BACKUP_S3_WRITE_SECRET:?}
+    volumes:
+      - backup_scratch:/scratch
+    networks: [public, backend]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  # One-off ops container (profile "ops": never started by `up`). Runs as the schema owner.
+  #   ... run --rm migrate                      -> npm run db:migrate
+  #   ... run --rm -e BAKOM_ADMIN_PASSWORD migrate npm run db:seed
+  migrate:
+    profiles: ["ops"]
+    build: { context: ../.., dockerfile: deploy/docker/web.Dockerfile, target: migrate }
+    image: bakom/web-migrate:${IMAGE_TAG:-local}
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    environment:
+      DATABASE_URL: postgres://bakom_owner:${BAKOM_OWNER_DB_PASSWORD:?}@postgres:5432/bakom
+      BAKOM_ADMIN_EMAIL: ${BAKOM_ADMIN_EMAIL:?}
+    networks: [backend]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+networks:
+  public: {}
+  app: { internal: true }
+  backend: { internal: true }
+  pdf: { internal: true }
+
+volumes:
+  pg_data:
+  caddy_data:
+  caddy_config:
+  backup_scratch:

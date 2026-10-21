@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { Bell, Search } from "lucide-react";
 import { Tooltip } from "@/components/ui/Tooltip";
 import type { Theme } from "@/lib/theme";
@@ -16,45 +17,56 @@ export interface TopBarProps {
   theme: Theme;
 }
 
+const iconBtn =
+  "inline-flex size-10 items-center justify-center rounded-[var(--radius-md)] text-fg-muted transition-colors duration-[var(--dur-fast)] hover:bg-sunken hover:text-fg active:bg-line";
+
+const openPalette = () => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT));
+const noSubscribe = () => () => {};
+const platformMod = () => (/Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘" : "Ctrl");
+
 export function TopBar({ user, editions, theme }: TopBarProps) {
-  const iconBtn =
-    "inline-flex size-10 items-center justify-center rounded-[var(--radius-md)] text-fg-muted hover:bg-sunken hover:text-fg";
+  // "⌘ K" on Apple platforms, "Ctrl K" elsewhere; the server renders "Ctrl".
+  const mod = useSyncExternalStore(noSubscribe, platformMod, () => "Ctrl");
+
   return (
-    <header className="sticky top-0 z-20 flex h-[var(--topbar-h)] items-center gap-2 border-b border-line bg-bg/90 px-4 backdrop-blur md:px-8">
+    <header className="sticky top-0 z-20 flex h-[var(--topbar-h)] items-center gap-2 border-b border-line bg-bg/90 px-4 backdrop-blur-md md:px-8">
       <MobileNav isAdmin={user.role === "admin"} editions={editions} theme={theme} />
-      <span className="mr-1 lg:hidden">
+      <span className="mr-1 md:hidden [&_img]:size-9">
         <BrandMark compact />
       </span>
-      <div className="hidden sm:block">
+      <span translate="no" className="text-base font-black tracking-[0.04em] text-fg md:hidden">
+        COMINT
+      </span>
+      <div className="hidden min-w-0 sm:block">
         <EditionPicker editions={editions} />
       </div>
       <div className="flex-1" />
       <button
         type="button"
-        onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
-        className="hidden h-10 items-center gap-2 rounded-[var(--radius-md)] border border-line-strong bg-surface px-3 text-sm text-fg-subtle hover:bg-sunken md:inline-flex"
+        onClick={openPalette}
+        aria-keyshortcuts="Control+K Meta+K"
+        className="hidden h-10 items-center gap-2 rounded-[var(--radius-md)] border border-line-strong bg-surface pr-1.5 pl-3 text-sm text-fg-subtle shadow-1 transition-colors duration-[var(--dur-fast)] hover:border-fg-subtle/50 hover:text-fg-muted md:inline-flex"
       >
         <Search aria-hidden className="size-4" />
-        <span className="w-40 text-left">Cari…</span>
-        <kbd className="num rounded border border-line bg-sunken px-1.5 text-xs">⌘K</kbd>
+        <span className="w-36 text-left lg:w-48">Cari isu, tokoh, menu…</span>
+        <kbd className="num inline-flex h-7 items-center rounded-[var(--radius-sm)] border border-line bg-sunken px-1.5 text-xs text-fg-muted">
+          {mod} K
+        </kbd>
       </button>
-      <button
-        type="button"
-        aria-label="Cari"
-        onClick={() => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT))}
-        className={`${iconBtn} md:hidden`}
-      >
+      <button type="button" aria-label="Cari" onClick={openPalette} className={`${iconBtn} md:hidden`}>
         <Search aria-hidden className="size-5" />
       </button>
-      <span className="hidden sm:inline-flex">
+      <span className="hidden items-center gap-1 sm:inline-flex">
         <Tooltip content="Belum ada notifikasi" side="bottom">
-        <button type="button" aria-label="Notifikasi (belum ada)" className={iconBtn}>
-          <Bell aria-hidden className="size-5" />
+          <button type="button" aria-label="Notifikasi (belum ada)" className={iconBtn}>
+            <Bell aria-hidden className="size-5" />
           </button>
         </Tooltip>
         <ThemeToggle initial={theme} />
       </span>
-      <ProfileMenu {...user} />
+      <span className="ml-1">
+        <ProfileMenu {...user} />
+      </span>
     </header>
   );
 }

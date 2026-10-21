@@ -1,6 +1,145 @@
-import { Placeholder } from "@/components/Placeholder";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { CircleAlert, Download, Hourglass, Lock, Printer } from "lucide-react";
+import { BriefEditor } from "@/components/reports/BriefEditor";
+import { DiffView } from "@/components/reports/DiffView";
+import { EditorFlushProvider } from "@/components/reports/EditorContext";
+import { Markdown } from "@/components/reports/Markdown";
+import { ApprovalChain, VersionHistory } from "@/components/reports/Rail";
+import { WorkflowActions } from "@/components/reports/WorkflowActions";
+import { BriefStatusChip, ButtonLink, Card, Drawer, PageHeader, buttonClass } from "@/components/ui";
+import { auditView } from "@/lib/audit";
+import { requireUser } from "@/lib/auth";
+import { fmtDate, fmtDateTime, fmtRelative } from "@/lib/format";
+import { first, type Params, type SearchParams } from "@/lib/page";
+import { getBrief, getVersionSections, listApprovals, listVersions, shownVersion } from "@/lib/queries/reports";
+import { diffSections } from "@/lib/reports/diff";
+import { KIND_LABEL, can } from "@/lib/reports/workflow";
+import { getSetting } from "@/lib/settings";
 
-// Owner: reports
-export default function LaporanIdPage() {
-  return <Placeholder title="Editor laporan" question="Brief mana yang perlu disusun, disetujui, diterbitkan?" owner="reports" />;
+export const metadata: Metadata = { title: "Brief" };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export default async function LaporanIdPage({ params, searchParams }: { params: Params<"id">; searchParams: SearchParams }) {
+  const user = await requireUser();
+  const { id } = await params;
+  if (!UUID.test(id)) notFound();
+  const sp = await searchParams;
+  const [brief, versions, approvals, fourEyes] = await Promise.all([getBrief(id), listVersions(id), listApprovals(id), getSetting("four_eyes")]);
+  if (!brief) notFound();
+  await auditView(user.id, `/laporan/${id}`, { status: brief.status, version: brief.currentVersion });
+
+  const version = shownVersion(brief);
+  const sections = await getVersionSections(id, version);
+
+  const compare = Number(first(sp.bandingkan));
+  const comparing = Number.isInteger(compare) && compare > 1 && versions.some((v) => v.version === compare);
+  const diffs = comparing ? diffSections(await getVersionSections(id, compare - 1), await getVersionSections(id, compare)) : null;
+  const href = (q: Record<string, string>) => {
+    const p = new URLSearchParams();
+    for (const [k, v] of Object.entries(sp)) if (typeof v === "string" && k !== "bandingkan" && k !== "pdf") p.set(k, v);
+    for (const [k, v] of Object.entries(q)) p.set(k, v);
+    const qs = p.toString();
+    return `/laporan/${id}${qs ? `?${qs}` : ""}`;
+  };
+
+  const state = { status: brief.status, lastEditorId: brief.lastEditorId, fourEyes: fourEyes.enabled };
+  const editable = can("edit", state, user.id).ok;
+
+  return (
+    <EditorFlushProvider>
+      <PageHeader
+        eyebrow={`${KIND_LABEL[brief.kind]} · Edisi ${fmtDate(brief.editionDate)}`}
+        chips={<BriefStatusChip status={brief.status} />}
+        title={brief.title}
+        meta={`Versi ${brief.currentVersion} · diubah ${fmtRelative(brief.updatedAt)}${brief.lastEditorName ? ` oleh ${brief.lastEditorName}` : ""}`}
+        actions={
+          <>
+            <ButtonLink href={`/laporan/${id}/print`} variant="secondary" icon={<Printer aria-hidden className="size-4" />} target="_blank">
+              Pratinjau cetak
+            </ButtonLink>
+            {/* A plain link: the PDF route may redirect to MFA re-verification first. */}
+            <a href={`/api/laporan/${id}/pdf`} className={buttonClass("primary", "md")}>
+              <Download aria-hidden className="size-4" />
+              Unduh PDF
+            </a>
+          </>
+        }
+      />
+
+      {first(sp.pdf) === "gagal" && (
+        <p role="alert" className="mb-6 flex items-center gap-2 rounded-[var(--radius-md)] bg-negative-soft px-4 py-3 text-sm font-semibold text-negative-fg">
+          <CircleAlert aria-hidden className="size-4 shrink-0" />
+          PDF gagal dibuat. Coba lagi; jika berulang, laporkan ke admin (lihat Sistem › Kesehatan).
+        </p>
+      )}
+      {brief.status === "published" && (
+        <p className="mb-6 flex items-start gap-2 rounded-[var(--radius-md)] bg-positive-soft px-4 py-3 text-sm text-positive-fg">
+          <Lock aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>
+            <strong>Terbit dan terkunci.</strong> Disetujui {brief.approvedByName ? `oleh ${brief.approvedByName} ` : ""}
+            pada {fmtDateTime(brief.publishedAt)}. Isi tidak bisa diubah lagi.
+          </span>
+        </p>
+      )}
+      {brief.status === "in_review" && (
+        <p className="mb-6 flex items-start gap-2 rounded-[var(--radius-md)] bg-gold-soft px-4 py-3 text-sm text-gold-fg">
+          <Hourglass aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>
+            <strong>Menunggu persetujuan.</strong> Diajukan {brief.submittedByName ? `oleh ${brief.submittedByName} ` : ""}
+            {fmtRelative(brief.submittedAt)}. Isi dikunci selama peninjauan.
+          </span>
+        </p>
+      )}
+
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="min-w-0">
+          {editable ? (
+            <BriefEditor briefId={id} version={brief.currentVersion} initialSections={sections} />
+          ) : (
+            <div className="flex flex-col gap-4">
+              {sections.map((s, i) => (
+                <article key={s.key} className="rounded-[var(--radius-md)] border border-line bg-surface p-4 shadow-1 md:p-6">
+                  <header className="mb-3 flex items-start gap-3">
+                    <span className="num mt-0.5 text-xs font-bold text-fg-subtle" aria-hidden>
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <h2 className="text-md font-bold text-balance text-fg">{s.heading}</h2>
+                  </header>
+                  <Markdown source={s.body_md} />
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--topbar-h)+24px)] lg:max-h-[calc(100dvh-var(--topbar-h)-48px)] lg:self-start lg:overflow-y-auto">
+          <Card title="Status" headingLevel={2}>
+            <dl className="mb-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm">
+              <dt className="text-fg-subtle">Klasifikasi</dt>
+              <dd className="text-fg">{brief.classification ?? "TERBATAS"}</dd>
+              <dt className="text-fg-subtle">Data per</dt>
+              <dd className="text-fg">{fmtDateTime(brief.asOf ?? brief.editionAsOf)}</dd>
+              <dt className="text-fg-subtle">Dibuat oleh</dt>
+              <dd className="text-fg">{brief.createdByName ?? "—"}</dd>
+            </dl>
+            <WorkflowActions briefId={id} status={brief.status} approve={can("approve", state, user.id)} />
+          </Card>
+          <Card title="Rantai persetujuan" headingLevel={2}>
+            <ApprovalChain rows={approvals} />
+          </Card>
+          <Card title="Riwayat versi" headingLevel={2}>
+            <VersionHistory rows={versions} compareHref={(v) => href({ bandingkan: String(v) })} selected={comparing ? compare : undefined} />
+          </Card>
+        </aside>
+      </div>
+
+      {diffs && (
+        <Drawer eyebrow="Riwayat versi" title={`Perubahan versi ${compare - 1} → ${compare}`} closeHref={href({})} size="lg">
+          <DiffView diffs={diffs} />
+        </Drawer>
+      )}
+    </EditorFlushProvider>
+  );
 }

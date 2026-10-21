@@ -19,10 +19,10 @@ export function AppShell({
 }) {
   const isAdmin = user.role === "admin";
   return (
-    <div className="min-h-dvh lg:pl-[var(--sidebar-w)]">
+    <div className="min-h-dvh md:pl-[var(--rail-w)] xl:pl-[var(--sidebar-w)]">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-brand focus:px-3 focus:py-2 focus:text-on-brand"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-[var(--radius-md)] focus:bg-brand focus:px-3 focus:py-2 focus:font-semibold focus:text-on-brand"
       >
         Lewati ke konten
       </a>
@@ -34,7 +34,7 @@ export function AppShell({
           theme={theme}
         />
       </Suspense>
-      <main id="main" className="mx-auto w-full max-w-[var(--content-max)] px-4 py-6 md:px-8 md:py-8">
+      <main id="main" className="mx-auto w-full max-w-[var(--content-max)] px-4 pt-6 pb-16 md:px-8 md:pt-10">
         {children}
       </main>
       <CommandPalette isAdmin={isAdmin} />

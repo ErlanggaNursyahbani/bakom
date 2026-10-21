@@ -5,6 +5,7 @@ import type { NextConfig } from "next";
  * per-request CSP nonce, so everything renders dynamically. See docs/CONTRACT.md.
  */
 const nextConfig: NextConfig = {
+  output: "standalone",
   poweredByHeader: false,
   serverExternalPackages: ["@node-rs/argon2"],
   turbopack: {

@@ -1,6 +1,65 @@
-import { Placeholder } from "@/components/Placeholder";
+import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
+import { ButtonLink, Chip, EmptyState, KPI, KPIRow, PageHeader } from "@/components/ui";
+import { SentimentByScope } from "@/components/people/SentimentByScope";
+import { StatementTimeline } from "@/components/people/StatementTimeline";
+import { countAlignments, groupLabel, notAligned, officialTakeaway, pickMeasure } from "@/components/people/model";
+import { withParams } from "@/components/people/url";
+import { auditView } from "@/lib/audit";
+import { requireUser } from "@/lib/auth";
+import { resolveEditionDate } from "@/lib/edition";
+import { fmtDate } from "@/lib/format";
+import type { Params, SearchParams } from "@/lib/page";
+import { getOfficial } from "@/lib/queries/people";
 
-// Owner: people-media-programs
-export default function TokohSlugPage() {
-  return <Placeholder title="Profil tokoh" question="Siapa bicara apa, dan apakah sejalan?" owner="people-media-programs" />;
+export default async function TokohSlugPage({ params, searchParams }: { params: Params<"slug">; searchParams: SearchParams }) {
+  const user = await requireUser();
+  const [{ slug }, sp] = await Promise.all([params, searchParams]);
+  const date = await resolveEditionDate(sp.d);
+  if (!date) return <EmptyState description="Belum ada edisi yang dimuat." />;
+
+  const official = await getOfficial(date, decodeURIComponent(slug));
+  if (!official) notFound();
+  await auditView(user.id, `/tokoh/${official.slug}`, { d: date });
+
+  const counts = countAlignments(official.statements);
+  const news = pickMeasure(official.sentiment, "netNews");
+  const comments = pickMeasure(official.sentiment, "netComments");
+  const back = withParams("/tokoh", { d: date });
+
+  return (
+    <>
+      <ButtonLink href={back} variant="ghost" size="sm" icon={<ArrowLeft aria-hidden className="size-4" />} className="mb-4 -ml-3">
+        Tokoh & K/L
+      </ButtonLink>
+
+      <PageHeader
+        eyebrow={[official.position, official.institutionName ?? official.institutionAbbr].filter(Boolean).join(" · ")}
+        chips={<Chip>{groupLabel(official.group)}</Chip>}
+        title={officialTakeaway(official.name, counts, comments, news)}
+        description={`Profil ${official.name} · edisi ${fmtDate(date)}`}
+      />
+
+      <KPIRow className="mb-10 lg:grid-cols-2 lg:max-w-2xl">
+        <KPI label="Pernyataan terpetakan" value={counts.total} />
+        <KPI label="Belum sejalan" value={counts.total ? notAligned(counts) : null} hint="perlu diselaraskan + menekan" />
+      </KPIRow>
+
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <section aria-labelledby="tl-h" className="min-w-0">
+          <h2 id="tl-h" className="mb-4 text-lg font-bold text-fg">
+            Linimasa pernyataan
+          </h2>
+          <StatementTimeline statements={official.statements} />
+        </section>
+
+        <aside aria-labelledby="sent-h" className="min-w-0">
+          <h2 id="sent-h" className="mb-4 text-lg font-bold text-fg">
+            Sentimen per cakupan
+          </h2>
+          <SentimentByScope rows={official.sentiment} />
+        </aside>
+      </div>
+    </>
+  );
 }

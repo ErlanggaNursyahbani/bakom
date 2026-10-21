@@ -32,8 +32,15 @@ export interface TableProps<T> {
   maxHeightClass?: string;
   empty?: ReactNode;
   dense?: boolean;
+  /** Tint rows that need a second look (Hollis). Colour is never the only signal: keep a chip in the row. */
+  rowTone?: (row: T) => "negative" | "gold" | undefined;
   className?: string;
 }
+
+const ROW_TONE = {
+  negative: "bg-negative-soft/60 hover:bg-negative-soft",
+  gold: "bg-gold-soft/60 hover:bg-gold-soft",
+};
 
 function parseSort(sort: string | null | undefined): { key: string; dir: "asc" | "desc" } | null {
   if (!sort) return null;
@@ -56,6 +63,7 @@ export function Table<T>({
   maxHeightClass,
   empty,
   dense,
+  rowTone,
   className,
 }: TableProps<T>) {
   const active = parseSort(sort);
@@ -74,14 +82,15 @@ export function Table<T>({
 
   if (rows.length === 0) return <>{empty ?? <EmptyState />}</>;
 
-  const alignCls = (a?: Column<T>["align"]) => (a === "right" ? "text-right" : a === "center" ? "text-center" : "text-left");
-  const cellPad = dense ? "px-3 py-2" : "px-4 py-3";
+  const alignCls = (a?: Column<T>["align"]) =>
+    a === "right" ? "text-right tabular-nums" : a === "center" ? "text-center" : "text-left";
+  const cellPad = dense ? "px-3 py-2" : "px-4 py-3.5";
 
   return (
     <div className={cn("overflow-auto rounded-[var(--radius-md)] border border-line bg-surface", maxHeightClass, className)}>
       <table className={cn("w-full border-collapse", dense ? "text-sm" : "text-base")}>
         <caption className="sr-only">{caption}</caption>
-        <thead className="sticky top-0 z-10 bg-sunken">
+        <thead className="sticky top-0 z-10 bg-surface shadow-[inset_0_-1px_0_var(--line-strong)]">
           <tr>
             {columns.map((c) => {
               const isActive = active?.key === c.key && !!c.sortValue;
@@ -91,8 +100,8 @@ export function Table<T>({
                   scope="col"
                   aria-sort={isActive ? (active!.dir === "asc" ? "ascending" : "descending") : undefined}
                   className={cn(
-                    cellPad,
-                    "border-b border-line text-sm font-semibold whitespace-nowrap text-fg-muted",
+                    dense ? "px-3 py-2" : "px-4 py-2.5",
+                    "text-xs font-bold tracking-[0.06em] whitespace-nowrap text-fg-subtle uppercase",
                     alignCls(c.align),
                     c.className,
                   )}
@@ -112,19 +121,31 @@ export function Table<T>({
         <tbody>
           {sorted.map((row) => {
             const href = rowHref?.(row);
+            const tone = rowTone?.(row);
             return (
               <tr
                 key={rowKey(row)}
                 className={cn(
                   "border-b border-line last:border-b-0",
-                  href && "relative cursor-pointer transition-colors duration-[var(--dur-fast)] hover:bg-sunken/60",
+                  tone && ROW_TONE[tone],
+                  href &&
+                    "relative cursor-pointer transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out)] active:bg-line/60",
+                  href && !tone && "hover:bg-sunken/70",
                 )}
               >
                 {columns.map((c, i) => (
                   <td key={c.key} className={cn(cellPad, "align-middle text-fg", alignCls(c.align), c.className)}>
                     {/* First cell carries the row link; ::after stretches it over the whole row. */}
                     {href && i === 0 ? (
-                      <Link href={href} className="after:absolute after:inset-0 after:content-['']" scroll={false}>
+                      <Link
+                        href={href}
+                        className={cn(
+                          "outline-none after:absolute after:inset-0 after:content-['']",
+                          // Keyboard: the focus ring is drawn around the whole row via the stretched ::after.
+                          "focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring",
+                        )}
+                        scroll={false}
+                      >
                         {c.render ? c.render(row) : String((row as Record<string, unknown>)[c.key] ?? "—")}
                       </Link>
                     ) : c.render ? (

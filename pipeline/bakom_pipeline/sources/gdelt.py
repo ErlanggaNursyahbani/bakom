@@ -1,0 +1,93 @@
+"""GDELT DOC 2.0 API: article lists and volume timelines per issue keyword set.
+
+Free and keyless, but GDELT allows one request per 5 seconds per IP and answers
+a faster caller with a plain-text notice instead of JSON; `Client` spaces calls
+and retries that notice.
+"""
+import time
+from datetime import datetime, timezone
+
+import httpx
+
+from ..config import USER_AGENT
+from ..normalize import article_row
+
+API = "https://api.gdeltproject.org/api/v2/doc/doc"
+MIN_INTERVAL_S = 10.0  # GDELT asks for >= 5 s; a shared egress IP needs more headroom
+RATE_LIMIT_WAIT_S = 15.0  # then 30, 60, 120 s
+ATTEMPTS = 5
+MAX_RECORDS = 75
+
+
+class Client:
+    """Spaces calls MIN_INTERVAL_S apart and backs off on a rate-limit answer (HTTP 429 or GDELT's
+    plain-text notice). Once a call still fails after every retry, the client stays `blocked` for
+    the rest of the run, so later issues fail fast instead of hammering a blocked IP."""
+
+    def __init__(self, http: httpx.Client, sleep=time.sleep, clock=time.monotonic):
+        self.http, self.sleep, self.clock = http, sleep, clock
+        self._last = -MIN_INTERVAL_S
+        self.blocked = False
+
+    def get(self, params: dict) -> dict:
+        if self.blocked:
+            raise RuntimeError("GDELT membatasi permintaan; dilewati untuk run ini")
+        for attempt in range(ATTEMPTS):
+            wait = self._last + MIN_INTERVAL_S - self.clock()
+            if wait > 0:
+                self.sleep(wait)
+            self._last = self.clock()
+            r = self.http.get(API, params={**params, "format": "json"},
+                              headers={"User-Agent": USER_AGENT}, timeout=45)
+            body = r.text.strip()
+            limited = r.status_code == 429 or (r.status_code == 200 and not body.startswith("{") and body)
+            if not limited:
+                r.raise_for_status()
+                return r.json() if body else {}  # GDELT answers an empty body when nothing matches
+            if attempt < ATTEMPTS - 1:
+                self.sleep(RATE_LIMIT_WAIT_S * 2 ** attempt)
+        self.blocked = True
+        raise RuntimeError(f"GDELT membatasi permintaan (HTTP {r.status_code}): {body[:100]}")
+
+    def artlist(self, query: str, timespan: str) -> list[dict]:
+        data = self.get({"query": query, "mode": "artlist", "maxrecords": MAX_RECORDS,
+                         "sort": "datedesc", "timespan": timespan})
+        return data.get("articles") or []
+
+    def timeline(self, query: str, timespan: str = "7d") -> list[dict]:
+        """[{date, value (matching articles), norm (all monitored articles)}] in UTC buckets."""
+        data = self.get({"query": query, "mode": "timelinevolraw", "timespan": timespan})
+        series = data.get("timeline") or []
+        return series[0].get("data", []) if series else []
+
+
+def build_query(keywords: list[str]) -> str:
+    """('a b' OR c) restricted to Indonesian sources. GDELT wants phrases quoted and OR inside ()."""
+    terms = [f'"{k}"' if " " in k or "-" in k else k for k in keywords]
+    joined = " OR ".join(terms)
+    return f"({joined}) sourcecountry:indonesia" if len(terms) > 1 else f"{joined} sourcecountry:indonesia"
+
+
+def timespan(seconds: float) -> str:
+    """GDELT timespan from a duration: minutes under 2 h, else hours (max 3 months)."""
+    minutes = max(15, int(seconds // 60))
+    return f"{minutes}min" if minutes < 120 else f"{min(minutes // 60, 24 * 90)}h"
+
+
+def parse_seendate(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    try:
+        return datetime.strptime(value, "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def to_row(item: dict, issue_key: str, outlet_by_domain: dict[str, str], fetched_at: str) -> dict | None:
+    domain = (item.get("domain") or "").lower().removeprefix("www.")
+    lang = {"indonesian": "id", "english": "en"}.get((item.get("language") or "").lower(), "id")
+    return article_row(
+        url=item.get("url"), title=item.get("title"), outlet=outlet_by_domain.get(domain, domain or None),
+        published_at=parse_seendate(item.get("seendate")), snippet=None, lang=lang,
+        source="pipeline:gdelt", provenance={"gdelt_issues": [issue_key], "fetched_at": fetched_at},
+    )

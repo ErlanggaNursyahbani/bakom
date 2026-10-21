@@ -1,0 +1,96 @@
+"""Runs the label and score flows against bakom_test inside one transaction that is always rolled
+back, so nothing persists and parallel test suites are not disturbed. Skipped without TEST_DATABASE_URL."""
+from datetime import datetime, timedelta, timezone
+
+import psycopg
+import pytest
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+
+from bakom_pipeline import db, ingest, label, score
+from bakom_pipeline.config import env
+
+URL = env("TEST_DATABASE_URL")
+pytestmark = pytest.mark.skipif(not URL, reason="TEST_DATABASE_URL tidak diset")
+ISSUES = ["karhutla", "mbg", "korupsi-hukum", "ihsg-msci-danantara", "sekolah-rakyat"]
+TITLES = {"karhutla": "Kebakaran hutan meluas", "mbg": "Program MBG berjalan", "korupsi-hukum": "KPK periksa saksi",
+          "ihsg-msci-danantara": "IHSG melemah", "sekolah-rakyat": "Sekolah Rakyat dibuka"}
+
+
+@pytest.fixture
+def con():
+    try:
+        c = psycopg.connect(URL, row_factory=dict_row, connect_timeout=3)
+    except psycopg.OperationalError as exc:
+        pytest.skip(f"bakom_test tidak terjangkau: {exc}")
+    yield c
+    c.rollback()
+    c.close()
+
+
+def _articles(as_of):
+    rows = []
+    for i in range(160):
+        key = ISSUES[i % len(ISSUES)]
+        rows.append({"url": f"https://test.example/{i}", "title": f"{TITLES[key]} {i}", "outlet": f"Outlet {i % 7}",
+                     "published_at": as_of - timedelta(hours=1 + i % 20), "snippet": None, "lang": "id",
+                     "source": "pipeline:rss", "raw_id": f"https://test.example/{i}", "provenance": {"feed": "t"}})
+    return rows
+
+
+def test_flows_end_to_end_and_seed_edition_untouched(con, monkeypatch):
+    monkeypatch.delenv("TYPESAFE_API_KEY", raising=False)  # stub mode: never call the real API from tests
+    for key in ISSUES:
+        con.execute("insert into issues (key, name) values (%s, %s) on conflict (key) do nothing", (key, TITLES[key]))
+    con.execute("""insert into editions (date, provenance) values ('2026-10-20', %s)
+                   on conflict (date) do nothing""", (Jsonb({"pdf": "Daily_Brief.pdf", "page": 1}),))
+    con.execute("""insert into articles (url, title, source) values ('https://test.example/0', 'Seed', 'seed')
+                   on conflict (url) do nothing""")
+    seed_before = con.execute("select count(*) as n from issue_snapshots where edition_date = '2026-10-20'").fetchone()
+
+    as_of = datetime(2026, 10, 22, 3, tzinfo=timezone.utc)
+    inserted = ingest.upsert_articles(con, _articles(as_of))
+    assert inserted == 159  # /0 already exists as a seed article and is left alone
+    assert con.execute("select source from articles where url = 'https://test.example/0'").fetchone()["source"] == "seed"
+
+    res = db.track(con, "label", {"test": True}, lambda: label.run(con, ask=None))
+    assert res["status"] == "ok" and res["model"] == "stub" and res["rows_out"] >= 159
+    stub = con.execute("""select count(*) as n from articles where source = 'pipeline:rss'
+                          and provenance->'label'->>'model' = 'stub' and sentiment is null""").fetchone()["n"]
+    assert stub == 159
+
+    # The seeded edition date is never written, even with plenty of data.
+    seeded = score.run(con, as_of=datetime(2026, 10, 20, 3, tzinfo=timezone.utc))
+    assert seeded["rows_out"] == 0
+    after = con.execute("select count(*) as n from issue_snapshots where edition_date = '2026-10-20'").fetchone()
+    assert after == seed_before
+
+    out = score.run(con, as_of=as_of)
+    assert out["skipped"] is None and out["rows_out"] >= 5 and out["edition"] == "2026-10-22"
+    snaps = con.execute("select * from issue_snapshots where edition_date = '2026-10-22' order by rank").fetchall()
+    assert all(s["kontra_pct"] is None for s in snaps)  # stub labels never feed % kontra
+    assert con.execute("select provenance from editions where date = '2026-10-22'").fetchone()["provenance"]["pipeline"]
+    again = score.run(con, as_of=as_of + timedelta(minutes=30))  # rerun replaces its own edition
+    assert again["rows_out"] == out["rows_out"]
+
+    run = con.execute("select status, rows_out from pipeline_runs where id = %s", (res["run_id"],)).fetchone()
+    assert run == {"status": "ok", "rows_out": res["rows_out"]}
+
+
+def test_track_records_failure(con):
+    res = db.track(con, "score", {}, lambda: 1 / 0)
+    assert res["status"] == "failed" and "ZeroDivisionError" in res["error"]
+    row = con.execute("select status, error, finished_at from pipeline_runs where id = %s", (res["run_id"],)).fetchone()
+    assert row["status"] == "failed" and row["finished_at"] is not None
+
+
+def test_score_reads_gdelt_baseline_for_momentum(con):
+    as_of = datetime(2026, 10, 23, 3, tzinfo=timezone.utc)
+    points = [("issue:karhutla:gdelt_articles", as_of - timedelta(hours=h), 1.0) for h in range(30, 24 * 7, 6)]
+    points += [("issue:karhutla:gdelt_articles", as_of - timedelta(hours=h), 10.0) for h in (2, 5, 9)]
+    points += [("issue:mbg:gdelt_articles", as_of - timedelta(hours=h), 5.0) for h in (1, 3)]  # no baseline
+    ingest.upsert_series(con, points)
+    g = score.load_inputs(con, as_of)["gdelt"]
+    assert g["karhutla"]["cur"] == 30.0
+    assert 3.0 < g["karhutla"]["base"] < 5.0  # 23 points of 1 over ~5,75 days
+    assert g["mbg"] == {"cur": 10.0, "base": None}
