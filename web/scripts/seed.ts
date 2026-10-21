@@ -118,7 +118,7 @@ async function seedAdmin(sql: Sql): Promise<string | null> {
   }
   const [existing] = await sql<{ id: string }[]>`select id from users where email = ${email}`;
   if (existing) return existing.id;
-  const problem = passwordProblem(password);
+  const problem = passwordProblem(password, email);
   if (problem) throw new Error(`BAKOM_ADMIN_PASSWORD ditolak: ${problem}`);
   const [created] = await sql<{ id: string }[]>`
     insert into users (email, name, role, password_hash)
@@ -387,6 +387,37 @@ async function seedEdition(sql: Sql, dir: string, date: string, adminId: string 
 }
 
 // ---------------------------------------------------------------------------
+// Avatars: data/seed/avatars.json -> officials.avatar_* / institutions.logo_* (docs/avatars.md)
+// ---------------------------------------------------------------------------
+
+async function seedAvatars(sql: Sql): Promise<void> {
+  const data = (await readJson(SEED_DIR, "avatars.json")) as Json | null;
+  if (!data) {
+    warn("avatars.json tidak ada — avatar dilewati");
+    return;
+  }
+  const credit = (r: Json) => `${String(r.artist ?? "Tidak diketahui")}, ${String(r.license ?? "lisensi tidak diketahui")}, Wikimedia Commons`;
+  let people = 0;
+  let logos = 0;
+  await sql.begin(async (tx) => {
+    for (const r of arr<Json>(data.officials)) {
+      const hit = await tx`update officials set avatar_path = ${str(r.file)}, avatar_credit = ${credit(r)},
+        avatar_source_url = ${str(r.source_url)} where slug = ${String(r.slug)}`;
+      if (hit.count) people++;
+      else warn(`avatar: pejabat ${String(r.slug)} tidak ada`);
+    }
+    for (const r of arr<Json>(data.institutions)) {
+      // Bakom shows the client's official seal (CLAUDE.md brand assets), which needs no Commons credit.
+      const seal = r.abbr === "Bakom";
+      const hit = await tx`update institutions set logo_path = ${seal ? "/brand/bakom-seal.png" : str(r.file)},
+        logo_credit = ${seal ? null : credit(r)}, logo_source_url = ${seal ? null : str(r.source_url)}
+        where abbr = ${String(r.abbr)}`;
+      if (hit.count) logos++;
+      else warn(`avatar: instansi ${String(r.abbr)} tidak ada`);
+    }
+  });
+  console.log(`avatars: pejabat=${people} instansi=${logos}`);
+}
 
 async function main() {
   const url = process.argv.includes("--test") ? requireEnv("TEST_DATABASE_URL") : requireEnv("DATABASE_URL");
@@ -409,6 +440,7 @@ async function main() {
       const counts = await seedEdition(sql, dir, folder.slice("edition-".length), adminId);
       console.log(`${folder}: ${Object.entries(counts).map(([k, v]) => `${k}=${v}`).join(" ")}`);
     }
+    await seedAvatars(sql);
     for (const w of warnings) console.warn(`peringatan: ${w}`);
     console.log("seed selesai.");
   } finally {

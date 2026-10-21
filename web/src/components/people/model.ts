@@ -196,6 +196,13 @@ export interface StatementRow {
   url: string | null;
   urls: string[];
   provenance: Provenance | null;
+  /** Speaker photo (official) and logo (official's institution, else the statement's); docs/avatars.md. */
+  avatarPath: string | null;
+  avatarCredit: string | null;
+  avatarSourceUrl: string | null;
+  logoPath: string | null;
+  logoCredit: string | null;
+  logoSourceUrl: string | null;
 }
 
 /** Display name of a statement's speaker: official profile name, else the printed speaker. */

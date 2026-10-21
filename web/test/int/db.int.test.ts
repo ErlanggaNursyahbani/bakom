@@ -44,4 +44,11 @@ describe("audit_log", () => {
     await expect(sql`delete from audit_log`).rejects.toThrow(/append-only/);
     await expect(sql`truncate audit_log`).rejects.toThrow(/append-only/);
   });
+
+  it("rejects a row that does not link to the chain head (004)", async () => {
+    await expect(sql`
+      insert into audit_log (ts, action, prev_hash, hash)
+      values (now(), 'test.forged', ${"0".repeat(64)}, ${"f".repeat(64)})`).rejects.toThrow(/chain head/);
+    expect((await verifyAuditChain(sql)).ok).toBe(true);
+  });
 });

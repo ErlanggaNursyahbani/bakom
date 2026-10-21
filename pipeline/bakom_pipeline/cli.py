@@ -1,11 +1,11 @@
-"""python -m bakom_pipeline run [--since 24h] [--dry-run] [--steps ingest,label,score] | status"""
+"""python -m bakom_pipeline run [--since 24h] [--dry-run] [--steps ingest,label,score] | retention | status | serve"""
 import argparse
 import json
 import logging
 import os
 import sys
 
-from . import db, ingest, label, score
+from . import db, ingest, label, retention, score
 from .config import parse_since
 from .issues import ISSUES
 
@@ -42,6 +42,23 @@ def cmd_run(args: argparse.Namespace) -> int:
                  f" ({r['error']})" if r.get("error") else "")
     print(json.dumps(results, indent=1, ensure_ascii=False, default=str))
     return 0 if all(r["status"] == "ok" for r in results) else 1
+
+
+def cmd_retention(_args: argparse.Namespace) -> int:
+    con = db.connect()
+    try:
+        result = db.track(con, "retention", {}, lambda: retention.run(con))
+    finally:
+        con.close()
+    print(json.dumps(result, indent=1, ensure_ascii=False, default=str))
+    return 0 if result["status"] == "ok" else 1
+
+
+def cmd_serve(_args: argparse.Namespace) -> int:
+    from .flows import serve_all  # Prefect is only needed here
+
+    serve_all()
+    return 0
 
 
 def cmd_status(_args: argparse.Namespace) -> int:
@@ -87,5 +104,8 @@ def main(argv: list[str] | None = None) -> int:
     r.set_defaults(func=cmd_run)
     s = sub.add_parser("status", help="ringkasan run, sumber, artikel")
     s.set_defaults(func=cmd_status)
+    sub.add_parser("retention", help="hapus sesi kedaluwarsa, percobaan login > 90 hari, berkas mentah lama").set_defaults(
+        func=cmd_retention)
+    sub.add_parser("serve", help="Prefect 3 runner: pipeline tiap jam, retensi harian (WIB)").set_defaults(func=cmd_serve)
     args = ap.parse_args(argv)
     return args.func(args)

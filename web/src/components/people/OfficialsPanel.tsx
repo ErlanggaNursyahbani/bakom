@@ -1,4 +1,4 @@
-import { Table, Tabs, type Column } from "@/components/ui";
+import { Avatar, Table, Tabs, type Column } from "@/components/ui";
 import type { OfficialListRow } from "@/lib/queries/people";
 import { AlignmentBar, AlignmentLegend, NetValue } from "./bits";
 import { groupLabel } from "./model";
@@ -23,9 +23,12 @@ export function OfficialsPanel({ rows, sp, date }: { rows: OfficialListRow[]; sp
       header: "Pejabat",
       sortValue: (r) => r.name,
       render: (r) => (
-        <span className="block min-w-[12rem]">
-          <span className="font-semibold text-fg">{r.name}</span>
-          {r.position && <span className="block text-sm text-fg-subtle">{r.position}</span>}
+        <span className="flex min-w-[14rem] items-center gap-3">
+          <Avatar name={r.name} images={r} />
+          <span className="min-w-0">
+            <span className="block font-semibold text-fg">{r.name}</span>
+            {r.position && <span className="block text-sm text-fg-subtle">{r.position}</span>}
+          </span>
         </span>
       ),
     },

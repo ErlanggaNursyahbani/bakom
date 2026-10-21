@@ -6,7 +6,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 REPO_DIR = Path(__file__).resolve().parents[2]
-RAW_DIR = REPO_DIR / "data" / "raw"
+# Containers set BAKOM_RAW_DIR to a volume (the installed package has no repo around it).
+RAW_DIR = Path(os.environ.get("BAKOM_RAW_DIR") or REPO_DIR / "data" / "raw")
 WEB_ENV = REPO_DIR / "web" / ".env.local"
 WIB = ZoneInfo("Asia/Jakarta")
 # "compatible;" form: some outlets (Tribunnews) answer 403 to a UA that does not start with Mozilla/5.0.

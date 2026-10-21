@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { ButtonLink, Chip, EmptyState, KPI, KPIRow, PageHeader } from "@/components/ui";
+import { OfficialPortrait } from "@/components/people/OfficialPortrait";
 import { SentimentByScope } from "@/components/people/SentimentByScope";
 import { StatementTimeline } from "@/components/people/StatementTimeline";
 import { countAlignments, groupLabel, notAligned, officialTakeaway, pickMeasure } from "@/components/people/model";
@@ -38,6 +39,7 @@ export default async function TokohSlugPage({ params, searchParams }: { params: 
         chips={<Chip>{groupLabel(official.group)}</Chip>}
         title={officialTakeaway(official.name, counts, comments, news)}
         description={`Profil ${official.name} · edisi ${fmtDate(date)}`}
+        actions={<OfficialPortrait official={official} />}
       />
 
       <KPIRow className="mb-10 lg:grid-cols-2 lg:max-w-2xl">

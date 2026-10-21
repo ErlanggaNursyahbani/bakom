@@ -147,12 +147,3 @@ export async function revokeUserSessions(userId: string, exceptTokenHash?: strin
     await sql`delete from sessions where user_id = ${userId}`;
   }
 }
-
-/** Housekeeping: drop expired rows (safe to call from a cron / health page). */
-export async function pruneSessions(): Promise<number> {
-  const rows = await sql`
-    delete from sessions
-    where expires_at <= now() or last_seen_at < now() - make_interval(secs => ${IDLE_TIMEOUT_MS / 1000})
-    returning 1`;
-  return rows.length;
-}

@@ -24,7 +24,7 @@ Prinsip yang kami usulkan:
 |---|---|---|
 | Basis data PostgreSQL | Hanya `users.totp_secret` yang dienkripsi di tingkat aplikasi (AES-256-GCM, kunci `TOTP_ENC_KEY`). Kata sandi disimpan sebagai hash argon2id. Token sesi disimpan sebagai HMAC-SHA256. | Enkripsi volume/disk (mis. LUKS) atau enkripsi bawaan layanan DB di host yang disahkan. **Belum ada.** Pemilik: ALVA Ops + tim infra Bakom. |
 | Cadangan (backup) | Belum ada prosedur. | Terenkripsi sebelum keluar dari server, disimpan di NKRI, kunci dipegang Bakom. |
-| Staging pipeline (berkas mentah) | Pipeline belum dibangun. | Volume terenkripsi, hapus otomatis sesuai retensi §4. |
+| Staging pipeline (berkas mentah) | `data/raw/<sumber>/` (produksi: volume `pipeline_raw`), dihapus harian sesuai §4; handle warga dipseudonimkan (HMAC) sebelum ditulis. Enkripsi volume belum ada. | Volume terenkripsi, hapus otomatis sesuai retensi §4. |
 | Transit pengguna ↔ aplikasi | TLS + HSTS di produksi (`next.config.ts`), cookie `__Host-` Secure. | TLS 1.2+ dan, bila Pasal 91(2) berlaku, akses lewat JIP/VPN. |
 | Transit aplikasi ↔ DB | Belum dikonfigurasi. | TLS ke PostgreSQL bila DB di host terpisah. |
 
@@ -40,7 +40,7 @@ Kolom "Luar negeri": boleh dikirim ke Apify / TypeSafe / Claude?
 | Data / tabel | Isi | Usulan kelas | Enkripsi | Akses | Retensi usulan | Luar negeri |
 |---|---|---|---|---|---|---|
 | `users` | email, nama, peran, hash kata sandi, rahasia TOTP | Terbatas (data pribadi staf + kredensial) | `totp_secret` AES-256-GCM; `password_hash` argon2id; sisanya ikut enkripsi disk | A (kelola), U (profil sendiri), O | Selama akun aktif + 1 tahun setelah dinonaktifkan, lalu dianonimkan. Baris tidak dihapus bila masih dirujuk `audit_log`. | Tidak |
-| `sessions` | hash token, IP, user agent | Terbatas | Token disimpan sebagai HMAC | Sistem saja | Hapus saat kedaluwarsa (`pruneSessions()`); maks. 12 jam + 30 hari | Tidak |
+| `sessions` | hash token, IP, user agent | Terbatas | Token disimpan sebagai HMAC | Sistem saja | Hapus harian setelah kedaluwarsa (`bakom-pipeline retention`); maks. 12 jam + 1 hari | Tidak |
 | `login_attempts` | email/IP, waktu, hasil | Terbatas | Ikut disk | Sistem, A (investigasi) | 90 hari | Tidak |
 | `audit_log` | siapa melakukan/melihat apa, IP, rantai hash | Terbatas. Usulan: pertimbangkan **tertutup** karena memperlihatkan pola kerja pimpinan. | Ikut disk; integritas lewat rantai SHA-256 + trigger append-only | A (baca), tidak ada yang bisa ubah | Minimal 2 tahun online, lalu arsip sesuai JRA Bakom [VERIFY JRA] | Tidak |
 | `settings`, `settings_history` | ambang Viral Meter, 4-eyes | Terbatas (metodologi internal) | Ikut disk | A (ubah), U (baca dampaknya) | Permanen (berversi) | Tidak |
@@ -100,13 +100,13 @@ Kolom "Luar negeri": boleh dikirim ke Apify / TypeSafe / Claude?
 
 | Jenis | Retensi | Mekanisme |
 |---|---|---|
-| Unggahan warga mentah | ≤ 7 hari | Job hapus harian di pipeline (belum dibangun; pemilik: tim pipeline) |
-| Respons sumber berita mentah | 30 hari | Job hapus harian |
-| Sesi | sampai kedaluwarsa | `pruneSessions()` |
-| Percobaan login | 90 hari | Job hapus (belum ada; pemilik: admin-system) |
+| Unggahan warga mentah | ≤ 7 hari | Job retensi harian pipeline (`bakom-pipeline retention`, 02.30 WIB); handle dipseudonimkan saat masuk (`privacy.py`) |
+| Respons sumber berita mentah | 30 hari | Job retensi harian pipeline |
+| Sesi | sampai kedaluwarsa | Job retensi harian pipeline |
+| Percobaan login | 90 hari | Job retensi harian pipeline |
 | Artikel | 2 tahun online | Job arsip (belum ada) |
 | Edisi, snapshot, brief terbit | 5 tahun online, lalu arsip | Mengikuti JRA Bakom [VERIFY] |
-| Audit log | ≥ 2 tahun online, tidak pernah dihapus lewat aplikasi | Arsip dengan hash kepala rantai |
+| Audit log | ≥ 2 tahun online, tidak pernah dihapus lewat aplikasi | Hash kepala rantai diekspor harian ke bucket Object Lock (`deploy/backup/backup.sh`); ekspor lama kedaluwarsa lewat lifecycle bucket |
 
 Semua angka retensi adalah usulan. Keputusan akhir ada di `keputusan-terbuka.md` butir 9.
 

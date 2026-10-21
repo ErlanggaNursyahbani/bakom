@@ -61,7 +61,7 @@ export async function changePasswordAction(_prev: ActionState, form: FormData): 
     await writeAudit({ actorId: user.id, action: "auth.password_change_failed" });
     return done({ error: "Kata sandi saat ini salah." });
   }
-  const problem = passwordProblem(next);
+  const problem = passwordProblem(next, user.email);
   if (problem) return done({ error: problem });
   if (next !== confirm) return done({ error: "Konfirmasi kata sandi tidak sama." });
   if (next === current) return done({ error: "Kata sandi baru harus berbeda dari yang lama." });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FRESH_AUTH_MS, isFreshAuth, readStepUp, readWatermark, signStepUp, signWatermark, stepUpNext, WATERMARK_TTL_MS } from "./tokens";
+import { FRESH_AUTH_MS, isFreshAuth, readStepUp, PRINT_TOKEN_TTL_MS, readPrintToken, signPrintToken, signStepUp, stepUpNext } from "./tokens";
 
 const secret = "s".repeat(40);
 const now = Date.UTC(2026, 9, 21, 1, 0, 0);
@@ -34,23 +34,26 @@ describe("isFreshAuth", () => {
   });
 });
 
-describe("watermark token", () => {
-  const wm = { e: "analis@bakom.test", b: briefId, i: "dl-1", t: now };
+describe("print token", () => {
+  const tok = { e: "analis@bakom.test", b: briefId, v: 3, i: "dl-1", t: now };
 
-  it("round-trips within its TTL for the same brief", () => {
-    const t = signWatermark(secret, wm);
-    expect(readWatermark(secret, t, briefId, now + 1000)).toEqual(wm);
-    expect(readWatermark(secret, t, briefId, now + WATERMARK_TTL_MS + 1)).toBeNull();
-    expect(readWatermark(secret, t, "00000000-0000-0000-0000-000000000000", now)).toBeNull();
+  it("round-trips within 60 s for the same brief", () => {
+    const t = signPrintToken(secret, tok);
+    expect(readPrintToken(secret, t, briefId, now + 1000)).toEqual(tok);
+    expect(readPrintToken(secret, t, briefId, now + PRINT_TOKEN_TTL_MS + 1)).toBeNull();
+    expect(readPrintToken(secret, t, "00000000-0000-0000-0000-000000000000", now)).toBeNull();
+    expect(PRINT_TOKEN_TTL_MS).toBeLessThanOrEqual(60_000);
   });
 
-  it("rejects forged payloads", () => {
-    const t = signWatermark(secret, wm);
+  it("rejects forged, future-dated and malformed tokens", () => {
+    const t = signPrintToken(secret, tok);
     const [, sig] = t.split(".");
-    const forged = Buffer.from(JSON.stringify({ ...wm, e: "lain@x.id" })).toString("base64url");
-    expect(readWatermark(secret, `${forged}.${sig}`, briefId, now)).toBeNull();
-    expect(readWatermark(secret, undefined, briefId, now)).toBeNull();
-    expect(readWatermark(secret, "a.b.c", briefId, now)).toBeNull();
+    const forged = Buffer.from(JSON.stringify({ ...tok, e: "lain@x.id" })).toString("base64url");
+    expect(readPrintToken(secret, `${forged}.${sig}`, briefId, now)).toBeNull();
+    expect(readPrintToken("other-secret-other-secret-other-secret", t, briefId, now)).toBeNull();
+    expect(readPrintToken(secret, signPrintToken(secret, { ...tok, t: now + 60_000 }), briefId, now)).toBeNull();
+    expect(readPrintToken(secret, undefined, briefId, now)).toBeNull();
+    expect(readPrintToken(secret, "a.b.c", briefId, now)).toBeNull();
   });
 });
 

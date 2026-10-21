@@ -140,7 +140,12 @@ services:
       PREFECT_API_URL: http://prefect-server:4200/api
       PREFECT_API_AUTH_STRING: ${PREFECT_AUTH_STRING:?}
       PREFECT_HOME: /tmp/prefect
-      # Source API keys the pipeline needs go here as ${NAME:?} entries (and in .env.prod.example).
+      # Keyed hash for citizen handles at ingest (bakom_pipeline/privacy.py). Rotating it re-keys pseudonyms.
+      CITIZEN_HMAC_KEY: ${CITIZEN_HMAC_KEY:?}
+      # Source/labelling API keys. Unset TYPESAFE_API_KEY = keyword stub labels. RSS and GDELT need no key.
+      TYPESAFE_API_KEY: ${TYPESAFE_API_KEY:-}
+    volumes:
+      - pipeline_raw:/data/raw # raw pulls: news 30 days, citizen posts 7 days (pruned by the retention flow)
     networks: [public, backend]
     depends_on:
       postgres: { condition: service_healthy }
@@ -194,6 +199,7 @@ networks:
   pdf: { internal: true }
 
 volumes:
+  pipeline_raw:
   pg_data:
   caddy_data:
   caddy_config:

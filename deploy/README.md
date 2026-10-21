@@ -34,14 +34,15 @@ We chose to run Chromium in its own `pdf-renderer` container instead of inside t
 
 The cost is one more container, and the web app has to connect to the renderer instead of launching a browser (see "Required in web/" below). The Playwright version in `pdf.Dockerfile` must equal `playwright-core` in `web/package-lock.json`, and CI enforces this.
 
-## Required in web/ and pipeline/ before the first deploy
+## Done in web/ and pipeline/ for this deploy
 
-These are tracked in the deploy agent's report:
-1. `web/next.config.ts`: `output: "standalone"`. The image build fails without it.
-2. `web/src/app/api/health/route.ts`: unauthenticated `GET` that runs `select 1` and returns 200 or 503. Add `/api/health` to `PUBLIC_PATHS` in `src/proxy.ts`. The container healthcheck depends on it.
-3. PDF route: if `PDF_BROWSER_WS_ENDPOINT` is set, use `chromium.connect(endpoint)`; otherwise use `launch({ channel: "chrome" })` for dev. Navigate to `${PDF_RENDER_BASE_URL}/laporan/<id>/print`. The renderer reaches web over plain http, where Chromium will not send the `__Host-`/Secure session cookie, so print auth needs a short-lived signed token (for example an HMAC over brief id, version and expiry of 60 s or less) sent via `extraHTTPHeaders`. Both the print page and `src/proxy.ts` must accept it.
-4. `web/package.json`: `test:e2e` script (used by the manual CI e2e job).
-5. Pipeline: a `bakom-pipeline serve` subcommand (Prefect 3 `serve()` with cron schedules in Asia/Jakarta), `prefect>=3.9,<4` as a dependency, and ideally a hash-pinned `pipeline/requirements.lock`, which the Dockerfile uses when present.
+These prerequisites are in place (tracked in `docs/KNOWN-ISSUES.md`):
+1. `web/next.config.ts` sets `output: "standalone"`.
+2. `GET /api/health` (public, `select 1` → 200/503) for the container healthcheck.
+3. PDF: with `PDF_BROWSER_WS_ENDPOINT` set, the web app uses `chromium.connect()` to the renderer and loads `${PDF_RENDER_BASE_URL}/laporan/<id>/print`, authenticated by a ≤60 s HMAC print token (brief id + version + download) in the `x-bakom-print-token` header. `src/proxy.ts` and the print page both verify it; no session cookie crosses the plain-http hop. Without the variable (dev) it launches the local Chrome.
+4. `web/package.json` has `test:e2e`; the CI e2e job installs `e2e/` and runs it.
+5. Pipeline: `bakom-pipeline serve` (Prefect 3 `serve()`: pipeline hourly at :05, retention daily 02:30, Asia/Jakarta), `prefect>=3.9,<4`, and a hash-pinned `pipeline/requirements.lock`. Raw pulls live on the `pipeline_raw` volume (`BAKOM_RAW_DIR`).
+6. Migration `004_audit_log_hardening.sql` leaves `bakom_app` with SELECT/INSERT only on `audit_log`; the app needs no DDL or TRUNCATE.
 
 ## 1. Provision the VM (Jakarta)
 
@@ -176,6 +177,7 @@ Write down the previous `IMAGE_TAG` before changing it: it is the rollback targe
 
 - **Schedule.** Daily at `BACKUP_AT` (WIB), plus a manual run before every deploy. The dump is checked with `pg_restore --list` before it is encrypted and uploaded. Keys look like `postgres/bakom/YYYY/MM/bakom-<UTC>.dump.age`.
 - **Retention.** The bucket enforces it (Object Lock and lifecycle). The VM's key cannot delete backups, so a compromised host can't destroy them.
+- **Audit chain head.** Each run also uploads `postgres/bakom/audit-head/YYYY/MM/audit-head-<UTC>.json` (newest `audit_log` id, ts and hash) to the same Object-Locked bucket. To check for tampering, take any exported head and run `select hash from audit_log where id = <id>`: it must match, and `/admin/kesehatan` must show the chain intact.
 - **Monitoring.** `dc ps backup` shows `unhealthy` after a failed run. The logs say `backup: ok …` or `backup: FAILED`.
 - **Not backed up:**
   - The `prefect` database, because flow schedules are re-registered when `pipeline` starts. Add a second dump if run history must be kept.
@@ -209,6 +211,11 @@ Write down the previous `IMAGE_TAG` before changing it: it is the rollback targe
 - **Where secrets live.** All secrets are in `deploy/compose/.env.prod` (mode 600, gitignored), interpolated per service. Each container sees only its own secrets. Anyone in the `docker` group can still read them with `docker inspect`.
 - **When the VM moves to a secret manager** (cloud KMS/Secrets Manager, or Vault at the PDN), render `.env.prod` from it at deploy time. The compose file does not change.
 - **`SESSION_SECRET`.** Rotating it logs everyone out, which is safe.
-- **`TOTP_ENC_KEY`.** Do **not** rotate it without a re-encryption script. Without one, rotating it means every user has to re-enrol MFA.
+- **`TOTP_ENC_KEY`.** Rotate with the re-encryption script so nobody has to re-enrol MFA: stop `web`, then
+  ```bash
+  dc run --rm -e TOTP_ENC_KEY_OLD=<current> -e TOTP_ENC_KEY=<new> migrate npm run totp:rotate-key
+  ```
+  put the new key in `.env.prod`, and start `web` again. The script works in one transaction, is safe to re-run, and writes `system.totp_key_rotated` to the audit log.
+- **`CITIZEN_HMAC_KEY`.** Rotating it changes every citizen pseudonym (old and new raw files no longer link up). Raw citizen files only live 7 days, so rotate right after a retention run if you must.
 - **DB passwords.** Run `ALTER ROLE … PASSWORD …` as `postgres`, update `.env.prod`, then run `dc up -d`.
 - **Future IdP.** Keycloak will replace the built-in login later. It will be one more internal service, with the app acting as an OIDC client. Nothing here needs to change until then.

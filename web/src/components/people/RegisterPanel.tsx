@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlignmentChip, Chip, EmptyState, Table, buttonClass, type Column } from "@/components/ui";
+import { AlignmentChip, Avatar, Chip, EmptyState, Table, buttonClass, type Column } from "@/components/ui";
 import { fmtDate, fmtNumber } from "@/lib/format";
 import {
   ALIGNMENTS,
@@ -156,9 +156,12 @@ export function RegisterPanel({
       header: "Penutur",
       sortValue: (s) => speakerOf(s),
       render: (s) => (
-        <span className="block min-w-[9rem]">
-          <span className="font-semibold text-fg">{speakerOf(s)}</span>
-          <span className="block text-sm text-fg-subtle">{s.institutionAbbr ?? s.speakerPosition ?? ""}</span>
+        <span className="flex min-w-[9rem] items-start gap-2.5">
+          <Avatar name={speakerOf(s)} images={s} institution={!s.officialSlug} size={28} className="mt-0.5" />
+          <span className="min-w-0">
+            <span className="block font-semibold text-fg">{speakerOf(s)}</span>
+            <span className="block text-sm text-fg-subtle">{s.institutionAbbr ?? s.speakerPosition ?? ""}</span>
+          </span>
         </span>
       ),
     },

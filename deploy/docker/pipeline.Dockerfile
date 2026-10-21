@@ -21,12 +21,14 @@ RUN if [ -f requirements.lock ]; then \
     fi
 
 FROM ${PYTHON_IMAGE} AS runtime
-RUN useradd --system --uid 10001 --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin pipeline
+RUN useradd --system --uid 10001 --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin pipeline \
+ && mkdir -p /data/raw && chown 10001:10001 /data/raw
 COPY --from=build /opt/venv /opt/venv
 ENV PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    HOME=/tmp
+    HOME=/tmp \
+    BAKOM_RAW_DIR=/data/raw
 WORKDIR /tmp
 USER 10001:10001
 ENTRYPOINT ["bakom-pipeline"]

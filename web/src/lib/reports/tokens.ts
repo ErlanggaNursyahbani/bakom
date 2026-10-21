@@ -1,14 +1,13 @@
 /**
  * Signed, short-lived tokens for the PDF flow (pure; the secret is passed in).
  * - step-up: proves the user re-entered an MFA code in THIS session (bound to the session hash).
- * - watermark: who/when/which download, passed from the PDF route to the print page.
+ * - print: authorises the renderer's one request for /laporan/<id>/print (no session cookie over plain
+ *   http) and carries who/when/which download for the watermark.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 /** A PDF download needs authentication (login or MFA step-up) within this window. */
 export const FRESH_AUTH_MS = 10 * 60 * 1000;
-/** The print page accepts a watermark token for this long after the PDF route minted it. */
-export const WATERMARK_TTL_MS = 5 * 60 * 1000;
 
 function mac(secret: string, purpose: string, payload: string): string {
   return createHmac("sha256", secret).update(`${purpose}\n${payload}`).digest("base64url");
@@ -40,33 +39,42 @@ export function isFreshAuth(now: number, sessionCreatedAt: number, stepUpAt: num
   return last <= now + 60_000 && now - last < FRESH_AUTH_MS;
 }
 
-// --- watermark ---------------------------------------------------------------
+// --- print token ---------------------------------------------------------------
 
-export interface Watermark {
+/** Max lifetime of a print token: the renderer must load the print page within this window. */
+export const PRINT_TOKEN_TTL_MS = 60 * 1000;
+/** Header the PDF route sends (via the renderer) to authenticate the print page without a session cookie. */
+export const PRINT_TOKEN_HEADER = "x-bakom-print-token";
+
+/** Authorises one render of one brief version and carries that download's watermark. */
+export interface PrintToken {
   /** downloader email */
   e: string;
   /** brief id */
   b: string;
+  /** brief version being printed */
+  v: number;
   /** download id */
   i: string;
   /** issued at (ms) */
   t: number;
 }
 
-export function signWatermark(secret: string, wm: Watermark): string {
-  const payload = Buffer.from(JSON.stringify(wm)).toString("base64url");
-  return `${payload}.${mac(secret, "watermark", payload)}`;
+export function signPrintToken(secret: string, tok: PrintToken): string {
+  const payload = Buffer.from(JSON.stringify(tok)).toString("base64url");
+  return `${payload}.${mac(secret, "print", payload)}`;
 }
 
-export function readWatermark(secret: string, token: string | undefined, briefId: string, now = Date.now()): Watermark | null {
+/** The token if it is genuine, for this brief, and younger than PRINT_TOKEN_TTL_MS; else null. */
+export function readPrintToken(secret: string, token: string | null | undefined, briefId: string, now = Date.now()): PrintToken | null {
   const [payload, sig, extra] = (token ?? "").split(".");
   if (!payload || !sig || extra !== undefined || payload.length > 2000) return null;
-  if (!macEqual(sig, mac(secret, "watermark", payload))) return null;
+  if (!macEqual(sig, mac(secret, "print", payload))) return null;
   try {
-    const wm = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as Watermark;
-    if (wm.b !== briefId || typeof wm.e !== "string" || typeof wm.i !== "string") return null;
-    if (typeof wm.t !== "number" || now - wm.t > WATERMARK_TTL_MS || wm.t > now + 60_000) return null;
-    return wm;
+    const tok = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as PrintToken;
+    if (tok.b !== briefId || typeof tok.e !== "string" || typeof tok.i !== "string" || !Number.isInteger(tok.v)) return null;
+    if (typeof tok.t !== "number" || now - tok.t > PRINT_TOKEN_TTL_MS || tok.t > now + 5_000) return null;
+    return tok;
   } catch {
     return null;
   }

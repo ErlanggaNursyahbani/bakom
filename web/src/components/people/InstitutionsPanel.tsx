@@ -1,4 +1,4 @@
-import { Table, Tabs, TierChip, type Column } from "@/components/ui";
+import { Avatar, Table, Tabs, TierChip, type Column } from "@/components/ui";
 import type { InstitutionListRow } from "@/lib/queries/people";
 import { tierOf, type ViralConfig } from "@/lib/viral";
 import { AlignmentBar, AlignmentLegend, NetValue } from "./bits";
@@ -20,9 +20,12 @@ export function InstitutionsPanel({ rows, sp, cfg }: { rows: InstitutionListRow[
       header: "Instansi",
       sortValue: (r) => r.abbr,
       render: (r) => (
-        <span className="block min-w-[10rem]">
-          <span className="font-semibold text-fg">{r.abbr}</span>
-          {r.name !== r.abbr && <span className="block text-sm text-fg-subtle">{r.name}</span>}
+        <span className="flex min-w-[12rem] items-center gap-3">
+          <Avatar name={r.name} monogram={r.abbr} images={r} institution />
+          <span className="min-w-0">
+            <span className="block font-semibold text-fg">{r.abbr}</span>
+            {r.name !== r.abbr && <span className="block text-sm text-fg-subtle">{r.name}</span>}
+          </span>
         </span>
       ),
     },

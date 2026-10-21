@@ -1,4 +1,5 @@
 import "server-only";
+import type { AvatarImages } from "@/components/ui/Avatar";
 import { sql } from "@/lib/db";
 import {
   abbrSlug,
@@ -16,9 +17,11 @@ export async function listStatements(date: string): Promise<StatementRow[]> {
   return sql<StatementRow[]>`
     select s.id, s.no, s.date, s.official_slug, o.name as official_name, s.speaker_name, s.speaker_position,
            s.institution_abbr, s.cluster, s.subtopic, s.summary, s.alignment, s.is_new, s.is_trigger, s.period_tag,
-           s.response_net, s.response_label, s.outlets, s.url, s.urls, s.provenance
+           s.response_net, s.response_label, s.outlets, s.url, s.urls, s.provenance,
+           o.avatar_path, o.avatar_credit, o.avatar_source_url, i.logo_path, i.logo_credit, i.logo_source_url
     from statements s
     left join officials o on o.slug = s.official_slug
+    left join institutions i on i.abbr = coalesce(o.institution_abbr, s.institution_abbr)
     where s.edition_date = ${date}
     order by s.date desc nulls last, s.no desc`;
 }
@@ -51,6 +54,8 @@ export interface OfficialListRow {
   position: string | null;
   institutionAbbr: string | null;
   group: string | null;
+  avatarPath: string | null;
+  logoPath: string | null;
   news: Measure | null;
   comments: Measure | null;
   counts: AlignmentCounts;
@@ -66,9 +71,13 @@ export async function listOfficials(date: string, statements: readonly Statement
         position: string | null;
         institutionAbbr: string | null;
         group: string | null;
+        avatarPath: string | null;
+        logoPath: string | null;
       }[]
     >`
-      select slug, name, position, institution_abbr, "group" from officials order by name`,
+      select o.slug, o.name, o.position, o.institution_abbr, o."group", o.avatar_path, i.logo_path
+      from officials o left join institutions i on i.abbr = o.institution_abbr
+      order by o.name`,
     listSentiment(date),
   ]);
   const bySlug = groupBy(sentiment, (r) => r.officialSlug);
@@ -121,6 +130,7 @@ export interface InstitutionListRow {
   abbr: string;
   name: string;
   type: string | null;
+  logoPath: string | null;
   officials: number;
   news: Measure | null;
   comments: Measure | null;
@@ -130,8 +140,8 @@ export interface InstitutionListRow {
 
 export async function listInstitutions(date: string, statements: readonly StatementRow[]): Promise<InstitutionListRow[]> {
   const [institutions, sentiment, vm] = await Promise.all([
-    sql<{ abbr: string; name: string; type: string | null; officials: number }[]>`
-      select i.abbr, i.name, i.type, count(o.slug)::int as officials
+    sql<{ abbr: string; name: string; type: string | null; logoPath: string | null; officials: number }[]>`
+      select i.abbr, i.name, i.type, i.logo_path, count(o.slug)::int as officials
       from institutions i left join officials o on o.institution_abbr = i.abbr
       group by i.abbr order by i.abbr`,
     listSentiment(date),
@@ -154,21 +164,21 @@ export async function listInstitutions(date: string, statements: readonly Statem
   });
 }
 
-export interface InstitutionDetail {
+export interface InstitutionDetail extends AvatarImages {
   abbr: string;
   name: string;
   type: string | null;
-  officials: { slug: string; name: string; position: string | null }[];
+  officials: { slug: string; name: string; position: string | null; avatarPath: string | null }[];
   sentiment: SentimentRow[];
 }
 
 export async function getInstitution(date: string, abbr: string): Promise<InstitutionDetail | null> {
-  const [inst] = await sql<{ abbr: string; name: string; type: string | null }[]>`
-    select abbr, name, type from institutions where abbr = ${abbr}`;
+  const [inst] = await sql<Omit<InstitutionDetail, "officials" | "sentiment">[]>`
+    select abbr, name, type, logo_path, logo_credit, logo_source_url from institutions where abbr = ${abbr}`;
   if (!inst) return null;
   const [officials, sentiment] = await Promise.all([
-    sql<{ slug: string; name: string; position: string | null }[]>`
-      select slug, name, position from officials where institution_abbr = ${abbr} order by name`,
+    sql<InstitutionDetail["officials"]>`
+      select slug, name, position, avatar_path from officials where institution_abbr = ${abbr} order by name`,
     sql<SentimentRow[]>`
       select scope, net_news, net_comments, net_comments_like_weighted, n, note, provenance
       from official_sentiment
@@ -178,7 +188,7 @@ export async function getInstitution(date: string, abbr: string): Promise<Instit
   return { ...inst, officials, sentiment };
 }
 
-export interface OfficialDetail {
+export interface OfficialDetail extends AvatarImages {
   slug: string;
   name: string;
   position: string | null;
@@ -191,7 +201,8 @@ export interface OfficialDetail {
 
 export async function getOfficial(date: string, slug: string): Promise<OfficialDetail | null> {
   const [o] = await sql<Omit<OfficialDetail, "sentiment" | "statements">[]>`
-    select o.slug, o.name, o.position, o."group", o.institution_abbr, i.name as institution_name
+    select o.slug, o.name, o.position, o."group", o.institution_abbr, i.name as institution_name,
+           o.avatar_path, o.avatar_credit, o.avatar_source_url, i.logo_path, i.logo_credit, i.logo_source_url
     from officials o left join institutions i on i.abbr = o.institution_abbr
     where o.slug = ${slug}`;
   if (!o) return null;
@@ -201,7 +212,7 @@ export async function getOfficial(date: string, slug: string): Promise<OfficialD
       from official_sentiment
       where edition_date = ${date} and official_slug = ${slug}
       order by scope`,
-    sql<StatementRow[]>`
+    sql<Omit<StatementRow, keyof AvatarImages>[]>`
       select s.id, s.no, s.date, s.official_slug, ${o.name}::text as official_name, s.speaker_name, s.speaker_position,
              s.institution_abbr, s.cluster, s.subtopic, s.summary, s.alignment, s.is_new, s.is_trigger, s.period_tag,
              s.response_net, s.response_label, s.outlets, s.url, s.urls, s.provenance
@@ -209,7 +220,16 @@ export async function getOfficial(date: string, slug: string): Promise<OfficialD
       where s.edition_date = ${date} and s.official_slug = ${slug}
       order by s.date desc nulls last, s.no desc`,
   ]);
-  return { ...o, sentiment, statements };
+  // Every statement here is by this official: same images as the profile.
+  const images = {
+    avatarPath: o.avatarPath ?? null,
+    avatarCredit: o.avatarCredit ?? null,
+    avatarSourceUrl: o.avatarSourceUrl ?? null,
+    logoPath: o.logoPath ?? null,
+    logoCredit: o.logoCredit ?? null,
+    logoSourceUrl: o.logoSourceUrl ?? null,
+  };
+  return { ...o, sentiment, statements: statements.map((st) => ({ ...st, ...images })) };
 }
 
 /** Most recent edition that has mapped statements (for the "pilih edisi lain" link on empty editions). */

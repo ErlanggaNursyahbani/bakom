@@ -1,9 +1,10 @@
 import "server-only";
-import { chromium, type LaunchOptions } from "playwright-core";
+import { chromium, type Browser } from "playwright-core";
 
 /**
- * Renders an app page to PDF with the system Chrome (playwright-core, no browser download).
- * BAKOM_CHROME_PATH = explicit executable; else BAKOM_CHROME_CHANNEL (default "chrome").
+ * Renders an app page to PDF (playwright-core, no browser download).
+ * Production: PDF_BROWSER_WS_ENDPOINT = the pdf-renderer container's Playwright server (deploy/docker/pdf.Dockerfile,
+ * same Playwright version as playwright-core here). Dev: launches the system Chrome (BAKOM_CHROME_PATH or channel "chrome").
  */
 
 const MAX_CONCURRENT = 2;
@@ -21,32 +22,29 @@ async function withSlot<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
-function launchOptions(): LaunchOptions {
+function openBrowser(): Promise<Browser> {
+  const ws = process.env.PDF_BROWSER_WS_ENDPOINT;
+  if (ws) return chromium.connect(ws, { timeout: 30_000 });
   const executablePath = process.env.BAKOM_CHROME_PATH;
-  return executablePath ? { executablePath, headless: true } : { channel: process.env.BAKOM_CHROME_CHANNEL || "chrome", headless: true };
+  return chromium.launch(executablePath ? { executablePath, headless: true } : { channel: "chrome", headless: true });
 }
 
 export interface RenderPdfInput {
   /** Absolute URL of the print page. */
   url: string;
-  /** Cookies to send to that origin (the downloader's session). */
-  cookies: { name: string; value: string }[];
+  /** Extra request headers (the short-lived print token); only ever sent to the print page's origin. */
+  headers: Record<string, string>;
   footerHtml: string;
 }
 
-export async function renderPdf({ url, cookies, footerHtml }: RenderPdfInput): Promise<Uint8Array> {
+export async function renderPdf({ url, headers, footerHtml }: RenderPdfInput): Promise<Uint8Array> {
   const target = new URL(url);
   return withSlot(async () => {
-    const browser = await chromium.launch(launchOptions());
+    const browser = await openBrowser();
     try {
-      // No JS needed: the print page is fully server-rendered.
-      // The session goes in a Cookie header, not addCookies(): Chrome refuses to store a Secure
-      // __Host- cookie for a plain-http origin (next start on localhost). The route guard below
-      // means the header only ever reaches the app itself.
-      const context = await browser.newContext({
-        javaScriptEnabled: false,
-        extraHTTPHeaders: cookies.length ? { Cookie: cookies.map((c) => `${c.name}=${c.value}`).join("; ") } : {},
-      });
+      // No JS needed: the print page is fully server-rendered. No session cookie either: the renderer
+      // reaches the app over plain http, so it authenticates with the print token header instead.
+      const context = await browser.newContext({ javaScriptEnabled: false, extraHTTPHeaders: headers });
       // The headless browser may only talk to the app itself.
       await context.route("**/*", (route) =>
         new URL(route.request().url()).origin === target.origin ? route.continue() : route.abort("blockedbyclient"),

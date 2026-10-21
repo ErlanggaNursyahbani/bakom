@@ -1,16 +1,27 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { PRINT_TOKEN_HEADER, readPrintToken } from "@/lib/reports/tokens";
 
 /**
  * Runs before every page/API request:
  *  1. Per-request CSP nonce (Next applies it to its own scripts automatically).
  *  2. Optimistic auth gate: no session cookie -> /login (pages) or 401 (API).
  *     Real validation happens in requireUser()/requireAdmin()/getApiUser() — never rely on this alone.
+ *     Exception: the PDF renderer loads /laporan/<id>/print with a valid print token header instead of a
+ *     cookie (it talks plain http, where the __Host- cookie is never sent). The page verifies it again.
  */
 const PUBLIC_PATHS = ["/login", "/setup-mfa", "/api/health"];
 const SESSION_COOKIES = ["__Host-bakom_session", "bakom_session"];
 
+const PRINT_PATH = /^\/laporan\/([0-9a-f-]{36})\/print$/;
+
 function isPublic(pathname: string): boolean {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+function hasPrintToken(request: NextRequest): boolean {
+  const id = PRINT_PATH.exec(request.nextUrl.pathname)?.[1];
+  const secret = process.env.SESSION_SECRET;
+  return !!id && !!secret && readPrintToken(secret, request.headers.get(PRINT_TOKEN_HEADER), id) !== null;
 }
 
 function buildCsp(nonce: string): string {
@@ -35,7 +46,7 @@ export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const hasSession = SESSION_COOKIES.some((c) => request.cookies.has(c));
 
-  if (!hasSession && !isPublic(pathname)) {
+  if (!hasSession && !isPublic(pathname) && !hasPrintToken(request)) {
     if (pathname.startsWith("/api/")) {
       return NextResponse.json({ error: "Tidak terautentikasi" }, { status: 401 });
     }

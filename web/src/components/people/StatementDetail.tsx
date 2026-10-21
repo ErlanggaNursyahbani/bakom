@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Chip } from "@/components/ui";
+import { Avatar, AvatarCredit, Chip } from "@/components/ui";
 import { fmtDateLong } from "@/lib/format";
 import { NetValue, ProvenanceNote, SourceLinks } from "./bits";
-import { statementClusterLabel, statementLinks, type StatementRow } from "./model";
+import { speakerOf, statementClusterLabel, statementLinks, type StatementRow } from "./model";
 import { withParams } from "./url";
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
@@ -19,25 +19,27 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 export function StatementDetail({ s, date }: { s: StatementRow; date: string }) {
   return (
     <div className="space-y-6">
+      <div className="flex items-start gap-4">
+        <Avatar name={speakerOf(s)} images={s} institution={!s.officialSlug} size={64} />
+        {/* The drawer title already names the speaker: here only position, profile link and image credit. */}
+        <div className="min-w-0 space-y-1">
+          {s.speakerPosition && <p className="text-sm text-fg-muted">{s.speakerPosition}</p>}
+          {s.officialSlug && (
+            <Link
+              href={withParams(`/tokoh/${encodeURIComponent(s.officialSlug)}`, { d: date })}
+              className="inline-block text-sm font-semibold text-fg underline underline-offset-4"
+            >
+              Lihat profil {speakerOf(s)}
+            </Link>
+          )}
+          <AvatarCredit images={s} className="block" />
+        </div>
+      </div>
+
       <p className="text-md text-fg">{s.summary}</p>
 
       <dl className="divide-y divide-line border-y border-line">
         <Row label="Tanggal">{fmtDateLong(s.date)}</Row>
-        <Row label="Penutur">
-          {s.officialSlug ? (
-            <Link
-              href={withParams(`/tokoh/${encodeURIComponent(s.officialSlug)}`, {
-                d: date,
-              })}
-              className="font-semibold underline underline-offset-4"
-            >
-              {s.officialName ?? s.speakerName}
-            </Link>
-          ) : (
-            (s.speakerName ?? "—")
-          )}
-          {s.speakerPosition && <span className="block text-fg-muted">{s.speakerPosition}</span>}
-        </Row>
         <Row label="Instansi">{s.institutionAbbr ?? "—"}</Row>
         <Row label="Klaster">
           {statementClusterLabel(s.cluster)}

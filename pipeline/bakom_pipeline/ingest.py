@@ -14,6 +14,7 @@ from . import db
 from .config import RAW_DIR, now_utc, wib_date
 from .issues import ISSUES
 from .normalize import dedupe
+from .privacy import CITIZEN_RAW_KEEP_DAYS, CITIZEN_SOURCES, scrub_citizen
 from .sources import gdelt, rss
 
 log = logging.getLogger(__name__)
@@ -41,10 +42,14 @@ def outlet_by_domain() -> dict[str, str]:
     return {**EXTRA_OUTLETS, **names}
 
 
-def persist_raw(source: str, records: list[dict], fetched_at: datetime, raw_dir: Path = RAW_DIR) -> None:
-    """Append raw records to data/raw/<source>/<WIB date>.jsonl, one line each."""
+def persist_raw(source: str, records: list[dict], fetched_at: datetime, raw_dir: Path = RAW_DIR,
+                public_handles: frozenset[str] = frozenset()) -> None:
+    """Append raw records to data/raw/<source>/<WIB date>.jsonl, one line each.
+    Citizen sources get their handles pseudonymised first (privacy.py)."""
     if not records:
         return
+    if source in CITIZEN_SOURCES:
+        records = [scrub_citizen(r, public_handles=public_handles) for r in records]
     path = raw_dir / source / f"{wib_date(fetched_at)}.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
     stamp = fetched_at.isoformat()
@@ -54,11 +59,14 @@ def persist_raw(source: str, records: list[dict], fetched_at: datetime, raw_dir:
 
 
 def prune_raw(raw_dir: Path = RAW_DIR, keep_days: int = RAW_KEEP_DAYS, today: str | None = None) -> int:
-    """Delete data/raw/<source>/<date>.jsonl files older than the retention window. Returns files removed."""
-    cutoff = (datetime.fromisoformat(today or wib_date(now_utc())) - timedelta(days=keep_days)).date().isoformat()
+    """Delete data/raw/<source>/<date>.jsonl files older than the retention window (citizen sources: 7 days).
+    Returns files removed."""
+    day = datetime.fromisoformat(today or wib_date(now_utc()))
+    cutoffs = {days: (day - timedelta(days=days)).date().isoformat() for days in (keep_days, CITIZEN_RAW_KEEP_DAYS)}
     removed = 0
     for path in raw_dir.glob("*/*.jsonl"):
-        if path.stem < cutoff:
+        days = CITIZEN_RAW_KEEP_DAYS if path.parent.name in CITIZEN_SOURCES else keep_days
+        if path.stem < cutoffs[days]:
             path.unlink()
             removed += 1
     return removed

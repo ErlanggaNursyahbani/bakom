@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ButtonLink } from "@/components/ui";
+import { Avatar, AvatarCredit, ButtonLink } from "@/components/ui";
 import type { InstitutionDetail } from "@/lib/queries/people";
 import { AlignmentBar } from "./bits";
 import type { AlignmentCounts } from "./model";
@@ -10,6 +10,11 @@ import { withParams } from "./url";
 export function InstitutionDetailBody({ inst, counts, date }: { inst: InstitutionDetail; counts: AlignmentCounts; date: string }) {
   return (
     <div className="space-y-8">
+      <div className="flex items-center gap-4">
+        <Avatar name={inst.name} monogram={inst.abbr} images={inst} institution size={64} />
+        <AvatarCredit images={inst} />
+      </div>
+
       <section aria-labelledby="ki-st" className="space-y-3">
         <h3 id="ki-st" className="text-sm font-bold text-fg">
           Pernyataan di edisi ini
@@ -51,10 +56,13 @@ export function InstitutionDetailBody({ inst, counts, date }: { inst: Institutio
                   href={withParams(`/tokoh/${encodeURIComponent(o.slug)}`, {
                     d: date,
                   })}
-                  className="block px-4 py-3 transition-colors duration-[var(--dur-fast)] hover:bg-sunken"
+                  className="flex items-center gap-3 px-4 py-3 transition-colors duration-[var(--dur-fast)] hover:bg-sunken"
                 >
-                  <span className="font-semibold text-fg">{o.name}</span>
-                  {o.position && <span className="block text-sm text-fg-subtle">{o.position}</span>}
+                  <Avatar name={o.name} images={{ avatarPath: o.avatarPath, logoPath: inst.logoPath }} size={40} />
+                  <span className="min-w-0">
+                    <span className="block font-semibold text-fg">{o.name}</span>
+                    {o.position && <span className="block text-sm text-fg-subtle">{o.position}</span>}
+                  </span>
                 </Link>
               </li>
             ))}

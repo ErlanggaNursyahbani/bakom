@@ -41,6 +41,12 @@ function st(over: Partial<StatementRow>): StatementRow {
     url: null,
     urls: [],
     provenance: null,
+    avatarPath: null,
+    avatarCredit: null,
+    avatarSourceUrl: null,
+    logoPath: null,
+    logoCredit: null,
+    logoSourceUrl: null,
     ...over,
   };
 }

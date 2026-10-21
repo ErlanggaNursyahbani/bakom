@@ -2,14 +2,13 @@ import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { writeAudit } from "@/lib/audit";
 import { getApiUser, getSession } from "@/lib/auth";
-import { SESSION_COOKIE_DEV, SESSION_COOKIE_SECURE } from "@/lib/auth/session";
 import { env } from "@/lib/env";
 import { fmtDateTime } from "@/lib/format";
 import { footerTemplate } from "@/lib/pdf/footer";
 import { renderPdf } from "@/lib/pdf/render";
 import { getBrief, shownVersion } from "@/lib/queries/reports";
 import { hasFreshAuth } from "@/lib/reports/fresh-auth";
-import { signWatermark } from "@/lib/reports/tokens";
+import { PRINT_TOKEN_HEADER, signPrintToken } from "@/lib/reports/tokens";
 import { KIND_LABEL } from "@/lib/reports/workflow";
 
 export const dynamic = "force-dynamic";
@@ -45,17 +44,15 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const version = shownVersion(brief);
   const downloadId = randomUUID();
   const at = Date.now();
-  const wm = signWatermark(env().SESSION_SECRET, { e: user.email, b: id, i: downloadId, t: at });
-  const base = process.env.BAKOM_PDF_BASE_URL || req.nextUrl.origin;
-  const cookies = [SESSION_COOKIE_SECURE, SESSION_COOKIE_DEV]
-    .map((name) => ({ name, value: req.cookies.get(name)?.value ?? "" }))
-    .filter((c) => c.value);
+  const printToken = signPrintToken(env().SESSION_SECRET, { e: user.email, b: id, v: version, i: downloadId, t: at });
+  // Production: the renderer container reaches web at its internal URL (PDF_RENDER_BASE_URL=http://web:3000).
+  const base = process.env.PDF_RENDER_BASE_URL || req.nextUrl.origin;
 
   let pdf: Uint8Array;
   try {
     pdf = await renderPdf({
-      url: `${base}/laporan/${id}/print?wm=${encodeURIComponent(wm)}`,
-      cookies,
+      url: `${base}/laporan/${id}/print`,
+      headers: { [PRINT_TOKEN_HEADER]: printToken },
       footerHtml: footerTemplate({
         product: KIND_LABEL[brief.kind],
         dataAsOf: fmtDateTime(brief.asOf ?? brief.editionAsOf),

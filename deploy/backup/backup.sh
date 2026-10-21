@@ -5,6 +5,8 @@
 # The dump is validated (pg_restore --list) before upload, so a truncated dump never reaches the bucket.
 # Retention is enforced by the bucket (Object Lock default retention + lifecycle expiry), not here:
 # this container's S3 key should be PutObject-only, so a compromised host cannot delete backups.
+# Each run also uploads the audit-log chain head (id, ts, hash) as a separate object: it anchors the whole
+# hash chain outside the DB, so rewriting history later no longer matches an Object-Locked head (checklist 4.36).
 set -eu
 
 : "${PGHOST:?}" "${PGDATABASE:?}" "${PGUSER:?}" "${PGPASSWORD:?}"
@@ -26,6 +28,21 @@ backup_once() {
   aws s3 cp "$dump.age" "s3://$BACKUP_S3_BUCKET/$key" --no-progress || { rm -f "$dump.age"; return 1; }
   rm -f "$dump.age"
   echo "backup: ok $key"
+  export_audit_head "$stamp"
+}
+
+# Chain head = newest audit_log row. Verify later with: select hash from audit_log where id = <id> (must match),
+# then /admin/kesehatan for the full re-verification. No personal data in it, so it is not encrypted.
+export_audit_head() {
+  head="$SCRATCH/audit-head-$1.json"
+  hkey="$PREFIX/$PGDATABASE/audit-head/$(date -u +%Y/%m)/audit-head-$1.json"
+  psql --no-password -v ON_ERROR_STOP=1 -Atc "select json_build_object('database', current_database(),
+      'exported_at', now(), 'id', id, 'ts', ts, 'hash', hash, 'rows', (select count(*) from audit_log))
+      from audit_log order by id desc limit 1" > "$head" || { rm -f "$head"; return 1; }
+  aws s3 cp "$head" "s3://$BACKUP_S3_BUCKET/$hkey" --no-progress --content-type application/json \
+    || { rm -f "$head"; return 1; }
+  rm -f "$head"
+  echo "backup: audit head ok $hkey"
 }
 
 run() {

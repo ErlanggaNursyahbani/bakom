@@ -13,10 +13,20 @@ describe("passwords", () => {
     expect(await verifyPassword("not-a-hash", "x")).toBe(false);
   });
 
-  it("enforces a minimum policy", () => {
+  it("enforces length without composition rules (ASVS 5.0 V6.2)", () => {
     expect(passwordProblem("short")).not.toBeNull();
-    expect(passwordProblem("alllowercaseletters")).not.toBeNull();
+    expect(passwordProblem("a".repeat(257))).not.toBeNull();
     expect(passwordProblem("Long-enough-pass1")).toBeNull();
+    expect(passwordProblem("kopi tubruk di pagi hari")).toBeNull(); // lowercase passphrase is fine
+  });
+
+  it("rejects breached/common and context passwords", () => {
+    expect(passwordProblem("qwerty123456")).not.toBeNull(); // on the local breached list
+    expect(passwordProblem("1Q2W3E4R5T6Y")).not.toBeNull(); // case-insensitive
+    expect(passwordProblem("aaaaaaaaaaaaaa")).not.toBeNull();
+    expect(passwordProblem("Bakom2026!!!!")).not.toBeNull();
+    expect(passwordProblem("Rahmawati.2026#", "rahmawati@bakom.go.id")).not.toBeNull();
+    expect(passwordProblem("Rahmawati.2026#")).toBeNull();
   });
 });
 

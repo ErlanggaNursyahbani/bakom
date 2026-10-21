@@ -25,7 +25,7 @@ export function ChangePasswordForm() {
         autoComplete="new-password"
         required
         minLength={12}
-        hint="Minimal 12 karakter, dengan tiga dari: huruf kecil, huruf besar, angka, simbol."
+        hint="Minimal 12 karakter. Frasa panjang yang mudah diingat lebih baik daripada kombinasi simbol; kata sandi yang umum ditolak."
       />
       <Field label="Ulangi kata sandi baru" name="confirm" type="password" autoComplete="new-password" required />
       <FormError state={state} />
