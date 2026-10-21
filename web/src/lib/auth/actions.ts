@@ -7,21 +7,21 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { sql } from "../db";
 import { requestIp, writeAudit } from "../audit";
-import { decryptSecret } from "./crypto";
 import { getSession } from "./index";
+import { checkMfaCode } from "./mfa";
 import { safeNext } from "./redirect";
 import { dummyPasswordHash, verifyPassword } from "./password";
-import { emailKey, ipKey, isLoginRateLimited, recordLoginAttempt } from "./rate-limit";
+import { MAX_FAILS_PER_EMAIL, MAX_FAILS_PER_IP, emailKey, ipKey, reserveAttempt, settleAttempt } from "./rate-limit";
 import { createSession, revokeCurrentSession, rotateSession } from "./session";
-import { verifyTotp } from "./totp";
+
+/** A temporary password set by an admin stops working this long after it was set. */
+const TEMP_PASSWORD_TTL_HOURS = 72;
 
 export interface FormState {
   error?: string;
   /** Echoed back so the form keeps it after React resets the fields. */
   email?: string;
 }
-
-const MAX_MFA_FAILS = 5;
 
 async function clientMeta() {
   const h = await headers();
@@ -40,29 +40,31 @@ export async function loginAction(_prev: FormState, form: FormData): Promise<For
   }
   const { email, password } = parsed.data;
   const meta = await clientMeta();
-  const keys = [emailKey(email), ipKey(meta.ip)].filter(Boolean) as string[];
+  const ip = ipKey(meta.ip);
+  const attempt = await reserveAttempt({ [emailKey(email)]: MAX_FAILS_PER_EMAIL, ...(ip ? { [ip]: MAX_FAILS_PER_IP } : {}) });
 
-  if (await isLoginRateLimited(email, meta.ip)) {
+  if (!attempt) {
     await writeAudit({ actorId: null, action: "auth.locked", meta: { email }, ip: meta.ip });
     return { error: "Terlalu banyak percobaan masuk. Coba lagi dalam 15 menit.", email };
   }
 
-  const [user] = await sql<{ id: string; passwordHash: string; active: boolean; mfaEnabled: boolean }[]>`
-    select id, password_hash, active, mfa_enabled from users where email = ${email}`;
+  const [user] = await sql<{ id: string; passwordHash: string; active: boolean; mfaEnabled: boolean; tempExpired: boolean }[]>`
+    select id, password_hash, active, mfa_enabled,
+           must_change_password and password_changed_at < now() - make_interval(hours => ${TEMP_PASSWORD_TTL_HOURS}) as temp_expired
+    from users where email = ${email}`;
   const ok = await verifyPassword(user?.passwordHash ?? (await dummyPasswordHash()), password);
 
-  if (!user || !ok || !user.active) {
-    await recordLoginAttempt(keys, false);
-    await writeAudit({
-      actorId: user?.id ?? null,
-      action: "auth.login_failed",
-      meta: { email, reason: !user ? "unknown_email" : !user.active ? "inactive" : "bad_password" },
-      ip: meta.ip,
-    });
+  if (!user || !ok || !user.active || user.tempExpired) {
+    await settleAttempt(attempt, false);
+    const reason = !user ? "unknown_email" : !user.active ? "inactive" : !ok ? "bad_password" : "temp_password_expired";
+    await writeAudit({ actorId: user?.id ?? null, action: "auth.login_failed", meta: { email, reason }, ip: meta.ip });
+    if (reason === "temp_password_expired") {
+      return { error: "Kata sandi sementara sudah kedaluwarsa (72 jam). Minta admin membuat yang baru.", email };
+    }
     return { error: "Email atau kata sandi salah.", email };
   }
 
-  await recordLoginAttempt(keys, true);
+  await settleAttempt(attempt, true);
   await createSession(user.id, false, meta);
   await writeAudit({ actorId: user.id, action: "auth.login", meta: { stage: "password" }, ip: meta.ip });
   const next = safeNext(form.get("next"));
@@ -75,27 +77,12 @@ const codeSchema = z
   .transform((s) => s.replace(/\s+/g, ""))
   .pipe(z.string().regex(/^\d{6}$/));
 
-/** Shared MFA check: rate-limited per user, replay-protected. */
+/** MFA check for the login flow: shared budget and replay rules (`checkMfaCode`), plus audit. */
 async function checkCode(userId: string, code: string, ip: string | null): Promise<"ok" | "bad" | "locked"> {
-  const key = `mfa:${userId}`;
-  const [{ fails }] = await sql<{ fails: number }[]>`
-    select count(*)::int as fails from login_attempts
-    where key = ${key} and not success and ts > now() - interval '15 minutes'`;
-  if (fails >= MAX_MFA_FAILS) return "locked";
-
-  const [u] = await sql<{ totpSecret: string | null; totpLastStep: number | null }[]>`
-    select totp_secret, totp_last_step from users where id = ${userId}`;
-  if (!u?.totpSecret) return "bad";
-  const result = await verifyTotp(decryptSecret(u.totpSecret), code, u.totpLastStep);
-  if (!result.ok) {
-    await recordLoginAttempt([key], false);
-    await writeAudit({ actorId: userId, action: "auth.mfa_failed", ip });
-    return "bad";
-  }
-  await recordLoginAttempt([key], true);
-  await sql`update users set totp_last_step = ${result.step}, last_login_at = now(), updated_at = now()
-            where id = ${userId}`;
-  return "ok";
+  const status = await checkMfaCode(userId, code);
+  if (status === "bad") await writeAudit({ actorId: userId, action: "auth.mfa_failed", ip });
+  if (status === "ok") await sql`update users set last_login_at = now() where id = ${userId}`;
+  return status;
 }
 
 export async function verifyMfaAction(_prev: FormState, form: FormData): Promise<FormState> {

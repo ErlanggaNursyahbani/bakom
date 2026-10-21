@@ -8,7 +8,8 @@ import { THEME_COOKIE, parseTheme } from "@/lib/theme";
 
 /** Every product + admin page lives under this layout: authenticated (password + MFA) users only. */
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  const user = await requireUser();
+  // Pages enforce the temporary-password redirect themselves; the shell must still render /profil.
+  const user = await requireUser({ allowTemporaryPassword: true });
   const [editions, jar, hdrs] = await Promise.all([listEditions(), cookies(), headers()]);
   // Real 404 status for non-admins on /admin/*: admin/layout's requireAdmin() runs inside the
   // loading.tsx stream, after a 200 has been sent. That check stays as the authoritative gate.

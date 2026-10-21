@@ -3,7 +3,7 @@ import { EmptyState, LevelChip, PageHeader, Table, TierChip, type Column } from 
 import { FilterBar } from "@/components/issues/FilterBar";
 import { IssueDrawer } from "@/components/issues/IssueDrawer";
 import { Delta, IssueName, IssueStackList, Pct } from "@/components/issues/parts";
-import { LEVEL_SEVERITY, filterIssues, isIssueKey, hrefWith, issuesTakeaway, parseIssueFilters, type IssueRow } from "@/components/issues/model";
+import { LEVEL_SEVERITY, filterIssues, isIssueKey, hrefWith, issuesMovesTakeaway, parseIssueFilters, type IssueRow } from "@/components/issues/model";
 import { auditView } from "@/lib/audit";
 import { requireUser } from "@/lib/auth";
 import { resolveEditionDate } from "@/lib/edition";
@@ -56,7 +56,7 @@ export default async function IsuPage({ searchParams }: { searchParams: SearchPa
     <>
       <PageHeader
         eyebrow={`${QUESTION.replace("?", "")} · ${fmtDateLong(date)}`}
-        title={issuesTakeaway(rows)}
+        title={issuesMovesTakeaway(rows)}
         description="Diurutkan menurut Viral Meter. Pilih isu untuk melihat alasan perubahan, arahan, dan bukti."
       />
 

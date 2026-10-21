@@ -89,7 +89,7 @@ Skala: K = kemungkinan, D = dampak (R rendah, S sedang, T tinggi).
 | R4 | Profiling warga individual oleh pengguna | R | T | Data individual tidak tersedia di aplikasi. Larangan tertulis di SOP (belum). | R |
 | R5 | Data warga diproses di luar negeri (Apify, TypeSafe) | T (pasti terjadi) | S | Pembersihan sebelum TypeSafe; kontrak; retensi minimum di sisi penyedia (belum) | S, perlu keputusan Bakom |
 | R6 | Data terbatas terkirim ke Claude | S | S | Kebijakan "Claude hanya data terbuka"; pipeline hanya mengirim kolom judul/cuplikan/URL (belum dibangun; wajib diuji) | R |
-| R7 | Salah atribusi pernyataan atau angka di brief terbit | S | T | `provenance` per record, alur 4-mata (`four_eyes`, **saat ini nonaktif secara default**), brief terbit terkunci dan berversi. Aktifkan 4-mata sebelum go-live. | S |
+| R7 | Salah atribusi pernyataan atau angka di brief terbit | S | T | `provenance` per record, alur 4-mata (`four_eyes`, **aktif secara default** sejak migrasi 003; penulis versi mana pun dan pengaju tidak boleh menyetujui), brief terbit terkunci dan berversi. Admin masih bisa mematikannya di /admin/pengaturan (tercatat di log audit). | S |
 | R8 | Data anak atau data kesehatan dalam unggahan | S | S | Tidak disimpan per individu; parafrase komentar dilarang memuat identitas | R |
 | R9 | Penyalahgunaan oleh admin (baca jejak audit, ubah data) | R | T | Audit log append-only dengan rantai hash; peran DB terpisah (belum); jangkar hash harian di luar sistem (belum) | S |
 | R10 | Host atau cadangan di luar NKRI | R | T | Host wajib ditetapkan Bakom (butir 2) | R setelah ditetapkan |
@@ -110,5 +110,5 @@ Skala: K = kemungkinan, D = dampak (R rendah, S sedang, T tinggi).
 2. Tanda tangan DPA Bakom–ALVA dan kontrak sub-prosesor (§6).
 3. Pengesahan klasifikasi data (`klasifikasi-data.md`).
 4. Bangun dan uji pseudonimisasi serta penghapusan 7 hari di pipeline.
-5. Aktifkan 4-mata.
+5. ~~Aktifkan 4-mata.~~ Selesai: aktif secara default. Pastikan tetap aktif saat go-live.
 6. Tinjau ulang DPIA setiap 12 bulan, saat ada sumber atau sub-prosesor baru, dan sebelum 16 Januari 2027 untuk menyesuaikan dengan PP 33/2026 [VERIFY].

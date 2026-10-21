@@ -87,7 +87,7 @@ export default async function DesignPage({ searchParams }: { searchParams: Searc
   if (process.env.NODE_ENV === "production") notFound();
   const sp = await searchParams;
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
-  const user = { id: "gallery", email: "contoh@bakom.test", name: "Contoh Pengguna", role: "admin" as const, mfaEnabled: true, active: true };
+  const user = { id: "gallery", email: "contoh@bakom.test", name: "Contoh Pengguna", role: "admin" as const, mfaEnabled: true, active: true, mustChangePassword: false };
   const editions = [
     { date: "2026-10-20", asOf: null, statusLevel: "siaga" as const },
     { date: "2026-10-19", asOf: null, statusLevel: "waspada" as const },

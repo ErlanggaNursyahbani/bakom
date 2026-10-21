@@ -8,11 +8,23 @@ import { chromium, type Browser } from "playwright-core";
  */
 
 const MAX_CONCURRENT = 2;
+/** Renders take up to ~90 s, so a longer queue would only hold requests until they time out. */
+const MAX_WAITING = 4;
 let active = 0;
 const waiting: (() => void)[] = [];
 
+/** Thrown when every render slot and queue place is taken; the route answers "try again shortly". */
+export class PdfBusyError extends Error {
+  constructor() {
+    super("Antrean PDF penuh");
+  }
+}
+
 async function withSlot<T>(fn: () => Promise<T>): Promise<T> {
-  if (active >= MAX_CONCURRENT) await new Promise<void>((resolve) => waiting.push(resolve));
+  if (active >= MAX_CONCURRENT) {
+    if (waiting.length >= MAX_WAITING) throw new PdfBusyError();
+    await new Promise<void>((resolve) => waiting.push(resolve));
+  }
   active++;
   try {
     return await fn();

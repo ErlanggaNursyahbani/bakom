@@ -188,11 +188,23 @@ export default async function AdminKesehatanPage() {
         <KPI label="Sumber bermasalah" value={badSources} hint={`dari ${fmtNumber(sources.length)} sumber`} />
         <KPI
           label="Rantai log audit"
-          value={!chain ? null : chain.ok ? "Utuh" : `#${chain.brokenAt}`}
-          adornment={chain && !chain.ok ? <Chip tone="negative-solid">Rusak</Chip> : undefined}
+          // The number is the entries checked; the verdict is a word, so it goes in the chip (mono is for numbers).
+          value={chain ? chain.checked : null}
+          unit={chain ? "entri" : undefined}
+          adornment={
+            chain ? (
+              chain.ok ? (
+                <Chip tone="positive" dot>
+                  Utuh
+                </Chip>
+              ) : (
+                <Chip tone="negative-solid">Rusak di #{chain.brokenAt}</Chip>
+              )
+            ) : undefined
+          }
           hint={
             chain ? (
-              `${fmtNumber(chain.checked)} entri, diperiksa ${fmtRelative(chain.at)}`
+              `diperiksa ${fmtRelative(chain.at)}`
             ) : (
               <Link href="/admin/log" className="underline underline-offset-4 hover:text-fg">
                 Belum diperiksa · periksa di Log Audit

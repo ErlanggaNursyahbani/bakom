@@ -81,14 +81,11 @@ export async function updateSetting<K extends SettingKey>(
     await tx`
       insert into settings_history (key, version, value, updated_by, updated_at)
       values (${key}, ${version}, ${tx.json(parsed as never)}, ${actorId}, ${row.updatedAt})`;
-    return { version, updatedAt: row.updatedAt, previous: cur?.value ?? null };
-  });
-  await writeAudit({
-    actorId,
-    action: "settings.update",
-    targetType: "setting",
-    targetId: key,
-    meta: { version: saved.version, previous: saved.previous, value: parsed },
+    await writeAudit(
+      { actorId, action: "settings.update", targetType: "setting", targetId: key, meta: { version, previous: cur?.value ?? null, value: parsed } },
+      tx,
+    );
+    return { version, updatedAt: row.updatedAt };
   });
   return { key, value: parsed, version: saved.version, updatedBy: actorId, updatedAt: saved.updatedAt };
 }

@@ -26,8 +26,8 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
   const sp = await searchParams;
   const tab = parseStatusTab(first(sp.tab));
   const [counts, rows, edition, fourEyes] = await Promise.all([
-    countBriefs(),
-    listBriefs(tab),
+    countBriefs(user),
+    listBriefs(tab, user),
     resolveEditionDate(sp.d),
     getSetting("four_eyes"),
   ]);
@@ -39,7 +39,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
         title={takeaway(counts)}
         description={
           fourEyes.enabled
-            ? "Prinsip empat mata aktif: brief disetujui oleh orang selain editor terakhirnya."
+            ? "Prinsip empat mata aktif: brief disetujui oleh orang yang tidak ikut menulis atau mengajukannya."
             : "Draf diajukan, disetujui, lalu terbit terkunci dan bisa diunduh sebagai PDF bertanda air."
         }
         actions={

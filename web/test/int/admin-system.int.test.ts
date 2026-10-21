@@ -48,8 +48,10 @@ describe("admin queries (bakom_test)", () => {
   });
 
   it("reports a temporary password until the user changes it", async () => {
+    expect((await q.myAccount(userId)).temporaryPassword).toBe(false);
+    await sql`update users set must_change_password = true where id = ${userId}`;
     expect((await q.myAccount(userId)).temporaryPassword).toBe(true);
-    await appendAudit(sql, { actorId: userId, action: "auth.password_changed", targetType: "user", targetId: userId });
+    await sql`update users set must_change_password = false where id = ${userId}`;
     expect((await q.myAccount(userId)).temporaryPassword).toBe(false);
   });
 

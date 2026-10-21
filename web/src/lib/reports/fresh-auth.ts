@@ -15,7 +15,7 @@ function secure(): boolean {
 
 export async function hasFreshAuth(session: Session): Promise<boolean> {
   const jar = await cookies();
-  const token = jar.get(STEP_UP_COOKIE_SECURE)?.value ?? jar.get(STEP_UP_COOKIE_DEV)?.value;
+  const token = jar.get(secure() ? STEP_UP_COOKIE_SECURE : STEP_UP_COOKIE_DEV)?.value;
   const stepUpAt = readStepUp(env().SESSION_SECRET, session.tokenHash, token);
   return isFreshAuth(Date.now(), session.createdAt.getTime(), stepUpAt);
 }

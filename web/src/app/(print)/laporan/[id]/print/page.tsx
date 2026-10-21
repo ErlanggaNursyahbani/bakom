@@ -11,6 +11,7 @@ import { env } from "@/lib/env";
 import type { Params } from "@/lib/page";
 import { getBrief, getVersionSections, shownVersion } from "@/lib/queries/reports";
 import { PRINT_TOKEN_HEADER, readPrintToken } from "@/lib/reports/tokens";
+import { canView } from "@/lib/reports/workflow";
 import "./print.css";
 
 export const metadata: Metadata = { title: "Cetak brief" };
@@ -28,7 +29,8 @@ export default async function LaporanPrintPage({ params }: { params: Params<"id"
   const token = readPrintToken(env().SESSION_SECRET, (await headers()).get(PRINT_TOKEN_HEADER), id);
   const viewer = token ? null : await requireUser();
   const brief = await getBrief(id);
-  if (!brief) notFound();
+  // A token is only minted by the PDF route after the same canView check.
+  if (!brief || (viewer && !canView(brief, viewer))) notFound();
 
   const version = shownVersion(brief);
   let watermark;

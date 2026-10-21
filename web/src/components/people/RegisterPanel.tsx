@@ -11,6 +11,7 @@ import {
   type RegisterFilters,
   type StatementRow,
 } from "./model";
+import { CollapsibleFilters } from "./CollapsibleFilters";
 import { withParams, type SearchRecord } from "./url";
 
 const fieldCls =
@@ -22,7 +23,7 @@ export function StatementFlags({ s }: { s: Pick<StatementRow, "isNew" | "isTrigg
   if (!s.isNew && !s.isTrigger) return null;
   return (
     <span className="inline-flex flex-wrap gap-1">
-      {s.isNew && <Chip tone="brand">Baru</Chip>}
+      {s.isNew && <Chip tone="neutral">Baru</Chip>}
       {s.isTrigger && <Chip tone="negative-solid">Pemicu</Chip>}
     </span>
   );
@@ -191,7 +192,9 @@ export function RegisterPanel({
 
   return (
     <div className="space-y-4">
-      <FilterForm f={filters} clusters={clusters} institutions={institutions} date={date} />
+      <CollapsibleFilters active={activeFilterCount(filters)}>
+        <FilterForm f={filters} clusters={clusters} institutions={institutions} date={date} />
+      </CollapsibleFilters>
       <p className="text-sm text-fg-muted" role="status">
         Menampilkan <span className="num font-semibold text-fg">{fmtNumber(rows.length)}</span> pernyataan
         {activeFilterCount(filters) > 0 ? " sesuai filter" : ""}.

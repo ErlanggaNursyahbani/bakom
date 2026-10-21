@@ -1,7 +1,7 @@
 import "server-only";
 import { headers } from "next/headers";
-import { sql } from "./db";
-import { appendAudit, verifyAuditChain as verifyChain } from "./audit-core";
+import { sql, type TxSql } from "./db";
+import { appendAudit, appendAuditInTx, verifyAuditChain as verifyChain } from "./audit-core";
 
 /**
  * Append-only, hash-chained audit log.
@@ -56,10 +56,14 @@ export async function requestIp(): Promise<string | null> {
   }
 }
 
-/** Write an audit entry from a server component, server action or route handler. */
-export async function writeAudit(entry: WriteAuditInput): Promise<void> {
+/**
+ * Write an audit entry from a server component, server action or route handler. Pass `tx` to
+ * write it inside that transaction, as its last statement, so the change and its entry commit together.
+ */
+export async function writeAudit(entry: WriteAuditInput, tx?: TxSql): Promise<void> {
   const ip = entry.ip !== undefined ? entry.ip : await requestIp();
-  await appendAudit(sql, { ...entry, ip });
+  if (tx) await appendAuditInTx(tx, { ...entry, ip });
+  else await appendAudit(sql, { ...entry, ip });
 }
 
 /** Shorthand for sensitive page reads: writeAudit({ action: 'view.page', ... }). */

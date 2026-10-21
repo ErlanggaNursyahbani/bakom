@@ -7,7 +7,7 @@ import pytest
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from bakom_pipeline import db, ingest, label, score
+from bakom_pipeline import cli, db, ingest, label, score
 from bakom_pipeline.config import env
 
 URL = env("TEST_DATABASE_URL")
@@ -94,3 +94,24 @@ def test_score_reads_gdelt_baseline_for_momentum(con):
     assert g["karhutla"]["cur"] == 30.0
     assert 3.0 < g["karhutla"]["base"] < 5.0  # 23 points of 1 over ~5,75 days
     assert g["mbg"] == {"cur": 10.0, "base": None}
+
+
+def test_stale_running_rows_are_closed(con):
+    stuck = con.execute("insert into pipeline_runs (flow, status) values ('label', 'running') returning id").fetchone()["id"]
+    other = con.execute("insert into pipeline_runs (flow, status) values ('retention', 'running') returning id").fetchone()["id"]
+    assert cli.mark_stale_runs(con) >= 1
+    rows = {r["id"]: r for r in con.execute("select id, status, finished_at from pipeline_runs where id = any(%s)",
+                                            ([stuck, other],)).fetchall()}
+    assert rows[stuck]["status"] == "failed" and rows[stuck]["finished_at"] is not None
+    assert rows[other]["status"] == "running"  # not a `run` step: left alone
+
+
+def test_run_is_skipped_while_another_holds_the_lock(con, monkeypatch):
+    con.execute("select pg_advisory_lock(%s)", (cli.RUN_LOCK_KEY,))
+    try:
+        opened = []
+        monkeypatch.setattr(db, "connect", lambda: opened.append(1) or psycopg.connect(URL, autocommit=True, row_factory=dict_row))
+        monkeypatch.setattr(score, "run", lambda *a, **k: pytest.fail("score ran despite the lock"))
+        assert cli.main(["run", "--steps", "score", "--dry-run"]) == 0 and opened
+    finally:
+        con.execute("select pg_advisory_unlock(%s)", (cli.RUN_LOCK_KEY,))

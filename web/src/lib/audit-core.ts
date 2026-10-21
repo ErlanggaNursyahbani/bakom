@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { Sql } from "./db-core";
+import type { Sql, TxSql } from "./db-core";
 
 /** Audit hash chain: pure helpers + DB append/verify. No `server-only` so scripts/tests can import it. */
 
@@ -71,36 +71,52 @@ export interface AuditEntry {
 
 const AUDIT_LOCK_KEY = 4_206_942; // pg_advisory_xact_lock key serializing chain appends
 
-/** Append one entry to the chain. Returns its hash. */
+/** Append one entry to the chain in its own transaction. Returns its hash. */
 export async function appendAudit(db: Sql, entry: AuditEntry): Promise<string> {
-  const result = await db.begin(async (tx) => {
-    await tx`select pg_advisory_xact_lock(${AUDIT_LOCK_KEY})`;
-    const [last] = await tx<{ hash: string }[]>`select hash from audit_log order by id desc limit 1`;
-    const prevHash = last?.hash ?? GENESIS_HASH;
-    const fields: AuditFields = {
-      ts: new Date(),
-      actorId: entry.actorId,
-      action: entry.action,
-      targetType: entry.targetType ?? null,
-      targetId: entry.targetId ?? null,
-      meta: entry.meta ?? {},
-      ip: entry.ip ?? null,
-    };
-    const hash = computeAuditHash(prevHash, fields);
-    await tx`
-      insert into audit_log (ts, actor_id, action, target_type, target_id, meta, ip, prev_hash, hash)
-      values (${fields.ts}, ${fields.actorId}, ${fields.action}, ${fields.targetType}, ${fields.targetId},
-              ${tx.json(fields.meta as never)}, ${fields.ip}, ${prevHash}, ${hash})`;
-    return hash;
-  });
-  return result as string;
+  return (await db.begin((tx) => appendAuditInTx(tx, entry))) as string;
 }
 
-/** Verify the whole chain. */
+/**
+ * Append inside the caller's transaction, so the entry commits or rolls back with the business
+ * change. The chain lock is held until that transaction ends: call it as the last statement.
+ * Must get a real transaction: without one the xact lock is released at once and appends race.
+ */
+export async function appendAuditInTx(tx: TxSql, entry: AuditEntry): Promise<string> {
+  await tx`select pg_advisory_xact_lock(${AUDIT_LOCK_KEY})`;
+  const [last] = await tx<{ hash: string }[]>`select hash from audit_log order by id desc limit 1`;
+  const prevHash = last?.hash ?? GENESIS_HASH;
+  const fields: AuditFields = {
+    ts: new Date(),
+    actorId: entry.actorId,
+    action: entry.action,
+    targetType: entry.targetType ?? null,
+    targetId: entry.targetId ?? null,
+    meta: entry.meta ?? {},
+    ip: entry.ip ?? null,
+  };
+  const hash = computeAuditHash(prevHash, fields);
+  await tx`
+    insert into audit_log (ts, actor_id, action, target_type, target_id, meta, ip, prev_hash, hash)
+    values (${fields.ts}, ${fields.actorId}, ${fields.action}, ${fields.targetType}, ${fields.targetId},
+            ${tx.json(fields.meta as never)}, ${fields.ip}, ${prevHash}, ${hash})`;
+  return hash;
+}
+
+const VERIFY_BATCH = 5000;
+
+/** Verify the whole chain, streaming it in batches so memory stays flat as the log grows. */
 export async function verifyAuditChain(db: Sql): Promise<{ ok: boolean; brokenAt: number | null; checked: number }> {
-  const rows = await db<ChainRow[]>`
+  let prev = GENESIS_HASH;
+  let checked = 0;
+  let brokenAt: number | null = null;
+  const cursor = db<ChainRow[]>`
     select id, ts, actor_id, action, target_type, target_id, meta, ip, prev_hash, hash
-    from audit_log order by id`;
-  const brokenAt = findChainBreak(rows);
-  return { ok: brokenAt === null, brokenAt, checked: rows.length };
+    from audit_log order by id`.cursor(VERIFY_BATCH);
+  for await (const rows of cursor) {
+    brokenAt = findChainBreak(rows, prev);
+    checked += rows.length;
+    if (brokenAt !== null) break;
+    prev = rows[rows.length - 1].hash;
+  }
+  return { ok: brokenAt === null, brokenAt, checked };
 }

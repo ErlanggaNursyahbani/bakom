@@ -52,6 +52,8 @@ export default async function ProgramKeyPage({ params, searchParams }: { params:
   const news = parseNewsSentiment(program.newsSentiment);
   const subtopics = parseSubtopics(program.subtopics);
   const verdict = verdictSentiment(program.newsVerdict);
+  // Nothing measured at all: say so once instead of five empty cards.
+  const nothing = !split && !news && !program.newsVerdict && !subtopics.length && !program.topCommentParaphrase && !recs.length;
 
   return (
     <>
@@ -90,139 +92,148 @@ export default async function ProgramKeyPage({ params, searchParams }: { params:
         }
       />
 
-      <SectionLegend
-        className="mb-4"
-        items={[
-          { label: "Pro / positif", color: "var(--positive)" },
-          { label: "Netral", color: "var(--neutral)" },
-          { label: "Kontra / negatif", color: "var(--negative)" },
-        ]}
-      />
-
-      <div className="mb-10 grid gap-6 lg:grid-cols-2">
-        <Card title="Media sosial" description="Pro vs kontra di komentar dan unggahan">
-          {split ? (
-            <StackedBar
-              label="Media sosial"
-              segments={[
-                {
-                  key: "pro",
-                  label: "Pro",
-                  value: split.pro,
-                  color: "var(--positive)",
-                },
-                {
-                  key: "kontra",
-                  label: "Kontra",
-                  value: split.kontra,
-                  color: "var(--negative)",
-                },
+      {nothing ? (
+        <EmptyState
+          title="Program ini belum terukur di edisi ini"
+          description="Media sosial, berita, subtopik dan rekomendasi untuk program ini belum dimuat. Pilih edisi lain di bilah atas."
+        />
+      ) : (
+        <>
+          {(split || news) && (
+            <SectionLegend
+              className="mb-4"
+              items={[
+                { label: "Pro / positif", color: "var(--positive)" },
+                { label: "Netral", color: "var(--neutral)" },
+                { label: "Kontra / negatif", color: "var(--negative)" },
               ]}
             />
-          ) : (
-            <EmptyState description={program.socialNote ? `Belum terukur: ${program.socialNote}.` : undefined} />
           )}
-          {split && program.socialNote && <p className="mt-3 text-sm text-fg-muted">{program.socialNote}</p>}
-        </Card>
 
-        <Card
-          title="Berita"
-          description={news?.window ?? "Vonis pemberitaan"}
-          actions={program.newsVerdict ? <Chip tone={verdict ? VERDICT_TONE[verdict] : "neutral"}>{program.newsVerdict}</Chip> : undefined}
-        >
-          {news ? (
-            <div className="space-y-4">
-              <StackedBar
-                label="Sentimen berita"
-                segments={[
-                  {
-                    key: "pos",
-                    label: "Positif",
-                    value: news.positivePct,
-                    color: "var(--positive)",
-                  },
-                  {
-                    key: "neu",
-                    label: "Netral",
-                    value: news.neutralPct,
-                    color: "var(--neutral)",
-                  },
-                  {
-                    key: "neg",
-                    label: "Negatif",
-                    value: news.negativePct,
-                    color: "var(--negative)",
-                  },
-                ]}
-              />
-              <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-fg-muted">
-                <span className="inline-flex items-center gap-2">
-                  Score Narasi <NetValue value={news.score} className="justify-start" />
-                </span>
-                {trend.points.length > 1 && (
-                  <span className="inline-flex items-center gap-2">
-                    <span className="text-xs text-fg-subtle">{TREND_DAYS} hari</span>
-                    <Sparkline
-                      values={trend.points.map((p) => p.value)}
-                      label={`${trend.label ?? "Score Narasi harian"}: ${trend.points.map((p) => `${fmtDate(p.day, "d MMM")} ${fmtSigned(p.value)}`).join(", ")}`}
-                      className="text-[var(--chart-1)]"
-                    />
-                  </span>
-                )}
-              </div>
-            </div>
-          ) : (
-            <p className="text-sm text-fg-muted">
-              {program.newsVerdict ? "Rincian persentase sentimen berita belum ada data." : "Belum ada data."}
-            </p>
-          )}
-        </Card>
-      </div>
+          <div className="mb-10 grid gap-6 lg:grid-cols-2">
+            <Card title="Media sosial" description="Pro vs kontra di komentar dan unggahan">
+              {split ? (
+                <StackedBar
+                  label="Media sosial"
+                  segments={[
+                    {
+                      key: "pro",
+                      label: "Pro",
+                      value: split.pro,
+                      color: "var(--positive)",
+                    },
+                    {
+                      key: "kontra",
+                      label: "Kontra",
+                      value: split.kontra,
+                      color: "var(--negative)",
+                    },
+                  ]}
+                />
+              ) : (
+                <EmptyState description={program.socialNote ? `Belum terukur: ${program.socialNote}.` : undefined} />
+              )}
+              {split && program.socialNote && <p className="mt-3 text-sm text-fg-muted">{program.socialNote}</p>}
+            </Card>
 
-      <div className="mb-10 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <section aria-labelledby="pg-sub">
-          <h2 id="pg-sub" className="mb-4 text-lg font-bold text-fg">
-            Subtopik yang dibicarakan
-          </h2>
-          {subtopics.length ? (
-            <ul className="divide-y divide-line rounded-[var(--radius-md)] border border-line bg-surface">
-              {subtopics.map((s) => (
-                <li key={s.label} className="flex items-center justify-between gap-3 px-4 py-3">
-                  <span className="text-fg">{s.label}</span>
-                  {s.sentiment ? <SentimentChip sentiment={s.sentiment} /> : <Chip>—</Chip>}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <EmptyState />
-          )}
-        </section>
+            <Card
+              title="Berita"
+              description={news?.window ?? "Vonis pemberitaan"}
+              actions={program.newsVerdict ? <Chip tone={verdict ? VERDICT_TONE[verdict] : "neutral"}>{program.newsVerdict}</Chip> : undefined}
+            >
+              {news ? (
+                <div className="space-y-4">
+                  <StackedBar
+                    label="Sentimen berita"
+                    segments={[
+                      {
+                        key: "pos",
+                        label: "Positif",
+                        value: news.positivePct,
+                        color: "var(--positive)",
+                      },
+                      {
+                        key: "neu",
+                        label: "Netral",
+                        value: news.neutralPct,
+                        color: "var(--neutral)",
+                      },
+                      {
+                        key: "neg",
+                        label: "Negatif",
+                        value: news.negativePct,
+                        color: "var(--negative)",
+                      },
+                    ]}
+                  />
+                  <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-fg-muted">
+                    <span className="inline-flex items-center gap-2">
+                      Score Narasi <NetValue value={news.score} className="justify-start" />
+                    </span>
+                    {trend.points.length > 1 && (
+                      <span className="inline-flex items-center gap-2">
+                        <span className="text-xs text-fg-subtle">{TREND_DAYS} hari</span>
+                        <Sparkline
+                          values={trend.points.map((p) => p.value)}
+                          label={`${trend.label ?? "Score Narasi harian"}: ${trend.points.map((p) => `${fmtDate(p.day, "d MMM")} ${fmtSigned(p.value)}`).join(", ")}`}
+                          className="text-[var(--chart-1)]"
+                        />
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <EmptyState description={program.newsVerdict ? "Vonis ada, rincian persentase sentimen berita belum." : undefined} />
+              )}
+            </Card>
+          </div>
 
-        <Card
-          tone="cream"
-          as="aside"
-          title="Percakapan teratas"
-          description="Kutipan diringkas; identitas warga tidak ditampilkan"
-          headingLevel={2}
-        >
-          {program.topCommentParaphrase ? (
-            <figure className="flex gap-3">
-              <MessageSquareQuote aria-hidden className="mt-0.5 size-5 shrink-0 text-gold-fg" />
-              <blockquote className="text-base text-fg">{program.topCommentParaphrase}</blockquote>
-            </figure>
-          ) : (
-            <p className="text-sm text-fg-muted">Belum ada data.</p>
-          )}
-          <ProvenanceNote provenance={program.provenance} className="mt-4" />
-        </Card>
-      </div>
+          <div className="mb-10 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <section aria-labelledby="pg-sub">
+              <h2 id="pg-sub" className="mb-4 text-lg font-bold text-fg">
+                Subtopik yang dibicarakan
+              </h2>
+              {subtopics.length ? (
+                <ul className="divide-y divide-line rounded-[var(--radius-md)] border border-line bg-surface">
+                  {subtopics.map((s) => (
+                    <li key={s.label} className="flex items-center justify-between gap-3 px-4 py-3">
+                      <span className="text-fg">{s.label}</span>
+                      {s.sentiment ? <SentimentChip sentiment={s.sentiment} /> : <Chip>—</Chip>}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <EmptyState />
+              )}
+            </section>
 
-      <section aria-labelledby="pg-rec">
-        <h2 id="pg-rec" className="mb-4 text-lg font-bold text-fg">
-          Rekomendasi
-        </h2>
-        <Recommendations rows={recs} />
-      </section>
+            <Card
+              tone="cream"
+              as="aside"
+              title="Percakapan teratas"
+              description="Kutipan diringkas; identitas warga tidak ditampilkan"
+              headingLevel={2}
+            >
+              {program.topCommentParaphrase ? (
+                <figure className="flex gap-3">
+                  <MessageSquareQuote aria-hidden className="mt-0.5 size-5 shrink-0 text-gold-fg" />
+                  <blockquote className="text-base text-fg">{program.topCommentParaphrase}</blockquote>
+                </figure>
+              ) : (
+                <EmptyState />
+              )}
+              <ProvenanceNote provenance={program.provenance} className="mt-4" />
+            </Card>
+          </div>
+
+          <section aria-labelledby="pg-rec">
+            <h2 id="pg-rec" className="mb-4 text-lg font-bold text-fg">
+              Rekomendasi
+            </h2>
+            <Recommendations rows={recs} />
+          </section>
+        </>
+      )}
     </>
   );
 }

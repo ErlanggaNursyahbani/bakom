@@ -36,6 +36,22 @@ export function NetValue({ value, scope, className }: { value: number | null; sc
   );
 }
 
+/** Phone layout of the two sentiment columns, stacked under the name (the columns are hidden below md). */
+export function StackedSentiment({ news, comments }: { news: { value: number; scope?: string | null } | null; comments: { value: number; scope?: string | null } | null }) {
+  return (
+    <span className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm md:hidden">
+      <span className="inline-flex items-center gap-1.5">
+        <span className="text-fg-subtle">Berita</span>
+        <NetValue value={news?.value ?? null} scope={news?.scope} />
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="text-fg-subtle">Komentar</span>
+        <NetValue value={comments?.value ?? null} scope={comments?.scope} />
+      </span>
+    </span>
+  );
+}
+
 /** Statement mix as one segmented bar + total. Accessible text lists every non-zero count. */
 export function AlignmentBar({ counts, className }: { counts: AlignmentCounts; className?: string }) {
   if (counts.total === 0) {

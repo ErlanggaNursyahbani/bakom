@@ -133,15 +133,8 @@ export default async function MediaPage({ searchParams }: { searchParams: Search
         <Card
           title="Score Narasi per klaster"
           description={clusters[0]?.window ?? mediaScopeName(scope)}
-          actions={
-            <SectionLegend
-              items={[
-                { label: "Lebih positif", color: "var(--positive)" },
-                { label: "Lebih negatif", color: "var(--negative)" },
-              ]}
-            />
-          }
         >
+          {/* No legend: the axis under the bars already names both directions. */}
           {ranked.length ? (
             <>
               <DivergingBars

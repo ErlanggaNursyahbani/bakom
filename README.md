@@ -96,7 +96,10 @@ Details are in `e2e/README.md`.
 ## Known gaps
 
 `docs/KNOWN-ISSUES.md` is the live list. At the time of writing:
-- Avatars for officials and institutions are being built by another agent.
+- Brief drafts are visible to their participants and admins; briefs in review are visible to every user. A separate reviewer/approver role is a Bakom decision.
+- Four-eyes can still be switched off by an admin (audited), and an admin can create a second account.
+- Avatar alt text vs. the adjacent visible name needs a decision (see `docs/KNOWN-ISSUES.md`).
+- On a VM created before 2026-10-21 the `bakom_pipeline` DB role must be created by hand before deploying (`deploy/README.md`).
 - Disk/volume encryption, TLS between app and DB, and the archive jobs for articles older than 2 years and editions older than 5 years are not built yet.
 - Retention periods and the data classification are ALVA proposals until the Walidata Bakom approves them (`docs/ops/keputusan-terbuka.md`).
 - No citizen social-media source is connected yet. Pseudonymisation and the 7-day retention are in place for when one is.

@@ -10,7 +10,21 @@ from .config import parse_since
 from .issues import ISSUES
 
 STEPS = ("ingest", "label", "score")
+# pg_try_advisory_lock key: one `run` at a time, so a slow hourly run is never overlapped by the next one
+# (which would pay TypeSafe twice for the same rows).
+RUN_LOCK_KEY = 4_206_943
 log = logging.getLogger("bakom_pipeline")
+
+
+def mark_stale_runs(con) -> int:
+    """Close pipeline_runs rows left at 'running' by a run that was killed mid-step. Only safe while
+    holding RUN_LOCK_KEY: then no other run of these steps can be in progress."""
+    return con.execute(
+        """update pipeline_runs set status = 'failed', finished_at = now(),
+                  error = 'proses berhenti di tengah langkah (dimatikan atau crash)'
+           where status = 'running' and flow = any(%s)""",
+        (list(STEPS),),
+    ).rowcount
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -24,6 +38,11 @@ def cmd_run(args: argparse.Namespace) -> int:
     meta = {"since": args.since, "dry_run": args.dry_run}
     results = []
     try:
+        if not con.execute("select pg_try_advisory_lock(%s) as ok", (RUN_LOCK_KEY,)).fetchone()["ok"]:
+            log.warning("run lain masih berjalan; run ini dilewati")
+            return 0
+        if writer is not None and (stale := mark_stale_runs(con)):
+            log.warning("%s baris pipeline_runs yang macet di 'running' ditandai gagal", stale)
         if "ingest" in steps:
             # Hottest issues first, so a GDELT rate limit late in the run costs the least.
             keys = [r["key"] for r in con.execute(

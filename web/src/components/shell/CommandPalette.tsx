@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { CornerDownLeft, Search } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
 import { cn } from "@/lib/cn";
@@ -26,6 +26,9 @@ export function CommandPalette({ isAdmin }: { isAdmin: boolean }) {
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
   const [cursor, setCursor] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const listId = useId();
+  const optionId = (i: number) => `${listId}-${i}`;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -48,16 +51,20 @@ export function CommandPalette({ isAdmin }: { isAdmin: boolean }) {
     if (term.length < 2) return;
     const ctrl = new AbortController();
     const t = setTimeout(async () => {
+      setLoading(true);
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(term)}`, { signal: ctrl.signal });
         if (res.ok) setHits(((await res.json()) as { data: Hit[] }).data);
       } catch {
         /* aborted or offline: keep menu results only */
+      } finally {
+        if (!ctrl.signal.aborted) setLoading(false);
       }
     }, 180);
     return () => {
       clearTimeout(t);
       ctrl.abort();
+      setLoading(false);
     };
   }, [q]);
 
@@ -87,6 +94,11 @@ export function CommandPalette({ isAdmin }: { isAdmin: boolean }) {
         <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-subtle" />
         <input
           autoFocus
+          role="combobox"
+          aria-expanded={results.length > 0}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-activedescendant={results.length ? optionId(cursor) : undefined}
           value={q}
           onChange={(e) => {
             setQ(e.target.value);
@@ -110,14 +122,24 @@ export function CommandPalette({ isAdmin }: { isAdmin: boolean }) {
           className="h-11 w-full rounded-[var(--radius-md)] border border-line-strong bg-surface pr-3 pl-9 text-base text-fg"
         />
       </div>
-      <ul role="listbox" aria-label="Hasil" className="mt-3 max-h-80 overflow-y-auto">
-        {results.length === 0 && <li className="px-3 py-6 text-center text-sm text-fg-subtle">Tidak ada hasil.</li>}
+      {results.length === 0 && (
+        <p role="status" className="mt-3 px-3 py-6 text-center text-sm text-fg-subtle">
+          {loading ? "Mencari…" : "Tidak ada hasil."}
+        </p>
+      )}
+      {/* Focus stays in the input (combobox); the highlighted option is announced via aria-activedescendant. */}
+      <ul id={listId} role="listbox" aria-label="Hasil" className={cn("max-h-80 overflow-y-auto", results.length > 0 && "mt-3")}>
         {results.map((r, i) => (
-          <li key={`${r.type}-${r.href}`} role="option" aria-selected={i === cursor}>
-            <button
-              type="button"
-              onMouseEnter={() => setCursor(i)}
-              onClick={() => go(r)}
+          <li
+            key={`${r.type}-${r.href}`}
+            id={optionId(i)}
+            role="option"
+            aria-selected={i === cursor}
+            onMouseEnter={() => setCursor(i)}
+            onClick={() => go(r)}
+            className="cursor-pointer"
+          >
+            <span
               className={cn(
                 "flex w-full items-center gap-3 rounded-[var(--radius-sm)] px-3 py-2 text-left",
                 i === cursor ? "bg-sunken" : "hover:bg-sunken/60",
@@ -129,7 +151,7 @@ export function CommandPalette({ isAdmin }: { isAdmin: boolean }) {
                 {r.sublabel && <span className="block truncate text-xs text-fg-subtle">{r.sublabel}</span>}
               </span>
               {i === cursor && <CornerDownLeft aria-hidden className="size-4 text-fg-subtle" />}
-            </button>
+            </span>
           </li>
         ))}
       </ul>

@@ -9,6 +9,7 @@ import {
   isIssueKey,
   issueHeadline,
   issueHref,
+  issuesMovesTakeaway,
   issuesTakeaway,
   joinId,
   needsAttention,
@@ -147,6 +148,17 @@ describe("sentences", () => {
     expect(issuesTakeaway([])).toBe("Belum ada data isu untuk edisi ini.");
   });
 
+  it("issuesMovesTakeaway names the biggest mover, not the leader", () => {
+    const rows = [
+      row({ key: "a", shortName: "2 Tahun", vm: 91.9, vmPrev: 90.7 }),
+      row({ key: "b", shortName: "MBG", vm: 70, vmPrev: 76.5 }),
+      row({ key: "c", vm: 60, vmPrev: 58 }),
+      row({ key: "d", vm: 50 }),
+    ];
+    expect(issuesMovesTakeaway(rows)).toBe("MBG turun paling tajam; 2 isu naik, 1 turun sejak edisi sebelumnya.");
+    expect(issuesMovesTakeaway([row({ key: "x", vm: 1 })])).toMatch(/belum bisa dihitung/);
+  });
+
   it("issuesTakeaway does not claim 'no Siaga' when no level is stored", () => {
     const rows = [row({ key: "a", shortName: "Karhutla", vm: 76.4, level: null }), row({ key: "b", vm: 70, level: null })];
     expect(issuesTakeaway(rows)).toBe("Karhutla memimpin Viral Meter; level isu belum dihitung.");
@@ -161,7 +173,7 @@ describe("sentences", () => {
   it("explainChange is factual and id-ID formatted", () => {
     expect(explainChange({ vm: 89, vmBefore: 80.5, delta: 8.5, trigger: " IHSG anjlok " })).toEqual({
       direction: "naik",
-      movement: "VM naik +8,5 poin, dari 80,5 menjadi 89,0.",
+      movement: "VM naik dari 80,5 di edisi sebelumnya.", // VM and delta are in the KPI above
       trigger: "IHSG anjlok",
     });
     expect(explainChange({ vm: 72, vmBefore: 75, delta: -3, trigger: null }).direction).toBe("turun");

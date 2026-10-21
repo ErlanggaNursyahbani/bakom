@@ -117,11 +117,11 @@ export function mediaTakeaway(scope: string, score: number | null, clusters: rea
   const negative = clusters
     .filter((c) => c.score !== null && c.score < 0)
     .sort((a, b) => (a.score as number) - (b.score as number))
-    .slice(0, 2)
     .map((c) => c.name);
   if (clusters.length === 0) return `${head}; klaster narasi belum ada data.`;
   if (negative.length === 0) return `${head}; tidak ada klaster yang bernada negatif.`;
-  return `${head}; tekanan terbesar dari ${negative.join(" dan ")}.`;
+  // One cluster only keeps the headline near the 44ch measure; the rest are in the chart.
+  return `${head}; tekanan terbesar dari ${negative[0]}.`;
 }
 
 // ---------------------------------------------------------------- outlets

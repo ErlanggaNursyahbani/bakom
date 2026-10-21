@@ -20,7 +20,16 @@ import {
 } from "@/lib/admin/audit-filter";
 import { fmtDateTime, fmtNumber } from "@/lib/format";
 import { first, type SearchParams } from "@/lib/page";
-import { auditActions, auditCount, auditEntry, auditPage, listUserOptions, type AuditRow } from "@/lib/queries/admin";
+import {
+  auditActions,
+  auditCount,
+  auditEntry,
+  auditPage,
+  lastChainCheck,
+  listUserOptions,
+  type AuditRow,
+  type ChainCheck,
+} from "@/lib/queries/admin";
 
 export const metadata: Metadata = { title: "Log Audit" };
 
@@ -46,13 +55,28 @@ function Target({ row }: { row: Pick<AuditRow, "targetType" | "targetId"> }) {
   );
 }
 
+/** Chain status above the log (DESIGN §10), from the last "Verifikasi rantai" run. */
+function ChainChip({ check }: { check: ChainCheck | null }) {
+  if (!check) return <Chip tone="neutral">Rantai belum diverifikasi</Chip>;
+  const when = `Diverifikasi ${fmtDateTime(check.at)}`;
+  return check.ok ? (
+    <Chip tone="positive" dot title={when}>
+      Rantai utuh · <span className="num">{fmtNumber(check.checked)}</span> entri
+    </Chip>
+  ) : (
+    <Chip tone="negative-solid" title={when}>
+      Rantai rusak di #<span className="num">{check.brokenAt}</span>
+    </Chip>
+  );
+}
+
 export default async function AdminLogPage({ searchParams }: { searchParams: SearchParams }) {
   const admin = await requireAdmin();
   const sp = await searchParams;
   const filter = parseAuditFilter(sp);
   const itemId = Number.parseInt(first(sp.item) ?? "", 10);
 
-  const [total, actions, users] = await Promise.all([auditCount(filter), auditActions(), listUserOptions()]);
+  const [total, actions, users, chain] = await Promise.all([auditCount(filter), auditActions(), listUserOptions(), lastChainCheck()]);
   const info = pageInfo(total, filter.page);
   const [rows, selected] = await Promise.all([
     auditPage(filter, info.offset),
@@ -91,10 +115,14 @@ export default async function AdminLogPage({ searchParams }: { searchParams: Sea
     { key: "actor", header: "Aktor", className: "hidden sm:table-cell", render: (r) => <Actor row={r} /> },
     { key: "target", header: "Target", className: "hidden lg:table-cell", render: (r) => <Target row={r} /> },
     {
-      key: "ip",
-      header: "IP",
+      key: "hash",
+      header: "Hash",
       className: "hidden xl:table-cell",
-      render: (r) => <span className="num text-fg-muted">{r.ip ?? "—"}</span>,
+      render: (r) => (
+        <span className="num text-fg-muted" title={r.hash}>
+          {r.hash.slice(0, 10)}
+        </span>
+      ),
     },
   ];
 
@@ -102,6 +130,7 @@ export default async function AdminLogPage({ searchParams }: { searchParams: Sea
     <>
       <PageHeader
         eyebrow="Siapa melakukan apa, kapan?"
+        chips={<ChainChip check={chain} />}
         title={
           active
             ? `${fmtNumber(total)} entri cocok dengan filter.`

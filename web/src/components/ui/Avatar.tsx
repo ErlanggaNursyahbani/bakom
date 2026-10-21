@@ -41,7 +41,7 @@ export function initials(name: string): string {
 }
 
 const SIZE = {
-  28: { box: "size-7", text: "text-[11px]", square: "rounded-[6px]" },
+  28: { box: "size-7", text: "text-xs", square: "rounded-[6px]" },
   40: { box: "size-10", text: "text-sm", square: "rounded-[8px]" },
   64: { box: "size-16", text: "text-xl", square: "rounded-[12px]" },
 } as const;
@@ -96,6 +96,6 @@ export function AvatarCredit({ images, className }: { images: AvatarImages; clas
       {text}
     </a>
   ) : (
-    <p className={cls}>{text}</p>
+    <span className={cn(cls, "block")}>{text}</span>
   );
 }

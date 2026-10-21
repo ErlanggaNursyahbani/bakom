@@ -1,7 +1,7 @@
 import { Avatar, Table, Tabs, TierChip, type Column } from "@/components/ui";
 import type { InstitutionListRow } from "@/lib/queries/people";
 import { tierOf, type ViralConfig } from "@/lib/viral";
-import { AlignmentBar, AlignmentLegend, NetValue } from "./bits";
+import { AlignmentBar, AlignmentLegend, NetValue, StackedSentiment } from "./bits";
 import { institutionTypeLabel } from "./model";
 import { withParams, type SearchRecord } from "./url";
 
@@ -20,11 +20,12 @@ export function InstitutionsPanel({ rows, sp, cfg }: { rows: InstitutionListRow[
       header: "Instansi",
       sortValue: (r) => r.abbr,
       render: (r) => (
-        <span className="flex min-w-[12rem] items-center gap-3">
+        <span className="flex items-center gap-3 md:min-w-[12rem]">
           <Avatar name={r.name} monogram={r.abbr} images={r} institution />
           <span className="min-w-0">
             <span className="block font-semibold text-fg">{r.abbr}</span>
             {r.name !== r.abbr && <span className="block text-sm text-fg-subtle">{r.name}</span>}
+            <StackedSentiment news={r.news} comments={r.comments} />
           </span>
         </span>
       ),
@@ -54,19 +55,19 @@ export function InstitutionsPanel({ rows, sp, cfg }: { rows: InstitutionListRow[
         ),
     },
     {
-      key: "comments",
-      header: "Sentimen komentar",
-      align: "right",
-      sortValue: (r) => r.comments?.value ?? null,
-      render: (r) => <NetValue value={r.comments?.value ?? null} scope={r.comments?.scope} />,
-      className: "hidden md:table-cell",
-    },
-    {
       key: "news",
       header: "Sentimen berita",
       align: "right",
       sortValue: (r) => r.news?.value ?? null,
       render: (r) => <NetValue value={r.news?.value ?? null} scope={r.news?.scope} />,
+      className: "hidden md:table-cell",
+    },
+    {
+      key: "comments",
+      header: "Sentimen komentar",
+      align: "right",
+      sortValue: (r) => r.comments?.value ?? null,
+      render: (r) => <NetValue value={r.comments?.value ?? null} scope={r.comments?.scope} />,
       className: "hidden md:table-cell",
     },
     {

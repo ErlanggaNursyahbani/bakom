@@ -9,7 +9,7 @@ import { NavLinks } from "./NavLinks";
  */
 export function Sidebar({ isAdmin }: { isAdmin: boolean }) {
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-[var(--rail-w)] flex-col bg-nav px-3.5 pt-5 pb-4 text-nav-fg md:flex xl:w-[var(--sidebar-w)] xl:px-4">
+    <aside aria-label="Navigasi utama" className="fixed inset-y-0 left-0 z-30 hidden w-[var(--rail-w)] flex-col bg-nav px-3.5 pt-5 pb-4 text-nav-fg md:flex xl:w-[var(--sidebar-w)] xl:px-4">
       <Link
         href="/"
         className="mb-8 flex justify-center rounded-[var(--radius-md)] focus-visible:outline-nav-accent xl:justify-start"

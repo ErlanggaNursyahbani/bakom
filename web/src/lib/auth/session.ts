@@ -1,16 +1,23 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { sql } from "../db";
+import { SESSION_DEFAULTS, sessionSchema } from "../admin/settings-form";
 import { env } from "../env";
 import { hashSessionToken, newSessionToken } from "./crypto";
 
-export const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
-export const ABSOLUTE_TIMEOUT_MS = 12 * 60 * 60 * 1000;
+/** Idle and absolute limits from the "session" setting (/admin/pengaturan); defaults when unset or invalid. */
+export function sessionLimits(setting: unknown): { idleMs: number; absoluteMs: number } {
+  const parsed = sessionSchema.safeParse(setting);
+  const v = parsed.success ? parsed.data : SESSION_DEFAULTS;
+  return { idleMs: v.idleMinutes * 60_000, absoluteMs: v.absoluteHours * 3_600_000 };
+}
+
 /** A session that passed the password step but not MFA yet. */
 export const PENDING_TIMEOUT_MS = 10 * 60 * 1000;
 const TOUCH_INTERVAL_MS = 60 * 1000;
 
-/** Both names are recognised; the __Host- one is used whenever cookies are Secure. */
+/** The __Host- name is used (and the only one read) whenever cookies are Secure, so a sibling
+ *  subdomain can't plant a plain `bakom_session` and log the victim into the attacker's account. */
 export const SESSION_COOKIE_SECURE = "__Host-bakom_session";
 export const SESSION_COOKIE_DEV = "bakom_session";
 
@@ -33,6 +40,8 @@ export interface SessionUser {
   role: Role;
   mfaEnabled: boolean;
   active: boolean;
+  /** Signed in with a temporary password set by an admin: must change it before anything else. */
+  mustChangePassword: boolean;
 }
 
 export interface Session {
@@ -51,7 +60,8 @@ interface Meta {
 /** Create a session row and set the cookie. Only callable from server actions / route handlers. */
 export async function createSession(userId: string, mfaVerified: boolean, meta: Meta = {}): Promise<void> {
   const token = newSessionToken();
-  const ttl = mfaVerified ? ABSOLUTE_TIMEOUT_MS : PENDING_TIMEOUT_MS;
+  const [setting] = await sql<{ value: unknown }[]>`select value from settings where key = 'session'`;
+  const ttl = mfaVerified ? sessionLimits(setting?.value).absoluteMs : PENDING_TIMEOUT_MS;
   const expiresAt = new Date(Date.now() + ttl);
   await sql`
     insert into sessions (token_hash, user_id, mfa_verified, expires_at, ip, user_agent)
@@ -69,7 +79,7 @@ export async function createSession(userId: string, mfaVerified: boolean, meta: 
 
 async function readToken(): Promise<string | null> {
   const jar = await cookies();
-  return jar.get(SESSION_COOKIE_SECURE)?.value ?? jar.get(SESSION_COOKIE_DEV)?.value ?? null;
+  return jar.get(cookieName())?.value ?? null;
 }
 
 /** Validate the cookie's session against the DB; enforces idle + absolute timeouts. */
@@ -89,15 +99,24 @@ export async function validateSession(): Promise<Session | null> {
       role: Role;
       mfaEnabled: boolean;
       active: boolean;
+      mustChangePassword: boolean;
+      sessionSetting: unknown;
     }[]
   >`
     select s.mfa_verified, s.created_at, s.last_seen_at, s.expires_at,
-           u.id as user_id, u.email, u.name, u.role, u.mfa_enabled, u.active
+           u.id as user_id, u.email, u.name, u.role, u.mfa_enabled, u.active, u.must_change_password,
+           (select value from settings where key = 'session') as session_setting
     from sessions s join users u on u.id = s.user_id
     where s.token_hash = ${tokenHash}`;
   if (!row) return null;
   const now = Date.now();
-  const expired = row.expiresAt.getTime() <= now || now - row.lastSeenAt.getTime() > IDLE_TIMEOUT_MS || !row.active;
+  // Limits are re-read on every request, so lowering them in /admin/pengaturan applies to open sessions too.
+  const { idleMs, absoluteMs } = sessionLimits(row.sessionSetting);
+  const expired =
+    row.expiresAt.getTime() <= now ||
+    (row.mfaVerified && now - row.createdAt.getTime() > absoluteMs) ||
+    now - row.lastSeenAt.getTime() > idleMs ||
+    !row.active;
   if (expired) {
     await sql`delete from sessions where token_hash = ${tokenHash}`;
     return null;
@@ -117,6 +136,7 @@ export async function validateSession(): Promise<Session | null> {
       role: row.role,
       mfaEnabled: row.mfaEnabled,
       active: row.active,
+      mustChangePassword: row.mustChangePassword,
     },
   };
 }

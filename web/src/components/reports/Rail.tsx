@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { GitCompareArrows } from "lucide-react";
-import { Chip, type ChipTone } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { fmtDateTime } from "@/lib/format";
 import type { ApprovalRow, VersionRow } from "@/lib/queries/reports";
 import { DECISION_LABEL } from "@/lib/reports/workflow";
 
-export function Initials({ name, className }: { name: string | null; className?: string }) {
+/** `fill` replaces the neutral background/text pair (no class merging here, so pass both). */
+export function Initials({ name, className, fill = "bg-sunken text-fg-muted" }: { name: string | null; className?: string; fill?: string }) {
   const text = (name ?? "?")
     .split(/\s+/)
     .filter(Boolean)
@@ -14,39 +14,49 @@ export function Initials({ name, className }: { name: string | null; className?:
     .map((w) => w[0]?.toUpperCase())
     .join("");
   return (
-    <span aria-hidden className={cn("inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-sunken text-xs font-bold text-fg-muted", className)}>
+    <span aria-hidden className={cn("inline-flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold", fill, className)}>
       {text || "?"}
     </span>
   );
 }
 
-const DECISION_TONE: Record<string, ChipTone> = {
-  submit: "gold",
-  approve: "positive",
-  publish: "positive",
-  request_changes: "negative",
-  reject: "negative",
+/** Step fill per decision (DESIGN §10): approved = positive, submitted (awaiting) = gold, sent back = negative. */
+const DECISION_FILL: Record<string, string> = {
+  submit: "bg-gold-soft text-gold-fg",
+  approve: "bg-positive-soft text-positive-fg",
+  publish: "bg-positive-soft text-positive-fg",
+  request_changes: "bg-negative-soft text-negative-fg",
+  reject: "bg-negative-soft text-negative-fg",
 };
 
-/** Approval chain, oldest first (Approva style: who, what, when, comment). */
-export function ApprovalChain({ rows }: { rows: ApprovalRow[] }) {
+/** A 1px connector from this step's circle down to the next one. */
+const CONNECTOR =
+  "relative before:absolute before:top-9 before:-bottom-4 before:left-4 before:w-px before:bg-line-strong last:before:hidden";
+
+/** Approval chain, oldest first (Approva style: connected steps with who, what, when, comment). */
+export function ApprovalChain({ rows, awaiting = false }: { rows: ApprovalRow[]; awaiting?: boolean }) {
   if (rows.length === 0) return <p className="text-sm text-fg-muted">Belum pernah diajukan.</p>;
   return (
     <ol className="flex flex-col gap-4">
       {rows.map((a) => (
-        <li key={a.id} className="flex gap-3">
-          <Initials name={a.actorName} />
+        <li key={a.id} className={cn("flex gap-3", CONNECTOR)}>
+          <Initials name={a.actorName} fill={DECISION_FILL[a.decision]} />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-fg">{a.actorName ?? "Pengguna terhapus"}</p>
-            <div className="mt-1 flex flex-wrap items-center gap-2">
-              <Chip tone={DECISION_TONE[a.decision] ?? "neutral"}>{DECISION_LABEL[a.decision] ?? a.decision}</Chip>
-              <span className="num text-xs text-fg-subtle">v{a.version}</span>
-            </div>
-            <p className="mt-1 text-xs text-fg-subtle">{fmtDateTime(a.createdAt)}</p>
+            <p className="mt-0.5 text-sm text-fg-muted">
+              {DECISION_LABEL[a.decision] ?? a.decision} <span className="num text-fg-subtle">v{a.version}</span>
+            </p>
+            <p className="meta mt-1">{fmtDateTime(a.createdAt)}</p>
             {a.comment && <p className="mt-2 rounded-[var(--radius-sm)] bg-sunken px-3 py-2 text-sm text-fg-muted">{a.comment}</p>}
           </div>
         </li>
       ))}
+      {awaiting && (
+        <li className={cn("flex gap-3", CONNECTOR)}>
+          <span aria-hidden className="inline-flex size-8 shrink-0 rounded-full border border-dashed border-line-strong" />
+          <p className="min-w-0 flex-1 pt-1.5 text-sm text-fg-muted">Menunggu peninjau</p>
+        </li>
+      )}
     </ol>
   );
 }

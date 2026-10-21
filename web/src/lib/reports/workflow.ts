@@ -1,6 +1,7 @@
 /**
  * Brief workflow rules (pure): draft → in_review → published.
- * Published briefs are locked. With 4-eyes on, the author of the current version cannot approve it.
+ * Published briefs are locked. With 4-eyes on, nobody who wrote any version of the brief or submitted
+ * it for review may approve it.
  */
 
 export type BriefStatus = "draft" | "in_review" | "published";
@@ -34,8 +35,8 @@ export function parseStatusTab(v: string | undefined): BriefStatus {
 
 export interface WorkflowState {
   status: BriefStatus;
-  /** Author of the current version (the last editor). */
-  lastEditorId: string | null;
+  /** Everyone who authored a version or submitted the brief (a brief is approved only once). */
+  contributorIds: string[];
   fourEyes: boolean;
 }
 
@@ -54,9 +55,24 @@ export function can(action: WorkflowAction, state: WorkflowState, userId: string
       return state.status === "in_review" ? OK : { ok: false, reason: "Hanya brief yang sedang ditinjau." };
     case "approve":
       if (state.status !== "in_review") return { ok: false, reason: "Ajukan persetujuan terlebih dahulu." };
-      if (state.fourEyes && state.lastEditorId === userId) {
-        return { ok: false, reason: "Prinsip empat mata aktif: editor terakhir tidak boleh menyetujui versinya sendiri." };
+      if (state.fourEyes && state.contributorIds.includes(userId)) {
+        return { ok: false, reason: "Prinsip empat mata aktif: penulis atau pengaju brief ini tidak boleh menyetujuinya." };
       }
       return OK;
   }
+}
+
+export interface BriefAccess {
+  status: BriefStatus;
+  /** Creator, version authors and everyone who took a workflow decision on it. */
+  participantIds: string[];
+}
+
+/**
+ * Who may open a brief (docs/ops/klasifikasi-data.md §3.4: drafts are for their makers and
+ * reviewers). Drafts: admins and participants. In review and published: every user, since any
+ * user other than the brief's own writers may review it.
+ */
+export function canView(brief: BriefAccess, user: { id: string; role: string }): boolean {
+  return brief.status !== "draft" || user.role === "admin" || brief.participantIds.includes(user.id);
 }

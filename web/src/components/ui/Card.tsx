@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export interface CardProps {
@@ -41,13 +41,19 @@ export function Card({
 }: CardProps) {
   const H = headingLevel === 2 ? "h2" : "h3";
   const hasHeader = title || eyebrow || actions || meta || description;
+  const titleId = useId();
+  // A titled section/aside is a landmark named by its own heading (unique, unlike a generic "aside").
   return (
-    <Tag className={cn("min-w-0 rounded-[var(--radius-md)]", toneClass[tone], padded && "p-4 md:p-6", className)}>
+    <Tag aria-labelledby={title && (Tag === "section" || Tag === "aside") ? titleId : undefined} className={cn("min-w-0 rounded-[var(--radius-md)]", toneClass[tone], padded && "p-4 md:p-6", className)}>
       {hasHeader && (
         <header className={cn("mb-5 flex flex-wrap items-start justify-between gap-x-4 gap-y-2", !padded && "px-4 pt-4 md:px-6 md:pt-5")}>
           <div className="min-w-0">
             {eyebrow && <p className="eyebrow mb-1.5">{eyebrow}</p>}
-            {title && <H className="text-md font-bold text-fg">{title}</H>}
+            {title && (
+              <H id={titleId} className="text-md font-bold text-fg">
+                {title}
+              </H>
+            )}
             {description && <p className="mt-0.5 text-sm text-fg-subtle">{description}</p>}
           </div>
           {(meta || actions) && (

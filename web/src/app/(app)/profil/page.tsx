@@ -11,14 +11,14 @@ import { myAccount, mySessions } from "@/lib/queries/admin";
 export const metadata: Metadata = { title: "Profil & keamanan" };
 
 export default async function ProfilPage() {
-  const user = await requireUser();
+  const user = await requireUser({ allowTemporaryPassword: true });
   const session = await getSession();
   if (!session) redirect("/login");
   const [account, sessions] = await Promise.all([myAccount(user.id), mySessions(user.id)]);
   const others = sessions.length - 1;
 
   const title = account.temporaryPassword
-    ? "Anda masih memakai kata sandi sementara; ganti sekarang."
+    ? "Ganti kata sandi sementara Anda sebelum memakai COMINT."
     : others > 0
       ? `Akun Anda terlindungi MFA dan sedang masuk di ${fmtNumber(sessions.length)} perangkat.`
       : "Akun Anda terlindungi MFA; hanya perangkat ini yang sedang masuk.";
@@ -87,7 +87,7 @@ export default async function ProfilPage() {
                     {current && <Chip tone="brand">Perangkat ini</Chip>}
                   </p>
                   <p className="text-sm text-fg-muted">
-                    <span className="num">{s.ip ?? "IP tidak diketahui"}</span> · masuk {fmtDateTime(s.createdAt)} · aktif {fmtRelative(s.lastSeenAt)}
+                    {s.ip ? <span className="num">{s.ip}</span> : "IP tidak diketahui"} · masuk {fmtDateTime(s.createdAt)} · aktif {fmtRelative(s.lastSeenAt)}
                   </p>
                 </div>
                 {!current && <RevokeSessionButton sessionRef={sessionRef(s.tokenHash)} label={device} />}

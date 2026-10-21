@@ -1,4 +1,5 @@
 /** Program prioritas domain logic. Pure and unit-tested; validates the jsonb fields before the UI trusts them. */
+import { fmtNumber } from "@/lib/format";
 import type { Level } from "@/lib/viral";
 import type { Provenance } from "@/components/people/model";
 
@@ -111,13 +112,16 @@ export function programsTakeaway(rows: readonly ProgramRow[]): string {
     .map((r) => ({ r, s: proKontraSplit(r.socialPro, r.socialKontra) }))
     .filter((x): x is { r: ProgramRow; s: Split } => x.s !== null && x.s.kontra > 50)
     .sort((a, b) => b.s.kontra - a.s.kontra)[0];
+  // Short (≤ ~44ch per clause) and each name once: several Siaga programs are counted, not listed.
   const head =
     siaga.length === 0
       ? "Tidak ada program berstatus Siaga"
       : siaga.length === 1
         ? `${shortName(siaga[0].name)} satu-satunya program berstatus Siaga`
-        : `${siaga.map((r) => shortName(r.name)).join(" dan ")} berstatus Siaga`;
-  return opposed ? `${head}; ${shortName(opposed.r.name)} paling banyak ditolak di media sosial.` : `${head}.`;
+        : `${fmtNumber(siaga.length)} program berstatus Siaga`;
+  if (!opposed) return `${head}.`;
+  if (siaga.length === 1 && opposed.r === siaga[0]) return `${head} dan paling banyak ditolak di media sosial.`;
+  return `${head}; ${shortName(opposed.r.name)} paling banyak ditolak di media sosial.`;
 }
 
 const WORD: Record<Sentiment, string> = {

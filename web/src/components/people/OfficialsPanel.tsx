@@ -1,6 +1,6 @@
 import { Avatar, Table, Tabs, type Column } from "@/components/ui";
 import type { OfficialListRow } from "@/lib/queries/people";
-import { AlignmentBar, AlignmentLegend, NetValue } from "./bits";
+import { AlignmentBar, AlignmentLegend, NetValue, StackedSentiment } from "./bits";
 import { groupLabel } from "./model";
 import { withParams, type SearchRecord } from "./url";
 
@@ -23,11 +23,12 @@ export function OfficialsPanel({ rows, sp, date }: { rows: OfficialListRow[]; sp
       header: "Pejabat",
       sortValue: (r) => r.name,
       render: (r) => (
-        <span className="flex min-w-[14rem] items-center gap-3">
+        <span className="flex items-center gap-3 md:min-w-[14rem]">
           <Avatar name={r.name} images={r} />
           <span className="min-w-0">
             <span className="block font-semibold text-fg">{r.name}</span>
             {r.position && <span className="block text-sm text-fg-subtle">{r.position}</span>}
+            <StackedSentiment news={r.news} comments={r.comments} />
           </span>
         </span>
       ),
@@ -45,6 +46,7 @@ export function OfficialsPanel({ rows, sp, date }: { rows: OfficialListRow[]; sp
       align: "right",
       sortValue: (r) => r.news?.value ?? null,
       render: (r) => <NetValue value={r.news?.value ?? null} scope={r.news?.scope} />,
+      className: "hidden md:table-cell",
     },
     {
       key: "comments",
@@ -52,6 +54,7 @@ export function OfficialsPanel({ rows, sp, date }: { rows: OfficialListRow[]; sp
       align: "right",
       sortValue: (r) => r.comments?.value ?? null,
       render: (r) => <NetValue value={r.comments?.value ?? null} scope={r.comments?.scope} />,
+      className: "hidden md:table-cell",
     },
     {
       key: "statements",

@@ -29,7 +29,7 @@ export function VmRankChart({ rows, cfg, hrefFor, mobileLimit = 6, className }: 
     { label: `${TIER_LABEL.red} (> ${fmtNumber(cfg.tierRedMin)})`, color: TIER_COLOR.red },
     { label: `${TIER_LABEL.gold} (${fmtNumber(cfg.tierGoldMin)}–${fmtNumber(cfg.tierRedMin)})`, color: TIER_COLOR.gold },
     { label: `${TIER_LABEL.grey} (≤ ${fmtNumber(cfg.tierGoldMin)})`, color: TIER_COLOR.grey },
-    ...(hasPrev ? [{ label: "VM edisi sebelumnya", color: "var(--fg-muted)", shape: "line" as const }] : []),
+    ...(hasPrev ? [{ label: "VM edisi sebelumnya", color: "var(--fg-muted)", shape: "tick" as const }] : []),
     { label: "Ambang tier", color: "var(--line-strong)", shape: "dash" as const },
   ];
   const ticks = [0, cfg.tierGoldMin, cfg.tierRedMin, 100];

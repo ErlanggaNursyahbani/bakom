@@ -5,11 +5,11 @@ import { getApiUser, getSession } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { fmtDateTime } from "@/lib/format";
 import { footerTemplate } from "@/lib/pdf/footer";
-import { renderPdf } from "@/lib/pdf/render";
+import { PdfBusyError, renderPdf } from "@/lib/pdf/render";
 import { getBrief, shownVersion } from "@/lib/queries/reports";
 import { hasFreshAuth } from "@/lib/reports/fresh-auth";
 import { PRINT_TOKEN_HEADER, signPrintToken } from "@/lib/reports/tokens";
-import { KIND_LABEL } from "@/lib/reports/workflow";
+import { KIND_LABEL, canView } from "@/lib/reports/workflow";
 
 export const dynamic = "force-dynamic";
 
@@ -30,15 +30,20 @@ function fileName(title: string, version: number): string {
  * (else → MFA step-up), and every download is written to the audit log.
  */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+  const { id: rawId } = await params;
   // Relative Location keeps the host the browser used (req.url may name another host, which loses the cookie).
   const go = (path: string) => new NextResponse(null, { status: 303, headers: { Location: path } });
+  if (!UUID.test(rawId)) return NextResponse.json({ error: "Brief tidak ditemukan" }, { status: 404 });
+  const id = rawId.toLowerCase(); // canonical form: the print path, its token and the audit all use it
+
+  // A GET link can be followed from another site (SameSite=Lax sends the cookie on top-level
+  // navigation): don't let that start a render or write a download entry.
+  if (req.headers.get("sec-fetch-site") === "cross-site") return go(`/laporan/${id}`);
 
   const [user, session] = await Promise.all([getApiUser(), getSession()]);
   if (!user || !session) return go(`/login?next=${encodeURIComponent(`/laporan/${id}`)}`);
-  if (!UUID.test(id)) return NextResponse.json({ error: "Brief tidak ditemukan" }, { status: 404 });
   const brief = await getBrief(id);
-  if (!brief) return NextResponse.json({ error: "Brief tidak ditemukan" }, { status: 404 });
+  if (!brief || !canView(brief, user)) return NextResponse.json({ error: "Brief tidak ditemukan" }, { status: 404 });
   if (!(await hasFreshAuth(session))) return go(`/laporan/verifikasi?next=${encodeURIComponent(`/api/laporan/${id}/pdf`)}`);
 
   const version = shownVersion(brief);
@@ -62,6 +67,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       }),
     });
   } catch (err) {
+    if (err instanceof PdfBusyError) return go(`/laporan/${id}?pdf=sibuk`);
     console.error("[reports] PDF render failed", err);
     await writeAudit({
       actorId: user.id,

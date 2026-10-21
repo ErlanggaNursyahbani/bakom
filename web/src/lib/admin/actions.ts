@@ -47,14 +47,18 @@ export async function createUserAction(_prev: ActionState, form: FormData): Prom
   const { email, name, role } = parsed.data;
 
   const temp = generateTempPassword();
-  const [created] = await sql<{ id: string }[]>`
-    insert into users (email, name, role, password_hash, mfa_enabled)
-    values (${email}, ${name}, ${role}, ${await hashPassword(temp)}, false)
-    on conflict (email) do nothing
-    returning id`;
+  const tempHash = await hashPassword(temp);
+  const created = await sql.begin(async (tx) => {
+    const [row] = await tx<{ id: string }[]>`
+      insert into users (email, name, role, password_hash, mfa_enabled, must_change_password)
+      values (${email}, ${name}, ${role}, ${tempHash}, false, true)
+      on conflict (email) do nothing
+      returning id`;
+    if (row) await writeAudit({ actorId: admin.id, action: "user.create", targetType: "user", targetId: row.id, meta: { email, role } }, tx);
+    return row;
+  });
   if (!created) return done({ error: "Email sudah terdaftar." });
 
-  await writeAudit({ actorId: admin.id, action: "user.create", targetType: "user", targetId: created.id, meta: { email, role } });
   revalidatePath("/admin/pengguna");
   return done({ ok: true, message: `${name} ditambahkan sebagai ${ROLE_LABEL[role]}.`, secret: temp });
 }
@@ -113,22 +117,26 @@ export async function updateUserAction(_prev: ActionState, form: FormData): Prom
                where id = ${userId}`;
     }
     if (op === "reset_password") {
-      await tx`update users set password_hash = ${tempHash!}, password_changed_at = now(), updated_at = now()
+      await tx`update users set password_hash = ${tempHash!}, password_changed_at = now(), must_change_password = true,
+                 updated_at = now()
                where id = ${userId}`;
     }
+    await writeAudit(
+      {
+        actorId: admin.id,
+        action: OP_AUDIT[op],
+        targetType: "user",
+        targetId: userId,
+        meta: op === "role" ? { email: target.email, from: target.role, to: role } : { email: target.email },
+      },
+      tx,
+    );
     return { target } as const;
   });
   if ("error" in result) return done({ error: result.error });
   const { target } = result;
 
   if (op !== "reactivate") await revokeUserSessions(userId);
-  await writeAudit({
-    actorId: admin.id,
-    action: OP_AUDIT[op],
-    targetType: "user",
-    targetId: userId,
-    meta: op === "role" ? { email: target.email, from: target.role, to: role } : { email: target.email },
-  });
   revalidatePath("/admin/pengguna");
 
   const who = target.name || target.email;

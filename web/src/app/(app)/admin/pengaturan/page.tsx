@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { Card, Chip, EmptyState, PageHeader } from "@/components/ui";
+import { Card, EmptyState, PageHeader } from "@/components/ui";
 import { FourEyesForm, SessionForm, ViralForm } from "@/components/admin/SettingsForms";
 import { auditView } from "@/lib/audit";
 import { requireAdmin } from "@/lib/auth";
-import { ABSOLUTE_TIMEOUT_MS, IDLE_TIMEOUT_MS } from "@/lib/auth/session";
 import { fmtDateTime, fmtNumber, fmtRelative } from "@/lib/format";
 import { getSessionSetting, settingsHistory } from "@/lib/queries/admin";
 import { getSettingRecord } from "@/lib/settings";
@@ -36,10 +35,6 @@ export default async function AdminPengaturanPage() {
   await auditView(admin.id, "/admin/pengaturan");
 
   const v = viral.value;
-  // The running session code still uses its built-in constants until it reads this setting.
-  const liveIdle = IDLE_TIMEOUT_MS / 60_000;
-  const liveAbs = ABSOLUTE_TIMEOUT_MS / 3_600_000;
-  const sessionApplied = session.value.idleMinutes === liveIdle && session.value.absoluteHours === liveAbs;
 
   return (
     <>
@@ -61,26 +56,7 @@ export default async function AdminPengaturanPage() {
             <FourEyesForm enabled={fourEyes.value.enabled} version={fourEyes.version} />
           </Card>
 
-          <Card
-            title="Sesi"
-            actions={
-              sessionApplied ? (
-                <Chip tone="positive" dot>
-                  Berlaku
-                </Chip>
-              ) : (
-                <Chip tone="gold" dot title={`Yang berlaku: ${liveIdle} menit / ${liveAbs} jam`}>
-                  Belum diterapkan
-                </Chip>
-              )
-            }
-          >
-            {!sessionApplied && (
-              <p className="mb-4 rounded-[var(--radius-sm)] bg-gold-soft px-3 py-2 text-sm text-gold-fg">
-                Sistem masih memakai <span className="num">{liveIdle}</span> menit idle dan{" "}
-                <span className="num">{liveAbs}</span> jam maksimal sampai pembaruan berikutnya diterapkan.
-              </p>
-            )}
+          <Card title="Sesi" description="Berlaku langsung, juga untuk sesi yang sedang terbuka.">
             <SessionForm value={session.value} version={session.version} />
           </Card>
         </div>
@@ -91,7 +67,7 @@ export default async function AdminPengaturanPage() {
           <ol className="divide-y divide-line">
             {history.map((h) => (
               <li key={`${h.key}-${h.version}`} className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-baseline sm:justify-between">
-                <span className="text-sm text-fg">
+                <span className="min-w-0 flex-1 text-sm text-fg">
                   <span className="font-semibold">{KEY_LABEL[h.key] ?? h.key}</span>{" "}
                   <span className="num text-fg-muted">v{h.version}</span>
                   <span className="text-fg-muted"> · {h.updatedByEmail ?? "nilai awal"}</span>

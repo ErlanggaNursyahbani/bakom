@@ -26,6 +26,8 @@ def serve_all() -> None:
     # MODULE_PATH: the package is pip-installed in the image, so a file path relative to cwd would not resolve.
     module = EntrypointType.MODULE_PATH
     serve(
-        pipeline_flow.to_deployment("hourly", schedule=Cron("5 * * * *", timezone=TZ), entrypoint_type=module),
+        # concurrency_limit=1: a slow run is never overlapped (cli.cmd_run also takes a DB lock).
+        pipeline_flow.to_deployment("hourly", schedule=Cron("5 * * * *", timezone=TZ), entrypoint_type=module,
+                                    concurrency_limit=1),
         retention_flow.to_deployment("daily", schedule=Cron("30 2 * * *", timezone=TZ), entrypoint_type=module),
     )

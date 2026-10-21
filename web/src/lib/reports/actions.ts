@@ -6,9 +6,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { sql, type TxSql } from "@/lib/db";
 import { getSession, requireUser } from "@/lib/auth";
-import { decryptSecret } from "@/lib/auth/crypto";
-import { recordLoginAttempt } from "@/lib/auth/rate-limit";
-import { verifyTotp } from "@/lib/auth/totp";
+import { checkMfaCode } from "@/lib/auth/mfa";
 import { requestIp, writeAudit } from "@/lib/audit";
 import { getSetting } from "@/lib/settings";
 import { resolveEditionDate } from "@/lib/edition";
@@ -17,7 +15,7 @@ import { draftDailyBrief } from "./drafter";
 import { setStepUpCookie } from "./fresh-auth";
 import { dailyDraftTitle } from "./template";
 import { stepUpNext } from "./tokens";
-import { can, type BriefStatus, type WorkflowAction } from "./workflow";
+import { can, canView, type BriefStatus, type WorkflowAction } from "./workflow";
 
 export type ActionResult = { ok: true; version?: number; unchanged?: boolean } | { ok: false; error: string; conflict?: boolean };
 
@@ -59,19 +57,27 @@ function fail(err: unknown): ActionResult {
 interface Locked {
   status: BriefStatus;
   currentVersion: number;
-  lastEditorId: string | null;
+  contributorIds: string[];
+  participantIds: string[];
 }
 
-/** Lock the brief row and check the workflow rule for `action`. */
-async function lockBrief(tx: TxSql, briefId: string, action: WorkflowAction, userId: string): Promise<Locked> {
+type Actor = Awaited<ReturnType<typeof requireUser>>;
+
+/** Lock the brief row, check the viewer may see it, and check the workflow rule for `action`. */
+async function lockBrief(tx: TxSql, briefId: string, action: WorkflowAction, user: Actor): Promise<Locked> {
   const [b] = await tx<Locked[]>`
-    select b.status, b.current_version, v.author_id as last_editor_id
-    from briefs b left join brief_versions v on v.brief_id = b.id and v.version = b.current_version
+    select b.status, b.current_version,
+           array_remove(array(select distinct author_id from brief_versions where brief_id = b.id) || b.submitted_by, null)
+             as contributor_ids,
+           array_remove(array(select author_id from brief_versions where brief_id = b.id
+                              union select actor_id from brief_approvals where brief_id = b.id
+                              union select b.created_by), null) as participant_ids
+    from briefs b
     where b.id = ${briefId}
     for update of b`;
-  if (!b) throw new ActionError("Brief tidak ditemukan.");
+  if (!b || !canView(b, user)) throw new ActionError("Brief tidak ditemukan.");
   const fourEyes = action === "approve" ? (await getSetting("four_eyes")).enabled : false;
-  const check = can(action, { ...b, fourEyes }, userId);
+  const check = can(action, { ...b, fourEyes }, user.id);
   if (!check.ok) throw new ActionError(check.reason);
   return b;
 }
@@ -84,7 +90,7 @@ export async function saveBriefAction(input: z.input<typeof saveSchema>): Promis
   const { briefId, baseVersion, sections, changeNote, autosave } = parsed.data;
   try {
     const result = await sql.begin(async (tx) => {
-      const b = await lockBrief(tx, briefId, "edit", user.id);
+      const b = await lockBrief(tx, briefId, "edit", user);
       if (b.currentVersion !== baseVersion) {
         throw new ActionError("Brief sudah diubah pengguna lain. Muat ulang untuk melihat versi terbaru.", true);
       }
@@ -103,17 +109,9 @@ export async function saveBriefAction(input: z.input<typeof saveSchema>): Promis
         insert into brief_versions (brief_id, version, content, author_id, change_note)
         values (${briefId}, ${version}, ${tx.json({ sections: next } as never)}, ${user.id}, ${note})`;
       await tx`update briefs set current_version = ${version}, updated_at = now() where id = ${briefId}`;
+      await writeAudit({ actorId: user.id, action: "brief.edit", targetType: "brief", targetId: briefId, meta: { version, autosave } }, tx);
       return { version, unchanged: false };
     });
-    if (!result.unchanged) {
-      await writeAudit({
-        actorId: user.id,
-        action: "brief.edit",
-        targetType: "brief",
-        targetId: briefId,
-        meta: { version: result.version, autosave },
-      });
-    }
     return { ok: true, ...result };
   } catch (err) {
     return fail(err);
@@ -125,13 +123,13 @@ export async function submitBriefAction(briefId: string): Promise<ActionResult> 
   if (!uuid.safeParse(briefId).success) return { ok: false, error: "Brief tidak valid." };
   try {
     const version = await sql.begin(async (tx) => {
-      const b = await lockBrief(tx, briefId, "submit", user.id);
+      const b = await lockBrief(tx, briefId, "submit", user);
       await tx`update briefs set status = 'in_review', submitted_by = ${user.id}, submitted_at = now(), updated_at = now()
                where id = ${briefId}`;
       await tx`insert into brief_approvals ${tx({ briefId, version: b.currentVersion, actorId: user.id, decision: "submit" })}`;
+      await writeAudit({ actorId: user.id, action: "brief.submit", targetType: "brief", targetId: briefId, meta: { version: b.currentVersion } }, tx);
       return b.currentVersion;
     });
-    await writeAudit({ actorId: user.id, action: "brief.submit", targetType: "brief", targetId: briefId, meta: { version } });
     return { ok: true, version };
   } catch (err) {
     return fail(err);
@@ -147,18 +145,18 @@ export async function approveBriefAction(briefId: string, comment: string): Prom
   if (!uuid.safeParse(briefId).success || !c.success) return { ok: false, error: "Input tidak valid." };
   try {
     const version = await sql.begin(async (tx) => {
-      const b = await lockBrief(tx, briefId, "approve", user.id);
+      const b = await lockBrief(tx, briefId, "approve", user);
       const v = b.currentVersion;
       await tx`insert into brief_approvals ${tx({ briefId, version: v, actorId: user.id, decision: "approve", comment: c.data || null })}`;
       await tx`insert into brief_approvals ${tx({ briefId, version: v, actorId: user.id, decision: "publish" })}`;
       await tx`update briefs set status = 'published', approved_by = ${user.id}, approved_at = now(),
                  published_at = now(), published_version = ${v}, updated_at = now()
                where id = ${briefId}`;
+      const meta = { version: v };
+      await writeAudit({ actorId: user.id, action: "brief.approve", targetType: "brief", targetId: briefId, meta }, tx);
+      await writeAudit({ actorId: user.id, action: "brief.publish", targetType: "brief", targetId: briefId, meta }, tx);
       return v;
     });
-    const meta = { version };
-    await writeAudit({ actorId: user.id, action: "brief.approve", targetType: "brief", targetId: briefId, meta });
-    await writeAudit({ actorId: user.id, action: "brief.publish", targetType: "brief", targetId: briefId, meta });
     return { ok: true, version };
   } catch (err) {
     return fail(err);
@@ -173,17 +171,14 @@ export async function requestChangesAction(briefId: string, comment: string): Pr
   if (!c.success) return { ok: false, error: c.error.issues[0]?.message ?? "Komentar tidak valid." };
   try {
     const version = await sql.begin(async (tx) => {
-      const b = await lockBrief(tx, briefId, "request_changes", user.id);
+      const b = await lockBrief(tx, briefId, "request_changes", user);
       await tx`insert into brief_approvals ${tx({ briefId, version: b.currentVersion, actorId: user.id, decision: "request_changes", comment: c.data })}`;
       await tx`update briefs set status = 'draft', updated_at = now() where id = ${briefId}`;
+      await writeAudit(
+        { actorId: user.id, action: "brief.reject", targetType: "brief", targetId: briefId, meta: { version: b.currentVersion, decision: "request_changes" } },
+        tx,
+      );
       return b.currentVersion;
-    });
-    await writeAudit({
-      actorId: user.id,
-      action: "brief.reject",
-      targetType: "brief",
-      targetId: briefId,
-      meta: { version, decision: "request_changes" },
     });
     return { ok: true, version };
   } catch (err) {
@@ -215,9 +210,9 @@ export async function createDraftFromEditionAction(form: FormData): Promise<void
       insert into brief_versions (brief_id, version, content, author_id, change_note)
       values (${b.id}, 1, ${tx.json({ sections } as never)}, ${user.id},
               ${source === "llm" ? "Draf awal dari LLM drafter" : "Draf awal dari templat edisi"})`;
+    await writeAudit({ actorId: user.id, action: "brief.create", targetType: "brief", targetId: b.id, meta: { edition: date, source } }, tx);
     return b.id;
   });
-  await writeAudit({ actorId: user.id, action: "brief.create", targetType: "brief", targetId: id, meta: { edition: date, source } });
   redirect(`/laporan/${id}`);
 }
 
@@ -225,8 +220,6 @@ export interface StepUpState {
   error?: string;
   next?: string;
 }
-
-const MAX_STEP_UP_FAILS = 5;
 
 /** Re-enter the TOTP code to unlock downloads for 10 minutes (same budget/replay rules as login MFA). */
 export async function stepUpAction(_prev: StepUpState, form: FormData): Promise<StepUpState> {
@@ -237,23 +230,12 @@ export async function stepUpAction(_prev: StepUpState, form: FormData): Promise<
   const code = String(form.get("code") ?? "").replace(/\s+/g, "");
   if (!/^\d{6}$/.test(code)) return { error: "Kode harus 6 digit." };
   const ip = await requestIp();
-  const key = `mfa:${user.id}`;
-
-  const [{ fails }] = await sql<{ fails: number }[]>`
-    select count(*)::int as fails from login_attempts
-    where key = ${key} and not success and ts > now() - interval '15 minutes'`;
-  if (fails >= MAX_STEP_UP_FAILS) return { error: "Terlalu banyak kode salah. Coba lagi dalam 15 menit." };
-
-  const [u] = await sql<{ totpSecret: string | null; totpLastStep: number | null }[]>`
-    select totp_secret, totp_last_step from users where id = ${user.id}`;
-  const result = u?.totpSecret ? await verifyTotp(decryptSecret(u.totpSecret), code, u.totpLastStep) : { ok: false as const };
-  if (!result.ok) {
-    await recordLoginAttempt([key], false);
+  const status = await checkMfaCode(user.id, code);
+  if (status === "locked") return { error: "Terlalu banyak kode salah. Coba lagi dalam 15 menit." };
+  if (status === "bad") {
     await writeAudit({ actorId: user.id, action: "auth.step_up_failed", ip });
     return { error: "Kode tidak valid atau sudah dipakai. Coba kode berikutnya." };
   }
-  await recordLoginAttempt([key], true);
-  await sql`update users set totp_last_step = ${result.step}, updated_at = now() where id = ${user.id}`;
   await setStepUpCookie(session);
   await writeAudit({ actorId: user.id, action: "auth.step_up", ip, meta: { next } });
   return { next };

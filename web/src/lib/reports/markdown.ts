@@ -27,13 +27,38 @@ export type Block =
 
 const MAX_DEPTH = 8;
 
-const HEADING = /^(#{1,6})\s+(.*?)\s*#*\s*$/;
+// Every line regex is linear: no two adjacent unbounded quantifiers over the same characters
+// (brief bodies are user input, and a backtracking regex here blocks the whole server).
+const HEADING = /^(#{1,6})[ \t]+(.*)$/;
 const HR = /^\s{0,3}([-*_])(\s*\1){2,}\s*$/;
 const FENCE = /^\s{0,3}(```|~~~)/;
 const QUOTE = /^\s{0,3}>\s?/;
 const UL_ITEM = /^(\s*)([-*+])\s+(.*)$/;
 const OL_ITEM = /^(\s*)(\d{1,9})[.)]\s+(.*)$/;
-const TABLE_SEP = /^\s*\|?\s*:?-{1,}:?\s*(\|\s*:?-{1,}:?\s*)*\|?\s*$/;
+const SEP_CELL = /^:?-+:?$/;
+
+/** GFM delimiter row ("| --- | :-: |"). Done by splitting, not by one regex, to stay linear. */
+function isTableSep(line: string | undefined): boolean {
+  return !!line && line.includes("-") && splitRow(line).every((c) => SEP_CELL.test(c));
+}
+
+/** Heading text without the optional closing "#"s and surrounding blanks. */
+function headingText(raw: string): string {
+  let end = raw.length;
+  while (end > 0 && (raw[end - 1] === " " || raw[end - 1] === "\t")) end--;
+  let hashes = end;
+  while (hashes > 0 && raw[hashes - 1] === "#") hashes--;
+  // Closing hashes count only when they stand alone (preceded by a blank or nothing).
+  if (hashes < end && (hashes === 0 || raw[hashes - 1] === " " || raw[hashes - 1] === "\t")) end = hashes;
+  while (end > 0 && (raw[end - 1] === " " || raw[end - 1] === "\t")) end--;
+  return raw.slice(0, end);
+}
+
+function trimTrailingSpaces(s: string): string {
+  let end = s.length;
+  while (end > 0 && s[end - 1] === " ") end--;
+  return s.slice(0, end);
+}
 
 function isTableRow(line: string): boolean {
   return /^\s*\|/.test(line) || (line.includes("|") && line.trim().length > 0);
@@ -106,7 +131,7 @@ function parseBlocks(lines: string[], depth: number): Block[] {
 
     const h = HEADING.exec(line);
     if (h) {
-      out.push({ type: "heading", level: h[1].length, children: parseInline(h[2], depth) });
+      out.push({ type: "heading", level: h[1].length, children: parseInline(headingText(h[2]), depth) });
       i++;
       continue;
     }
@@ -117,7 +142,7 @@ function parseBlocks(lines: string[], depth: number): Block[] {
       continue;
     }
 
-    if (isTableRow(line) && i + 1 < lines.length && TABLE_SEP.test(lines[i + 1]) && lines[i + 1].includes("-")) {
+    if (isTableRow(line) && isTableSep(lines[i + 1])) {
       const head = splitRow(line);
       const align = parseAlign(lines[i + 1]);
       const rows: Inline[][][] = [];
@@ -179,7 +204,7 @@ function parseBlocks(lines: string[], depth: number): Block[] {
 
     const para: string[] = [];
     while (i < lines.length && lines[i].trim() && (para.length === 0 || !startsBlock(lines[i]))) {
-      if (para.length && isTableRow(lines[i]) && TABLE_SEP.test(lines[i + 1] ?? "") && (lines[i + 1] ?? "").includes("-")) break;
+      if (para.length && isTableRow(lines[i]) && isTableSep(lines[i + 1])) break;
       para.push(lines[i++]);
     }
     out.push({ type: "paragraph", children: parseInline(para.join("\n"), depth) });
@@ -266,8 +291,8 @@ export function parseInline(s: string, depth = 0): Inline[] {
     if (c === "\n") {
       // Two trailing spaces (or a backslash) before a newline = hard break; otherwise a space.
       const last = out[out.length - 1];
-      if (last?.type === "text" && / {2,}$/.test(last.value)) {
-        last.value = last.value.replace(/ +$/, "");
+      if (last?.type === "text" && last.value.endsWith("  ")) {
+        last.value = trimTrailingSpaces(last.value);
         out.push({ type: "br" });
       } else pushText(out, " ");
       i++;

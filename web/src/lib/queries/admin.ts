@@ -4,7 +4,6 @@ import path from "node:path";
 import { sql } from "@/lib/db";
 import { writeAudit } from "@/lib/audit";
 import type { Role } from "@/lib/auth";
-import { IDLE_TIMEOUT_MS } from "@/lib/auth/session";
 import {
   AUDIT_EXPORT_MAX,
   AUDIT_PAGE_SIZE,
@@ -312,7 +311,7 @@ export async function getSessionSetting(): Promise<{ value: SessionConfig; versi
 /** Versioned write of the "session" setting, mirroring lib/settings.ts updateSetting (history + audit). */
 export async function updateSessionSetting(value: SessionConfig, actorId: string, expectedVersion: number): Promise<void> {
   const parsed = sessionSchema.parse(value);
-  const saved = await sql.begin(async (tx) => {
+  await sql.begin(async (tx) => {
     const [cur] = await tx<{ version: number; value: unknown }[]>`
       select version, value from settings where key = 'session' for update`;
     if ((cur?.version ?? 0) !== expectedVersion) throw new Error("Pengaturan sudah diubah pengguna lain. Muat ulang halaman.");
@@ -325,14 +324,10 @@ export async function updateSessionSetting(value: SessionConfig, actorId: string
     await tx`
       insert into settings_history (key, version, value, updated_by)
       values ('session', ${version}, ${tx.json(parsed)}, ${actorId})`;
-    return { version, previous: cur?.value ?? null };
-  });
-  await writeAudit({
-    actorId,
-    action: "settings.update",
-    targetType: "setting",
-    targetId: "session",
-    meta: { version: saved.version, previous: saved.previous, value: parsed },
+    await writeAudit(
+      { actorId, action: "settings.update", targetType: "setting", targetId: "session", meta: { version, previous: cur?.value ?? null, value: parsed } },
+      tx,
+    );
   });
 }
 
@@ -354,7 +349,8 @@ export function mySessions(userId: string): Promise<MySessionRow[]> {
     select token_hash, created_at, last_seen_at, expires_at, ip, user_agent
     from sessions
     where user_id = ${userId} and mfa_verified and expires_at > now()
-      and last_seen_at > now() - make_interval(secs => ${IDLE_TIMEOUT_MS / 1000})
+      and last_seen_at > now() - make_interval(mins => coalesce(
+        (select (value->>'idleMinutes')::int from settings where key = 'session'), ${SESSION_DEFAULTS.idleMinutes}))
     order by last_seen_at desc`;
 }
 
@@ -368,14 +364,7 @@ export interface MyAccount {
 
 export async function myAccount(userId: string): Promise<MyAccount> {
   const [row] = await sql<MyAccount[]>`
-    select u.created_at, u.last_login_at, u.password_changed_at,
-      coalesce((
-        select a.action in ('user.create', 'user.password_reset') and a.actor_id is distinct from ${userId}::uuid
-        from audit_log a
-        where (a.action in ('user.create', 'user.password_reset') and a.target_type = 'user' and a.target_id = ${userId})
-           or (a.action = 'auth.password_changed' and a.actor_id = ${userId})
-        order by a.id desc limit 1
-      ), false) as temporary_password
+    select u.created_at, u.last_login_at, u.password_changed_at, u.must_change_password as temporary_password
     from users u where u.id = ${userId}`;
   return row;
 }

@@ -2,7 +2,7 @@
  * Pure issue logic shared by Hari Ini (/) and Isu (/isu, /isu/[key]).
  * No DB, no React: everything here is unit-tested in model.test.ts.
  */
-import { fmtNumber, fmtPercent, fmtSigned } from "@/lib/format";
+import { fmtNumber, fmtPercent } from "@/lib/format";
 import { LEVEL_LABEL, TIER_LABEL, vmDelta, type Level, type Tier } from "@/lib/viral";
 
 export type IssueKind = "issue" | "program" | "challenge";
@@ -217,6 +217,20 @@ export function issuesTakeaway(rows: readonly IssueRow[]): string {
   return `${lead}; ${status}.`;
 }
 
+/**
+ * /isu takeaway: what moved, not who leads (that is the Hari Ini headline). Names the biggest VM
+ * mover and how many issues rose or fell; the per-issue deltas stay in the table.
+ */
+export function issuesMovesTakeaway(rows: readonly IssueRow[]): string {
+  const moved = rows.filter((r): r is IssueRow & { delta: number } => r.delta !== null);
+  if (moved.length === 0) return "Perubahan Viral Meter belum bisa dihitung: edisi sebelumnya belum ada.";
+  const mover = moved.reduce((a, b) => (Math.abs(b.delta) > Math.abs(a.delta) ? b : a));
+  if (mover.delta === 0) return "Viral Meter semua isu tidak bergerak dari edisi sebelumnya.";
+  const up = moved.filter((r) => r.delta > 0).length;
+  const down = moved.filter((r) => r.delta < 0).length;
+  return `${mover.label} ${mover.delta > 0 ? "naik" : "turun"} paling tajam; ${fmtNumber(up)} isu naik, ${fmtNumber(down)} turun sejak edisi sebelumnya.`;
+}
+
 /** Detail-page takeaway without numbers (numbers live in the KPI row). */
 export function issueHeadline(r: Pick<IssueRow, "name" | "level" | "tier">): string {
   const viral = r.tier ? `viralitas ${TIER_LABEL[r.tier].toLowerCase()}` : "viralitas belum terukur";
@@ -232,7 +246,10 @@ export interface ChangeExplanation {
   trigger: string | null;
 }
 
-/** "Kenapa berubah": VM movement + trigger. Never guesses a previous value. */
+/**
+ * "Kenapa berubah": VM movement + trigger. Never guesses a previous value. The current VM and the
+ * delta are already the KPI right above, so the sentence adds only what they don't show: the old value.
+ */
 export function explainChange(r: Pick<IssueRow, "vm" | "vmBefore" | "delta" | "trigger">): ChangeExplanation {
   const trigger = r.trigger?.trim() || null;
   if (r.vm === null) {
@@ -245,13 +262,11 @@ export function explainChange(r: Pick<IssueRow, "vm" | "vmBefore" | "delta" | "t
       trigger,
     };
   }
-  const prev = fmtNumber(r.vmBefore, { digits: 1 });
-  const now = fmtNumber(r.vm, { digits: 1 });
-  if (r.delta === 0) return { direction: "tetap", movement: `VM tetap di ${now}, sama dengan edisi sebelumnya.`, trigger };
+  if (r.delta === 0) return { direction: "tetap", movement: "VM tidak bergerak dari edisi sebelumnya.", trigger };
   const direction = r.delta > 0 ? "naik" : "turun";
   return {
     direction,
-    movement: `VM ${direction} ${fmtSigned(r.delta)} poin, dari ${prev} menjadi ${now}.`,
+    movement: `VM ${direction} dari ${fmtNumber(r.vmBefore, { digits: 1 })} di edisi sebelumnya.`,
     trigger,
   };
 }

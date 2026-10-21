@@ -30,7 +30,7 @@ export function BriefInbox({ rows, status, userId, fourEyes }: { rows: BriefRow[
     <Reveal as="ul" className="flex flex-col overflow-hidden rounded-[var(--radius-md)] border border-line bg-surface shadow-1">
       {rows.map((b) => {
         const act = activity(b, now);
-        const ownVersion = fourEyes && b.status === "in_review" && b.lastEditorId === userId;
+        const ownVersion = fourEyes && b.status === "in_review" && b.contributorIds.includes(userId);
         return (
           <li key={b.id} className="border-t border-line first:border-t-0">
             <Link

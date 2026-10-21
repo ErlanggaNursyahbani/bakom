@@ -72,7 +72,7 @@ Per 2026-10-21. Status wajib diperbarui sebelum rapat go-live.
 |---|---|---|---|
 | 4.13 | Cek peran di server untuk setiap halaman, server action, dan route API | Sebagian | Pola `requireUser`/`requireAdmin`/`getApiUser` ada (F). Server action adalah endpoint publik; setiap tim wajib memanggilnya sendiri. Perlu uji integrasi per action (semua tim). |
 | 4.14 | Halaman admin hanya untuk admin | Ada | `admin/layout.tsx` memanggil `requireAdmin()` (`notFound()` untuk non-admin) |
-| 4.15 | Pemisahan tugas pada brief (4-mata) | Sebagian | Ada di desain, **default nonaktif** (`four_eyes.enabled = false`). Aktifkan sebelum go-live (B + AS). |
+| 4.15 | Pemisahan tugas pada brief (4-mata) | Sebagian | **Aktif secara default** (migrasi 003). Penulis versi mana pun dan pengaju brief tidak boleh menyetujuinya. Sisa celah: admin bisa mematikan setelan (tercatat di audit) atau membuat akun kedua; belum ada peran peninjau terpisah (keputusan Bakom). |
 | 4.16 | Peran DB aplikasi bukan pemilik tabel; tidak boleh DDL, DROP TRIGGER, atau menulis `audit_log` selain INSERT | Belum | F + Ops. Tanpa ini trigger append-only bisa dilepas oleh aplikasi yang diretas. |
 
 ### 4.4 Validasi, encoding, dan frontend (ASVS V1, V2, V3)

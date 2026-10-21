@@ -8,17 +8,22 @@ export type { Session, SessionUser, Role } from "./session";
 /** Current session (validated against DB, memoized per request). May be a pre-MFA session. */
 export const getSession = cache(async (): Promise<Session | null> => validateSession());
 
+/** Where a user with a temporary password is sent until they change it. */
+export const PASSWORD_CHANGE_PATH = "/profil?wajib=sandi";
+
 /**
  * Fully authenticated user (password + MFA). Redirects otherwise:
- * no session -> /login, MFA not enrolled -> /setup-mfa, MFA not verified -> /login/mfa.
+ * no session -> /login, MFA not enrolled -> /setup-mfa, MFA not verified -> /login/mfa,
+ * temporary password -> /profil (only /profil and its actions pass `allowTemporaryPassword`).
  * Call it in EVERY page, server action and route handler that touches data — the proxy only
  * checks that a cookie exists.
  */
-export async function requireUser(): Promise<SessionUser> {
+export async function requireUser(opts: { allowTemporaryPassword?: boolean } = {}): Promise<SessionUser> {
   const session = await getSession();
   if (!session) redirect("/login");
   if (!session.user.mfaEnabled) redirect("/setup-mfa");
   if (!session.mfaVerified) redirect("/login/mfa");
+  if (session.user.mustChangePassword && !opts.allowTemporaryPassword) redirect(PASSWORD_CHANGE_PATH);
   return session.user;
 }
 
@@ -32,7 +37,7 @@ export async function requireAdmin(): Promise<SessionUser> {
 /** For route handlers: returns the user or null (respond 401/403 yourself instead of redirecting). */
 export async function getApiUser(opts: { admin?: boolean } = {}): Promise<SessionUser | null> {
   const session = await getSession();
-  if (!session || !session.mfaVerified || !session.user.mfaEnabled) return null;
+  if (!session || !session.mfaVerified || !session.user.mfaEnabled || session.user.mustChangePassword) return null;
   if (opts.admin && session.user.role !== "admin") return null;
   return session.user;
 }

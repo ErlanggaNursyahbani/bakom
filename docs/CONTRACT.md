@@ -132,7 +132,7 @@ import { requireUser, requireAdmin, getApiUser, getSession } from "@/lib/auth";
 
 | Helper | Use in | Behaviour |
 |---|---|---|
-| `requireUser()` | every page, **every server action**, every layout that reads data | returns `SessionUser {id, email, name, role, mfaEnabled, active}`; redirects to `/login`, `/setup-mfa` or `/login/mfa` |
+| `requireUser()` | every page, **every server action**, every layout that reads data | returns `SessionUser {id, email, name, role, mfaEnabled, active, mustChangePassword}`; redirects to `/login`, `/setup-mfa`, `/login/mfa`, or `/profil?wajib=sandi` for a temporary password (only /profil passes `{ allowTemporaryPassword: true }`) |
 | `requireAdmin()` | admin pages + admin server actions | as above + `notFound()` for non-admins |
 | `getApiUser({ admin? })` | route handlers (`app/api/**`) | user or `null` → respond 401/403 yourself |
 | `getSession()` | rarely | raw session incl. pre-MFA state (memoized per request) |
@@ -149,6 +149,8 @@ Auth server actions (`@/lib/auth/actions`): `loginAction`, `verifyMfaAction`, `c
 ```ts
 import { writeAudit, auditView } from "@/lib/audit";
 await writeAudit({ actorId: user.id, action: "brief.approve", targetType: "brief", targetId: id, meta: { version } });
+// Inside a business transaction, pass it as the 2nd argument (last statement), so both commit together:
+await sql.begin(async (tx) => { /* … */ await writeAudit({ /* … */ }, tx); });
 await auditView(user.id, "/tokoh/prabowo", { d: date }); // sensitive page reads
 ```
 
@@ -159,7 +161,7 @@ Write an entry for every login (done), sensitive read (`view.page`), edit, submi
 ```ts
 import { getSetting, getSettingRecord, getViralConfig, updateSetting } from "@/lib/settings";
 const cfg = await getViralConfig(); // { tierGoldMin:55, tierRedMin:72, siagaVmHigh:72, siagaKontraHigh:60, siagaVmMid:60, siagaKontraMid:50 }
-const { enabled } = await getSetting("four_eyes"); // 4-eyes: approver must differ from the last editor
+const { enabled } = await getSetting("four_eyes"); // 4-eyes: approver must not have authored any version or submitted it
 await updateSetting("viral_meter", value, admin.id, expectedVersion); // zod-validated, versioned, audited
 ```
 

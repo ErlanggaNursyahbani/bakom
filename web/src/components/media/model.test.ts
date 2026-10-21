@@ -100,7 +100,7 @@ describe("clusters", () => {
       cl({ name: "Wapres", score: -16 }),
       cl({ name: "Layanan", score: 60 }),
     ];
-    expect(mediaTakeaway("umum", 29, clusters)).toBe("Narasi berita daring nasional positif; tekanan terbesar dari Karhutla dan Korupsi.");
+    expect(mediaTakeaway("umum", 29, clusters)).toBe("Narasi berita daring nasional positif; tekanan terbesar dari Karhutla.");
     expect(mediaTakeaway("mbg", 3, [cl({ score: 10 })])).toBe("Narasi berita MBG/BGN berimbang; tidak ada klaster yang bernada negatif.");
     expect(mediaTakeaway("umum", null, [])).toBe("Narasi berita daring nasional; klaster narasi belum ada data.");
   });

@@ -74,7 +74,7 @@ Kolom "Luar negeri": boleh dikirim ke Apify / TypeSafe / Claude?
 | Data / tabel | Isi | Usulan kelas | Akses | Retensi usulan | Luar negeri |
 |---|---|---|---|---|---|
 | `programs`, `program_snapshots` | persepsi program prioritas, parafrase komentar teratas | Terbatas. `top_comment_paraphrase` wajib parafrase tanpa nama/handle warga. | A, U, P | 5 tahun | Tidak |
-| `briefs`, `brief_versions`, `brief_approvals` (draf dan ditinjau) | isi brief, catatan perubahan, keputusan persetujuan | Terbatas | A, U (pembuat/peninjau) | Draf yang tidak terbit: 1 tahun. Versi terbit: 5 tahun [VERIFY JRA]. | **Tidak** (lihat catatan LLM di §5) |
+| `briefs`, `brief_versions`, `brief_approvals` (draf dan ditinjau) | isi brief, catatan perubahan, keputusan persetujuan | Terbatas | Draf: A + pembuat, penulis versi, dan yang pernah memberi keputusan. Diajukan/terbit: A, U (setiap pengguna bisa meninjau; 4-mata melarang penulis dan pengaju menyetujui). Ditegakkan di `canView` (`web/src/lib/reports/workflow.ts`). | Draf yang tidak terbit: 1 tahun. Versi terbit: 5 tahun [VERIFY JRA]. | **Tidak** (lihat catatan LLM di §5) |
 | Brief terbit + PDF bertanda air | brief final untuk pimpinan | Terbatas. Brief bertanda "TERBATAS · Untuk Kepala Bakom dan pimpinan K/L": usulan dinaikkan menjadi **tertutup** bila Walidata setuju. | A, U; unduhan tercatat (`brief.download`) | PDF dibuat saat diminta. Salinan yang beredar mengikuti aturan penerima. | Tidak |
 | Penanda tercetak di brief (`briefs.classification`) | saat ini "DOKUMEN INTERNAL", "DOKUMEN TERBATAS", "TERBATAS · Untuk …" | Perlu diseragamkan ke tiga kelas resmi | — | — | — |
 

@@ -95,7 +95,7 @@ export function FourEyesForm({ enabled, version }: { enabled: boolean; version: 
         <span>
           <span className="block text-base font-semibold text-fg">Wajibkan prinsip empat mata</span>
           <span className="block text-sm text-fg-muted">
-            Brief hanya bisa disetujui oleh orang yang berbeda dari penyunting terakhir.
+            Brief hanya bisa disetujui oleh orang yang tidak ikut menulis atau mengajukannya.
           </span>
         </span>
       </label>

@@ -6,7 +6,7 @@ import { BadgeCheck, Send, Undo2 } from "lucide-react";
 import { Button, Dialog, useToast } from "@/components/ui";
 import { approveBriefAction, requestChangesAction, submitBriefAction, type ActionResult } from "@/lib/reports/actions";
 import type { BriefStatus, Check } from "@/lib/reports/workflow";
-import { useEditorFlush } from "./EditorContext";
+import { useEditorDirty, useEditorFlush } from "./EditorContext";
 
 interface Props {
   briefId: string;
@@ -21,6 +21,7 @@ export function WorkflowActions({ briefId, status, approve }: Props) {
   const router = useRouter();
   const { toast } = useToast();
   const flush = useEditorFlush();
+  const [dirty] = useEditorDirty();
   const [open, setOpen] = useState<Open>(null);
   const [comment, setComment] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -79,7 +80,13 @@ export function WorkflowActions({ briefId, status, approve }: Props) {
   return (
     <div className="flex flex-col gap-2">
       {status === "draft" && (
-        <Button icon={<Send aria-hidden className="size-4" />} onClick={() => setOpen("submit")}>
+        // Unsaved edits make "Simpan versi" the primary action; submitting saves them first anyway.
+        <Button
+          size="sm"
+          variant={dirty ? "secondary" : "primary"}
+          icon={<Send aria-hidden className="size-4" />}
+          onClick={() => setOpen("submit")}
+        >
           Ajukan persetujuan
         </Button>
       )}

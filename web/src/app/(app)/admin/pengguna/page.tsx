@@ -103,7 +103,7 @@ export default async function AdminPenggunaPage({ searchParams }: { searchParams
       sortValue: (u) => u.lastLoginAt?.getTime() ?? null,
       render: (u) =>
         u.lastLoginAt ? (
-          <span className="num whitespace-nowrap" title={fmtDateTime(u.lastLoginAt)}>
+          <span className="whitespace-nowrap" title={fmtDateTime(u.lastLoginAt)}>
             {fmtRelative(u.lastLoginAt)}
           </span>
         ) : (
@@ -231,7 +231,7 @@ export default async function AdminPenggunaPage({ searchParams }: { searchParams
                         <span className="text-fg-muted"> · oleh {a.actorEmail}</span>
                       )}
                     </span>
-                    <span className="num shrink-0 text-fg-subtle" title={fmtDateTime(a.ts)}>
+                    <span className="shrink-0 text-fg-subtle" title={fmtDateTime(a.ts)}>
                       {fmtRelative(a.ts)}
                     </span>
                   </li>

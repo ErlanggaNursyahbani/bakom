@@ -130,7 +130,7 @@ describe("ranking and takeaways", () => {
 
   it("summarises the page without raw numbers", () => {
     expect(programsTakeaway(rows)).toBe(
-      "Koperasi Desa Merah Putih dan Hilirisasi & Swasembada Energi berstatus Siaga; Koperasi Desa Merah Putih paling banyak ditolak di media sosial.",
+      "2 program berstatus Siaga; Koperasi Desa Merah Putih paling banyak ditolak di media sosial.",
     );
     expect(programsTakeaway([])).toMatch(/Belum ada data/);
   });

@@ -2,7 +2,7 @@ import path from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { REPO_DIR, requireEnv } from "../../scripts/env";
 import { migrate } from "../../scripts/migrate-core";
-import { appendAudit, verifyAuditChain } from "@/lib/audit-core";
+import { appendAudit, appendAuditInTx, verifyAuditChain } from "@/lib/audit-core";
 import { createSql } from "@/lib/db-core";
 
 const sql = createSql(requireEnv("TEST_DATABASE_URL"), { max: 2 });
@@ -36,7 +36,21 @@ describe("audit_log", () => {
     );
     const result = await verifyAuditChain(sql);
     expect(result.ok).toBe(true);
-    expect(result.checked).toBeGreaterThanOrEqual(5);
+    const [{ n }] = await sql<{ n: number }[]>`select count(*)::int as n from audit_log`;
+    expect(result.checked).toBe(n); // streamed in batches, every row checked
+  });
+
+  it("an entry written inside a transaction rolls back with it", async () => {
+    const marker = `rollback-${Date.now()}`;
+    await expect(
+      sql.begin(async (tx) => {
+        await appendAuditInTx(tx, { actorId: null, action: "test.event", targetId: marker });
+        throw new Error("business change failed");
+      }),
+    ).rejects.toThrow("business change failed");
+    const rows = await sql`select 1 from audit_log where target_id = ${marker}`;
+    expect(rows).toHaveLength(0);
+    expect((await verifyAuditChain(sql)).ok).toBe(true);
   });
 
   it("is append-only: UPDATE, DELETE and TRUNCATE are rejected", async () => {

@@ -96,6 +96,33 @@ describe("parseMarkdown", () => {
     }
   });
 
+  it("parses whitespace-padded lines in linear time (ReDoS)", () => {
+    const sp = " ".repeat(49_990);
+    const evil = [
+      "# a" + sp + "x", // heading regex was cubic
+      "a" + sp + "x  \nb", // hard-break check
+      "a|b\n" + sp + "x", // table delimiter row
+      "|-" + sp + "x",
+      "- - -" + sp + "x",
+    ];
+    for (const s of evil) {
+      const t = performance.now();
+      parseMarkdown(s);
+      expect(performance.now() - t).toBeLessThan(50);
+    }
+  });
+
+  it("strips closing hashes from headings and keeps inner ones", () => {
+    const text = (src: string) => {
+      const b = parseMarkdown(src)[0];
+      return b.type === "heading" ? b.children.map((n) => (n.type === "text" ? n.value : "")).join("") : null;
+    };
+    expect(text("## Judul ##  ")).toBe("Judul");
+    expect(text("# C# dan F#")).toBe("C# dan F#");
+    expect(text("#   Isu   ")).toBe("Isu");
+    expect(text("#Bukan judul")).toBeNull();
+  });
+
   it("handles empty input and pathological nesting without throwing", () => {
     expect(parseMarkdown("")).toEqual([]);
     expect(() => parseMarkdown(">".repeat(500) + " x\n" + "*".repeat(2000))).not.toThrow();

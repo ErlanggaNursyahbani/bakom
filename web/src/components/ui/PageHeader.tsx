@@ -15,11 +15,13 @@ export interface PageHeaderProps {
   chips?: ReactNode;
   /** Right-aligned actions (buttons). */
   actions?: ReactNode;
+  /** Shown left of the text, beside the title (e.g. a profile portrait). */
+  leading?: ReactNode;
   className?: string;
 }
 
 /** The page masthead: one per page, closed by a hairline rule. */
-export function PageHeader({ eyebrow, title, description, meta, chips, actions, className }: PageHeaderProps) {
+export function PageHeader({ eyebrow, title, description, meta, chips, actions, leading, className }: PageHeaderProps) {
   return (
     <header
       className={cn(
@@ -27,16 +29,19 @@ export function PageHeader({ eyebrow, title, description, meta, chips, actions, 
         className,
       )}
     >
-      <div className="min-w-0 max-w-4xl">
-        {(eyebrow || chips) && (
-          <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-            {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-            {chips}
-          </div>
-        )}
-        <h1 className="takeaway">{title}</h1>
-        {description && <p className="mt-3 max-w-[68ch] text-base text-fg-muted">{description}</p>}
-        {meta && <p className="meta mt-3">{meta}</p>}
+      <div className="flex min-w-0 max-w-4xl flex-col gap-4 sm:flex-row sm:items-start md:gap-5">
+        {leading && <div className="shrink-0">{leading}</div>}
+        <div className="min-w-0">
+          {(eyebrow || chips) && (
+            <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+              {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+              {chips}
+            </div>
+          )}
+          <h1 className="takeaway">{title}</h1>
+          {description && <p className="mt-3 max-w-[68ch] text-base text-fg-muted">{description}</p>}
+          {meta && <p className="meta mt-3">{meta}</p>}
+        </div>
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </header>

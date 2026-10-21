@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Check, CircleAlert, LoaderCircle, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button, Dialog, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { saveBriefAction } from "@/lib/reports/actions";
 import type { BriefSection } from "@/lib/reports/template";
-import { useEditorFlush } from "./EditorContext";
+import { useEditorDirty, useEditorFlush } from "./EditorContext";
 import { Markdown } from "./Markdown";
 
 /** Autosave fires this long after the last keystroke. */
@@ -19,6 +19,8 @@ interface Props {
   briefId: string;
   version: number;
   initialSections: BriefSection[];
+  /** Workflow buttons (Ajukan) shown in the sticky bar next to "Simpan versi". */
+  actions?: ReactNode;
 }
 
 const pick = (s: BriefSection[]) => s.map(({ key, heading, body_md }) => ({ key, heading, body_md }));
@@ -31,7 +33,7 @@ function newKey(existing: BriefSection[]): string {
 }
 
 /** Section-by-section Markdown editor with live preview and autosave (each save = new version). */
-export function BriefEditor({ briefId, version, initialSections }: Props) {
+export function BriefEditor({ briefId, version, initialSections, actions }: Props) {
   const router = useRouter();
   const { toast } = useToast();
   const flushRef = useEditorFlush();
@@ -50,6 +52,8 @@ export function BriefEditor({ briefId, version, initialSections }: Props) {
   const inflight = useRef<Promise<boolean> | null>(null);
   const dirty = JSON.stringify(sections) !== savedJson;
   const blocked = status.kind === "error" && status.conflict;
+  const [, setSharedDirty] = useEditorDirty();
+  useEffect(() => setSharedDirty(dirty), [dirty, setSharedDirty]);
 
   const save = useCallback(
     async (autosave: boolean): Promise<boolean> => {
@@ -166,9 +170,16 @@ export function BriefEditor({ briefId, version, initialSections }: Props) {
             placeholder="Catatan perubahan (opsional)"
             className="h-9 min-w-0 flex-1 rounded-[var(--radius-sm)] border border-line-strong bg-surface px-3 text-sm text-fg placeholder:text-fg-subtle sm:w-64 sm:flex-none"
           />
-          <Button size="sm" onClick={() => void save(false)} loading={status.kind === "saving"} disabled={blocked}>
+          <Button
+            size="sm"
+            variant={dirty ? "primary" : "secondary"}
+            onClick={() => void save(false)}
+            loading={status.kind === "saving"}
+            disabled={blocked}
+          >
             Simpan versi
           </Button>
+          {actions}
         </div>
       </div>
 
@@ -251,7 +262,7 @@ function SectionCard({ index, section, editing, onEdit, onChange, onDelete }: Se
           )}
           <Button
             size="sm"
-            variant={editing ? "primary" : "secondary"}
+            variant="secondary"
             onClick={onEdit}
             aria-expanded={editing}
             icon={editing ? <Check aria-hidden className="size-4" /> : <Pencil aria-hidden className="size-4" />}

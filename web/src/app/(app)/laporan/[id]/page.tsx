@@ -14,7 +14,7 @@ import { fmtDate, fmtDateTime, fmtRelative } from "@/lib/format";
 import { first, type Params, type SearchParams } from "@/lib/page";
 import { getBrief, getVersionSections, listApprovals, listVersions, shownVersion } from "@/lib/queries/reports";
 import { diffSections } from "@/lib/reports/diff";
-import { KIND_LABEL, can } from "@/lib/reports/workflow";
+import { KIND_LABEL, can, canView } from "@/lib/reports/workflow";
 import { getSetting } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Brief" };
@@ -27,7 +27,7 @@ export default async function LaporanIdPage({ params, searchParams }: { params: 
   if (!UUID.test(id)) notFound();
   const sp = await searchParams;
   const [brief, versions, approvals, fourEyes] = await Promise.all([getBrief(id), listVersions(id), listApprovals(id), getSetting("four_eyes")]);
-  if (!brief) notFound();
+  if (!brief || !canView(brief, user)) notFound();
   await auditView(user.id, `/laporan/${id}`, { status: brief.status, version: brief.currentVersion });
 
   const version = shownVersion(brief);
@@ -44,7 +44,7 @@ export default async function LaporanIdPage({ params, searchParams }: { params: 
     return `/laporan/${id}${qs ? `?${qs}` : ""}`;
   };
 
-  const state = { status: brief.status, lastEditorId: brief.lastEditorId, fourEyes: fourEyes.enabled };
+  const state = { status: brief.status, contributorIds: brief.contributorIds, fourEyes: fourEyes.enabled };
   const editable = can("edit", state, user.id).ok;
 
   return (
@@ -60,7 +60,7 @@ export default async function LaporanIdPage({ params, searchParams }: { params: 
               Pratinjau cetak
             </ButtonLink>
             {/* A plain link: the PDF route may redirect to MFA re-verification first. */}
-            <a href={`/api/laporan/${id}/pdf`} className={buttonClass("primary", "md")}>
+            <a href={`/api/laporan/${id}/pdf`} className={buttonClass("secondary", "md")}>
               <Download aria-hidden className="size-4" />
               Unduh PDF
             </a>
@@ -74,9 +74,15 @@ export default async function LaporanIdPage({ params, searchParams }: { params: 
           PDF gagal dibuat. Coba lagi; jika berulang, laporkan ke admin (lihat Sistem › Kesehatan).
         </p>
       )}
+      {first(sp.pdf) === "sibuk" && (
+        <p role="status" className="mb-6 flex items-center gap-2 rounded-[var(--radius-md)] bg-gold-soft px-4 py-3 text-sm font-semibold text-gold-fg">
+          <Hourglass aria-hidden className="size-4 shrink-0" />
+          Banyak PDF sedang dibuat. Coba unduh lagi dalam satu menit.
+        </p>
+      )}
       {brief.status === "published" && (
-        <p className="mb-6 flex items-start gap-2 rounded-[var(--radius-md)] bg-positive-soft px-4 py-3 text-sm text-positive-fg">
-          <Lock aria-hidden className="mt-0.5 size-4 shrink-0" />
+        <p className="mb-6 flex items-start gap-2 rounded-[var(--radius-md)] bg-surface-2 px-4 py-3 text-sm text-fg">
+          <Lock aria-hidden className="mt-0.5 size-4 shrink-0 text-fg-muted" />
           <span>
             <strong>Terbit dan terkunci.</strong> Disetujui {brief.approvedByName ? `oleh ${brief.approvedByName} ` : ""}
             pada {fmtDateTime(brief.publishedAt)}. Isi tidak bisa diubah lagi.
@@ -93,10 +99,43 @@ export default async function LaporanIdPage({ params, searchParams }: { params: 
         </p>
       )}
 
+      {/* < 1024 the rail (status, approval chain, versions) comes first; Ajukan sits in the editor's sticky bar. */}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="min-w-0">
+        <aside
+          aria-label="Status dan riwayat brief"
+          className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[calc(var(--topbar-h)+24px)] lg:col-start-2 lg:row-start-1 lg:max-h-[calc(100dvh-var(--topbar-h)-48px)] lg:self-start lg:overflow-y-auto"
+        >
+          <Card title="Status" headingLevel={2}>
+            <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm">
+              <dt className="text-fg-subtle">Klasifikasi</dt>
+              <dd className="text-fg">{brief.classification ?? "TERBATAS"}</dd>
+              <dt className="text-fg-subtle">Data per</dt>
+              <dd className="text-fg">{fmtDateTime(brief.asOf ?? brief.editionAsOf)}</dd>
+              <dt className="text-fg-subtle">Dibuat oleh</dt>
+              <dd className="text-fg">{brief.createdByName ?? "—"}</dd>
+            </dl>
+            {brief.status === "in_review" && (
+              <div className="mt-4">
+                <WorkflowActions briefId={id} status={brief.status} approve={can("approve", state, user.id)} />
+              </div>
+            )}
+          </Card>
+          <Card title="Rantai persetujuan" headingLevel={2}>
+            <ApprovalChain rows={approvals} awaiting={brief.status === "in_review"} />
+          </Card>
+          <Card title="Riwayat versi" headingLevel={2}>
+            <VersionHistory rows={versions} compareHref={(v) => href({ bandingkan: String(v) })} selected={comparing ? compare : undefined} />
+          </Card>
+        </aside>
+
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
           {editable ? (
-            <BriefEditor briefId={id} version={brief.currentVersion} initialSections={sections} />
+            <BriefEditor
+              briefId={id}
+              version={brief.currentVersion}
+              initialSections={sections}
+              actions={<WorkflowActions briefId={id} status={brief.status} approve={can("approve", state, user.id)} />}
+            />
           ) : (
             <div className="flex flex-col gap-4">
               {sections.map((s, i) => (
@@ -113,26 +152,6 @@ export default async function LaporanIdPage({ params, searchParams }: { params: 
             </div>
           )}
         </div>
-
-        <aside className="flex flex-col gap-4 lg:sticky lg:top-[calc(var(--topbar-h)+24px)] lg:max-h-[calc(100dvh-var(--topbar-h)-48px)] lg:self-start lg:overflow-y-auto">
-          <Card title="Status" headingLevel={2}>
-            <dl className="mb-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm">
-              <dt className="text-fg-subtle">Klasifikasi</dt>
-              <dd className="text-fg">{brief.classification ?? "TERBATAS"}</dd>
-              <dt className="text-fg-subtle">Data per</dt>
-              <dd className="text-fg">{fmtDateTime(brief.asOf ?? brief.editionAsOf)}</dd>
-              <dt className="text-fg-subtle">Dibuat oleh</dt>
-              <dd className="text-fg">{brief.createdByName ?? "—"}</dd>
-            </dl>
-            <WorkflowActions briefId={id} status={brief.status} approve={can("approve", state, user.id)} />
-          </Card>
-          <Card title="Rantai persetujuan" headingLevel={2}>
-            <ApprovalChain rows={approvals} />
-          </Card>
-          <Card title="Riwayat versi" headingLevel={2}>
-            <VersionHistory rows={versions} compareHref={(v) => href({ bandingkan: String(v) })} selected={comparing ? compare : undefined} />
-          </Card>
-        </aside>
       </div>
 
       {diffs && (

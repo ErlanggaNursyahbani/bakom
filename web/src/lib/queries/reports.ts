@@ -1,6 +1,7 @@
 import "server-only";
 import { sql } from "@/lib/db";
 import type { Level } from "@/lib/viral";
+import type { SessionUser } from "@/lib/auth/session";
 import type { BriefKind, BriefStatus } from "@/lib/reports/workflow";
 import { TOP_ISSUES, type BriefSection, type EditionDraftData } from "@/lib/reports/template";
 
@@ -12,31 +13,41 @@ export interface BriefRow {
   status: BriefStatus;
   currentVersion: number;
   updatedAt: Date;
-  lastEditorId: string | null;
   lastEditorName: string | null;
+  /** Version authors + submitter: the people 4-eyes keeps from approving. */
+  contributorIds: string[];
   submittedByName: string | null;
   submittedAt: Date | null;
   publishedAt: Date | null;
 }
 
-/** Inbox rows for one status tab, most recently changed first. */
-export function listBriefs(status: BriefStatus): Promise<BriefRow[]> {
+type Viewer = Pick<SessionUser, "id" | "role">;
+
+/** SQL twin of `canView` (lib/reports/workflow.ts) for lists: drafts only for admins and participants. */
+function visibleTo(u: Viewer) {
+  return sql`(b.status <> 'draft' or ${u.role === "admin"} or b.created_by = ${u.id}
+    or exists (select 1 from brief_versions x where x.brief_id = b.id and x.author_id = ${u.id})
+    or exists (select 1 from brief_approvals x where x.brief_id = b.id and x.actor_id = ${u.id}))`;
+}
+
+/** Inbox rows for one status tab that `viewer` may see, most recently changed first. */
+export function listBriefs(status: BriefStatus, viewer: Viewer): Promise<BriefRow[]> {
   return sql<BriefRow[]>`
     select b.id, b.kind, b.title, b.edition_date, b.status, b.current_version, b.updated_at,
-           v.author_id as last_editor_id, ue.name as last_editor_name,
+           ue.name as last_editor_name, array_remove(array(select distinct author_id from brief_versions where brief_id = b.id) || b.submitted_by, null) as contributor_ids,
            us.name as submitted_by_name, b.submitted_at, b.published_at
     from briefs b
     left join brief_versions v on v.brief_id = b.id and v.version = b.current_version
     left join users ue on ue.id = v.author_id
     left join users us on us.id = b.submitted_by
-    where b.status = ${status}
+    where b.status = ${status} and ${visibleTo(viewer)}
     order by b.updated_at desc
     limit 200`;
 }
 
-export async function countBriefs(): Promise<Record<BriefStatus, number>> {
+export async function countBriefs(viewer: Viewer): Promise<Record<BriefStatus, number>> {
   const rows = await sql<{ status: BriefStatus; n: number }[]>`
-    select status, count(*)::int as n from briefs group by status`;
+    select status, count(*)::int as n from briefs b where ${visibleTo(viewer)} group by status`;
   const out: Record<BriefStatus, number> = { draft: 0, in_review: 0, published: 0 };
   for (const r of rows) out[r.status] = r.n;
   return out;
@@ -51,12 +62,18 @@ export interface BriefDetail extends BriefRow {
   approvedAt: Date | null;
   createdByName: string | null;
   provenance: unknown;
+  /** Creator, authors and workflow actors (see `canView`). */
+  participantIds: string[];
 }
 
+/** One brief, unfiltered: callers check `canView` (the PDF renderer has no session user). */
 export async function getBrief(id: string): Promise<BriefDetail | null> {
   const [row] = await sql<BriefDetail[]>`
     select b.id, b.kind, b.title, b.edition_date, b.status, b.current_version, b.updated_at,
-           v.author_id as last_editor_id, ue.name as last_editor_name,
+           ue.name as last_editor_name, array_remove(array(select distinct author_id from brief_versions where brief_id = b.id) || b.submitted_by, null) as contributor_ids,
+           array_remove(array(select author_id from brief_versions where brief_id = b.id
+                              union select actor_id from brief_approvals where brief_id = b.id
+                              union select b.created_by), null) as participant_ids,
            us.name as submitted_by_name, b.submitted_at, b.published_at,
            b.classification, b.as_of, e.as_of as edition_as_of, b.published_version,
            ua.name as approved_by_name, b.approved_at, uc.name as created_by_name, b.provenance

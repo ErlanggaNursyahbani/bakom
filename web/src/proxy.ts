@@ -10,9 +10,13 @@ import { PRINT_TOKEN_HEADER, readPrintToken } from "@/lib/reports/tokens";
  *     cookie (it talks plain http, where the __Host- cookie is never sent). The page verifies it again.
  */
 const PUBLIC_PATHS = ["/login", "/setup-mfa", "/api/health"];
-const SESSION_COOKIES = ["__Host-bakom_session", "bakom_session"];
+// Same rule as lib/auth/session.ts: only the name for the current cookie mode counts.
+const SESSION_COOKIE =
+  (process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === "true" : process.env.NODE_ENV === "production")
+    ? "__Host-bakom_session"
+    : "bakom_session";
 
-const PRINT_PATH = /^\/laporan\/([0-9a-f-]{36})\/print$/;
+const PRINT_PATH = /^\/laporan\/([0-9a-fA-F-]{36})\/print$/;
 
 function isPublic(pathname: string): boolean {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
@@ -44,7 +48,7 @@ function buildCsp(nonce: string): string {
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  const hasSession = SESSION_COOKIES.some((c) => request.cookies.has(c));
+  const hasSession = request.cookies.has(SESSION_COOKIE);
 
   if (!hasSession && !isPublic(pathname) && !hasPrintToken(request)) {
     if (pathname.startsWith("/api/")) {

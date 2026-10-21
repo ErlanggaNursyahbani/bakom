@@ -10,6 +10,7 @@ most of those outlets through `sourcecountry:indonesia`.
 """
 import calendar
 import re
+import time
 from datetime import datetime, timezone
 
 import feedparser
@@ -53,10 +54,41 @@ FEEDS: list[tuple[str, str, str, str]] = [
 _URL_DATE = re.compile(r"/(20\d\d)/(\d\d)/(\d\d)/")
 
 
+MAX_FEED_BYTES = 5 * 1024 * 1024
+FEED_DEADLINE_S = 40  # whole request, not per read: a feed that trickles forever can't hang the run
+MAX_REDIRECTS = 3
+
+
+def site(host: str) -> str:
+    """Registrable part of a host: detik.com for news.detik.com, rri.co.id for www.rri.co.id."""
+    labels = host.lower().rstrip(".").split(".")
+    n = 3 if len(labels) >= 3 and len(labels[-1]) == 2 and len(labels[-2]) <= 3 else 2
+    return ".".join(labels[-n:])
+
+
 def fetch(client: httpx.Client, url: str) -> bytes:
-    r = client.get(url, headers={"User-Agent": USER_AGENT}, timeout=25, follow_redirects=True)
-    r.raise_for_status()
-    return r.content
+    """GET a feed with a byte cap and an overall deadline. Redirects are followed only within the
+    feed's own site, so a hijacked feed can't point the pipeline at another (internal) host."""
+    deadline = time.monotonic() + FEED_DEADLINE_S
+    home = site(httpx.URL(url).host)
+    for _ in range(MAX_REDIRECTS + 1):
+        with client.stream("GET", url, headers={"User-Agent": USER_AGENT}, timeout=15, follow_redirects=False) as r:
+            if r.is_redirect:
+                target = r.url.join(r.headers.get("location", ""))
+                if target.scheme not in ("http", "https") or site(target.host) != home:
+                    raise ValueError(f"pengalihan ke host lain ditolak: {target.host or target}")
+                url = str(target)
+                continue
+            r.raise_for_status()
+            body = bytearray()
+            for chunk in r.iter_bytes():
+                body += chunk
+                if len(body) > MAX_FEED_BYTES:
+                    raise ValueError(f"feed lebih dari {MAX_FEED_BYTES // 1024 // 1024} MB")
+                if time.monotonic() > deadline:
+                    raise TimeoutError(f"feed tidak selesai dalam {FEED_DEADLINE_S} detik")
+            return bytes(body)
+    raise ValueError(f"lebih dari {MAX_REDIRECTS} pengalihan")
 
 
 def parse(content: bytes) -> list[dict]:

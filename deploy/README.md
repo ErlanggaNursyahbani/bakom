@@ -21,7 +21,9 @@ There is no git remote and no registry. Images are built on the VM from a git bu
 
 **Database roles** (least privilege):
 - `bakom_owner` owns the schema and is used only by `migrate`.
-- `bakom_app` is the runtime role for web and pipeline and has DML only. Only the table owner can `DISABLE TRIGGER`, so this role cannot switch off the append-only `audit_log` triggers.
+- `bakom_app` is the web runtime role and has DML only. Only the table owner can `DISABLE TRIGGER`, so this role cannot switch off the append-only `audit_log` triggers.
+- `bakom_pipeline` is the pipeline runtime role. Migration `012_pipeline_role.sql` gives it DML only on the tables it fills (`articles`, `series`, `series_meta`, `editions`, `issue_snapshots`, `pipeline_runs`, `source_status`), read access to `issues` and `settings`, and only the columns retention needs to delete expired `sessions` and old `login_attempts`. It cannot read or change `users`, briefs or `audit_log`, so a compromised pipeline (it parses untrusted internet input) cannot reset an admin's password. A new table the pipeline needs must be granted to it in its migration.
+- **Existing VM** (volume created before this role existed): create the role once as the superuser (`CREATE ROLE bakom_pipeline LOGIN PASSWORD '…'; GRANT CONNECT ON DATABASE bakom TO bakom_pipeline;`), then run `migrate` (012 grants only when the role exists, so re-run it with `npm run db:migrate` after a `delete from schema_migrations where name = '012_pipeline_role.sql'` if it ran before the role was created), add `BAKOM_PIPELINE_DB_PASSWORD` to `.env.prod` and recreate `pipeline`.
 - `bakom_backup` has `pg_read_all_data` and is used only for dumps.
 - `prefect` is used by the Prefect server.
 

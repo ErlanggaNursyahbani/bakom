@@ -87,7 +87,14 @@ function renderBlock(b: Block, i: number): ReactNode {
       const numeric = b.head.map((_, c) => b.rows.length > 0 && b.rows.every((r) => !inlineText(r[c]).trim() || isNumericCell(inlineText(r[c]))));
       const align = (c: number) => (b.align[c] === "right" || (!b.align[c] && numeric[c]) ? "text-right" : b.align[c] === "center" ? "text-center" : "text-left");
       return (
-        <div key={i} className="overflow-x-auto rounded-[var(--radius-sm)] border border-line">
+        // Focusable scroll region so keyboard users can scroll a wide table (axe: scrollable-region-focusable).
+        <div
+          key={i}
+          tabIndex={0}
+          role="region"
+          aria-label={`Tabel: ${b.head.map((h) => inlineText(h)).filter(Boolean).join(", ").slice(0, 80) || "isi brief"}`}
+          className="overflow-x-auto rounded-[var(--radius-sm)] border border-line"
+        >
           <table className="w-full border-collapse text-sm">
             <thead className="bg-sunken">
               <tr>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { slideIn, slideOut, type SlideFrom } from "@/lib/motion";
@@ -29,6 +29,29 @@ function edge(): SlideFrom {
 }
 
 /**
+ * Give focus back to whatever opened the drawer once it is gone. URL drawers close by navigating,
+ * which removes the dialog without `close()`, so the browser would leave focus on <body>. If the
+ * opener was re-rendered, the link with the same href (the row's `?item=` link) takes its place.
+ */
+function useReturnFocus(open: boolean) {
+  const opener = useRef<HTMLElement | null>(null);
+  // Layout effect: runs before useNativeDialog's showModal() moves focus into the dialog.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active !== document.body && !active.closest("dialog")) opener.current = active;
+    return () => {
+      const el = opener.current;
+      const href = el?.getAttribute("href");
+      requestAnimationFrame(() => {
+        const target = el?.isConnected ? el : href ? document.querySelector<HTMLElement>(`a[href="${CSS.escape(href)}"]`) : null;
+        target?.focus({ preventScroll: true });
+      });
+    };
+  }, [open]);
+}
+
+/**
  * Right-side drawer (layer 2 detail). On < 768px it becomes a full-height sheet.
  * Server pages: render `<Drawer closeHref="/isu?d=…">` when the URL selects an item.
  */
@@ -44,6 +67,7 @@ export function Drawer({
   size = "md",
 }: DrawerProps) {
   const router = useRouter();
+  useReturnFocus(open);
   const closing = useRef(false);
   const finish = useCallback(() => {
     if (onClose) onClose();

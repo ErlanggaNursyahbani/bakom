@@ -8,11 +8,10 @@ import { z } from "zod";
 import { sql } from "@/lib/db";
 import { writeAudit } from "@/lib/audit";
 import { getSession, requireUser } from "@/lib/auth";
-import { decryptSecret } from "@/lib/auth/crypto";
+import { MAX_MFA_FAILS, claimTotpCode } from "@/lib/auth/mfa";
 import { hashPassword, passwordProblem, verifyPassword } from "@/lib/auth/password";
-import { LOGIN_WINDOW_SEC, recordLoginAttempt } from "@/lib/auth/rate-limit";
+import { reserveAttempt, settleAttempt } from "@/lib/auth/rate-limit";
 import { revokeCurrentSession, revokeUserSessions } from "@/lib/auth/session";
-import { verifyTotp } from "@/lib/auth/totp";
 import type { ActionState } from "./form-state";
 import { sessionRef } from "./sessions";
 
@@ -20,18 +19,10 @@ const MAX_FAILS = 5;
 const done = (r: Omit<ActionState, "at">): ActionState => ({ ...r, at: Date.now() });
 
 async function currentSession() {
-  await requireUser(); // redirects unless fully authenticated
+  await requireUser({ allowTemporaryPassword: true }); // redirects unless fully authenticated
   const session = await getSession();
   if (!session) redirect("/login");
   return session;
-}
-
-/** Re-auth throttle for /profil (wrong current password / MFA code), per user. */
-async function tooManyFails(key: string): Promise<boolean> {
-  const [{ fails }] = await sql<{ fails: number }[]>`
-    select count(*)::int as fails from login_attempts
-    where key = ${key} and not success and ts > now() - make_interval(secs => ${LOGIN_WINDOW_SEC})`;
-  return fails >= MAX_FAILS;
 }
 
 const LOCKED = "Terlalu banyak percobaan gagal. Coba lagi dalam 15 menit.";
@@ -53,11 +44,12 @@ export async function changePasswordAction(_prev: ActionState, form: FormData): 
   if (!parsed.success) return done({ error: parsed.error.issues[0]?.message });
   const { current, next, confirm } = parsed.data;
 
-  const key = `pw:${user.id}`;
-  if (await tooManyFails(key)) return done({ error: LOCKED });
+  const attempt = await reserveAttempt({ [`pw:${user.id}`]: MAX_FAILS });
+  if (!attempt) return done({ error: LOCKED });
   const [row] = await sql<{ passwordHash: string }[]>`select password_hash from users where id = ${user.id}`;
-  if (!row || !(await verifyPassword(row.passwordHash, current))) {
-    await recordLoginAttempt([key], false);
+  const currentOk = !!row && (await verifyPassword(row.passwordHash, current));
+  await settleAttempt(attempt, currentOk);
+  if (!currentOk) {
     await writeAudit({ actorId: user.id, action: "auth.password_change_failed" });
     return done({ error: "Kata sandi saat ini salah." });
   }
@@ -66,11 +58,12 @@ export async function changePasswordAction(_prev: ActionState, form: FormData): 
   if (next !== confirm) return done({ error: "Konfirmasi kata sandi tidak sama." });
   if (next === current) return done({ error: "Kata sandi baru harus berbeda dari yang lama." });
 
-  await sql`update users set password_hash = ${await hashPassword(next)}, password_changed_at = now(), updated_at = now()
+  await sql`update users set password_hash = ${await hashPassword(next)}, password_changed_at = now(),
+              must_change_password = false, updated_at = now()
             where id = ${user.id}`;
-  await recordLoginAttempt([key], true);
   await revokeUserSessions(user.id, session.tokenHash);
   await writeAudit({ actorId: user.id, action: "auth.password_changed", targetType: "user", targetId: user.id });
+  if (user.mustChangePassword) redirect("/");
   revalidatePath("/profil");
   return done({ ok: true, message: "Kata sandi diganti. Sesi di perangkat lain telah diakhiri." });
 }
@@ -93,19 +86,17 @@ export async function restartMfaAction(_prev: ActionState, form: FormData): Prom
   const parsed = mfaSchema.safeParse({ password: form.get("password"), code: form.get("code") });
   if (!parsed.success) return done({ error: parsed.error.issues[0]?.message });
 
-  const key = `mfa:${user.id}`; // same budget as the login MFA step
-  if (await tooManyFails(key)) return done({ error: LOCKED });
-  const [row] = await sql<{ passwordHash: string; totpSecret: string | null; totpLastStep: number | null }[]>`
-    select password_hash, totp_secret, totp_last_step from users where id = ${user.id}`;
+  const attempt = await reserveAttempt({ [`mfa:${user.id}`]: MAX_MFA_FAILS }); // same budget as the login MFA step
+  if (!attempt) return done({ error: LOCKED });
+  const [row] = await sql<{ passwordHash: string }[]>`select password_hash from users where id = ${user.id}`;
   const pwOk = !!row && (await verifyPassword(row.passwordHash, parsed.data.password));
-  const code = pwOk && row.totpSecret ? await verifyTotp(decryptSecret(row.totpSecret), parsed.data.code, row.totpLastStep) : null;
-  if (!pwOk || !code?.ok) {
-    await recordLoginAttempt([key], false);
+  const ok = pwOk && (await claimTotpCode(user.id, parsed.data.code));
+  await settleAttempt(attempt, ok);
+  if (!ok) {
     await writeAudit({ actorId: user.id, action: "auth.mfa_failed", meta: { context: "profil" } });
     return done({ error: "Kata sandi atau kode MFA salah." });
   }
 
-  await recordLoginAttempt([key], true);
   await sql`update users set mfa_enabled = false, totp_secret = null, totp_last_step = null, updated_at = now()
             where id = ${user.id}`;
   await revokeUserSessions(user.id, session.tokenHash);

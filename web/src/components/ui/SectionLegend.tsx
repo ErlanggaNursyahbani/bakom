@@ -4,8 +4,8 @@ export interface LegendItem {
   label: string;
   /** Any CSS color, normally a token: "var(--positive)", "var(--chart-1)". */
   color: string;
-  /** "dot" (default), "line" for line series, "dash" for reference lines. */
-  shape?: "dot" | "line" | "dash";
+  /** "dot" (default), "line" for line series, "dash" for reference lines, "tick" for a hollow marker capsule. */
+  shape?: "dot" | "line" | "dash" | "tick";
 }
 
 /** One legend per section (above the chart group), never one per card. */
@@ -26,6 +26,8 @@ export function SectionLegend({ items, className }: { items: LegendItem[]; class
                 strokeDasharray={it.shape === "dash" ? "3 2" : undefined}
               />
             </svg>
+          ) : it.shape === "tick" ? (
+            <span aria-hidden className="mx-1 h-3.5 w-[3px] rounded-full bg-surface" style={{ boxShadow: `0 0 0 1px ${it.color}` }} />
           ) : (
             <span aria-hidden className="size-2.5 rounded-full" style={{ background: it.color }} />
           )}

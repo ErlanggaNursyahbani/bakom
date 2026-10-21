@@ -26,7 +26,7 @@ import { first, type SearchParams } from "@/lib/page";
 import { getIssueDetail } from "@/lib/queries/issues";
 import { getOverview } from "@/lib/queries/overview";
 import { getViralConfig } from "@/lib/settings";
-import { LEVEL_CODE, LEVEL_LABEL } from "@/lib/viral";
+import { LEVEL_CODE } from "@/lib/viral";
 
 const QUESTION = "Apa yang harus saya tahu pagi ini?";
 
@@ -76,6 +76,7 @@ export default async function HariIniPage({ searchParams }: { searchParams: Sear
     },
   ];
 
+  const highTier = issues.filter((r) => r.tier === "red").length;
   const leadOthers = attention.filter((r) => r.key !== top?.key).map((r) => r.label);
 
   return (
@@ -106,11 +107,12 @@ export default async function HariIniPage({ searchParams }: { searchParams: Sear
           label="Status nasional"
           value={status ? LEVEL_CODE[status] : null}
           adornment={status && <LevelChip level={status} />}
+          // The chip already names the level; the hint says where it comes from (or, once, why it's missing).
           hint={
             !status
-              ? "Belum ada level"
+              ? "Level isu belum dihitung: % kontra belum ada"
               : edition.statusLevel
-                ? `Level tertinggi edisi: ${LEVEL_LABEL[status]}`
+                ? "Level tertinggi edisi"
                 : "Level tertinggi di antara isu"
           }
         />
@@ -121,17 +123,16 @@ export default async function HariIniPage({ searchParams }: { searchParams: Sear
           tone={attention.length > 0 ? "alert" : "default"}
           delta={levelsKnown ? (prevCount ?? undefined) : undefined}
           good="down"
-          hint={levelsKnown ? `dari ${fmtNumber(issues.length)} isu` : "Level belum dihitung (% kontra belum ada)"}
+          hint={`dari ${fmtNumber(issues.length)} isu`}
           href={hrefWith("/isu", {}, { d: date, level: attention.some((r) => r.level === "krisis") ? "krisis" : "siaga" })}
         />
+        {/* Not "VM tertinggi": the top VM is already the first bar of the chart below (one number, once). */}
         <KPI
-          label="Viral Meter tertinggi"
-          value={top?.vm ?? null}
-          digits={1}
-          delta={top?.delta ?? undefined}
-          good="none"
-          hint={top?.label}
-          href={top ? issueHref(top.key, date) : undefined}
+          label="Isu bertier Tinggi"
+          value={issues.length ? highTier : null}
+          unit={issues.length ? "isu" : undefined}
+          hint={top ? `VM di atas ${fmtNumber(cfg.tierRedMin)} · dipimpin ${top.label}` : undefined}
+          href={hrefWith("/isu", {}, { d: date, tier: "red" })}
         />
         <KPI
           label="Score Narasi"
@@ -158,7 +159,7 @@ export default async function HariIniPage({ searchParams }: { searchParams: Sear
             linkLabel="Semua isu"
           />
           {!levelsKnown ? (
-            <EmptyState description="Level isu edisi ini belum dihitung karena % kontra belum tersedia." />
+            <EmptyState title="Belum ada isu berlevel" description="Daftar ini terisi begitu level isu edisi ini dihitung." />
           ) : attention.length === 0 ? (
             <EmptyState title="Tidak ada isu Siaga atau Krisis" description="Semua isu edisi ini berada di level Waspada atau belum diberi level." />
           ) : (

@@ -10,15 +10,16 @@ from bakom_pipeline import cli, ingest, retention
 from bakom_pipeline.config import env
 from bakom_pipeline.privacy import pseudonymise, scrub_citizen
 
-KEY = "test-key-not-a-secret"
+KEY = "test-key-not-a-secret-but-32-bytes-long"
 
 
 def test_pseudonymise_is_keyed_stable_and_normalised():
     a = pseudonymise("@WargaBiasa", KEY)
     assert a == pseudonymise("wargabiasa", KEY) and a.startswith("w_") and "warga" not in a
-    assert a != pseudonymise("wargabiasa", "other-key")
-    with pytest.raises(RuntimeError):
-        pseudonymise("wargabiasa", "")
+    assert a != pseudonymise("wargabiasa", "other-key-also-at-least-32-bytes-long")
+    for weak in ("", "change-me", "x" * 31):
+        with pytest.raises(RuntimeError):
+            pseudonymise("wargabiasa", weak)
 
 
 def test_scrub_keeps_public_accounts_and_other_fields():
@@ -27,6 +28,25 @@ def test_scrub_keeps_public_accounts_and_other_fields():
     assert out["handle"] == pseudonymise("wargabiasa", KEY)
     assert out["author"] == "Kemenkeu RI" and out["text"] == "isi" and out["likes"] == 3
     assert rec["handle"] == "@wargabiasa"  # input untouched
+
+
+def test_scrub_reaches_nested_authors_other_handle_fields_and_mentions():
+    rec = {
+        "user": {"screen_name": "WargaBiasa", "name": "Budi Warga", "followers": 10},
+        "replies": [{"author": {"display_name": "warga2"}}],
+        "text": "cc @wargabiasa dan @KemenkeuRI, kirim ke budi@mail.id",
+    }
+    out = scrub_citizen(rec, KEY, public_handles=frozenset({"kemenkeuri"}))
+    assert out["user"]["screen_name"] == pseudonymise("wargabiasa", KEY)
+    assert out["user"]["name"] == pseudonymise("budi warga", KEY) and out["user"]["followers"] == 10
+    assert out["replies"][0]["author"]["display_name"] == pseudonymise("warga2", KEY)
+    assert out["text"] == f"cc @{pseudonymise('wargabiasa', KEY)} dan @KemenkeuRI, kirim ke budi@mail.id"
+    assert "WargaBiasa" not in json.dumps(out) and "Budi" not in json.dumps(out)
+
+
+def test_scrub_refuses_a_weak_key_even_without_handles():
+    with pytest.raises(RuntimeError):
+        scrub_citizen({"likes": 1}, "change-me")
 
 
 def test_citizen_raw_is_pseudonymised_and_kept_7_days(tmp_path, monkeypatch):

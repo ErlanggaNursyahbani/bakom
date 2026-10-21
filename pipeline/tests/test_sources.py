@@ -119,3 +119,26 @@ def test_ingest_dry_run_end_to_end(monkeypatch, tmp_path, fixture_bytes, fixture
     assert out["series_points"] == 2
     assert out["sources_failed"] == ["rss:bad", "gdelt"] and len(out["gdelt_errors"]) == 1
     assert {p.parent.name for p in tmp_path.glob("*/*.jsonl")} == {"rss", "gdelt"}
+
+
+def test_rss_fetch_follows_same_site_redirects_only():
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.host == "news.detik.com":
+            return httpx.Response(301, headers={"location": "https://www.detik.com/rss"})
+        if req.url.path == "/evil":
+            return httpx.Response(302, headers={"location": "http://web:3000/api/health"})
+        return httpx.Response(200, content=b"<rss/>")
+
+    http = httpx.Client(transport=httpx.MockTransport(handler))
+    assert rss.fetch(http, "https://news.detik.com/rss") == b"<rss/>"
+    with pytest.raises(ValueError, match="host lain"):
+        rss.fetch(http, "https://www.detik.com/evil")
+    assert rss.site("www.rri.co.id") == "rri.co.id" and rss.site("katadata.co.id") == "katadata.co.id"
+    assert rss.site("feeds.bbci.co.uk") == "bbci.co.uk" and rss.site("rss.tempo.co") == "tempo.co"
+
+
+def test_rss_fetch_caps_the_body(monkeypatch):
+    monkeypatch.setattr(rss, "MAX_FEED_BYTES", 10)
+    http = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, content=b"x" * 50)))
+    with pytest.raises(ValueError, match="lebih dari"):
+        rss.fetch(http, "https://news.detik.com/rss")

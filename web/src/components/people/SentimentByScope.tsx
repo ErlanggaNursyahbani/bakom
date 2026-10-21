@@ -12,20 +12,22 @@ export function SentimentByScope({ rows }: { rows: SentimentRow[] }) {
   return (
     <ul className="divide-y divide-line rounded-[var(--radius-md)] border border-line bg-surface">
       {rows.map((r) => (
-        <li key={r.scope} className="grid gap-3 p-4 sm:grid-cols-[8rem_1fr]">
-          <div>
+        // Scope label above its values: the panel is a narrow side column on desktop, so a
+        // label column beside the numbers would leave them ~80px.
+        <li key={r.scope} className="space-y-3 p-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3">
             <p className="font-bold text-fg">{scopeLabel(r.scope)}</p>
             {r.n !== null && <p className="num text-xs text-fg-subtle">n = {fmtNumber(r.n)}</p>}
           </div>
           <div className="min-w-0 space-y-2">
             <dl className="grid grid-cols-2 gap-3 text-sm">
-              <div>
+              <div className="min-w-0">
                 <dt className="text-xs font-semibold text-fg-subtle">Berita</dt>
                 <dd className="mt-1">
                   <NetValue value={r.netNews} className="justify-start" />
                 </dd>
               </div>
-              <div>
+              <div className="min-w-0">
                 <dt className="text-xs font-semibold text-fg-subtle">Komentar publik</dt>
                 <dd className="mt-1">
                   <NetValue value={r.netComments} className="justify-start" />

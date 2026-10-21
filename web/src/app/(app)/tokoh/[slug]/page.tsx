@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { ButtonLink, Chip, EmptyState, KPI, KPIRow, PageHeader } from "@/components/ui";
-import { OfficialPortrait } from "@/components/people/OfficialPortrait";
+import { Avatar, AvatarCredit, ButtonLink, Chip, EmptyState, KPI, KPIRow, PageHeader } from "@/components/ui";
 import { SentimentByScope } from "@/components/people/SentimentByScope";
 import { StatementTimeline } from "@/components/people/StatementTimeline";
 import { countAlignments, groupLabel, notAligned, officialTakeaway, pickMeasure } from "@/components/people/model";
@@ -38,8 +37,13 @@ export default async function TokohSlugPage({ params, searchParams }: { params: 
         eyebrow={[official.position, official.institutionName ?? official.institutionAbbr].filter(Boolean).join(" · ")}
         chips={<Chip>{groupLabel(official.group)}</Chip>}
         title={officialTakeaway(official.name, counts, comments, news)}
-        description={`Profil ${official.name} · edisi ${fmtDate(date)}`}
-        actions={<OfficialPortrait official={official} />}
+        description={
+          <>
+            Profil {official.name} · edisi {fmtDate(date)}
+            <AvatarCredit images={official} className="mt-1 block w-fit" />
+          </>
+        }
+        leading={<Avatar name={official.name} images={official} size={64} />}
       />
 
       <KPIRow className="mb-10 lg:grid-cols-2 lg:max-w-2xl">
@@ -47,20 +51,21 @@ export default async function TokohSlugPage({ params, searchParams }: { params: 
         <KPI label="Belum sejalan" value={counts.total ? notAligned(counts) : null} hint="perlu diselaraskan + menekan" />
       </KPIRow>
 
+      {/* Sentiment backs the headline, so it comes first on narrow screens; from lg it is the side column. */}
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <section aria-labelledby="tl-h" className="min-w-0">
-          <h2 id="tl-h" className="mb-4 text-lg font-bold text-fg">
-            Linimasa pernyataan
-          </h2>
-          <StatementTimeline statements={official.statements} />
-        </section>
-
-        <aside aria-labelledby="sent-h" className="min-w-0">
+        <aside aria-labelledby="sent-h" className="min-w-0 lg:col-start-2 lg:row-start-1">
           <h2 id="sent-h" className="mb-4 text-lg font-bold text-fg">
             Sentimen per cakupan
           </h2>
           <SentimentByScope rows={official.sentiment} />
         </aside>
+
+        <section aria-labelledby="tl-h" className="min-w-0 lg:col-start-1 lg:row-start-1">
+          <h2 id="tl-h" className="mb-4 text-lg font-bold text-fg">
+            Linimasa pernyataan
+          </h2>
+          <StatementTimeline statements={official.statements} />
+        </section>
       </div>
     </>
   );
