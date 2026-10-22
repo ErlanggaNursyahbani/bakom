@@ -39,28 +39,32 @@ export function MobileNav({ isAdmin, editions, theme }: { isAdmin: boolean; edit
         <div className="flex h-full flex-col px-4 pt-5 pb-[max(16px,env(safe-area-inset-bottom))]">
           <div className="mb-6 flex items-start justify-between gap-2">
             <BrandMark />
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Tutup menu"
-              className="-mt-1 -mr-1 inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-nav-fg-muted hover:bg-nav-hover hover:text-nav-fg focus-visible:outline-nav-accent"
-            >
-              <X aria-hidden className="size-5" />
-            </button>
+            <div className="-mt-1 -mr-1 flex shrink-0 items-center">
+              <span className="sm:hidden">
+                <ThemeToggle
+                  initial={theme}
+                  className="text-nav-fg-muted hover:bg-nav-hover hover:text-nav-fg focus-visible:outline-nav-accent"
+                />
+              </span>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Tutup menu"
+                className="inline-flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-md)] text-nav-fg-muted hover:bg-nav-hover hover:text-nav-fg focus-visible:outline-nav-accent"
+              >
+                <X aria-hidden className="size-5" />
+              </button>
+            </div>
           </div>
           <div className="-mx-1 flex-1 overflow-y-auto overscroll-contain px-1">
             <Suspense>
               <NavLinks isAdmin={isAdmin} onNavigate={() => setOpen(false)} />
             </Suspense>
           </div>
-          <div className="mt-4 flex items-center gap-2 border-t border-nav-line pt-4 sm:hidden">
+          <div className="mt-4 border-t border-nav-line pt-4 sm:hidden">
             <Suspense>
-              <EditionPicker editions={editions} />
+              <EditionPicker editions={editions} onNavigate={() => setOpen(false)} className="w-full" />
             </Suspense>
-            <ThemeToggle
-              initial={theme}
-              className="text-nav-fg-muted hover:bg-nav-hover hover:text-nav-fg focus-visible:outline-nav-accent"
-            />
           </div>
         </div>
       </dialog>

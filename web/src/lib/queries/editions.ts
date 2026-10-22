@@ -35,3 +35,16 @@ export async function latestEditionWith(section: CuratedSection, date: string, d
   const [r] = await db<{ d: string | null }[]>`select max(d) as d from (${editionsWith(db, section)}) s where d <= ${date}`;
   return r?.d ?? null;
 }
+
+/** An edition day for the top-bar date picker: curated (from the client's PDFs) or pipeline (Viral Meter only). */
+export interface EditionDay {
+  date: string;
+  kind: "curated" | "pipeline";
+}
+
+/** Every edition, newest first. Pipeline-created editions carry a `pipeline` key in their provenance. */
+export async function listEditionDays(db: Sql = defaultSql): Promise<EditionDay[]> {
+  return db<EditionDay[]>`
+    select date, case when provenance ? 'pipeline' then 'pipeline' else 'curated' end as kind
+    from editions order by date desc`;
+}
