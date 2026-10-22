@@ -22,12 +22,11 @@ DESIGN.md is the binding design contract, and a design-lead agent is upgrading i
 
 Before reporting done, integration and fix work must also go through `docs/KNOWN-ISSUES.md`.
 
-## Design system notes (after the design pass, binding)
+## Design system notes (binding)
 
-- Chart palette: `--chart-1..5` = navy, gold, steel blue, plum, slate. Teal and red are reserved for sentiment and never mean a category. Use at most 5 categories. Neutral lines/dots use `--neutral-mark`. Heatmaps use `--seq-1..6`.
-- KPIRow is one band split by hairlines. KPIs count up by default (`animate={false}` to opt out).
-- Takeaway emphasis: at most one phrase wrapped in `.hl-negative|.hl-positive|.hl-gold`. Datelines/provenance use `.meta` or the `meta` prop.
+The command-center revamp (2026-10-22, old COMINT look and 7-module menu) replaced the earlier navy/paper system. `DESIGN.md` is the source of truth for tokens, type, shell and components; read it instead of relying on memory. Still true:
+- Page openers use `BlufCard`; KPI rows use `KPIRow` + `KPI` (tinted cards, tier/tone-coloured mono values). Viral Meter is always the `VmMeter` bar, never a gauge.
+- A section from the old site with no data source shows `<SourcePending>` ("Sumber belum terhubung"), never sample numbers.
 - Entrance motion: wrap a group that appears together in `<Reveal>` (`components/ui/Motion.tsx`). Never wrap the page h1. GSAP only via `@/lib/motion`, in client components.
-- Krisis/danger solids use `bg-negative-strong` (plain `bg-negative` fails contrast in dark).
-- `dark:` means `data-theme="dark"`. On navy surfaces use `focus-visible:outline-nav-accent`.
-- The component gallery lives at `/design` (dev only).
+- Krisis/danger solids use `bg-negative-strong`. `dark:` means `data-theme="dark"`; dark is the default theme.
+- The menu lives in `web/src/lib/nav.ts`. The component gallery lives at `/design` (dev only).
