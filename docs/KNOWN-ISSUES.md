@@ -92,3 +92,36 @@ Design/a11y (25 findings):
 - [ ] m19 (part) avatar alt text repeats the adjacent name: needs a decision. The avatar requirement above says alt = name; WCAG would make it `alt=""` when the name is visible next to it.
 - [ ] m21 sidebar eyebrow wraps after "·": not changed; it matches the binding reference `docs/reference/sidebar-brand.png`.
 - [ ] m24 the review text was cut off at "Score Naras…"; finding unknown, not addressed.
+
+## Revamp command center (branch `revamp/command-center`, verification 2026-10-22)
+
+Look and menu copied from the old COMINT (plan `docs/plans/2026-10-22-revamp-command-center.md`). Verified: tsc clean, eslint clean on `web/src`, vitest 39 files / 361 tests, `test:int` 12 files / 71 tests; Playwright screenshots of every module route at 320/768/1024/1440 dark and 1440/375 light (`docs/screenshots/revamp/verify-*.png`), no page scrolls sideways; text contrast scanned on 13 routes in both themes, no pair under AA. Fixed during verification: search links institutions to `/kl?ki=` (the drawer) instead of the register filter; top-bar title no longer truncates from 1024 up (smaller title below xl, full "Cari perintah" button only from 1600px, seal hidden in the phone top bar below 420px, K/L eyebrow shortened to "K/L & pejabat"); `/media` sentiment rows wrap so the issue name never collapses at 320px; diverging-axis words hidden on phones; VM trend and President trend ticks no longer collide; `/media` Score Narasi KPI signed like the BLUF (+11).
+
+Not built:
+- [ ] **"Organisasi Deputi I"** (the 8th menu item of old v4.5): its content sits behind the old site's login and was never seen. Needs the content or access from Bakom.
+
+Data gaps (old-site sections with no source in our DB; shown as "Sumber belum terhubung" or left out, never with sample numbers):
+- [ ] **Command Overview:** geo per provinsi (SourcePending in step Bukti); Sentimen terhadap Presiden/Bakom, laju percakapan X per jam, pemetaan media sosial, akun berpotensi menyerang, bukti lapangan sosial, jadwal ringkas (left out). Ringkasan eksekutif, Arahan Tindakan and Analisis & rekomendasi exist only on curated editions (latest 20 Okt); pipeline editions show them with "Data per 20 Okt 2026".
+- [ ] **President Watch:** survei persepsi, video pendek, komentar paling disukai, geo panel, agenda & momentum (one SourcePending note). No Viral Meter series for Presiden/Wapres (old "Level Presiden 93,9" not carried over). Curated `official_sentiment` only for 20 Okt; other spans use interim labels. Comment sentiment only for the Prabowo/karhutla scope.
+- [ ] **K/L Watch:** aggregate sentiment over all K/L, per-K/L directory deltas, Viral Meter per pejabat, sentiment per kelompok pejabat, "Gubernur paling disorot", "Posisi pusat" counter-lines, 30-day intensity table. K/L Viral Meter exists for 16 of 55 institutions.
+- [ ] **Media & Social Watch:** all social media (X, TikTok, akun menyerang, unggahan viral) as one SourcePending note; geo, "Analyze Topic", amplification/framing, visual evidence left out. `outlet_stats` has no article counts. Article sentiment uses interim labels (about 15–20% of pipeline articles labelled).
+- [ ] **Program Prioritas:** program snapshots only for 20 Okt; pro/kontra media sosial for 3 of 8 programs (the priority map places 3 points); news Score Narasi only for MBG; Danantara has no VM; Pilar/Realisasi/Risiko/Isu utama, the 16 Asta Cita/PSN programs and per-program X panels left out.
+- [ ] **Issue & Actor Discovery:** per-actor risk and Social Network Analysis (SourcePending). Only one statement register exists (20 Okt, karhutla, 153 statements), so actor stance and the topic filter cover karhutla sub-clusters only.
+- [ ] **Generate Report / Knowledge Management:** Grok analysis tools, custom-topic report chat, in-page document preview, L0/L4 levels, the dummy calculator and the user reference library left out.
+
+Open (ranked):
+- [ ] **Shared dev server :3801 HMR reload loop.** Every page load gets a Turbopack "restart"; screenshots need the HMR filter in Playwright (drop reload/restart messages, keep the socket, or React never hydrates and charts render empty). Restart the dev server before judging charts/drawers by hand.
+- [ ] **CLAUDE.md "Design system notes" contradict the new DESIGN.md** (chart palette navy/gold/steel/plum/slate, "teal and red reserved for sentiment", KPIRow as one hairline band, cream nav pill). Needs the user's OK to update CLAUDE.md.
+- [ ] **Top-bar status chips and the LIVE ALERT strip always show the latest edition**, not the page's `?d=` (the layout can't read it). The chips name their date. The old "H-1 · momen" chip and live clock were left out (no source).
+- [ ] **President mention matching differs from K/L Watch.** President Watch matches press call names ("Prabowo", "Gibran") as well as full names; K/L Watch's `rankOfficialMentions` matches full names only, so the President's count differs between the two pages. Decide one rule centrally in `lib/live.ts`.
+- [ ] **New categorical chart palette (blue, gold, plum, teal, slate) not run through the dataviz CVD validator.**
+- [ ] **PDF brief typeface changed** (print.css font variables now point to Nunito Sans / JetBrains Mono); the PDF was not re-checked. Run the e2e PDF spec on a fresh `next build` before merging.
+- [ ] **E2E suite not run on this branch** (needs `next build` + a server on 3901, both outside this verification's limits). Routes moved (`/tokoh` → `/kl`, 308 redirect) and headings changed on `/`, `/kl`, `/isu`, `/media`, `/program`.
+- [ ] **`latestEditionWith('arahan')` still keys on P1**; an edition whose arahan holds only P2/P3 would not be found (doesn't happen in today's data).
+- [ ] **`PIPELINE_RULES` in `components/panduan/model.ts` mirrors constants in `pipeline/bakom_pipeline/score.py`** (checked equal on 2026-10-22); a change in score.py must be copied by hand.
+- [ ] **Glossary definitions of sejalan / perlu diselaraskan / menekan / netral** were written from the labels; confirm with the analysts.
+- [ ] **Charts have text summaries but no table view** (President trend, Media/Program maps list unplaced points only).
+- [ ] **Top-bar title still truncates at 768px for long module names** ("Command Overvi…", "Knowledge Mana…"): the date chooser and icons leave about 160px. The active rail icon still shows the module.
+- [ ] **Phone layout details:** the 8 StepTabs pills on `/` wrap to about 4 rows; the jenis-instansi tabs on `/kl` and the `/isu` filter chips scroll sideways inside their strip; wide tables (Instansi, Program, Media) scroll inside their panel.
+- [ ] **Rail mode (768–1279px):** the sidebar only scrolls from xl up, so on short tablet screens the lowest admin items can be clipped.
+- [ ] **`QuadrantScatter` lives in `components/media`** but `components/programs/Portfolio.tsx` imports it too; move it to `components/ui` if a third module needs it.
