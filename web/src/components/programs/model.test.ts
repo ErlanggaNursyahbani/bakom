@@ -6,10 +6,12 @@ import {
   parseSubtopics,
   proKontraSplit,
   programTakeaway,
+  programsBody,
   programsRangeTakeaway,
   programsTakeaway,
   rankProgramVm,
   rankPrograms,
+  socialNet,
   verdictSentiment,
   type ProgramRow,
   type RecommendationRow,
@@ -187,5 +189,26 @@ describe("date range", () => {
     );
     expect(programsRangeTakeaway([vm("CKG", 50)])).toBe("CKG paling viral sepanjang rentang; tidak ada program yang masuk zona Tinggi.");
     expect(programsRangeTakeaway([vm("CKG", null)])).toBe("Belum ada Viral Meter program prioritas dalam rentang ini.");
+  });
+});
+
+describe("socialNet", () => {
+  it("is pro minus kontra on the normalised split", () => {
+    expect(socialNet({ socialPro: 76, socialKontra: 24 })).toBe(52);
+    expect(socialNet({ socialPro: 29, socialKontra: 71 })).toBe(-42);
+  });
+  it("is null when a side is missing", () => {
+    expect(socialNet({ socialPro: 40, socialKontra: null })).toBeNull();
+  });
+});
+
+describe("programsBody", () => {
+  it("names the most viral program and the measured share", () => {
+    const rows = [
+      prog({ name: "MBG (Makan Bergizi Gratis)", vm: 71.7, socialPro: 76, socialKontra: 24 }),
+      prog({ name: "3 Juta Rumah", vm: 46.6 }),
+      prog({ name: "Danantara", vm: null }),
+    ];
+    expect(programsBody(rows)).toBe("VM tertinggi: MBG (71,7). Ukuran pro/kontra media sosial baru ada untuk 1 dari 3 program.");
   });
 });

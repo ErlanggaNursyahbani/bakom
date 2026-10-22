@@ -1,6 +1,7 @@
 import "server-only";
 import { sql } from "@/lib/db";
 import type { DayValue } from "@/components/media/model";
+import type { LiveWindow } from "@/lib/live";
 import type { ProgramRow, RecommendationRow } from "@/components/programs/model";
 
 /** Column list as a fragment (a function so the pool is only created on first use). */
@@ -64,4 +65,16 @@ export async function getProgramScoreSeries(
 export async function latestProgramEdition(): Promise<string | null> {
   const [r] = await sql<{ d: string | null }[]>`select max(edition_date) as d from program_snapshots`;
   return r?.d ?? null;
+}
+
+/** Pipeline articles per issue in the window (for the portfolio's "Berita 7 hari"); issues without any are absent. */
+export async function countIssueArticles(issueKeys: string[], w: LiveWindow): Promise<Map<string, number>> {
+  if (issueKeys.length === 0) return new Map();
+  const rows = await sql<{ issueKey: string; articles: number }[]>`
+    select a.issue_key, count(*)::int as articles
+    from articles a
+    where a.issue_key = any(${issueKeys}) and a.source like 'pipeline:%'
+      and a.published_at >= ${w.from} and a.published_at < ${w.to}
+    group by 1`;
+  return new Map(rows.map((r) => [r.issueKey, r.articles]));
 }

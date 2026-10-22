@@ -1,33 +1,42 @@
 import { notFound } from "next/navigation";
 import { ArrowLeft, MessageSquareQuote } from "lucide-react";
 import {
+  BlufCard,
   ButtonLink,
   Card,
   Chip,
   EmptyState,
   FallbackNote,
+  KPI,
+  KPIRow,
   LevelChip,
-  PageHeader,
   SectionLegend,
   SentimentChip,
   Sparkline,
-  TierChip,
+  StatusChip,
 } from "@/components/ui";
 import { NetValue, ProvenanceNote } from "@/components/people/bits";
 import { withParams } from "@/components/people/url";
-import { rangeQuery } from "@/lib/range";
+import { addDays, rangeQuery } from "@/lib/range";
 import { Recommendations } from "@/components/programs/Recommendations";
 import { StackedBar } from "@/components/programs/StackedBar";
-import { parseNewsSentiment, parseSubtopics, proKontraSplit, programTakeaway, verdictSentiment } from "@/components/programs/model";
+import {
+  parseNewsSentiment,
+  parseSubtopics,
+  proKontraSplit,
+  programTakeaway,
+  verdictSentiment,
+} from "@/components/programs/model";
 import { auditView } from "@/lib/audit";
 import { requireUser } from "@/lib/auth";
-import { fmtDate, fmtSigned } from "@/lib/format";
+import { fmtDate, fmtNumber, fmtSigned } from "@/lib/format";
 import type { Params, SearchParams } from "@/lib/page";
 import { latestEditionWith } from "@/lib/queries/editions";
-import { getProgram, getProgramScoreSeries, listProgramRecommendations } from "@/lib/queries/programs";
+import { getLiveWindow } from "@/lib/queries/live";
+import { countIssueArticles, getProgram, getProgramScoreSeries, listProgramRecommendations } from "@/lib/queries/programs";
 import { resolvePageRange } from "@/lib/queries/range";
 import { getViralConfig } from "@/lib/settings";
-import { tierOf } from "@/lib/viral";
+import { TIER_LABEL, tierOf } from "@/lib/viral";
 import { editionLabel } from "@/lib/running";
 import { getRunning } from "@/lib/edition";
 
@@ -53,11 +62,17 @@ export default async function ProgramKeyPage({ params, searchParams }: { params:
   if (!program) notFound();
   await auditView(user.id, `/program/${program.key}`, { d: date });
 
-  const [recs, trend, cfg] = await Promise.all([
+  const win = await getLiveWindow(date);
+  const [recs, trend, cfg, articles] = await Promise.all([
     recDate ? listProgramRecommendations(recDate, program.issueKey) : Promise.resolve([]),
     getProgramScoreSeries(date, program.key, TREND_DAYS),
     getViralConfig(),
+    countIssueArticles(program.issueKey ? [program.issueKey] : [], {
+      from: new Date(`${addDays(date, -TREND_DAYS)}T07:00:00+07:00`),
+      to: win.to,
+    }),
   ]);
+  const tier = tierOf(program.vm, cfg);
   const split = proKontraSplit(program.socialPro, program.socialKontra);
   const news = parseNewsSentiment(program.newsSentiment);
   const subtopics = parseSubtopics(program.subtopics);
@@ -67,40 +82,67 @@ export default async function ProgramKeyPage({ params, searchParams }: { params:
 
   return (
     <>
-      <ButtonLink
-        href={`/program${rangeQuery(sp)}`}
-        variant="ghost"
-        size="sm"
-        icon={<ArrowLeft aria-hidden className="size-4" />}
-        className="mb-4 -ml-3"
-      >
-        Program prioritas
-      </ButtonLink>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <ButtonLink
+          href={`/program${rangeQuery(sp)}`}
+          variant="ghost"
+          size="sm"
+          icon={<ArrowLeft aria-hidden className="size-4" />}
+          className="-ml-3"
+        >
+          Program prioritas
+        </ButtonLink>
+        {program.issueKey && (
+          <ButtonLink
+            href={withParams(`/isu/${encodeURIComponent(program.issueKey)}`, { d: date })}
+            variant="secondary"
+            size="sm"
+          >
+            Buka isu terkait
+          </ButtonLink>
+        )}
+      </div>
 
-      <PageHeader
-        eyebrow="Bagaimana persepsi program prioritas?"
-        meta={`${program.name} · ${editionLabel(date, await getRunning())}`}
-        chips={
-          <>
-            {program.level && <LevelChip level={program.level} />}
-            <TierChip tier={tierOf(program.vm, cfg)} vm={program.vm} />
-          </>
-        }
+      <BlufCard
+        eyebrow={`${program.name} · ${editionLabel(date, await getRunning())}`}
+        chips={program.level && <LevelChip level={program.level} />}
         title={programTakeaway(program)}
-        actions={
-          program.issueKey ? (
-            <ButtonLink
-              href={withParams(`/isu/${encodeURIComponent(program.issueKey)}`, {
-                d: date,
-              })}
-              variant="secondary"
-              size="sm"
-            >
-              Buka isu terkait
-            </ButtonLink>
-          ) : undefined
-        }
-      />
+        status={{
+          label: "Viral Meter",
+          value: program.vm === null ? "—" : fmtNumber(program.vm, { digits: 1 }),
+          tone: tier === "red" ? "negative" : tier === "gold" ? "gold" : "default",
+          chip: tier ? (
+            <StatusChip tone={tier === "red" ? "negative" : tier === "gold" ? "gold" : "neutral"}>{TIER_LABEL[tier]}</StatusChip>
+          ) : undefined,
+        }}
+        className="mb-6"
+      >
+        {program.socialNote ? `Media sosial: ${program.socialNote}.` : undefined}
+      </BlufCard>
+
+      <KPIRow className="mb-6">
+        <KPI
+          label="Score Narasi berita"
+          value={news?.score ?? null}
+          digits={0}
+          tone={news?.score == null ? "default" : news.score < 0 ? "alert" : "positive"}
+          hint={news?.window ?? "Belum ada data"}
+        />
+        <KPI
+          label="Kontra media sosial"
+          value={split?.kontra ?? null}
+          unit="%"
+          digits={0}
+          tone={split && split.kontra > 50 ? "alert" : "default"}
+          hint={split ? "dari komentar dan unggahan berlabel" : (program.socialNote ?? "Belum terukur")}
+        />
+        <KPI
+          label="Berita 7 hari"
+          value={program.issueKey ? (articles.get(program.issueKey) ?? 0) : null}
+          tone="blue"
+          hint={program.issueKey ? "pipeline, isu terkait" : "Program belum terhubung ke isu"}
+        />
+      </KPIRow>
 
       <FallbackNote from={progDate} date={date} className="mb-4" />
       {nothing ? (
@@ -150,7 +192,11 @@ export default async function ProgramKeyPage({ params, searchParams }: { params:
             <Card
               title="Berita"
               description={news?.window ?? "Vonis pemberitaan"}
-              actions={program.newsVerdict ? <Chip tone={verdict ? VERDICT_TONE[verdict] : "neutral"}>{program.newsVerdict}</Chip> : undefined}
+              actions={
+                program.newsVerdict ? (
+                  <Chip tone={verdict ? VERDICT_TONE[verdict] : "neutral"}>{program.newsVerdict}</Chip>
+                ) : undefined
+              }
             >
               {news ? (
                 <div className="space-y-4">
@@ -194,14 +240,16 @@ export default async function ProgramKeyPage({ params, searchParams }: { params:
                   </div>
                 </div>
               ) : (
-                <EmptyState description={program.newsVerdict ? "Vonis ada, rincian persentase sentimen berita belum." : undefined} />
+                <EmptyState
+                  description={program.newsVerdict ? "Vonis ada, rincian persentase sentimen berita belum." : undefined}
+                />
               )}
             </Card>
           </div>
 
           <div className="mb-10 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <section aria-labelledby="pg-sub">
-              <h2 id="pg-sub" className="mb-4 text-lg font-bold text-fg">
+              <h2 id="pg-sub" className="mb-4 font-display text-md font-black text-fg">
                 Subtopik yang dibicarakan
               </h2>
               {subtopics.length ? (
@@ -238,7 +286,7 @@ export default async function ProgramKeyPage({ params, searchParams }: { params:
           </div>
 
           <section aria-labelledby="pg-rec">
-            <h2 id="pg-rec" className="mb-4 text-lg font-bold text-fg">
+            <h2 id="pg-rec" className="mb-4 font-display text-md font-black text-fg">
               Rekomendasi
             </h2>
             {recDate !== progDate && <FallbackNote from={recDate} date={date} className="mb-3" />}

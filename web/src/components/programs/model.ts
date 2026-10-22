@@ -100,7 +100,7 @@ export function rankPrograms<T extends Pick<ProgramRow, "level" | "vm" | "name">
   );
 }
 
-function shortName(name: string): string {
+export function shortName(name: string): string {
   return name.replace(/\s*\(.*\)\s*$/, "");
 }
 
@@ -229,4 +229,20 @@ export function groupRecommendations(
       label: productLabel(product),
       items: [...items].sort((a, b) => a.priority.localeCompare(b.priority) || (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || a.id - b.id),
     }));
+}
+
+// ---------------------------------------------------------------- portfolio
+
+/** Net social sentiment: pro minus kontra share (−100..100, rounded). null when either side is missing. */
+export function socialNet(p: Pick<ProgramRow, "socialPro" | "socialKontra">): number | null {
+  const split = proKontraSplit(p.socialPro, p.socialKontra);
+  return split ? Math.round(split.pro - split.kontra) : null;
+}
+
+/** BLUF body: the most viral program and how much of the portfolio is actually measured. */
+export function programsBody(rows: readonly ProgramRow[]): string {
+  const top = [...rows].filter((r) => r.vm !== null).sort((a, b) => (b.vm as number) - (a.vm as number))[0];
+  const social = rows.filter((r) => socialNet(r) !== null).length;
+  const head = top ? `VM tertinggi: ${shortName(top.name)} (${fmtNumber(top.vm, { digits: 1 })}).` : "Viral Meter program belum ada data.";
+  return `${head} Ukuran pro/kontra media sosial baru ada untuk ${fmtNumber(social)} dari ${fmtNumber(rows.length)} program.`;
 }
