@@ -29,8 +29,21 @@ def canonical_url(url: str | None) -> str | None:
     return urlunsplit(("https", host, path, query, ""))
 
 
+_BROKEN_AMP = re.compile(r"(?<!&)amp;(?=#?\w+;)")  # "&amp;nbsp;" whose "&" a feed dropped: "amp;nbsp;"
+
+
+def unescape_all(text: str) -> str:
+    """Some feeds double-escape entities ("&amp;nbsp;") or lose the leading "&"; unescape until stable."""
+    for _ in range(3):
+        repaired = html.unescape(_BROKEN_AMP.sub("&", text))
+        if repaired == text:
+            break
+        text = repaired
+    return text
+
+
 def clean_text(text: str | None, limit: int | None = None) -> str:
-    out = html.unescape(_TAG.sub(" ", text or ""))
+    out = unescape_all(_TAG.sub(" ", text or ""))
     out = _PHONE.sub("", _HANDLE.sub("", _EMAIL.sub("", out)))
     out = re.sub(r"\s+", " ", out).strip()
     if limit and len(out) > limit:

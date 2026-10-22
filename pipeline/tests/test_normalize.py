@@ -63,3 +63,12 @@ def test_match_issues_whole_words_only():
     assert match_issues("rumbbmx dan kpkx") == []
     assert match_issues("Kebakaran hutan di Riau, kabut asap tebal") == ["karhutla"]
     assert match_issues("MBG", keys={"karhutla"}) == []
+
+
+def test_clean_text_repairs_double_escaped_entities():
+    from bakom_pipeline.normalize import clean_text
+
+    assert clean_text("Perkuat Kepemimpinan Pelajaramp;nbsp;") == "Perkuat Kepemimpinan Pelajar"
+    assert clean_text("KPK,&amp;nbsp;Hercules") == "KPK, Hercules"
+    assert clean_text("UMKM &amp; Perhotelan") == "UMKM & Perhotelan"
+    assert clean_text("Rp 3,5 M") == "Rp 3,5 M"
