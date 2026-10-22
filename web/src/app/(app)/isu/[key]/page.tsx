@@ -12,6 +12,7 @@ import {
   LevelChip,
   PageHeader,
   PendingSentiment,
+  SectionPanel,
   VmMeter,
 } from "@/components/ui";
 import { ArticleList, ClusterList, RecommendationList, StatementList } from "@/components/issues/IssueEvidence";
@@ -105,7 +106,7 @@ export default async function IsuKeyPage({ params, searchParams }: { params: Par
         meta={issue.responsibleKl.length > 0 ? `K/L: ${issue.responsibleKl.join(" · ")}` : undefined}
       />
 
-      <KPIRow className="mb-10 md:mb-12">
+      <KPIRow className="mb-6 md:mb-8">
         <KPI
           label="Viral Meter"
           value={s.vm}
@@ -141,11 +142,11 @@ export default async function IsuKeyPage({ params, searchParams }: { params: Par
         )}
       </KPIRow>
 
-      <div className="grid gap-10 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-12">
-        <Section id="berubah" title="Kenapa berubah" className="lg:col-span-7">
+      <div className="grid gap-4 lg:grid-cols-12">
+        <SectionPanel title="Kenapa berubah" className="lg:col-span-7">
           <ChangeNote row={s} drivers={drivers} />
-        </Section>
-        <Section id="tren" title="Tren Viral Meter" className="lg:col-span-5">
+        </SectionPanel>
+        <SectionPanel title="Tren Viral Meter" className="lg:col-span-5">
           {trend.length >= 2 ? (
             <VmTrendChart
               points={trend}
@@ -156,37 +157,37 @@ export default async function IsuKeyPage({ params, searchParams }: { params: Par
           ) : (
             <EmptyState className="py-6" description="Tren muncul setelah isu ini tercatat di minimal dua edisi." />
           )}
-        </Section>
+        </SectionPanel>
 
         {detail.analysis.length > 0 && (
-          <Section id="analisis" title="Analisis" className="lg:col-span-12">
+          <SectionPanel title="Analisis" className="lg:col-span-12">
             <ul className="max-w-[72ch] list-disc space-y-2 pl-5 text-base text-fg">
               {detail.analysis.map((a) => (
                 <li key={a}>{a}</li>
               ))}
             </ul>
-          </Section>
+          </SectionPanel>
         )}
 
         {(detail.dos.length > 0 || detail.donts.length > 0) && (
-          <Section id="dodont" title="Lakukan dan hindari" className="lg:col-span-12">
+          <SectionPanel title="Lakukan dan hindari" className="lg:col-span-12">
             <div className="grid gap-4 md:grid-cols-2">
               <GuidanceList tone="positive" title="Lakukan" items={detail.dos} icon={<Check aria-hidden className="size-4" />} />
               <GuidanceList tone="negative" title="Hindari" items={detail.donts} icon={<X aria-hidden className="size-4" />} />
             </div>
-          </Section>
+          </SectionPanel>
         )}
 
-        <Section id="rekomendasi" title="Rekomendasi" className="lg:col-span-12">
+        <SectionPanel title="Rekomendasi" className="lg:col-span-12">
           <FallbackNote from={detail.curated.recommendations} date={date} className="mb-3" />
           {detail.recommendations.length > 0 ? (
             <RecommendationList items={detail.recommendations} />
           ) : (
             <EmptyState className="py-6" description="Belum ada rekomendasi untuk isu ini." />
           )}
-        </Section>
+        </SectionPanel>
 
-        <Section id="bukti" title="Bukti" className="lg:col-span-12">
+        <SectionPanel title="Bukti" className="lg:col-span-12">
           <div className="space-y-8">
             <Sub title="Berita terbaru" meta={`Pipeline · ${fmtWindow(win)} · ${fmtNumber(live.total)} berita`}>
               {live.articles.length > 0 ? (
@@ -218,20 +219,9 @@ export default async function IsuKeyPage({ params, searchParams }: { params: Par
               <SourceList sources={sources} />
             </Sub>
           </div>
-        </Section>
+        </SectionPanel>
       </div>
     </>
-  );
-}
-
-function Section({ id, title, className, children }: { id: string; title: string; className?: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className={className}>
-      <h2 id={id} className="mb-4 text-md font-bold text-fg">
-        {title}
-      </h2>
-      {children}
-    </section>
   );
 }
 
@@ -239,7 +229,7 @@ function Sub({ title, meta, children }: { title: string; meta?: string; children
   return (
     <div>
       <div className="mb-3">
-        <h3 className="text-base font-bold text-fg">{title}</h3>
+        <h3 className="font-display text-base font-extrabold text-fg">{title}</h3>
         {meta && <p className="meta mt-1">{meta}</p>}
       </div>
       {children}
@@ -259,7 +249,7 @@ function GuidanceList({
   icon: ReactNode;
 }) {
   return (
-    <div className="rounded-[var(--radius-md)] border border-line bg-surface p-4 md:p-5">
+    <div className={tone === "positive" ? "rounded-[var(--radius-md)] bg-positive-soft p-4 md:p-5" : "rounded-[var(--radius-md)] bg-negative-soft p-4 md:p-5"}>
       <Chip tone={tone} icon={icon}>
         {title}
       </Chip>
