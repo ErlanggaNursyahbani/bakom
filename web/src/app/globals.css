@@ -221,8 +221,8 @@
   --color-neutral-soft: var(--neutral-soft);
   --color-ring: var(--ring);
 
-  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
 
   /* Type scale — nothing below 12px. */
   --text-xs: 12px;
@@ -324,9 +324,9 @@
 }
 
 @layer utilities {
-  /* Tabular numerals for every number shown in tables, KPIs and charts. */
+  /* Tabular numerals for every number shown in tables, KPIs and charts (Figtree, as in OLRANGE OS). */
   .num {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1, "zero" 0;
     letter-spacing: -0.01em;

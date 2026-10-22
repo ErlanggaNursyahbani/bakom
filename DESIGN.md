@@ -9,7 +9,7 @@ Binding contract for every screen. Re-read before each page. Tokens live in `web
 - **Calm light canvas.** Warm paper (`--bg`) → white cards → cream callouts. Depth comes from these three surfaces and hairlines, not from heavy shadows.
 - **Navy authority.** The navigation is a navy column carrying the official seal (Hollis's dark rail, in Bakom's navy). Navy is also the primary action. In dark theme the seal-rim gold takes over as the action colour.
 - **Gold used sparingly.** Rim gold `#E4BF75` highlights on navy (nav eyebrow, active item in dark, focus ring in dark). PDF gold `#B8912F` is for lines and marks on light, never body text. Gold text uses `--gold-fg`.
-- **Numbers set large in mono.** Every figure is JetBrains Mono with tabular numerals. Headline numbers are 32–40px, weight 500, tight tracking (Northbeam). The data supplies the visual interest; nothing is added for decoration.
+- **Numbers set large.** Every figure is Figtree with tabular numerals (`.num`). Headline numbers are 32–40px, weight 500, tight tracking (Northbeam). The data supplies the visual interest; nothing is added for decoration.
 - **One question per screen.** Layer 1 = one takeaway sentence + at most 4 numbers. Layer 2 = detail on click (drawer or page). Layer 3 = evidence and provenance inside the detail.
 
 ### Reference DNA (hallmark study, image mode)
@@ -48,19 +48,19 @@ All text/background pairs are WCAG AA (≥ 4.5:1, measured). Raw `--gold` (#B891
 
 ## 3. Typography
 
-- **Nunito** (UI, prose) + **JetBrains Mono** (numbers, datelines, provenance). Two families, self-hosted via `next/font`. No third.
+- **Figtree** (UI, prose, numbers) + **Geist Mono** (datelines, provenance, `.meta`), the same pair as OLRANGE OS. Two families, self-hosted via `next/font`. No third.
 - Scale (px / line-height): `text-xs` 12/16 · `text-sm` 13/18 · `text-base` 15/22 · `text-md` 17/24 · `text-lg` 20/28 · `text-xl` 24/32 · `text-2xl` 30/36 · `text-3xl` 38/44. **Nothing below 12px**, including chart ticks, legends and chips.
 - Headings are never italic. Emphasis = weight, semantic colour, or a drawn underline.
 
 | Role | How | Spec |
 |---|---|---|
-| Eyebrow (the question / context) | `.eyebrow` | 12px Nunito 700, uppercase, 0.08em, `fg-subtle`. Once per page header or drawer; not above every card. |
+| Eyebrow (the question / context) | `.eyebrow` | 12px Figtree 700, uppercase, 0.08em, `fg-subtle`. Once per page header or drawer; not above every card. |
 | Takeaway headline (page h1) | `<PageHeader title>` → `.takeaway` | 24px → 30px (md), 700, −0.012em, balanced, max 44ch. A conclusion, not a label. |
 | Takeaway emphasis | `<span className="hl-negative">` (`hl-positive`, `hl-gold`) | max **one** phrase per sentence; semantic colour + 2px underline; never italic |
 | Section title | `<Card title>` / h2 | 17px 700 sentence case; subtitle `description` 13px `fg-subtle` |
 | KPI number | `<KPI>` | Mono 32px → 40px (md), weight 500, −0.035em, unit in `fg-muted` |
-| KPI label | `<KPI label>` | 13px Nunito 600 `fg-muted`, sentence case |
-| Table header | `<Table>` | 12px Nunito 700 uppercase 0.06em `fg-subtle` |
+| KPI label | `<KPI label>` | 13px Figtree 600 `fg-muted`, sentence case |
+| Table header | `<Table>` | 12px Figtree 700 uppercase 0.06em `fg-subtle` |
 | Table cell | `<Table>` | 15px (13px `dense`); numbers right-aligned in `.num` |
 | Meta / dateline / provenance | `.meta` | 12px Mono 500 uppercase 0.04em tabular `fg-subtle`: "DATA S.D. 07.00 WIB · 1.284 ARTIKEL" |
 | Caption / hint | `text-sm text-fg-subtle` | 13px |
@@ -95,7 +95,8 @@ More space above a heading than below it. Don't pad everything the same.
 - **Categorical** series use `--chart-1..5` in order (navy, gold, steel blue, plum, slate). No teal or red in the categorical set. CVD-checked (protan/deutan/tritan simulated, min ΔE 14.8 light / 12.4 dark); every mark ≥ 3:1 on its surface. Max 5 categories; more → group as "Lainnya". `--chart-6` is a deprecated alias of `--chart-5`.
 - **Tier** (VM): Rendah `--neutral-mark` · Sedang `--chart-2` gold · Tinggi `--negative`. Thresholds 55 / 72 as dashed reference lines in `--line-strong` with a 12px label.
 - **Level**: Waspada gold soft · Siaga negative soft · Krisis `--negative-strong` solid.
-- **Sequential** (heatmap, density): `--seq-1..6`, one navy ramp (light → dark in light theme, dark → light in dark theme). Legend = a 6-step strip with min/max labels in `.meta`.
+- **Sequential** (density, hour × day): `--seq-1..6`, one navy ramp (light → dark in light theme, dark → light in dark theme).
+- **VM heatmap**: each cell in its tier hue, same as the bar meter: `--heat-{grey,gold,red}-1 → -2` across the tier range, hard hue change at 55 / 72. Legend = one 0–100 bar with the thresholds ticked; cell values printed with the ink (black/white) that passes AA.
 - Axes: 12px `.num` ticks in `--fg-subtle`, horizontal gridlines only in `--chart-grid`, no axis lines. Percent and VM axes fixed 0–100.
 - Tooltips: `bg-surface` + `shadow-2`, id-ID values, WIB time.
 - Every chart has a text alternative (the takeaway above it or an `aria-label` summary), a skeleton while loading, an error state with retry, and "Belum ada data" when empty.

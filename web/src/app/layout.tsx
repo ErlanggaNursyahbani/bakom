@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Nunito } from "next/font/google";
+import { Figtree, Geist_Mono } from "next/font/google";
 import { cookies } from "next/headers";
 import { ToastProvider } from "@/components/ui/Toast";
 import { THEME_COOKIE, parseTheme } from "@/lib/theme";
 import "./globals.css";
 
-const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"], display: "swap" });
-const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"], display: "swap" });
+const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"], display: "swap" });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Bakom COMINT", template: "%s · Bakom COMINT" },
@@ -26,7 +26,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang="id" data-theme={theme} className={`${nunito.variable} ${jetbrains.variable}`}>
+    <html lang="id" data-theme={theme} className={`${figtree.variable} ${geistMono.variable}`}>
       <body className="min-h-dvh">
         <ToastProvider>{children}</ToastProvider>
       </body>
