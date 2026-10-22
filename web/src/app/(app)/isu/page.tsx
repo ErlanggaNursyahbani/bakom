@@ -1,5 +1,15 @@
 import Link from "next/link";
-import { EmptyState, LevelChip, PageHeader, PendingSentiment, Table, TierChip, type Column } from "@/components/ui";
+import {
+  EmptyState,
+  InterimSentimentNote,
+  LevelChip,
+  PageHeader,
+  PendingSentiment,
+  Sparkline,
+  Table,
+  VmMeter,
+  type Column,
+} from "@/components/ui";
 import { FilterBar } from "@/components/issues/FilterBar";
 import { IssueDrawer } from "@/components/issues/IssueDrawer";
 import { IsuPeriod } from "@/components/issues/IsuPeriod";
@@ -11,6 +21,7 @@ import {
   hrefWith,
   issuesMovesTakeaway,
   parseIssueFilters,
+  sentimentInterim,
   sentimentPending,
   type IssueRow,
 } from "@/components/issues/model";
@@ -18,12 +29,15 @@ import { auditView } from "@/lib/audit";
 import { requireUser } from "@/lib/auth";
 import { fmtNumber } from "@/lib/format";
 import { first, type SearchParams } from "@/lib/page";
-import { getIssueDetail, listIssueSnapshots } from "@/lib/queries/issues";
+import { getIssueDetail, listIssueSnapshots, listVmHistory } from "@/lib/queries/issues";
 import { resolvePageRange } from "@/lib/queries/range";
 import { editionDayLong } from "@/lib/running";
 import { getRunning } from "@/lib/edition";
+import { getViralConfig } from "@/lib/settings";
 
 const QUESTION = "Isu mana yang paling viral dan kenapa berubah?";
+/** Editions in the VM sparkline of each row. */
+const TREND_EDITIONS = 7;
 
 /** Columns dropped when no issue of the edition has a value (e.g. pipeline editions before sentiment labels). */
 const OPTIONAL: Record<string, (r: IssueRow) => unknown> = {
@@ -50,7 +64,7 @@ export default async function IsuPage({ searchParams }: { searchParams: SearchPa
     );
   }
 
-  const rows = await listIssueSnapshots(date);
+  const [rows, history, cfg] = await Promise.all([listIssueSnapshots(date), listVmHistory(date, TREND_EDITIONS), getViralConfig()]);
   const filters = parseIssueFilters(sp);
   const shown = filterIssues(rows, filters);
 
@@ -61,7 +75,36 @@ export default async function IsuPage({ searchParams }: { searchParams: SearchPa
   const drawerHref = (r: IssueRow) => hrefWith("/isu", sp, { item: r.key });
   const allColumns: Column<IssueRow>[] = [
     { key: "isu", header: "Isu", render: (r) => <IssueName row={r} />, sortValue: (r) => r.label },
-    { key: "vm", header: "Viral Meter", render: (r) => <TierChip tier={r.tier} vm={r.vm} />, sortValue: (r) => r.vm },
+    {
+      key: "vm",
+      header: "Viral Meter",
+      className: "min-w-52",
+      render: (r) => <VmMeter vm={r.vm} cfg={cfg} />,
+      sortValue: (r) => r.vm,
+    },
+    {
+      key: "tren",
+      header: "Tren",
+      className: "hidden lg:table-cell",
+      render: (r) => {
+        const vms = history.get(r.key) ?? [];
+        const known = vms.filter((v): v is number => v !== null);
+        return (
+          <Sparkline
+            values={vms}
+            domain={[0, 100]}
+            width={80}
+            height={24}
+            className="text-fg-muted"
+            label={
+              known.length >= 2
+                ? `VM ${fmtNumber(known.length)} edisi terakhir: ${fmtNumber(known[0], { digits: 0 })} ke ${fmtNumber(known[known.length - 1], { digits: 0 })}`
+                : "Tren belum tersedia"
+            }
+          />
+        );
+      },
+    },
     { key: "delta", header: "Δ", align: "right", render: (r) => <Delta value={r.delta} />, sortValue: (r) => r.delta },
     { key: "kontra", header: "Kontra", align: "right", render: (r) => <Pct value={r.kontraPct} />, sortValue: (r) => r.kontraPct },
     { key: "online", header: "Daring", align: "right", className: "hidden lg:table-cell", render: (r) => <Pct value={r.onlineShare} />, sortValue: (r) => r.onlineShare },
@@ -100,6 +143,7 @@ export default async function IsuPage({ searchParams }: { searchParams: SearchPa
                 Kontra dan level muncul setelah label sentimen (Jev) masuk.
               </p>
             )}
+            {sentimentInterim(rows) && <InterimSentimentNote />}
           </div>
           {shown.length === 0 ? (
             <EmptyState

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { Chip, LevelChip, TierChip } from "@/components/ui";
+import { Chip, LevelChip, Sparkline, VmMeter } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import { tierOf, type ViralConfig } from "@/lib/viral";
+import { fmtNumber } from "@/lib/format";
+import type { ViralConfig } from "@/lib/viral";
 import { StackedBar } from "./StackedBar";
 import { proKontraSplit, verdictSentiment, type ProgramRow } from "./model";
 
@@ -12,8 +13,24 @@ const VERDICT_TONE = {
   negatif: "negative",
 } as const;
 
-/** Program summary card (layer 1). The whole card links to /program/[key]. */
-export function ProgramCard({ p, href, cfg, featured }: { p: ProgramRow; href: string; cfg: ViralConfig; featured?: boolean }) {
+/**
+ * Program summary card (layer 1). The whole card links to /program/[key].
+ * `trend`: VM of the program's linked issue over the last editions (oldest first) for the sparkline.
+ */
+export function ProgramCard({
+  p,
+  href,
+  cfg,
+  featured,
+  trend,
+}: {
+  p: ProgramRow;
+  href: string;
+  cfg: ViralConfig;
+  featured?: boolean;
+  trend?: (number | null)[];
+}) {
+  const known = (trend ?? []).filter((v): v is number => v !== null);
   const split = proKontraSplit(p.socialPro, p.socialKontra);
   const verdict = verdictSentiment(p.newsVerdict);
   return (
@@ -31,9 +48,23 @@ export function ProgramCard({ p, href, cfg, featured }: { p: ProgramRow; href: s
           className="size-4 shrink-0 text-fg-subtle transition-transform duration-[var(--dur-fast)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
         />
       </div>
-      <div className="flex flex-wrap gap-2">
-        {p.level && <LevelChip level={p.level} />}
-        <TierChip tier={tierOf(p.vm, cfg)} vm={p.vm} />
+      {p.level && (
+        <div className="flex flex-wrap gap-2">
+          <LevelChip level={p.level} />
+        </div>
+      )}
+      <div className="flex items-center gap-3">
+        <VmMeter vm={p.vm} cfg={cfg} className="flex-1" />
+        {known.length >= 2 && (
+          <Sparkline
+            values={trend!}
+            domain={[0, 100]}
+            width={64}
+            height={22}
+            className="shrink-0 text-fg-muted"
+            label={`VM isu terkait ${fmtNumber(known.length)} edisi terakhir: ${fmtNumber(known[0], { digits: 0 })} ke ${fmtNumber(known[known.length - 1], { digits: 0 })}`}
+          />
+        )}
       </div>
       <div className="mt-auto space-y-3">
         {split ? (

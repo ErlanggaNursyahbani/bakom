@@ -2,19 +2,30 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Check, ChevronLeft, X } from "lucide-react";
-import { Chip, EmptyState, FallbackNote, KPI, KPIRow, LevelChip, PageHeader, PendingSentiment, TierChip } from "@/components/ui";
+import {
+  Chip,
+  EmptyState,
+  FallbackNote,
+  InterimSentimentInfo,
+  KPI,
+  KPIRow,
+  LevelChip,
+  PageHeader,
+  PendingSentiment,
+  VmMeter,
+} from "@/components/ui";
 import { ArticleList, ClusterList, RecommendationList, StatementList } from "@/components/issues/IssueEvidence";
 import { ChangeNote, SourceList } from "@/components/issues/parts";
 import { VmTrendChart } from "@/components/issues/VmTrendChart";
 import { IssuePeriod } from "@/components/issues/IssuePeriod";
-import { KIND_LABEL, collectSources, hrefWith, isIssueKey, issueHeadline } from "@/components/issues/model";
+import { KIND_LABEL, collectSources, hrefWith, isInterimSentiment, isIssueKey, issueHeadline } from "@/components/issues/model";
 import { auditView } from "@/lib/audit";
 import { requireUser } from "@/lib/auth";
 import { fmtNumber, fmtPercent } from "@/lib/format";
 import type { Params, SearchParams } from "@/lib/page";
 import { fmtWindow } from "@/lib/live";
 import { getIssueDetail } from "@/lib/queries/issues";
-import { getLiveWindow, listLiveIssueArticles } from "@/lib/queries/live";
+import { getIssueDrivers, getLiveWindow, listLiveIssueArticles } from "@/lib/queries/live";
 import { resolvePageRange } from "@/lib/queries/range";
 import { getViralConfig } from "@/lib/settings";
 import { editionDayLong } from "@/lib/running";
@@ -33,10 +44,11 @@ export default async function IsuKeyPage({ params, searchParams }: { params: Par
   const date = page.state.date;
 
   const win = await getLiveWindow(date);
-  const [detail, cfg, live] = await Promise.all([
+  const [detail, cfg, live, drivers] = await Promise.all([
     getIssueDetail(date, key),
     getViralConfig(),
     listLiveIssueArticles(key, win, LIVE_LIMIT),
+    getIssueDrivers(key, win),
   ]);
   if (!detail) notFound();
   await auditView(user.id, `/isu/${key}`, { d: date });
@@ -64,6 +76,7 @@ export default async function IsuKeyPage({ params, searchParams }: { params: Par
   }
 
   const trend = detail.history.filter((p) => p.vm !== null);
+  const interim = isInterimSentiment(s);
   const sources = collectSources([
     s.provenance,
     ...detail.recommendations.map((r) => r.provenance),
@@ -77,33 +90,60 @@ export default async function IsuKeyPage({ params, searchParams }: { params: Par
       {back}
       <PageHeader
         eyebrow={eyebrow}
-        chips={s.level ? <LevelChip level={s.level} /> : s.kontraPct === null && <PendingSentiment />}
+        chips={
+          s.level ? (
+            <>
+              <LevelChip level={s.level} />
+              {interim && <InterimSentimentInfo />}
+            </>
+          ) : (
+            s.kontraPct === null && <PendingSentiment />
+          )
+        }
         title={issueHeadline(s)}
         description={s.summary ?? undefined}
         meta={issue.responsibleKl.length > 0 ? `K/L: ${issue.responsibleKl.join(" · ")}` : undefined}
       />
 
       <KPIRow className="mb-10 md:mb-12">
-        <KPI label="Viral Meter" value={s.vm} digits={1} delta={s.delta ?? undefined} good="none" adornment={<TierChip tier={s.tier} />} />
+        <KPI
+          label="Viral Meter"
+          value={s.vm}
+          digits={1}
+          delta={s.delta ?? undefined}
+          good="none"
+          hint={<VmMeter vm={s.vm} cfg={cfg} size="md" showValue={false} className="mt-2 basis-full" />}
+        />
         <KPI
           label="Kontra"
           value={s.kontraPct}
           unit="%"
+          adornment={interim && <InterimSentimentInfo />}
           hint={
             s.proPct !== null
-              ? `pro ${fmtPercent(s.proPct, { digits: 0 })}`
+              ? `pro ${fmtPercent(s.proPct, { digits: 0 })}${interim ? " · label sementara" : ""}`
               : s.kontraPct === null
                 ? "Menunggu label sentimen (Jev)"
                 : undefined
           }
         />
         <KPI label="Porsi berita daring" value={s.onlineShare} unit="%" />
-        <KPI label="Porsi media sosial" value={s.socialShare} unit="%" />
+        {/* Pipeline editions have no social-media share (no social source yet): show who carried the issue instead. */}
+        {s.socialShare !== null ? (
+          <KPI label="Porsi media sosial" value={s.socialShare} unit="%" />
+        ) : (
+          <KPI
+            label="Media pemberita"
+            value={drivers.outlets}
+            unit="media"
+            hint={`${fmtNumber(drivers.articles)} berita · ${fmtWindow(win)}`}
+          />
+        )}
       </KPIRow>
 
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-12">
         <Section id="berubah" title="Kenapa berubah" className="lg:col-span-7">
-          <ChangeNote row={s} />
+          <ChangeNote row={s} drivers={drivers} />
         </Section>
         <Section id="tren" title="Tren Viral Meter" className="lg:col-span-5">
           {trend.length >= 2 ? (
