@@ -72,25 +72,36 @@ def prune_raw(raw_dir: Path = RAW_DIR, keep_days: int = RAW_KEEP_DAYS, today: st
     return removed
 
 
-def pull_rss(http: httpx.Client, since: timedelta, raw_dir: Path) -> tuple[list[dict], dict]:
-    """All feeds in parallel. Returns (article rows, {source: items_24h or error str})."""
+def pull_rss(http: httpx.Client, since: timedelta, raw_dir: Path,
+             validators: dict[str, list] | None = None) -> tuple[list[dict], dict, dict[str, list]]:
+    """All feeds in parallel, conditionally when `validators` ({url: [etag, last_modified]}) has the
+    feed. Returns (article rows, {source: items_24h | None when 304 | error str}, validators for next time)."""
     fetched = now_utc()
     cutoff = fetched - since
     day_ago = fetched - timedelta(hours=24)
-    rows, status = [], {}
+    validators = validators or {}
+    rows, status, seen = [], {}, {}
 
     def one(feed):
-        slug, _, url, _ = feed
-        return feed, rss.parse(rss.fetch(http, url))
+        url = feed[2]
+        body, got = rss.fetch_feed(http, url, *validators.get(url, (None, None)))
+        return got, None if body is None else rss.parse(body)
 
     with ThreadPoolExecutor(max_workers=8) as pool:
         futures = [pool.submit(one, f) for f in rss.FEEDS]
         for fut, feed in zip(futures, rss.FEEDS):
-            slug, outlet, _, lang = feed
+            slug, outlet, url, lang = feed
             try:
-                _, items = fut.result()
+                got, items = fut.result()
             except Exception as exc:  # noqa: BLE001 - one dead feed must not stop the others
                 status[f"rss:{slug}"] = f"{type(exc).__name__}: {exc}"[:300]
+                if url in validators:
+                    seen[url] = validators[url]
+                continue
+            if any(got):
+                seen[url] = list(got)
+            if items is None:  # 304: nothing new in this feed
+                status[f"rss:{slug}"] = None
                 continue
             persist_raw("rss", [{"feed": slug, **i} for i in items], fetched, raw_dir)
             recent = 0
@@ -104,11 +115,12 @@ def pull_rss(http: httpx.Client, since: timedelta, raw_dir: Path) -> tuple[list[
                 if ts is None or ts >= cutoff:
                     rows.append(row)
             status[f"rss:{slug}"] = recent
-    return rows, status
+    return rows, status, seen
 
 
-def pull_gdelt(client: gdelt.Client, keys: list[str], since: timedelta, raw_dir: Path) -> tuple[list, list, int, list]:
-    """Per issue: artlist over `since` + 7-day volume timeline.
+def pull_gdelt(client: gdelt.Client, keys: list[str], since: timedelta, raw_dir: Path,
+               timeline: bool = True) -> tuple[list, list, int, list]:
+    """Per issue: artlist over `since` + (unless timeline=False) the 7-day volume timeline.
     Returns (rows, series points, articles seen in the last 24 h, per-issue errors)."""
     names = outlet_by_domain()
     rows, points, errors, recent = [], [], [], 0
@@ -119,9 +131,11 @@ def pull_gdelt(client: gdelt.Client, keys: list[str], since: timedelta, raw_dir:
             fetched = now_utc()
             arts = client.artlist(query, gdelt.timespan(since.total_seconds()))
             persist_raw("gdelt", [{"mode": "artlist", "issue": key, **a} for a in arts], fetched, raw_dir)
-            fetched = now_utc()
-            timeline = client.timeline(query, "7d")
-            persist_raw("gdelt", [{"mode": "timelinevolraw", "issue": key, **p} for p in timeline], fetched, raw_dir)
+            points_7d = []
+            if timeline:
+                fetched = now_utc()
+                points_7d = client.timeline(query, "7d")
+                persist_raw("gdelt", [{"mode": "timelinevolraw", "issue": key, **p} for p in points_7d], fetched, raw_dir)
         except Exception as exc:  # noqa: BLE001
             errors.append(f"{key}: {type(exc).__name__}: {exc}"[:200])
             log.warning("gdelt %s gagal: %s", key, exc)
@@ -131,7 +145,7 @@ def pull_gdelt(client: gdelt.Client, keys: list[str], since: timedelta, raw_dir:
             if row:
                 rows.append(row)
                 recent += row["published_at"] is not None and row["published_at"] >= day_ago
-        for p in timeline:
+        for p in points_7d:
             ts = gdelt.parse_seendate(p.get("date"))
             if ts is not None and p.get("value") is not None:
                 points.append((GDELT_SERIES.format(key=key), ts, float(p["value"])))
@@ -184,7 +198,7 @@ def run(con: psycopg.Connection | None, since: timedelta, issue_keys: list[str],
     """con=None is a dry run: sources are pulled and raw files written, nothing goes to the DB."""
     http = http or httpx.Client()
     keys = [k for k in issue_keys if k in ISSUES]
-    rss_rows, rss_status = pull_rss(http, since, raw_dir)
+    rss_rows, rss_status, _ = pull_rss(http, since, raw_dir)
     g_rows, points, g_recent, g_errors = pull_gdelt(gdelt_client or gdelt.Client(http), keys, since, raw_dir)
     g_ok = len(g_errors) < len(keys)
     rows = dedupe(rss_rows + g_rows)

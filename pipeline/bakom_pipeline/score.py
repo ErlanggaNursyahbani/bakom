@@ -21,16 +21,19 @@ does the level. Tier and level use the `viral_meter` setting, mirroring viral.ts
 from the previous pipeline edition only: the seeded editions were scored by analysts with another
 method, so a delta against them would show movement that is only a change of method.
 
-Snapshots are written for a new edition (the WIB date of the run) only when enough data
-exists. An edition the pipeline did not create (seed, manual) is never overwritten.
+Edition D covers D-1 07:00 -> D 07:00 WIB: a run at or before 07:00 WIB writes today's edition, a later
+one the next day's, so the 07:00 freeze (as_of = 07:00) closes edition D and the rolling runs after it
+build D+1. Snapshots are written only when enough data exists. An edition the pipeline did not create
+(seed, manual) is never overwritten.
 """
 import math
 from datetime import datetime, timedelta
+from datetime import time as dtime
 
 import psycopg
 from psycopg.types.json import Jsonb
 
-from .config import WIB, now_utc, wib_date
+from .config import WIB, now_utc
 
 REF_ARTICLES, REF_OUTLETS = 150, 20
 W_VIRAL, W_MOMENTUM = 0.6, 0.4
@@ -45,6 +48,8 @@ MIN_BASE_DAILY = 3.0         # GDELT baseline articles/day below which momentum 
 PROTECTED_DATES = {"2026-10-20"}  # the seeded client edition; also protected by the provenance rule
 DEFAULT_CFG = {"tierGoldMin": 55, "tierRedMin": 72, "siagaVmHigh": 72, "siagaKontraHigh": 60,
                "siagaVmMid": 60, "siagaKontraMid": 50}
+EDITION_HOUR = 7              # edition D covers D-1 07:00 -> D 07:00 WIB
+SOURCES = "RSS + GDELT + Google News"
 _MONTHS = "Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des".split()
 
 
@@ -133,7 +138,20 @@ def edition_writable(date: str, existing: dict | None) -> bool:
     return existing is None or bool((existing.get("provenance") or {}).get("pipeline"))
 
 
-def window_label(start: datetime, end: datetime, sources: str = "RSS + GDELT") -> str:
+def edition_date(as_of: datetime) -> str:
+    """D for as_of in (D-1 07:00, D 07:00] WIB."""
+    t = as_of.astimezone(WIB) - timedelta(hours=EDITION_HOUR)
+    return (t.date() + timedelta(days=t.time() > dtime(0))).isoformat()
+
+
+def freeze_as_of(now: datetime) -> datetime:
+    """The latest 07:00 WIB at or before `now`: the as_of of the edition the daily freeze closes."""
+    t = now.astimezone(WIB)
+    end = datetime.combine(t.date(), dtime(EDITION_HOUR), WIB)
+    return end if end <= t else end - timedelta(days=1)
+
+
+def window_label(start: datetime, end: datetime, sources: str = SOURCES) -> str:
     def f(t: datetime) -> str:
         t = t.astimezone(WIB)
         return f"{t.day} {_MONTHS[t.month - 1]} {t:%H.%M}"
@@ -179,14 +197,14 @@ def load_inputs(con: psycopg.Connection, as_of: datetime) -> dict:
         """select distinct on (s.issue_key) s.issue_key, s.vm from issue_snapshots s
            join editions e on e.date = s.edition_date and e.provenance ? 'pipeline'
            where s.edition_date < %s and s.vm is not null order by s.issue_key, s.edition_date desc""",
-        (wib_date(as_of),)).fetchall()}
+        (edition_date(as_of),)).fetchall()}
     setting = con.execute("select value from settings where key = 'viral_meter'").fetchone()
     cfg = {**DEFAULT_CFG, **(setting["value"] if setting else {})}
     return {"stats": stats, "gdelt": gdelt, "prev": prev, "cfg": cfg, "window_articles": window_articles}
 
 
 def write(con: psycopg.Connection, date: str, as_of: datetime, rows: list[dict], cfg: dict,
-          sources: str = "RSS + GDELT") -> None:
+          sources: str = SOURCES) -> None:
     window = window_label(as_of - timedelta(hours=24), as_of, sources)
     prov = {"pipeline": "score", "as_of": as_of.isoformat(), "viral_meter": cfg}
     with con.transaction():
@@ -200,6 +218,10 @@ def write(con: psycopg.Connection, date: str, as_of: datetime, rows: list[dict],
         if not owned:
             raise RuntimeError(f"edisi {date} bukan buatan pipeline; snapshot tidak ditulis")
         con.execute("delete from issue_snapshots where edition_date = %s", (date,))
+        # One vm point per edition: drop this edition's earlier rolling points (a 5-minute rescore would
+        # otherwise add one per issue per run). The previous edition's 07:00 point is outside (strict >).
+        opened = datetime.fromisoformat(date).replace(hour=EDITION_HOUR, tzinfo=WIB) - timedelta(days=1)
+        con.execute("delete from series where series_key like 'issue:%%:vm' and ts > %s and ts < %s", (opened, as_of))
         for r in rows:
             con.execute(
                 """insert into issue_snapshots (edition_date, issue_key, vm, vm_prev, tier, level, kontra_pct,
@@ -216,10 +238,10 @@ def write(con: psycopg.Connection, date: str, as_of: datetime, rows: list[dict],
 
 
 def run(con: psycopg.Connection, dry_run: bool = False, as_of: datetime | None = None,
-        sources: str = "RSS + GDELT") -> dict:
-    """Score the 24 h ending at `as_of` (default now) into the edition of as_of's WIB date."""
+        sources: str = SOURCES) -> dict:
+    """Score the 24 h ending at `as_of` (default now) into edition_date(as_of)."""
     as_of = as_of or now_utc()
-    date = wib_date(as_of)
+    date = edition_date(as_of)
     existing = con.execute("select provenance from editions where date = %s", (date,)).fetchone()
     inputs = load_inputs(con, as_of)
     rows, reason = plan(inputs["stats"], inputs["gdelt"], inputs["prev"], inputs["cfg"], inputs["window_articles"])

@@ -7,7 +7,7 @@ import pytest
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
-from bakom_pipeline import cli, db, ingest, label, score
+from bakom_pipeline import cli, db, ingest, label, realtime, score
 from bakom_pipeline.config import env
 
 URL = env("TEST_DATABASE_URL")
@@ -48,7 +48,7 @@ def test_flows_end_to_end_and_seed_edition_untouched(con, monkeypatch):
                    on conflict (url) do nothing""")
     seed_before = con.execute("select count(*) as n from issue_snapshots where edition_date = '2026-10-20'").fetchone()
 
-    as_of = datetime(2026, 10, 22, 3, tzinfo=timezone.utc)
+    as_of = datetime(2026, 10, 21, 23, tzinfo=timezone.utc)  # 22 Oct 06:00 WIB: still edition 22 Oct
     inserted = ingest.upsert_articles(con, _articles(as_of))
     assert inserted == 159  # /0 already exists as a seed article and is left alone
     assert con.execute("select source from articles where url = 'https://test.example/0'").fetchone()["source"] == "seed"
@@ -60,7 +60,7 @@ def test_flows_end_to_end_and_seed_edition_untouched(con, monkeypatch):
     assert stub == 159
 
     # The seeded edition date is never written, even with plenty of data.
-    seeded = score.run(con, as_of=datetime(2026, 10, 20, 3, tzinfo=timezone.utc))
+    seeded = score.run(con, as_of=datetime(2026, 10, 19, 23, tzinfo=timezone.utc))  # 20 Oct 06:00 WIB
     assert seeded["rows_out"] == 0
     after = con.execute("select count(*) as n from issue_snapshots where edition_date = '2026-10-20'").fetchone()
     assert after == seed_before
@@ -72,6 +72,9 @@ def test_flows_end_to_end_and_seed_edition_untouched(con, monkeypatch):
     assert con.execute("select provenance from editions where date = '2026-10-22'").fetchone()["provenance"]["pipeline"]
     again = score.run(con, as_of=as_of + timedelta(minutes=30))  # rerun replaces its own edition
     assert again["rows_out"] == out["rows_out"]
+    vm_points = con.execute("""select count(*) as n from series where series_key like 'issue:%%:vm'
+                               and ts > %s and ts <= %s""", (as_of - timedelta(hours=24), as_of + timedelta(minutes=30)))
+    assert vm_points.fetchone()["n"] == again["rows_out"]  # one point per issue per edition, not per run
 
     run = con.execute("select status, rows_out from pipeline_runs where id = %s", (res["run_id"],)).fetchone()
     assert run == {"status": "ok", "rows_out": res["rows_out"]}
@@ -115,3 +118,29 @@ def test_run_is_skipped_while_another_holds_the_lock(con, monkeypatch):
         assert cli.main(["run", "--steps", "score", "--dry-run"]) == 0 and opened
     finally:
         con.execute("select pg_advisory_unlock(%s)", (cli.RUN_LOCK_KEY,))
+
+
+def test_search_skips_rows_known_by_url_or_title_outlet(con):
+    con.execute("select 1")  # open the rolled-back transaction first, so con.transaction() below is a savepoint
+    now = datetime.now(timezone.utc)
+    rss_row = {"url": "https://test.example/rss-1", "title": "Harga BBM naik lagi", "outlet": "Detik",
+               "published_at": now, "snippet": None, "lang": "id", "source": "pipeline:rss",
+               "raw_id": "https://test.example/rss-1", "provenance": {"feed": "t"}}
+    ingest.upsert_articles(con, [rss_row])
+
+    def gnews(n, title, outlet="Detik"):
+        url = f"https://news.google.com/rss/articles/test-{n}"
+        return {**rss_row, "url": url, "raw_id": url, "title": title, "outlet": outlet, "source": "pipeline:gnews",
+                "provenance": {"gnews_issues": ["bbm"]}}
+
+    pulled = {"gnews": ([gnews(1, "harga bbm naik lagi", "detik"),   # same story as the RSS row: dropped
+                         gnews(2, "Harga BBM naik lagi", "Tempo"),   # other outlet: kept
+                         {**rss_row, "source": "pipeline:gnews"}],   # same url: dropped
+                        [], 1),
+              "gdelt": ([], ["bbm: RuntimeError: GDELT membatasi permintaan"], 0), "points": [], "timeline": False}
+    out = realtime.write_search(con, pulled)
+    assert out["rows_out"] == 1
+    got = con.execute("select outlet from articles where url like 'https://news.google.com/rss/articles/test-%'").fetchall()
+    assert got == [{"outlet": "Tempo"}]
+    gdelt = con.execute("select last_error_at, last_ok_at from source_status where source = 'gdelt'").fetchone()
+    assert gdelt["last_error_at"] is not None  # GDELT 429 is recorded, the run goes on with Google News

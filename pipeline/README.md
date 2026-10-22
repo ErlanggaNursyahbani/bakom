@@ -5,6 +5,7 @@ Postgres the web app reads (`bakom_dev`). Three steps, each recorded in `pipelin
 
 ```
 ingest  RSS (28 outlet feeds) + GDELT DOC 2.0  ->  data/raw/<source>/<WIB date>.jsonl  ->  articles, series
+        + Google News search (15-minute job)
 label   Jev (TypeSafe System One) or keyword stub ->  articles.stance / sentiment / issue_key
 score   Viral Meter per issue over the last 24 h  ->  editions + issue_snapshots (pipeline edition)
 ```
@@ -28,7 +29,10 @@ Environment:
 ## Run
 
 ```bash
-.venv/bin/python -m bakom_pipeline run                       # ingest -> label -> score, last 24 h
+.venv/bin/python -m bakom_pipeline realtime                  # RSS (conditional GET) -> label + score if new
+.venv/bin/python -m bakom_pipeline search                    # Google News + GDELT, last hour -> label + score if new
+.venv/bin/python -m bakom_pipeline freeze                    # close today's edition (07.00 -> 07.00 WIB)
+.venv/bin/python -m bakom_pipeline run                       # ingest -> label -> score, last 24 h (manual, slow)
 .venv/bin/python -m bakom_pipeline run --since 3d            # wider pull window (score stays 24 h)
 .venv/bin/python -m bakom_pipeline run --dry-run             # pulls + raw files, no DB writes
 .venv/bin/python -m bakom_pipeline run --steps label,score   # subset of steps
@@ -36,26 +40,56 @@ Environment:
 .venv/bin/python -m bakom_pipeline backfill --days 7         # rebuild the last 7 days (see Backfill)
 ```
 
-`run` prints one JSON result per step and exits 1 when a step failed. A failed step never stops
-the next one; its `pipeline_runs` row carries the error. A run takes 4–9 minutes, almost all of
-it GDELT's rate limit (one call every 10 s, 2 calls per issue).
+Every command prints one JSON result per step and exits 1 when a step failed. A failed step never
+stops the next one; its `pipeline_runs` row carries the error. `run` takes 4–9 minutes, almost all
+of it GDELT's rate limit (one call every 10 s, 2 calls per issue); the scheduler uses the jobs below.
 
-Schedule (hourly is enough; each run refreshes today's pipeline edition):
+## Schedule (`serve`)
 
-```cron
-5 * * * * cd /path/to/bakom/pipeline && .venv/bin/python -m bakom_pipeline run >> /var/log/bakom-pipeline.log 2>&1
-```
+`bakom-pipeline serve` registers four Prefect deployments on the self-hosted server (never Prefect
+Cloud; `serve` refuses it), cron in Asia/Jakarta, each with concurrency 1 (a run still going when the
+next is due cancels the new one):
 
-The steps are plain functions (`ingest.run`, `label.run`, `score.run`), so wrapping them in a
-Prefect flow later is a few lines; Prefect is not a dependency.
+| Deployment | Cron | Command | What |
+|---|---|---|---|
+| `realtime` | `*/5 * * * *` (`BAKOM_RSS_INTERVAL_MIN`, default 5) | `realtime` | RSS with conditional GET; label + rescore only when new articles came in |
+| `sources-15m` | `*/15 * * * *` (`BAKOM_SEARCH_INTERVAL_MIN`, default 15) | `search` | Google News + GDELT over the last hour; label + rescore when new |
+| `daily-freeze` | `0 7 * * *` | `freeze` | last RSS pull, then edition D scored at as_of D 07.00 (window D−1 07.00 → D 07.00) |
+| `retention` | `30 2 * * *` | `retention` | see `docs/ops/klasifikasi-data.md` |
+
+All writes happen under one DB lock (`pg_try_advisory_lock`), so jobs never write at the same time:
+`realtime` skips a beat when the lock is taken; `search` pulls first without the lock and then waits up
+to 4 minutes for it; `freeze` waits up to 10 minutes and fails the flow run if it never gets it.
+
+- **realtime**: each feed is asked with its last `ETag` / `Last-Modified` (kept in
+  `data/raw/rss_validators.json`; losing the file costs one full fetch per feed), so an unchanged
+  feed costs one 304. Only 9 of the 28 feeds send validators (Antara ×2, CNN ×2, CNBC ×2, Media
+  Indonesia, Viva, Mongabay), and CNN/CNBC/Viva stamp `Last-Modified` with the current time, so most
+  feeds still answer 200; their items are checked against `articles.url` in one query and only new
+  rows are inserted. Nothing new: no label, no score, about 1 s wall / 1 s CPU. `pipeline_runs`
+  `ingest` row: `meta.not_modified` (304s), `meta.changed` (200s), `rows_in` (items in the last 24 h
+  from changed feeds), `rows_out` (new articles). A 304 feed keeps its `source_status.items_24h`.
+  Label takes the newest 500 unlabelled articles per run.
+- **search**: Google News RSS search `<issue keywords as an OR query> when:1h` per issue (same
+  client, spacing and 429 handling as the backfill, 5-minute cap) and GDELT `artlist` over 60 min per
+  issue (same throttled client; a rate-limited GDELT is skipped for the run and `source_status.gdelt`
+  shows the error). GDELT's 7-day volume timeline (momentum baseline) is pulled only in the first
+  search run of each hour. Rows already in `articles` by canonical url are skipped, and a Google News
+  row whose (title, outlet) any pipeline article already has is dropped, so Google News does not
+  double-count RSS stories. The one-hour window spans four runs, so a skipped run loses nothing.
+  `pipeline_runs` row `search` (`meta.pull_s`, `gnews_rows`, `gdelt_rows`, errors); `source_status`
+  `gnews` / `gdelt` with `items_24h` counted from `articles`.
+- **Editions**: edition D covers D−1 07.00 → D 07.00 WIB. A score at or before 07.00 writes today's
+  edition, a later one tomorrow's: the 07.00 freeze closes edition D, and the 5-minute runs after it
+  build edition D+1 (rolling last 24 h) until the next freeze. Curated editions are never written.
 
 ## Backfill
 
 The RSS feeds only hold their newest items, so `run` cannot fill past days. `backfill --days N
 [--dry-run] [--limit 20000]` (N ≤ 30) rebuilds the N editions before today from sources that can be
 queried by date, as three `pipeline_runs` rows with `flow = 'backfill'` and `meta.step` =
-ingest | label | score. It takes the same DB lock as `run` (the hourly run is skipped meanwhile;
-a backfill started during a run exits 1). About 30 minutes for 7 days, almost all GDELT spacing.
+ingest | label | score. It takes the same DB lock as `run` (scheduled jobs skip meanwhile, so run it
+away from 07.00 WIB; a backfill started during a run exits 1). About 30 minutes for 7 days, almost all GDELT spacing.
 
 - **ingest**, per WIB day from today−N−1 to today−1 and per active issue:
   - Google News RSS search, `<issue keywords as an OR query> after:D before:D+1`, `hl=id&gl=ID`.
@@ -84,7 +118,7 @@ a backfill started during a run exits 1). About 30 minutes for 7 days, almost al
   edition. The gates are the normal ones and count only that window. An edition the pipeline did
   not create (the curated 2026-10-20) is never touched and is reported as skipped. A rerun replaces
   that day's pipeline snapshots; articles dedupe on `url`, so reruns add nothing twice. Rescoring
-  a day that already has a pipeline edition (e.g. yesterday's, scored by the hourly run at another
+  a day that already has a pipeline edition (e.g. one scored by the old hourly run at another
   time of day) replaces it with the 07.00 window; its old `issue:<key>:vm` point stays in `series`.
 
 The output lists per pull day the rows per source, and per edition the pipeline articles in the
@@ -140,7 +174,7 @@ stub is a whole-word keyword match and is fine to count. With a key, the next ru
 stub row.
 
 **`series`**: `issue:<key>:gdelt_articles` (GDELT volume per UTC bucket, with a `series_meta`
-row) and `issue:<key>:vm` (one point per score run).
+row) and `issue:<key>:vm` (one point per issue per edition: a rescore replaces the edition's earlier point).
 
 **`editions` + `issue_snapshots`**: see Score.
 
@@ -178,7 +212,8 @@ Same formula as `web/src/lib/viral.ts`: **VM = 0,6 × indeks viral + 0,4 × mome
   with another method, so a delta against them would not mean anything.
 
 Gate: an issue needs ≥ 3 articles; the edition needs ≥ 150 pipeline articles in the window and ≥ 5
-issues, or nothing is written (`skipped` says why). The edition date is the WIB date of the run;
+issues, or nothing is written (`skipped` says why). The edition date is `score.edition_date(as_of)`:
+D for an as_of in (D−1 07.00, D 07.00] WIB (see Schedule);
 its row gets `provenance.pipeline = 'score'` and a `window` label. A date whose edition the pipeline
 did not create (the seeded 2026-10-20, anything manual) is never written. A rerun on the same day
 replaces that day's pipeline snapshots. Each snapshot's `provenance` holds every component.

@@ -1,14 +1,15 @@
 """python -m bakom_pipeline run [--since 24h] [--dry-run] [--steps ingest,label,score] | backfill [--days 7] [--dry-run]
-| retention | status | serve"""
+| realtime | search | freeze | retention | status | serve"""
 import argparse
 import json
 import logging
 import os
 import sys
+import time
 from datetime import datetime
 
-from . import backfill, db, ingest, label, retention, score
-from .config import WIB, parse_since
+from . import backfill, db, ingest, label, realtime, retention, score
+from .config import WIB, now_utc, parse_since
 from .issues import ISSUES
 
 STEPS = ("ingest", "label", "score")
@@ -16,7 +17,36 @@ MAX_BACKFILL_DAYS = 30  # raw pulls are kept 30 days (docs/ops/klasifikasi-data.
 # pg_try_advisory_lock key: one `run` at a time, so a slow hourly run is never overlapped by the next one
 # (which would pay TypeSafe twice for the same rows).
 RUN_LOCK_KEY = 4_206_943
+SEARCH_LOCK_WAIT_S = 4 * 60   # search pulls first, then waits this long for a realtime run to finish
+FREEZE_LOCK_WAIT_S = 10 * 60
+LOCKED_FLOWS = [*STEPS, "backfill", "search", "freeze"]  # every flow that only writes while holding RUN_LOCK_KEY
 log = logging.getLogger("bakom_pipeline")
+
+
+def take_lock(con, wait_s: float = 0, sleep=time.sleep) -> bool:
+    """RUN_LOCK_KEY for this session (released when the connection closes), waiting up to wait_s."""
+    deadline = time.monotonic() + wait_s
+    while not con.execute("select pg_try_advisory_lock(%s) as ok", (RUN_LOCK_KEY,)).fetchone()["ok"]:
+        if time.monotonic() >= deadline:
+            return False
+        sleep(5)
+    return True
+
+
+def hot_issue_keys(con) -> list[str]:
+    """Active issues, hottest first, so a GDELT rate limit late in the run costs the least."""
+    return [r["key"] for r in con.execute(
+        """select i.key from issues i where i.active order by (select s.vm from issue_snapshots s
+           where s.issue_key = i.key order by s.edition_date desc limit 1) desc nulls last, i.key"""
+    ).fetchall() if r["key"] in ISSUES]
+
+
+def report(results: list[dict]) -> int:
+    for r in results:
+        log.info("%s: %s, masuk %s, keluar %s%s", r["flow"], r["status"], r.get("rows_in"), r.get("rows_out"),
+                 f" ({r['error']})" if r.get("error") else "")
+    print(json.dumps(results, indent=1, ensure_ascii=False, default=str))
+    return 0 if all(r["status"] == "ok" for r in results) else 1
 
 
 def mark_stale_runs(con) -> int:
@@ -26,7 +56,7 @@ def mark_stale_runs(con) -> int:
         """update pipeline_runs set status = 'failed', finished_at = now(),
                   error = 'proses berhenti di tengah langkah (dimatikan atau crash)'
            where status = 'running' and flow = any(%s)""",
-        ([*STEPS, "backfill"],),
+        (LOCKED_FLOWS,),
     ).rowcount
 
 
@@ -41,17 +71,13 @@ def cmd_run(args: argparse.Namespace) -> int:
     meta = {"since": args.since, "dry_run": args.dry_run}
     results = []
     try:
-        if not con.execute("select pg_try_advisory_lock(%s) as ok", (RUN_LOCK_KEY,)).fetchone()["ok"]:
+        if not take_lock(con):
             log.warning("run lain masih berjalan; run ini dilewati")
             return 0
         if writer is not None and (stale := mark_stale_runs(con)):
             log.warning("%s baris pipeline_runs yang macet di 'running' ditandai gagal", stale)
         if "ingest" in steps:
-            # Hottest issues first, so a GDELT rate limit late in the run costs the least.
-            keys = [r["key"] for r in con.execute(
-                """select i.key from issues i where i.active order by (select s.vm from issue_snapshots s
-                   where s.issue_key = i.key order by s.edition_date desc limit 1) desc nulls last, i.key"""
-            ).fetchall() if r["key"] in ISSUES]
+            keys = hot_issue_keys(con)
             results.append(db.track(writer, "ingest", meta, lambda: ingest.run(writer, since, keys)))
         if "label" in steps:
             results.append(db.track(writer, "label", meta, lambda: label.run(con, dry_run=args.dry_run, limit=args.limit)))
@@ -59,11 +85,65 @@ def cmd_run(args: argparse.Namespace) -> int:
             results.append(db.track(writer, "score", meta, lambda: score.run(con, dry_run=args.dry_run)))
     finally:
         con.close()
-    for r in results:
-        log.info("%s: %s, masuk %s, keluar %s%s", r["flow"], r["status"], r.get("rows_in"), r.get("rows_out"),
-                 f" ({r['error']})" if r.get("error") else "")
-    print(json.dumps(results, indent=1, ensure_ascii=False, default=str))
-    return 0 if all(r["status"] == "ok" for r in results) else 1
+    return report(results)
+
+
+def label_and_score(con, meta: dict, new: int, as_of: datetime | None = None) -> list[dict]:
+    """Label + rescore only when `new` articles arrived; the freeze (as_of set) always scores."""
+    results = []
+    if new:
+        results.append(db.track(con, "label", meta, lambda: label.run(con, limit=realtime.LABEL_LIMIT)))
+    if new or as_of:
+        results.append(db.track(con, "freeze" if as_of else "score", meta, lambda: score.run(con, as_of=as_of)))
+    return results
+
+
+def rss_then_score(lock_wait_s: float, as_of: datetime | None = None) -> int:
+    """RSS (conditional GET) -> label + score the rolling edition, or with as_of the frozen one."""
+    meta = {"job": "freeze" if as_of else "realtime"}
+    con = db.connect()
+    try:
+        if not take_lock(con, lock_wait_s):
+            log.warning("run lain masih berjalan; run ini dilewati")
+            return 1 if as_of else 0  # a missed freeze must show up as a failed flow run
+        if stale := mark_stale_runs(con):
+            log.warning("%s baris pipeline_runs yang macet di 'running' ditandai gagal", stale)
+        results = [db.track(con, "ingest", meta, lambda: realtime.ingest_rss(con))]
+        results += label_and_score(con, meta, results[0].get("rows_out") or 0, as_of)
+    finally:
+        con.close()
+    return report(results)
+
+
+def cmd_realtime(_args: argparse.Namespace) -> int:
+    return rss_then_score(0)
+
+
+def cmd_freeze(_args: argparse.Namespace) -> int:
+    """Close edition D at D 07:00 WIB (window D-1 07:00 -> D 07:00) after one last RSS pull."""
+    return rss_then_score(FREEZE_LOCK_WAIT_S, as_of=score.freeze_as_of(now_utc()))
+
+
+def cmd_search(_args: argparse.Namespace) -> int:
+    con = db.connect()
+    try:
+        keys = hot_issue_keys(con)
+        started = time.monotonic()
+        try:  # network only, without the lock, so realtime runs go on meanwhile
+            pulled = realtime.pull_search(keys)
+        except Exception as exc:  # noqa: BLE001 - recorded as the failed `search` row below
+            pulled = exc
+        if not take_lock(con, SEARCH_LOCK_WAIT_S):
+            log.warning("run lain masih berjalan; hasil pencarian ini dilewati (run berikutnya mencakup jendelanya)")
+            return 0
+        if stale := mark_stale_runs(con):
+            log.warning("%s baris pipeline_runs yang macet di 'running' ditandai gagal", stale)
+        meta = {"job": "search", "pull_s": round(time.monotonic() - started, 1)}
+        results = [db.track(con, "search", meta, lambda: realtime.write_search(con, pulled))]
+        results += label_and_score(con, meta, results[0].get("rows_out") or 0)
+    finally:
+        con.close()
+    return report(results)
 
 
 def cmd_backfill(args: argparse.Namespace) -> int:
@@ -74,7 +154,7 @@ def cmd_backfill(args: argparse.Namespace) -> int:
     today = datetime.now(WIB).date()
     meta = {"days": args.days, "today": today.isoformat(), "dry_run": args.dry_run}
     try:
-        if not con.execute("select pg_try_advisory_lock(%s) as ok", (RUN_LOCK_KEY,)).fetchone()["ok"]:
+        if not take_lock(con):
             log.error("run lain masih berjalan; coba lagi setelah selesai")
             return 1
         if writer is not None and (stale := mark_stale_runs(con)):
@@ -162,6 +242,13 @@ def main(argv: list[str] | None = None) -> int:
     s.set_defaults(func=cmd_status)
     sub.add_parser("retention", help="hapus sesi kedaluwarsa, percobaan login > 90 hari, berkas mentah lama").set_defaults(
         func=cmd_retention)
-    sub.add_parser("serve", help="Prefect 3 runner: pipeline tiap jam, retensi harian (WIB)").set_defaults(func=cmd_serve)
+    sub.add_parser("realtime", help="RSS (GET bersyarat) -> label + skor edisi berjalan bila ada artikel baru").set_defaults(
+        func=cmd_realtime)
+    sub.add_parser("search", help="Google News + GDELT 1 jam terakhir -> label + skor bila ada artikel baru").set_defaults(
+        func=cmd_search)
+    sub.add_parser("freeze", help="tutup edisi hari ini (07.00 -> 07.00 WIB) setelah tarikan RSS terakhir").set_defaults(
+        func=cmd_freeze)
+    sub.add_parser("serve", help="Prefect 3 runner: realtime, pencarian, freeze 07.00, retensi 02.30 (WIB)").set_defaults(
+        func=cmd_serve)
     args = ap.parse_args(argv)
     return args.func(args)

@@ -67,12 +67,26 @@ def site(host: str) -> str:
 
 
 def fetch(client: httpx.Client, url: str) -> bytes:
+    return fetch_feed(client, url)[0]
+
+
+def fetch_feed(client: httpx.Client, url: str, etag: str | None = None,
+               modified: str | None = None) -> tuple[bytes | None, tuple[str | None, str | None]]:
     """GET a feed with a byte cap and an overall deadline. Redirects are followed only within the
-    feed's own site, so a hijacked feed can't point the pipeline at another (internal) host."""
+    feed's own site, so a hijacked feed can't point the pipeline at another (internal) host.
+    With the previous ETag / Last-Modified it asks conditionally; an unchanged feed answers 304 and
+    comes back as body None. Returns (body, (etag, last_modified)) to send next time."""
     deadline = time.monotonic() + FEED_DEADLINE_S
     home = site(httpx.URL(url).host)
+    headers = {"User-Agent": USER_AGENT}
+    if etag:
+        headers["If-None-Match"] = etag
+    if modified:
+        headers["If-Modified-Since"] = modified
     for _ in range(MAX_REDIRECTS + 1):
-        with client.stream("GET", url, headers={"User-Agent": USER_AGENT}, timeout=15, follow_redirects=False) as r:
+        with client.stream("GET", url, headers=headers, timeout=15, follow_redirects=False) as r:
+            if r.status_code == 304:  # checked first: httpx counts every 3xx as a redirect
+                return None, (r.headers.get("etag") or etag, r.headers.get("last-modified") or modified)
             if r.is_redirect:
                 target = r.url.join(r.headers.get("location", ""))
                 if target.scheme not in ("http", "https") or site(target.host) != home:
@@ -87,7 +101,7 @@ def fetch(client: httpx.Client, url: str) -> bytes:
                     raise ValueError(f"feed lebih dari {MAX_FEED_BYTES // 1024 // 1024} MB")
                 if time.monotonic() > deadline:
                     raise TimeoutError(f"feed tidak selesai dalam {FEED_DEADLINE_S} detik")
-            return bytes(body)
+            return bytes(body), (r.headers.get("etag"), r.headers.get("last-modified"))
     raise ValueError(f"lebih dari {MAX_REDIRECTS} pengalihan")
 
 

@@ -32,8 +32,8 @@ GNEWS_ATTEMPTS = 4            # 429/5xx retried after 5, 10, 20 s
 GNEWS_BACKOFF_S = 5.0
 GNEWS_DEADLINE_S = 20 * 60    # the whole Google News pull
 TIMELINE_CHUNK = timedelta(days=7)
-EDITION_HOUR = 7              # edition D covers D-1 07:00 -> D 07:00 WIB
-SOURCES = "RSS + GDELT + Google News"
+EDITION_HOUR = score.EDITION_HOUR
+SOURCES = score.SOURCES
 
 
 def edition_windows(today: date, days: int) -> list[tuple[str, datetime, datetime]]:
@@ -94,19 +94,18 @@ def gnews_row(item: dict, issue_key: str, names: dict[str, str], fetched_at: str
     )
 
 
-def pull_gnews(http: httpx.Client, keys: list[str], days: list[date], raw_dir: Path,
-               sleep=time.sleep) -> tuple[list[dict], dict[str, int], list[str], int]:
-    """One query per (day, issue), sequential. Returns (rows, rows per day, errors, ok queries)."""
+def pull_gnews(http: httpx.Client, jobs: list[tuple[str, str, str]], raw_dir: Path, sleep=time.sleep,
+               deadline_s: float = GNEWS_DEADLINE_S) -> tuple[list[dict], dict[str, int], list[str], int]:
+    """One query per (day, issue key, query) job, sequential. Returns (rows, rows per day, errors, ok queries)."""
     names = outlet_by_domain()
-    rows, per_day, errors, ok = [], {d.isoformat(): 0 for d in days}, [], 0
-    deadline = time.monotonic() + GNEWS_DEADLINE_S
-    for i, (day, key) in enumerate((d, k) for d in days for k in keys):
+    rows, per_day, errors, ok = [], dict.fromkeys((d for d, _, _ in jobs), 0), [], 0
+    deadline = time.monotonic() + deadline_s
+    for i, (day, key, query) in enumerate(jobs):
         if time.monotonic() > deadline:
-            errors.append(f"batas waktu {GNEWS_DEADLINE_S // 60} menit tercapai; sisa kueri dilewati")
+            errors.append(f"batas waktu {deadline_s / 60:g} menit tercapai; sisa kueri dilewati")
             break
         if i:
             sleep(GNEWS_INTERVAL_S)
-        query = gnews_query(ISSUES[key]["keywords"], day)
         try:
             fetched = now_utc()
             items = rss.parse(fetch_gnews(http, gnews_url(query), sleep))
@@ -116,11 +115,10 @@ def pull_gnews(http: httpx.Client, keys: list[str], days: list[date], raw_dir: P
                 errors.append("Google News membatasi permintaan; sisa kueri dilewati")
                 break
             continue
-        persist_raw("gnews", [{"issue": key, "day": day.isoformat(), "query": query, **it} for it in items],
-                    fetched, raw_dir)
+        persist_raw("gnews", [{"issue": key, "day": day, "query": query, **it} for it in items], fetched, raw_dir)
         got = [r for it in items if (r := gnews_row(it, key, names, fetched.isoformat()))]
         rows += got
-        per_day[day.isoformat()] += len(got)
+        per_day[day] += len(got)
         ok += 1
     return rows, per_day, errors, ok
 
@@ -208,7 +206,8 @@ def ingest(con: psycopg.Connection, writer: psycopg.Connection | None, keys: lis
     """writer=None is a dry run: sources are pulled and raw files written, nothing goes to the DB."""
     http = http or httpx.Client()
     pdays = pull_days(today, days)
-    n_rows, n_per_day, n_errors, n_ok = pull_gnews(http, keys, pdays, raw_dir)
+    jobs = [(d.isoformat(), k, gnews_query(ISSUES[k]["keywords"], d)) for d in pdays for k in keys]
+    n_rows, n_per_day, n_errors, n_ok = pull_gnews(http, jobs, raw_dir)
     g_rows, points, g_per_day, g_errors, g_ok = pull_gdelt(gdelt_client or gdelt.Client(http), keys, pdays, raw_dir)
     rows = drop_seen_titles(dedupe(g_rows + n_rows), known_titles(con))
     gdelt_status = "ok" if not g_errors else "degraded" if g_ok else "failed"

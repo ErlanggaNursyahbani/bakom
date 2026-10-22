@@ -48,3 +48,11 @@ def parse_since(text: str) -> timedelta:
         raise ValueError(f"--since tidak valid: {text!r} (contoh: 24h, 3d, 90m)")
     n, unit = int(m.group(1)), m.group(2)
     return {"m": timedelta(minutes=n), "h": timedelta(hours=n), "d": timedelta(days=n)}[unit]
+
+
+def interval_min(name: str, default: int) -> int:
+    """Schedule interval in minutes from the process env (BAKOM_RSS_INTERVAL_MIN, BAKOM_SEARCH_INTERVAL_MIN)."""
+    raw = os.environ.get(name, "").strip() or str(default)
+    if not raw.isdigit() or not 1 <= int(raw) <= 59:
+        raise SystemExit(f"{name} harus 1..59 menit, bukan {raw!r}")
+    return int(raw)

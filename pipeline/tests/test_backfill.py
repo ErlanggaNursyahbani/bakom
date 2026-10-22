@@ -24,7 +24,7 @@ def test_edition_windows_are_07_to_07_wib():
     d, start, end = wins[0]
     assert start == datetime(2026, 10, 14, 0, tzinfo=timezone.utc)  # 14 Oct 07:00 WIB
     assert end == datetime(2026, 10, 15, 0, tzinfo=timezone.utc)
-    assert end.astimezone(WIB).hour == 7 and score.wib_date(end) == d
+    assert end.astimezone(WIB).hour == 7 and score.edition_date(end) == d
     assert backfill.pull_days(TODAY, 7) == [date(2026, 10, n) for n in range(14, 22)]
     s, e = backfill.day_window(date(2026, 10, 14))
     assert gdelt.span(None, (s, e)) == {"startdatetime": "20261013170000", "enddatetime": "20261014170000"}

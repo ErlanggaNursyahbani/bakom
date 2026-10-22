@@ -43,13 +43,14 @@ def track(con: psycopg.Connection | None, flow: str, meta: dict, body: Callable[
     return result
 
 
-def source_ok(con: psycopg.Connection, source: str, items_24h: int) -> None:
+def source_ok(con: psycopg.Connection, source: str, items_24h: int | None) -> None:
+    """items_24h=None (a feed that answered 304) keeps the count from the feed's last full answer."""
     con.execute(
         """insert into source_status (source, last_ok_at, items_24h, updated_at)
-           values (%s, now(), %s, now())
-           on conflict (source) do update set last_ok_at = now(), items_24h = excluded.items_24h,
-             updated_at = now()""",
-        (source, items_24h),
+           values (%s, now(), coalesce(%s, 0), now())
+           on conflict (source) do update set last_ok_at = now(),
+             items_24h = coalesce(%s, source_status.items_24h), updated_at = now()""",
+        (source, items_24h, items_24h),
     )
 
 
