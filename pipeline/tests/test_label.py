@@ -27,8 +27,17 @@ def test_low_confidence_issue_falls_back_to_gdelt_hint(fixture_json):
     res = fixture_json("jev_response.json")
     res["answers"]["issue"].update(choice=label.NONE, confidence=0.9)
     _, keys = label.questions(ISSUES)
-    cols = label.parse_answer(res, keys, ["unknown-issue", "mbg"])
+    cols = label.parse_answer(res, keys, ["unknown-issue", "mbg"], "Anggaran MBG naik lagi")
     assert cols["issue_key"] == "mbg" and cols["label"]["issue_from"] == "gdelt"
+
+
+def test_search_hint_alone_does_not_tag(fixture_json):
+    res = fixture_json("jev_response.json")
+    res["answers"]["issue"].update(choice=label.NONE, confidence=0.9)
+    _, keys = label.questions(ISSUES)
+    for text in ("Harga cabai naik", "Rumbg dan smbg", ""):  # Google found it for mbg; the text says otherwise
+        cols = label.parse_answer(res, keys, ["mbg"], text)
+        assert cols["issue_key"] is None and cols["label"]["issue_from"] is None
 
 
 def test_malformed_answer_raises():

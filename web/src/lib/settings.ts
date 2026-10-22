@@ -2,12 +2,17 @@ import "server-only";
 import { z } from "zod";
 import { sql } from "./db";
 import { writeAudit } from "./audit";
-import { DEFAULT_VIRAL_CONFIG, type ViralConfig } from "./viral";
+import { DEFAULT_VIRAL_CALIBRATION, DEFAULT_VIRAL_CONFIG, type ViralConfig } from "./viral";
 
 /**
  * Typed, versioned settings. Every write bumps `version`, copies the value into
  * settings_history and writes a 'settings.update' audit entry.
  */
+const component = z.object({
+  floorHigh: z.number().positive(),
+  fallback: z.tuple([z.number().positive(), z.number().positive()]),
+});
+
 const schemas = {
   viral_meter: z.object({
     tierGoldMin: z.number().min(0).max(100),
@@ -18,6 +23,20 @@ const schemas = {
     siagaKontraMid: z.number().min(0).max(100),
   }).refine((v) => v.tierGoldMin < v.tierRedMin, "Batas emas harus di bawah batas merah"),
   four_eyes: z.object({ enabled: z.boolean() }),
+  // Fitted values (pipeline/README.md, Calibration); changed by migration, not by the admin form.
+  viral_calibration: z.object({
+    historyDays: z.number().int().min(1).max(90),
+    minHistoryDays: z.number().int().min(1),
+    minHistoryPoints: z.number().int().min(1),
+    lowPct: z.number().min(0).max(100),
+    highPct: z.number().min(0).max(100),
+    share: component,
+    reach: component,
+    wArticles: z.number().min(0).max(1),
+    wViral: z.number().min(0).max(1),
+    base: z.number().min(0).max(100),
+    span: z.number().min(0).max(100),
+  }).refine((v) => v.lowPct < v.highPct, "Persentil bawah harus di bawah persentil atas"),
 };
 
 export type SettingKey = keyof typeof schemas;
@@ -26,6 +45,7 @@ export type SettingValue<K extends SettingKey> = z.infer<(typeof schemas)[K]>;
 const DEFAULTS: { [K in SettingKey]: SettingValue<K> } = {
   viral_meter: DEFAULT_VIRAL_CONFIG,
   four_eyes: { enabled: true },
+  viral_calibration: DEFAULT_VIRAL_CALIBRATION,
 };
 
 export interface SettingRecord<K extends SettingKey> {

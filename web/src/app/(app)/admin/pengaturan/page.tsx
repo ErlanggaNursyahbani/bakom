@@ -12,6 +12,7 @@ export const metadata: Metadata = { title: "Pengaturan" };
 const KEY_LABEL: Record<string, string> = {
   viral_meter: "Ambang Viral Meter",
   four_eyes: "Prinsip empat mata",
+  viral_calibration: "Kalibrasi Viral Meter",
   session: "Batas waktu sesi",
 };
 
@@ -26,8 +27,9 @@ function Version({ version, at }: { version: number; at: Date | null }) {
 
 export default async function AdminPengaturanPage() {
   const admin = await requireAdmin();
-  const [viral, fourEyes, session, history] = await Promise.all([
+  const [viral, calibration, fourEyes, session, history] = await Promise.all([
     getSettingRecord("viral_meter"),
+    getSettingRecord("viral_calibration"),
     getSettingRecord("four_eyes"),
     getSessionSetting(),
     settingsHistory(),
@@ -35,6 +37,7 @@ export default async function AdminPengaturanPage() {
   await auditView(admin.id, "/admin/pengaturan");
 
   const v = viral.value;
+  const c = calibration.value;
 
   return (
     <>
@@ -58,6 +61,21 @@ export default async function AdminPengaturanPage() {
 
           <Card title="Sesi" description="Berlaku langsung, juga untuk sesi yang sedang terbuka.">
             <SessionForm value={session.value} version={session.version} />
+          </Card>
+
+          <Card
+            title="Kalibrasi Viral Meter"
+            description="Dipasang terhadap edisi kurasi 20 Okt 2026; diubah lewat migrasi, lalu semua edisi pipeline diskor ulang."
+            actions={<Version version={calibration.version} at={calibration.updatedAt} />}
+          >
+            <p className="num text-sm text-fg">
+              VM = {fmtNumber(c.base, { digits: 1 })} + {fmtNumber(c.span, { digits: 1 })} × ({fmtNumber(c.wViral, { digits: 2 })} × indeks viral +{" "}
+              {fmtNumber(1 - c.wViral, { digits: 2 })} × momentum) / 100 + bonus pemicu
+            </p>
+            <p className="mt-2 text-sm text-fg-muted">
+              Indeks viral: porsi artikel dan jangkauan media, skala log antara persentil {fmtNumber(c.lowPct)} dan{" "}
+              {fmtNumber(c.highPct)} dari {fmtNumber(c.historyDays)} hari sebelumnya.
+            </p>
           </Card>
         </div>
       </div>

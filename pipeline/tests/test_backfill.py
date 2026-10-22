@@ -76,14 +76,15 @@ class FakeCon:
 
 
 def _inputs(n=40):
-    stats = {f"i{k}": {"n": n, "outlets": 5, "n_lab": 0, "n_kontra": 0, "n_pro": 0} for k in range(6)}
-    return {"stats": stats, "gdelt": {}, "prev": {}, "cfg": score.DEFAULT_CFG, "window_articles": 6 * n}
+    stats = {f"i{k}": {"articles": n, "outlets": 5, "n_lab": 0, "n_kontra": 0, "n_pro": 0} for k in range(6)}
+    return {"windows": [{"issues": stats, "articles": 6 * n, "outlets": 30}], "gdelt": {}, "prev": {},
+            "cfg": score.DEFAULT_CFG, "cal": score.DEFAULT_CAL, "cal_version": 1, "window_articles": 6 * n}
 
 
 def test_score_run_is_driven_by_as_of(monkeypatch):
     seen, written = [], []
     monkeypatch.setattr(score, "load_inputs", lambda con, as_of: seen.append(as_of) or _inputs())
-    monkeypatch.setattr(score, "write", lambda con, date, as_of, rows, cfg, sources: written.append(
+    monkeypatch.setattr(score, "write", lambda con, date, as_of, rows, inputs, sources, quiet: written.append(
         (date, as_of, sources)))
     _, _, as_of = backfill.edition_windows(TODAY, 3)[0]
     out = score.run(FakeCon({}), as_of=as_of, sources=backfill.SOURCES)
@@ -124,3 +125,20 @@ def test_is_hourly_rejects_daily_buckets():
     hourly = [{"date": "20261015T000000Z"}, {"date": "20261015T010000Z"}, {"date": "20261015T030000Z"}]
     daily = [{"date": "20261015T000000Z"}, {"date": "20261016T000000Z"}]
     assert backfill.is_hourly(hourly) and not backfill.is_hourly(daily) and backfill.is_hourly(daily[:1])
+
+
+def test_rescore_all_rescores_each_pipeline_edition_quietly_at_its_own_window(monkeypatch):
+    class Con:
+        def execute(self, *_a):
+            return self
+
+        def fetchall(self):
+            return [{"date": date(2026, 10, 22), "as_of": datetime(2026, 10, 22, 8, 37, tzinfo=WIB)},  # rolling, pre-07:00 rule
+                    {"date": date(2026, 10, 23), "as_of": datetime(2026, 10, 22, 9, 53, tzinfo=WIB)}]
+
+    seen = []
+    monkeypatch.setattr(score, "run", lambda con, as_of, quiet: seen.append((as_of, quiet)) or
+                        {"rows_out": 1, "skipped": None, "preview": [{"tier": "red"}, {"tier": "grey"}]})
+    out = score.rescore_all(Con())
+    assert seen == [(datetime(2026, 10, 22, 7, tzinfo=WIB), True), (datetime(2026, 10, 22, 9, 53, tzinfo=WIB), True)]
+    assert out["rows_out"] == 2 and out["editions"][0]["tiers"] == {"red": 1, "gold": 0, "grey": 1}

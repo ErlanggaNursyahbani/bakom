@@ -166,15 +166,23 @@ def stance_value(probabilities: dict) -> float:
     return round(max(-1.0, min(1.0, (expected - 2) / 2)), 3)
 
 
-def parse_answer(res: dict, issue_keys: dict[str, str], gdelt_hint: list[str]) -> dict:
-    """Columns for one article from one response. Raises on a malformed response."""
+def search_hint(hints: list[str], text: str, keys: set[str]) -> str | None:
+    """The first search hint (the Google News / GDELT query's issue) whose own keywords occur in the
+    article text. A search hit alone is not enough: Google matches short tokens loosely."""
+    matched = set(match_issues(text, keys))
+    return next((k for k in hints if k in matched), None)
+
+
+def parse_answer(res: dict, issue_keys: dict[str, str], gdelt_hint: list[str], text: str = "") -> dict:
+    """Columns for one article from one response. Raises on a malformed response.
+    `text` = title + snippet, checked against a search hint's keywords."""
     a = res["answers"]
     model = res.get("model") or MODEL
     stance = stance_value(a["stance"]["probabilities"])
     about = max(0.0, min(1.0, float(a["about_government"]["noul"])))
     choice, conf = a["issue"].get("choice"), float(a["issue"].get("confidence") or 0)
     issue = issue_keys.get(choice) if conf >= ISSUE_MIN_CONF else None
-    hint = next((k for k in gdelt_hint if k in issue_keys.values()), None)
+    hint = None if issue else search_hint(gdelt_hint, text, set(issue_keys.values()))
     sentiment = None
     if model != STUB_MODEL:
         sentiment = "positif" if stance >= SENTIMENT_CUT else "negatif" if stance <= -SENTIMENT_CUT else "netral"
@@ -237,7 +245,8 @@ def run(con: psycopg.Connection, dry_run: bool = False, limit: int = 2000,
             try:
                 if err:
                     raise err
-                cols = parse_answer(res, issue_keys, list(row["gdelt"]))
+                st = state_of(row)
+                cols = parse_answer(res, issue_keys, list(row["gdelt"]), f"{st['title']} {st['snippet']}")
             except Exception as exc:  # noqa: BLE001 - one bad answer must not drop the batch
                 failed += 1
                 if len(errors) < 5:
@@ -261,6 +270,39 @@ def run(con: psycopg.Connection, dry_run: bool = False, limit: int = 2000,
         raise RuntimeError(f"semua {failed} label gagal: {'; '.join(errors)}")
     return {"rows_in": len(rows), "rows_out": ok, "failed": failed, "errors": errors,
             "model": mode, "input_tokens": tokens}
+
+
+def retag(con: psycopg.Connection, dry_run: bool = False) -> dict:
+    """Re-derive issue_key of already-labelled pipeline articles with the current matcher, without calling
+    any API: stub labels take the keyword match, a search-hint tag stays only when the hint's keywords
+    occur in the title/snippet, a Jev choice is kept. Run after changing keywords or the tagging rule."""
+    keys = {r["key"] for r in active_issues(con)}
+    rows = con.execute(
+        """select id, title, snippet, outlet, issue_key, provenance->'label'->>'model' as model,
+                  provenance->'label'->>'issue_from' as issue_from,
+                  coalesce(provenance->'gdelt_issues', '[]') || coalesce(provenance->'gnews_issues', '[]') as gdelt
+           from articles where source like 'pipeline:%%' and provenance->'label' is not null""").fetchall()
+    changes = []
+    for r in rows:
+        if r["issue_from"] == "jev":
+            continue
+        st = state_of(r)
+        text = f"{st['title']} {st['snippet']}"
+        hits = match_issues(text, keys) if r["model"] == STUB_MODEL else []
+        issue = hits[0] if hits else search_hint(list(r["gdelt"]), text, keys)
+        source = "keyword" if hits else "gdelt" if issue else None
+        if issue != r["issue_key"] or source != r["issue_from"]:
+            changes.append((issue, source, r["id"], r["issue_key"]))
+    out = {"rows_in": len(rows), "rows_out": len(changes),
+           "untagged": sum(1 for c in changes if c[3] and not c[0]),
+           "retagged": sum(1 for c in changes if c[3] and c[0] and c[0] != c[3]),
+           "tagged": sum(1 for c in changes if c[0] and not c[3]), "dry_run": dry_run}
+    if not dry_run and changes:
+        with con.transaction(), con.cursor() as cur:
+            cur.executemany(
+                """update articles set issue_key = %s, provenance = jsonb_set(provenance, '{label,issue_from}',
+                     coalesce(to_jsonb(%s::text), 'null')) where id = %s""", [c[:3] for c in changes])
+    return out
 
 
 def _safe(fn, row):

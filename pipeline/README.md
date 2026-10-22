@@ -38,6 +38,7 @@ Environment:
 .venv/bin/python -m bakom_pipeline run --steps label,score   # subset of steps
 .venv/bin/python -m bakom_pipeline status                    # last runs, sources, article counts
 .venv/bin/python -m bakom_pipeline backfill --days 7         # rebuild the last 7 days (see Backfill)
+.venv/bin/python -m bakom_pipeline rescore [--dry-run]       # re-tag issues, re-score every pipeline edition (see Calibration)
 ```
 
 Every command prints one JSON result per step and exits 1 when a step failed. A failed step never
@@ -188,28 +189,84 @@ to `https://api.typesafe.ai/v1/systemone` per article, model pinned to `jev-1.13
   `sentiment` = positif ≥ 0,25, negatif ≤ −0,25, else netral (Jev only)
 - `about_government` (noul)
 - `issue` (choice over the active `issues`, descriptions from `issues.py`, plus "none of these");
-  below 0,5 confidence it falls back to the GDELT hint
+  below 0,5 confidence it falls back to a search hint, only when that issue's keywords occur in the text (see Issue tagging)
 
 Six calls run at once; 429/5xx are retried with backoff. Error messages carry the API's response
 body, never the request, so the key cannot leak.
 
 ## Score (Viral Meter)
 
-Same formula as `web/src/lib/viral.ts`: **VM = 0,6 × indeks viral + 0,4 × momentum + bonus pemicu**.
+Same formula as `web/src/lib/viral.ts` (`computeVm`, `componentRefs`, `logRange`, `momentumOf`); both read
+the versioned setting `viral_calibration`, and `tests/fixtures/vm_vectors.json` is checked by pytest and
+vitest so the two cannot drift:
 
-- indeks viral = mean of `log1p(x)/log1p(ref)×100` over: pipeline articles about the issue in 24 h
-  (ref 150) and distinct outlets (ref 20). GDELT volume is shown in the components but not scored:
-  its Indonesian coverage is too thin (6 BBM articles in 7 days vs 29 in 24 h from the feeds)
-- momentum = `50 + 25·log2((24 h + 1)/(daily mean of the 6 days before + 1))` from the GDELT
-  timeline, clamped 0–100. With no GDELT baseline, or one under 3 articles a day, it is 50 and the
-  snapshot says `momentum_basis: none`
-- bonus pemicu = 5 when the last 24 h is ≥ 3× the baseline and ≥ 10 articles; `trigger` then reads
-  "Lonjakan pemberitaan 3,4x rata-rata harian 6 hari sebelumnya (GDELT)"
-- tier and level from the `viral_meter` setting (same rules as viral.ts). `% kontra`/`% pro` only from
-  ≥ 10 Jev-labelled government articles; otherwise null, and so is the level
-- `online_share` = issue's share of all issue-tagged pipeline articles in the window
-- `vm_prev` = the previous **pipeline** edition only. The seeded editions were scored by analysts
-  with another method, so a delta against them would not mean anything.
+**VM = base + span × (wViral × indeks viral + (1 − wViral) × momentum) / 100 + bonus pemicu**, clamped 0–100
+(v1: base 17,7 · span 82,4 · wViral 0,5).
+
+- counts are **unique (lower(title), lower(outlet))** pipeline articles: a story Google News re-dated and
+  stored twice counts once (the 26 duplicate rows in bakom_dev stay, they just don't count)
+- indeks viral = 0,5 × n(share) + 0,5 × n(reach). share = the issue's articles / all issue-tagged articles
+  in the window; reach = its distinct outlets / all outlets that carried a tagged article. Shares, so a new
+  source (RSS beside Google News doubled the volume on 22 Oct) does not lift every issue at once
+- n(x) = log scale from lo (0) to hi (100), clamped: lo = p10 and hi = p95 of that component over every
+  issue-day (≥ 3 articles) of the previous 30 windows with data; hi ≥ 0,06 (share) / 0,08 (reach). Under
+  3 days or 30 values of history the fixed fallback (share 0,005–0,15, reach 0,01–0,2) is used
+- momentum = `50 + 25·log2((articles + 1)/(baseline + 1))`, clamped; baseline = the issue's mean share over
+  the previous 6 windows with data × today's tagged total. 50 (`momentum_basis: none`) under 3 days of
+  history or a baseline under 3 articles. From our own feeds now: GDELT barely answers for Indonesian
+  (one issue has a timeline), its 24 h volume stays in the snapshot as `gdelt_24h` only
+- bonus pemicu = 5 when the window has ≥ 3× the baseline and ≥ 10 articles; `trigger` then reads
+  "Porsi pemberitaan 4,7x rata-rata 6 hari sebelumnya"
+- tier and level from the `viral_meter` setting (same rules as viral.ts, 55/72 unchanged). `% kontra`/`% pro`
+  only from ≥ 10 Jev-labelled government articles; otherwise null, and so is the level
+- `online_share` = the issue's share in percent; `vm_prev` = the previous **pipeline** edition only (the
+  seeded editions were scored by analysts with another method)
+- each snapshot's `provenance` holds every component, the refs used, `formula` and `calibration_version`
+
+### Calibration
+
+Ground truth: the curated edition 2026-10-20 (the client's own VM for 16 issues). The pipeline window for
+it (19 Okt 07.00 → 20 Okt 07.00 WIB, 1.260 unique tagged Google News articles) was scored read-only in a
+rolled-back transaction; no edition was written for 20 Okt.
+
+| 20 Okt, 16 issues | Spearman ρ | MAE | same tier | tiers (Tinggi/Sedang/Rendah) |
+|---|---|---|---|---|
+| curated (client) | — | — | — | 4 / 7 / 5 |
+| before (refs 150/20, loose tags) | 0,48 | 12,5 | 5/16 | 13 / 2 / 1 |
+| after (v1) | 0,61 | 8,2 | 11/16 | 6 / 7 / 3 |
+
+Why this shape, with only three fitted numbers on a 16-point sample:
+- the normalisation is not fitted: shares against the trailing p10/p95 are a rule ("how big is this issue
+  compared with what issues usually get"), with floors so a quiet month cannot make 3 articles look viral
+- wViral (0,5) was picked by leave-one-out MAE over 0,3–0,6 (10,2 / 9,4 / 10,0 at 0,4 / 0,5 / 0,6); a
+  lower weight ranks better (ρ 0,68 at 0,2) only because two event issues (Demo 20 Okt, Survei Kepuasan)
+  spiked that day, so it was not taken
+- base/span map the raw 0–100 onto the analysts' scale by matching the sorted values (quantile
+  regression), so the spread and the tier mix follow the curated edition instead of shrinking toward the
+  mean, which an MAE fit does (that gives 2 Tinggi and a 50–78 range). Leave-one-out MAE 9,4
+- 5 of 16 still differ by a tier: the client scores IHSG/MSCI and 2 Tahun higher and Ijazah/Korupsi lower
+  than their news volume says; the PDF method also weighs social media, which the pipeline does not see
+
+Re-scored editions (v1; Tinggi / Sedang / Rendah): 15 Okt 6/7/2 · 16 Okt 7/6/2 · 17 Okt 8/5/2 · 18 Okt 8/2/5 ·
+19 Okt 7/5/3 · 21 Okt 3/11/1 · 22 Okt 5/6/4 · 23 Okt (rolling) 6/5/4. 15–17 Okt use the fallback refs (less
+than 3 days of history before them).
+
+To change the calibration: a migration that writes a new `viral_calibration` version (and the same numbers
+in `DEFAULT_CAL`, `DEFAULT_VIRAL_CALIBRATION` and `tests/fixtures/vm_vectors.json`), then
+`python -m bakom_pipeline rescore`. `rescore` takes the run lock, re-tags issues (below), and re-scores every
+pipeline edition oldest first at its own `as_of` (a pre-07.00-rule rolling edition at its D 07.00), inside
+transactions with `SET LOCAL bakom.suppress_notifications = 'on'`, so the issue alerts of migration 014 do
+not fire for a change of method. Curated editions are never written.
+
+### Issue tagging
+
+`issues.match_issues` is the only tagger: case-insensitive, whole words (short acronyms such as mbg, bbm,
+kpk, ckg never match inside a word), multi-word keywords as phrases (any whitespace between the words).
+The stub labeller takes the top keyword match for every source (RSS included). A Google News / GDELT
+search hint (`gnews_issues`, `gdelt_issues`) only tags an article when that issue's keywords occur in its
+title or snippet; the query hit alone no longer counts. A Jev choice (with a key) is kept as Jev made it.
+`rescore` ran `label.retag` on bakom_dev on 22 Okt: 12.806 labelled pipeline articles, 1.023 lost their
+search-hint tag (no keyword in the title), 1 moved to another issue, the rest kept theirs.
 
 Gate: an issue needs ≥ 3 articles; the edition needs ≥ 150 pipeline articles in the window and ≥ 5
 issues, or nothing is written (`skipped` says why). The edition date is `score.edition_date(as_of)`:

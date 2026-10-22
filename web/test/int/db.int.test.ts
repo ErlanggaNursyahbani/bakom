@@ -4,6 +4,7 @@ import { REPO_DIR, requireEnv } from "../../scripts/env";
 import { migrate } from "../../scripts/migrate-core";
 import { appendAudit, appendAuditInTx, verifyAuditChain } from "@/lib/audit-core";
 import { createSql } from "@/lib/db-core";
+import { DEFAULT_VIRAL_CALIBRATION } from "@/lib/viral";
 
 const sql = createSql(requireEnv("TEST_DATABASE_URL"), { max: 2 });
 afterAll(() => sql.end());
@@ -18,6 +19,11 @@ describe("schema (bakom_test)", () => {
       select value, version from settings where key = 'viral_meter'`;
     expect(row.value.tierRedMin).toBe(72);
     expect(row.version).toBeGreaterThanOrEqual(1);
+  });
+
+  it("ships the Viral Meter calibration the code mirrors (migration 015)", async () => {
+    const [row] = await sql<{ value: unknown }[]>`select value from settings where key = 'viral_calibration'`;
+    expect(row.value).toEqual(DEFAULT_VIRAL_CALIBRATION);
   });
 
   it("converts numeric/date columns to JS numbers/strings and columns to camelCase", async () => {

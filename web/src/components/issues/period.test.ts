@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { IssueSeries } from "@/lib/queries/range";
 import {
-  heatStep,
   issuePeriodHeadline,
   mostTinggi,
   periodIssueHref,
@@ -13,7 +12,6 @@ import {
   vmByDay,
 } from "./period";
 
-const CFG = { tierGoldMin: 55, tierRedMin: 72 };
 
 function series(key: string, p: Partial<IssueSeries> = {}): IssueSeries {
   return {
@@ -38,20 +36,6 @@ describe("vmByDay", () => {
       { date: "2026-10-18", vm: null },
     ];
     expect(vmByDay(pts, ["2026-10-16", "2026-10-17", "2026-10-18"])).toEqual([60, null, null]);
-  });
-});
-
-describe("heatStep", () => {
-  it("splits each tier in two, edges stay in the lower step", () => {
-    expect(heatStep(null, CFG)).toBeNull();
-    expect(heatStep(0, CFG)).toBe(1);
-    expect(heatStep(27.5, CFG)).toBe(1);
-    expect(heatStep(40, CFG)).toBe(2);
-    expect(heatStep(55, CFG)).toBe(2); // 55 is still Rendah
-    expect(heatStep(60, CFG)).toBe(3);
-    expect(heatStep(72, CFG)).toBe(4); // 72 is still Sedang
-    expect(heatStep(80, CFG)).toBe(5);
-    expect(heatStep(100, CFG)).toBe(6);
   });
 });
 

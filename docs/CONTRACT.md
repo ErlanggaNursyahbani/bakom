@@ -167,7 +167,7 @@ await updateSetting("viral_meter", value, admin.id, expectedVersion); // zod-val
 
 ### Domain helpers (`@/lib/viral`, pure)
 
-`tierOf(vm, cfg)`, `levelOf(vm, kontraPct, cfg)` (never returns `krisis` — L3 is set explicitly), `computeVm({ viralIndex, momentum, triggerBonus })`, `vmDelta(vm, prev)`, `logNormalize(x, refMax)`, labels `TIER_LABEL` (Rendah/Sedang/Tinggi), `LEVEL_LABEL` (Waspada/Siaga/Krisis), `LEVEL_CODE` (L1–L3). Display stored `tier`/`level` from snapshots; recompute only for previews.
+`tierOf(vm, cfg)`, `levelOf(vm, kontraPct, cfg)` (never returns `krisis` — L3 is set explicitly), `computeVm({ viralIndex, momentum, triggerBonus }, cal)`, `vmDelta(vm, prev)`, `componentRefs`/`logRange`/`momentumOf`/`percentile` (calibrated formula, mirrors `pipeline/bakom_pipeline/score.py`; calibration = setting `viral_calibration`), labels `TIER_LABEL` (Rendah/Sedang/Tinggi), `LEVEL_LABEL` (Waspada/Siaga/Krisis), `LEVEL_CODE` (L1–L3). Display stored `tier`/`level` from snapshots; recompute only for previews.
 
 ### Formatting (`@/lib/format`, client + server)
 

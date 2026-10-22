@@ -1,5 +1,5 @@
 """python -m bakom_pipeline run [--since 24h] [--dry-run] [--steps ingest,label,score] | backfill [--days 7] [--dry-run]
-| realtime | search | freeze | retention | status | serve"""
+| rescore [--dry-run] | realtime | search | freeze | retention | status | serve"""
 import argparse
 import json
 import logging
@@ -19,7 +19,7 @@ MAX_BACKFILL_DAYS = 30  # raw pulls are kept 30 days (docs/ops/klasifikasi-data.
 RUN_LOCK_KEY = 4_206_943
 SEARCH_LOCK_WAIT_S = 4 * 60   # search pulls first, then waits this long for a realtime run to finish
 FREEZE_LOCK_WAIT_S = 10 * 60
-LOCKED_FLOWS = [*STEPS, "backfill", "search", "freeze"]  # every flow that only writes while holding RUN_LOCK_KEY
+LOCKED_FLOWS = [*STEPS, "backfill", "search", "freeze", "rescore"]  # every flow that only writes while holding RUN_LOCK_KEY
 log = logging.getLogger("bakom_pipeline")
 
 
@@ -175,6 +175,29 @@ def cmd_backfill(args: argparse.Namespace) -> int:
     return 0 if all(r["status"] == "ok" for r in results) else 1
 
 
+def cmd_rescore(args: argparse.Namespace) -> int:
+    """Re-tag issues with the current matcher, then re-score every pipeline edition without notifications.
+    Run after changing issue keywords or the `viral_calibration` setting."""
+    con = db.connect()
+    writer = None if args.dry_run else con
+    try:
+        if not take_lock(con):
+            log.error("run lain masih berjalan; coba lagi setelah selesai")
+            return 1
+        if writer is not None and (stale := mark_stale_runs(con)):
+            log.warning("%s baris pipeline_runs yang macet di 'running' ditandai gagal", stale)
+        meta = {"dry_run": args.dry_run}
+        results = [db.track(writer, "rescore", {**meta, "step": "retag"}, lambda: label.retag(con, args.dry_run))]
+        if args.dry_run:  # the scores would still read the old tags
+            results.append({"flow": "rescore", "status": "ok", "step": "score", "skipped": "dry run"})
+        else:
+            results.append(db.track(writer, "rescore", {**meta, "step": "score"}, lambda: score.rescore_all(con)))
+    finally:
+        con.close()
+    print(json.dumps(results, indent=1, ensure_ascii=False, default=str))
+    return 0 if all(r["status"] == "ok" for r in results) else 1
+
+
 def cmd_retention(_args: argparse.Namespace) -> int:
     con = db.connect()
     try:
@@ -238,6 +261,9 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--dry-run", action="store_true", help="tarik sumber dan hitung, tanpa menulis ke DB")
     b.add_argument("--limit", type=int, default=20000, help="maks. artikel yang dilabel")
     b.set_defaults(func=cmd_backfill)
+    rs = sub.add_parser("rescore", help="tag ulang isu (pencocok kata kunci) lalu skor ulang semua edisi pipeline, tanpa notifikasi")
+    rs.add_argument("--dry-run", action="store_true", help="hitung perubahan tag saja, tanpa menulis ke DB")
+    rs.set_defaults(func=cmd_rescore)
     s = sub.add_parser("status", help="ringkasan run, sumber, artikel")
     s.set_defaults(func=cmd_status)
     sub.add_parser("retention", help="hapus sesi kedaluwarsa, percobaan login > 90 hari, berkas mentah lama").set_defaults(

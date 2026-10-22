@@ -1,10 +1,16 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  DEFAULT_VIRAL_CALIBRATION,
   DEFAULT_VIRAL_CONFIG,
+  componentRefs,
   computeVm,
   levelOf,
-  logNormalize,
+  logRange,
+  momentumOf,
   normalizeLevel,
+  percentile,
   normalizeTier,
   tierOf,
   vmDelta,
@@ -43,16 +49,34 @@ describe("levelOf", () => {
 });
 
 describe("VM formula", () => {
-  it("0.6 × viral index + 0.4 × momentum + trigger bonus, clamped to 0–100", () => {
-    expect(computeVm({ viralIndex: 80, momentum: 50 })).toBe(68);
-    expect(computeVm({ viralIndex: 80, momentum: 50, triggerBonus: 5 })).toBe(73);
+  it("base + span × (wViral × viral index + (1 − wViral) × momentum) / 100 + bonus, clamped to 0–100", () => {
+    expect(computeVm({ viralIndex: 0, momentum: 50 })).toBe(38.3);
+    expect(computeVm({ viralIndex: 80, momentum: 50, triggerBonus: 5 })).toBe(76.3);
     expect(computeVm({ viralIndex: 100, momentum: 100, triggerBonus: 20 })).toBe(100);
+    const old = { ...DEFAULT_VIRAL_CALIBRATION, base: 0, span: 100, wViral: 0.6 };
+    expect(computeVm({ viralIndex: 80, momentum: 50 }, old)).toBe(68);
   });
 
-  it("log-normalizes raw counts", () => {
-    expect(logNormalize(0, 1000)).toBe(0);
-    expect(logNormalize(1000, 1000)).toBe(100);
-    expect(logNormalize(10, 1000)).toBeCloseTo(34.7, 1);
+  it("matches the pipeline on the shared vectors (pipeline/tests/fixtures/vm_vectors.json)", () => {
+    const file = path.resolve(__dirname, "../../pipeline/tests/fixtures/vm_vectors.json");
+    const v = JSON.parse(readFileSync(file, "utf8"));
+    expect(v.calibration).toEqual(DEFAULT_VIRAL_CALIBRATION);
+    const cal = DEFAULT_VIRAL_CALIBRATION;
+    for (const c of v.percentile) expect(percentile(c.values, c.p)).toBeCloseTo(c.expected, 12);
+    for (const c of v.refs) {
+      const [lo, hi] = componentRefs(c.history, c.days, cal, c.kind);
+      expect(lo).toBeCloseTo(c.expected[0], 12);
+      expect(hi).toBeCloseTo(c.expected[1], 12);
+    }
+    for (const c of v.logRange) expect(logRange(c.x, c.lo, c.hi)).toBeCloseTo(c.expected, 9);
+    for (const c of v.momentum) {
+      const got = momentumOf(c.cur, c.base);
+      if (c.expected === null) expect(got).toBeNull();
+      else expect(got).toBeCloseTo(c.expected, 9);
+    }
+    for (const c of v.vm) {
+      expect(computeVm({ viralIndex: c.viral, momentum: c.momentum, triggerBonus: c.bonus })).toBe(c.expected);
+    }
   });
 
   it("computes deltas only when both editions exist", () => {

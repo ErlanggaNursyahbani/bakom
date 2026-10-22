@@ -1,8 +1,11 @@
 """Keyword sets per tracked issue (keys = issues.key in the DB).
 
 Used three ways: the GDELT query per issue, the keyword stub labeller, and the
-description Jev reads for each issue option. Keep phrases lowercase; matching is
-whole-word, so short tokens (mbg, bbm, kpk) do not hit inside other words.
+description Jev reads for each issue option. Keep phrases lowercase. Matching is case-insensitive
+and whole-word: short tokens (mbg, bbm, kpk) never hit inside other words, and a phrase matches as
+a phrase (its words in order, any whitespace between them). It is the only issue tagger: a search
+hit (Google News / GDELT query) counts for an issue only when this matcher finds the issue in the
+article's title or snippet (label.choose_issue).
 """
 import re
 
@@ -77,7 +80,7 @@ ISSUES: dict[str, dict] = {
 
 
 def _pattern(keywords: list[str]) -> re.Pattern:
-    alts = "|".join(re.escape(k) for k in sorted(keywords, key=len, reverse=True))
+    alts = "|".join(r"\s+".join(map(re.escape, k.split())) for k in sorted(keywords, key=len, reverse=True))
     return re.compile(rf"(?<![\w-])(?:{alts})(?![\w-])", re.IGNORECASE)
 
 

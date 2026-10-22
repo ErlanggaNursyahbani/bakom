@@ -4,26 +4,12 @@
  */
 import type { IssuePoint, IssueSeries } from "@/lib/queries/range";
 import { rangeQuery } from "@/lib/range";
-import type { ViralConfig } from "@/lib/viral";
 import type { QueryState } from "./model";
 
 /** VM per day of `days` (null where the issue has no snapshot or no VM). */
 export function vmByDay(points: readonly Pick<IssuePoint, "date" | "vm">[], days: readonly string[]): (number | null)[] {
   const by = new Map(points.map((p) => [p.date, p.vm]));
   return days.map((d) => by.get(d) ?? null);
-}
-
-/**
- * Heatmap step 1–6 (--seq-1..6), split on the tier thresholds so the ramp reads as tiers:
- * 1–2 Rendah, 3–4 Sedang, 5–6 Tinggi (each tier halved). Null stays null (no data).
- */
-export function heatStep(vm: number | null, cfg: Pick<ViralConfig, "tierGoldMin" | "tierRedMin">): number | null {
-  if (vm === null) return null;
-  const g = cfg.tierGoldMin;
-  const r = cfg.tierRedMin;
-  const edges = [g / 2, g, (g + r) / 2, r, (r + 100) / 2];
-  // Tiers are "> threshold" (VM 55 is still Rendah), so a value on an edge stays in the lower step.
-  return 1 + edges.filter((e) => vm > e).length;
 }
 
 /** Index runs of consecutive non-null values: [[0,2],[4,4]] for [1,2,3,null,5]. */

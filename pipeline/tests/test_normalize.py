@@ -65,6 +65,12 @@ def test_match_issues_whole_words_only():
     assert match_issues("MBG", keys={"karhutla"}) == []
 
 
+def test_match_issues_phrases_as_phrases():
+    assert match_issues("Program  Makan\nBergizi Gratis") == ["mbg"]  # any whitespace between the words
+    assert match_issues("makan gratis bergizi") == []  # not the phrase
+    assert match_issues("(KPK) periksa saksi") == ["korupsi-hukum"]
+
+
 def test_clean_text_repairs_double_escaped_entities():
     from bakom_pipeline.normalize import clean_text
 

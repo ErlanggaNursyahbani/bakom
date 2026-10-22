@@ -87,16 +87,67 @@ def test_track_records_failure(con):
     assert row["status"] == "failed" and row["finished_at"] is not None
 
 
-def test_score_reads_gdelt_baseline_for_momentum(con):
+def test_score_keeps_gdelt_volume_for_reference(con):
     as_of = datetime(2026, 10, 23, 3, tzinfo=timezone.utc)
-    points = [("issue:karhutla:gdelt_articles", as_of - timedelta(hours=h), 1.0) for h in range(30, 24 * 7, 6)]
-    points += [("issue:karhutla:gdelt_articles", as_of - timedelta(hours=h), 10.0) for h in (2, 5, 9)]
-    points += [("issue:mbg:gdelt_articles", as_of - timedelta(hours=h), 5.0) for h in (1, 3)]  # no baseline
+    points = [("issue:karhutla:gdelt_articles", as_of - timedelta(hours=h), 10.0) for h in (2, 5, 9, 30)]
     ingest.upsert_series(con, points)
-    g = score.load_inputs(con, as_of)["gdelt"]
-    assert g["karhutla"]["cur"] == 30.0
-    assert 3.0 < g["karhutla"]["base"] < 5.0  # 23 points of 1 over ~5,75 days
-    assert g["mbg"] == {"cur": 10.0, "base": None}
+    assert score.load_inputs(con, as_of)["gdelt"]["karhutla"] == 30.0  # the 24 h window only
+
+
+def test_load_inputs_counts_unique_title_outlet_and_reads_calibration(con):
+    as_of = datetime(2026, 10, 23, 3, tzinfo=timezone.utc)
+    con.execute("insert into issues (key, name) values ('karhutla', 'Karhutla') on conflict (key) do nothing")
+    rows = [{"url": f"https://dup.example/{i}", "title": "Kabut asap Riau" if i < 3 else f"Karhutla {i}",
+             "outlet": "Antara", "published_at": as_of - timedelta(hours=1 + i), "snippet": None, "lang": "id",
+             "source": "pipeline:gnews", "raw_id": f"https://dup.example/{i}", "provenance": {}} for i in range(5)]
+    rows.append({**rows[3], "url": "https://dup.example/old", "raw_id": "https://dup.example/old",
+                 "published_at": as_of - timedelta(days=2, hours=3)})  # a re-dated copy two windows back
+    ingest.upsert_articles(con, rows)
+    con.execute("update articles set issue_key = 'karhutla' where url like 'https://dup.example/%%'")
+    inp = score.load_inputs(con, as_of)
+    assert inp["windows"][0]["issues"]["karhutla"]["articles"] == 2  # 3 copies of one story count once; /3 is older
+    assert inp["windows"][2]["issues"]["karhutla"]["articles"] == 1
+    assert inp["windows"][0]["issues"]["karhutla"]["outlets"] == 1
+    setting = con.execute("select value, version from settings where key = 'viral_calibration'").fetchone()
+    assert setting["value"] == score.DEFAULT_CAL  # migration 015 ships the same numbers as the code
+    assert inp["cal"] == score.DEFAULT_CAL and inp["cal_version"] == setting["version"]
+
+
+def test_retag_drops_search_hints_without_keywords(con):
+    con.execute("insert into issues (key, name) values ('mbg', 'MBG') on conflict (key) do nothing")
+    stub = {"model": "stub", "issue_from": "gdelt", "about_government": 0.1, "issue_conf": 0.5, "at": "x"}
+    for i, title in enumerate(["Harga cabai naik", "Dapur MBG dibuka"]):
+        con.execute(
+            """insert into articles (url, title, source, issue_key, published_at, provenance)
+               values (%s, %s, 'pipeline:gnews', 'mbg', now(), %s)""",
+            (f"https://retag.example/{i}", title, Jsonb({"gnews_issues": ["mbg"], "label": stub})))
+    out = label.retag(con)
+    got = {r["title"]: r["t"] for r in con.execute(
+        """select title, coalesce(issue_key, '-') || ':' || coalesce(provenance->'label'->>'issue_from', '-') as t
+           from articles where url like 'https://retag.example/%%'""").fetchall()}
+    assert got == {"Harga cabai naik": "-:-", "Dapur MBG dibuka": "mbg:keyword"}
+    assert out["untagged"] >= 1 and label.retag(con)["rows_out"] == 0  # idempotent
+
+
+def test_quiet_write_suppresses_issue_notifications(con):
+    con.execute("insert into issues (key, name) values ('karhutla', 'Karhutla') on conflict (key) do nothing")
+    con.execute("""insert into users (email, password_hash) values ('notif-test@example.invalid', 'x')""")
+    today = datetime.now(score.WIB).date()
+    for d in (today - timedelta(days=1), today):
+        con.execute("insert into editions (date, provenance) values (%s, %s) on conflict (date) do nothing",
+                    (d, Jsonb({"pipeline": "score"})))
+        con.execute("delete from issue_snapshots where edition_date >= %s and issue_key = 'karhutla'", (d,))
+    con.execute("""insert into issue_snapshots (edition_date, issue_key, vm, tier)
+                   values (%s, 'karhutla', 40, 'grey')""", (today - timedelta(days=1),))  # so today's red is new
+    count = "select count(*) as n from notifications where dedupe_key like %s"
+    key = f"isu:karhutla:{today.isoformat()}:%"
+    con.execute("set local bakom.suppress_notifications = 'on'")
+    con.execute("insert into issue_snapshots (edition_date, issue_key, vm, tier) values (%s, 'karhutla', 90, 'red')", (today,))
+    assert con.execute(count, (key,)).fetchone()["n"] == 0
+    con.execute("delete from issue_snapshots where edition_date = %s and issue_key = 'karhutla'", (today,))
+    con.execute("set local bakom.suppress_notifications = 'off'")
+    con.execute("insert into issue_snapshots (edition_date, issue_key, vm, tier) values (%s, 'karhutla', 90, 'red')", (today,))
+    assert con.execute(count, (key,)).fetchone()["n"] >= 1
 
 
 def test_stale_running_rows_are_closed(con):

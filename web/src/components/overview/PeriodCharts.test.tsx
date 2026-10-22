@@ -23,17 +23,31 @@ const karhutla: IssueSeries = {
 };
 
 describe("VmHeatmap", () => {
-  it("colours days with data on the ramp and marks missing days as no data, not zero", () => {
-    render(<VmHeatmap series={[karhutla]} days={DAYS} cfg={{ tierGoldMin: 55, tierRedMin: 72 }} hrefFor={(k) => `/isu/${k}?r=3d`} />);
-    const row = screen.getByRole("row", { name: /Karhutla/ });
-    const cells = within(row).getAllByRole("cell");
+  const mbg: IssueSeries = {
+    ...karhutla,
+    key: "mbg",
+    label: "MBG",
+    points: [{ date: "2026-10-18", vm: 70, tier: "gold" }],
+    latest: { date: "2026-10-18", vm: 70, tier: "gold", level: null },
+  };
+
+  it("prints each value with its move, marks missing days as no data, and sorts by the latest VM", () => {
+    render(<VmHeatmap series={[karhutla, mbg]} days={DAYS} cfg={{ tierGoldMin: 55, tierRedMin: 72 }} hrefFor={(k) => `/isu/${k}?r=3d`} />);
+    const rows = screen.getAllByRole("row").slice(1);
+    expect(rows.map((r) => within(r).getByRole("link").textContent)).toEqual(["MBG", "Karhutla"]);
+    const cells = within(rows[1]).getAllByRole("cell");
     expect(cells).toHaveLength(3);
     expect(cells[0].getAttribute("style")).toContain("var(--seq-5)");
-    expect(cells[0].textContent).toBe("VM 80,0");
+    expect(cells[0].getAttribute("style")).toContain("--ink: #ffffff");
+    expect(cells[0].querySelector(".sr-only")?.textContent).toBe("VM 80,0");
+    expect(cells[0].querySelector("[aria-hidden] .num")?.textContent).toBe("80,0");
     expect(cells[1].getAttribute("style")).toBeNull();
     expect(cells[1].textContent).toBe("tidak ada data");
-    expect(cells[2].getAttribute("style")).toContain("var(--seq-2)");
-    expect(within(row).getByRole("link", { name: "Karhutla" }).getAttribute("href")).toBe("/isu/karhutla?r=3d");
+    expect(cells[2].getAttribute("style")).toContain("background: var(--seq-3)");
+    expect(cells[2].querySelector(".sr-only")?.textContent).toBe("VM 40,0, turun 40,0");
+    expect(cells[2].querySelector("[aria-hidden]")?.textContent).toBe("40,0▼");
+    expect(cells[2].getAttribute("title")).toBe("Karhutla · 18 Okt: VM 40,0, turun 40,0");
+    expect(within(rows[1]).getByRole("link", { name: "Karhutla" }).getAttribute("href")).toBe("/isu/karhutla?r=3d");
   });
 });
 

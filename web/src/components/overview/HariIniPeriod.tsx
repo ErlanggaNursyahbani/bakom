@@ -83,7 +83,7 @@ export async function HariIniPeriod({ page, sp }: { page: PageRange; sp: QuerySt
         <Card
           className="lg:col-span-12"
           title="Viral Meter per isu per hari"
-          description="Satu sel = VM isu pada hari itu, warnanya menurut skala di bawah. Klik isu untuk tren dan berita periodenya."
+          description="Satu sel = VM isu pada hari itu; ▲/▼ dibanding hari sebelumnya yang ada datanya. Isu diurutkan menurut VM terakhir; klik isu untuk tren dan berita periodenya."
           meta={ownCoverage(coverage(vm.days, span), page.coverage)}
           actions={
             <Link href={issuesHref} className="inline-flex h-10 items-center gap-1 text-sm font-semibold text-fg-muted hover:text-fg">
