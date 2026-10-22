@@ -328,3 +328,42 @@ export function officialTakeaway(name: string, counts: AlignmentCounts, comments
   else if (news) parts.push(describe(news, "pemberitaan"));
   return `${parts.join(", tetapi ")}.`.replace(/, tetapi (respons komentar publik|pemberitaan) (positif|netral)\.$/, "; $1 $2.");
 }
+
+// ---------------------------------------------------------------- K/L Watch summaries
+
+const SEVERITY: Record<Alignment, number> = { menekan: 0, perlu_diselaraskan: 1, netral: 2, sejalan: 3 };
+
+/**
+ * "Pernyataan tidak selaras dengan pusat": perlu diselaraskan + menekan, the most urgent first
+ * (menekan, then pemicu, then the newest date, then the register number).
+ */
+export function misalignedFirst(rows: readonly StatementRow[]): StatementRow[] {
+  return rows
+    .filter((s) => s.alignment === "menekan" || s.alignment === "perlu_diselaraskan")
+    .sort(
+      (a, b) =>
+        SEVERITY[a.alignment] - SEVERITY[b.alignment] ||
+        Number(b.isTrigger) - Number(a.isTrigger) ||
+        (b.date ?? "").localeCompare(a.date ?? "") ||
+        a.no - b.no,
+    );
+}
+
+export interface VmLeader {
+  abbr: string;
+  vm: number;
+  topic: string;
+}
+
+/**
+ * Institutions that have a K/L Viral Meter: how many are measured, how many are above `redMin` (the Tinggi tier,
+ * same rule as lib/viral tierOf), and the highest one. Unmeasured institutions are not counted.
+ */
+export function institutionVmSummary(
+  rows: readonly { abbr: string; vm: { vm: number; topic: string } | null }[],
+  redMin: number,
+): { measured: number; high: number; top: VmLeader | null } {
+  const measured = rows.flatMap((r) => (r.vm ? [{ abbr: r.abbr, vm: r.vm.vm, topic: r.vm.topic }] : []));
+  const top = measured.reduce<VmLeader | null>((best, r) => (!best || r.vm > best.vm ? r : best), null);
+  return { measured: measured.length, high: measured.filter((r) => r.vm > redMin).length, top };
+}

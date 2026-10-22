@@ -5,6 +5,8 @@ import {
   countAlignments,
   countAlignmentsBy,
   filterStatements,
+  institutionVmSummary,
+  misalignedFirst,
   officialTakeaway,
   parseRegisterFilters,
   peopleTakeaway,
@@ -239,5 +241,31 @@ describe("helpers", () => {
     expect(withParams("/kl", { d: "2026-10-20", tab: "register", item: "5" }, { item: null, al: "menekan" })).toBe(
       "/kl?al=menekan&d=2026-10-20&tab=register",
     );
+  });
+});
+
+describe("K/L Watch summaries", () => {
+  it("lists only perlu diselaraskan + menekan, menekan and pemicu first, then newest", () => {
+    const rows = [
+      st({ id: 1, no: 1, alignment: "sejalan" }),
+      st({ id: 2, no: 2, alignment: "perlu_diselaraskan", date: "2026-10-19" }),
+      st({ id: 3, no: 3, alignment: "perlu_diselaraskan", date: "2026-10-20" }),
+      st({ id: 4, no: 4, alignment: "menekan", date: "2026-10-18" }),
+      st({ id: 5, no: 5, alignment: "menekan", date: "2026-10-17", isTrigger: true }),
+      st({ id: 6, no: 6, alignment: "netral" }),
+    ];
+    expect(misalignedFirst(rows).map((s) => s.no)).toEqual([5, 4, 3, 2]);
+    expect(rows.map((s) => s.no)).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+
+  it("counts measured and high-VM institutions and picks the highest", () => {
+    const rows = [
+      { abbr: "BNPB", vm: { vm: 85.1, topic: "karhutla" } },
+      { abbr: "KPK", vm: { vm: 72, topic: "karhutla" } },
+      { abbr: "DPR", vm: { vm: 67.3, topic: "mbg" } },
+      { abbr: "BGN", vm: null },
+    ];
+    expect(institutionVmSummary(rows, 72)).toEqual({ measured: 3, high: 1, top: { abbr: "BNPB", vm: 85.1, topic: "karhutla" } });
+    expect(institutionVmSummary([{ abbr: "BGN", vm: null }], 72)).toEqual({ measured: 0, high: 0, top: null });
   });
 });

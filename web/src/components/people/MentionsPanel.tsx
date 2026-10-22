@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Avatar } from "@/components/ui";
+import { Avatar, SectionPanel } from "@/components/ui";
 import { fmtDate, fmtNumber } from "@/lib/format";
 import { fmtWindow, type LiveWindow } from "@/lib/live";
 import type { OfficialMention } from "@/lib/queries/live";
@@ -38,27 +38,23 @@ export function MentionsPanel({
       ? "Paling disebut hari ini"
       : `Paling disebut · ${fmtDate(date)}`;
   return (
-    <section aria-labelledby="disebut-h" className={className}>
-      <header className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
-        <div>
-          <h2 id="disebut-h" className="text-md font-bold text-fg">
-            {title}
-          </h2>
-          <p className="mt-1 text-sm text-fg-muted">Pejabat yang namanya muncul di judul atau ringkasan berita, menurut jumlah artikel.</p>
-        </div>
-        <p className="meta">
-          Pipeline · {fmtWindow(win)} · {fmtNumber(scanned)} artikel
-        </p>
-      </header>
+    <SectionPanel
+      title={title}
+      description="Pejabat yang namanya muncul di judul atau ringkasan berita, menurut jumlah artikel."
+      meta={`Pipeline · ${fmtWindow(win)} · ${fmtNumber(scanned)} artikel`}
+      className={className}
+    >
       {rows.length === 0 ? (
-        <p className="text-sm text-fg-muted">{span ? "Belum ada berita pipeline dalam rentang ini." : "Belum ada berita pipeline pada jendela edisi ini."}</p>
+        <p className="text-sm text-fg-muted">
+          {span ? "Belum ada berita pipeline dalam rentang ini." : "Belum ada berita pipeline pada jendela edisi ini."}
+        </p>
       ) : (
-        <ol aria-label="Pejabat paling disebut" className="grid grid-cols-1 gap-x-6 gap-y-1 md:grid-cols-2">
+        <ol aria-label="Pejabat paling disebut" className="grid grid-cols-1 gap-x-6 gap-y-1 md:grid-cols-2 lg:grid-cols-1">
           {rows.map((r) => (
             <li key={r.slug}>
               <Link
                 href={withParams(`/kl/${encodeURIComponent(r.slug)}`, keep)}
-                className="relative flex min-h-14 items-center gap-3 overflow-hidden rounded-[var(--radius-sm)] px-2.5 py-2 transition-colors duration-[var(--dur-fast)] hover:bg-sunken active:bg-line/60"
+                className="relative flex min-h-14 items-center gap-3 overflow-hidden rounded-[var(--radius-sm)] px-2.5 py-2 transition-colors duration-[var(--dur-fast)] hover:bg-accent-soft active:bg-line/60"
               >
                 <span
                   aria-hidden
@@ -81,6 +77,6 @@ export function MentionsPanel({
           ))}
         </ol>
       )}
-    </section>
+    </SectionPanel>
   );
 }

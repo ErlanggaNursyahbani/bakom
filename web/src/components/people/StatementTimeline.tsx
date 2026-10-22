@@ -34,8 +34,8 @@ export function StatementTimeline({ statements }: { statements: StatementRow[] }
       <ol id={TIMELINE_ID} className="space-y-3">
         {days.map(({ date, items, counts, fresh }, i) => (
           <li key={date ?? "tanpa-tanggal"}>
-            <details data-day open={i === 0} className="group rounded-[var(--radius-md)] border border-line bg-surface shadow-1">
-              <summary className="flex list-none flex-wrap items-center gap-x-3 gap-y-2 rounded-[var(--radius-md)] px-4 py-3 transition-colors duration-[var(--dur-fast)] hover:bg-sunken group-open:rounded-b-none [&::-webkit-details-marker]:hidden">
+            <details data-day open={i === 0} className="group rounded-[var(--radius-md)] border border-line bg-sunken">
+              <summary className="flex list-none flex-wrap items-center gap-x-3 gap-y-2 rounded-[var(--radius-md)] px-4 py-3 transition-colors duration-[var(--dur-fast)] hover:bg-accent-soft group-open:rounded-b-none [&::-webkit-details-marker]:hidden">
                 <h3 className="num min-w-24 text-sm font-bold text-fg">
                   <time dateTime={date ?? undefined} title={fmtDateLong(date)}>
                     {date ? fmtDate(date) : "Tanpa tanggal"}
@@ -56,9 +56,9 @@ export function StatementTimeline({ statements }: { statements: StatementRow[] }
                   className="ml-auto size-4 shrink-0 text-fg-subtle transition-transform duration-[var(--dur-fast)] group-open:rotate-180"
                 />
               </summary>
-              <ul className="space-y-3 rounded-b-[var(--radius-md)] border-t border-line bg-bg p-3 md:p-4">
+              <ul className="divide-y divide-line border-t border-line">
                 {items.map((s) => (
-                  <li key={s.id} className="rounded-[var(--radius-md)] border border-line bg-surface p-4 shadow-1">
+                  <li key={s.id} className="px-4 py-4">
                     <div className="mb-2 flex flex-wrap items-center gap-2">
                       <AlignmentChip alignment={s.alignment} />
                       <StatementFlags s={s} />
