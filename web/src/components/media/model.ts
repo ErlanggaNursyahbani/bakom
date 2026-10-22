@@ -245,3 +245,99 @@ export function safeUrl(url: string | null): string | null {
 export function isArticleSentiment(v: unknown): v is ArticleSentiment {
   return v === "positif" || v === "netral" || v === "negatif";
 }
+
+// ---------------------------------------------------------------- pipeline: sentiment and chronology per issue
+
+/** Interim-labelled pipeline articles of one issue (labels are the one-shot Claude ones until Jev lands). */
+export interface IssueSentimentRow {
+  key: string;
+  label: string;
+  /** All pipeline articles of the issue in the window. */
+  total: number;
+  pos: number;
+  neu: number;
+  neg: number;
+}
+
+/** Below this many labelled articles a split is printed but flagged as too small to read. */
+export const MIN_LABELLED = 10;
+
+export interface SentimentShare {
+  key: string;
+  label: string;
+  total: number;
+  labelled: number;
+  /** Shares of the labelled articles, 0–100 (null when none is labelled). */
+  pos: number | null;
+  neu: number | null;
+  neg: number | null;
+  /** Positive minus negative share, −100..100 (null when none is labelled). */
+  net: number | null;
+  small: boolean;
+}
+
+/** Shares per issue; issues with labelled articles first (most labelled first), then the rest by volume. */
+export function sentimentShares(rows: readonly IssueSentimentRow[]): SentimentShare[] {
+  return rows
+    .map((r) => {
+      const labelled = r.pos + r.neu + r.neg;
+      const pct = (n: number) => (labelled ? Math.round((n / labelled) * 1000) / 10 : null);
+      const [pos, neu, neg] = [pct(r.pos), pct(r.neu), pct(r.neg)];
+      return {
+        key: r.key,
+        label: r.label,
+        total: r.total,
+        labelled,
+        pos,
+        neu,
+        neg,
+        net: labelled ? Math.round(((r.pos - r.neg) / labelled) * 100) : null,
+        small: labelled < MIN_LABELLED,
+      };
+    })
+    .sort((a, b) => b.labelled - a.labelled || b.total - a.total || a.label.localeCompare(b.label, "id"));
+}
+
+export interface ChronologyCell {
+  issueKey: string;
+  label: string;
+  /** News day (07.00 → 07.00 WIB, named by its closing day). */
+  date: string;
+  articles: number;
+}
+
+export interface ChronologyRow {
+  key: string;
+  label: string;
+  /** One per day; null = the pipeline has no articles at all that day (a gap, never a zero). */
+  cells: (number | null)[];
+  total: number;
+  /** Busiest day (earliest on ties). */
+  peak: string | null;
+}
+
+/** Issue × day article counts, the `top` busiest issues first. Days without any article stay null for every row. */
+export function chronologyGrid(days: readonly string[], cells: readonly ChronologyCell[], top: number): ChronologyRow[] {
+  const covered = new Set(cells.map((c) => c.date));
+  const byIssue = new Map<string, { label: string; counts: Map<string, number> }>();
+  for (const c of cells) {
+    const row = byIssue.get(c.issueKey) ?? { label: c.label, counts: new Map<string, number>() };
+    byIssue.set(c.issueKey, { label: row.label, counts: new Map(row.counts).set(c.date, (row.counts.get(c.date) ?? 0) + c.articles) });
+  }
+  return [...byIssue]
+    .map(([key, { label, counts }]) => {
+      const values = days.map((d) => (covered.has(d) ? (counts.get(d) ?? 0) : null));
+      const total = values.reduce<number>((s, v) => s + (v ?? 0), 0);
+      const peakIdx = values.reduce<number>((best, v, i) => ((v ?? -1) > (values[best] ?? -1) ? i : best), 0);
+      return { key, label, cells: values, total, peak: total > 0 ? days[peakIdx] : null };
+    })
+    .filter((r) => r.total > 0)
+    .sort((a, b) => b.total - a.total || a.label.localeCompare(b.label, "id"))
+    .slice(0, top);
+}
+
+/** Heat bin 0–4 of a count against the grid's busiest cell (0 = none or zero). */
+export function heatBin(value: number | null, max: number): number {
+  if (!value || max <= 0) return 0;
+  return Math.min(4, Math.ceil((value / max) * 4));
+}

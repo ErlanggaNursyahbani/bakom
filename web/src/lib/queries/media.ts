@@ -1,6 +1,15 @@
 import "server-only";
 import { sql } from "@/lib/db";
-import { orderScopes, type ArticleRow, type ClusterRow, type DayValue, type OutletRow } from "@/components/media/model";
+import {
+  orderScopes,
+  type ArticleRow,
+  type ChronologyCell,
+  type ClusterRow,
+  type DayValue,
+  type IssueSentimentRow,
+  type OutletRow,
+} from "@/components/media/model";
+import type { LiveWindow } from "@/lib/live";
 
 /** Media scopes of the clusters and outlet stats shown (umum first); each comes from its own (fallback) edition. */
 export async function listMediaScopes(clusterDate: string | null, outletDate: string | null = clusterDate): Promise<string[]> {
@@ -83,4 +92,33 @@ export async function latestMediaEdition(): Promise<string | null> {
   const [r] = await sql<{ d: string | null }[]>`
     select greatest((select max(edition_date) from clusters), (select max(edition_date) from outlet_stats)) as d`;
   return r?.d ?? null;
+}
+
+/**
+ * Pipeline articles per issue in the window with their interim (one-shot Claude) sentiment labels.
+ * Server-only; callers ran requireUser().
+ */
+export async function listIssueSentiment(w: LiveWindow): Promise<IssueSentimentRow[]> {
+  return sql<IssueSentimentRow[]>`
+    select a.issue_key as key, coalesce(i.short_name, i.name) as label, count(*)::int as total,
+           count(*) filter (where a.sentiment = 'positif')::int as pos,
+           count(*) filter (where a.sentiment = 'netral')::int as neu,
+           count(*) filter (where a.sentiment = 'negatif')::int as neg
+    from articles a join issues i on i.key = a.issue_key
+    where a.source like 'pipeline:%' and a.published_at >= ${w.from} and a.published_at < ${w.to}
+    group by 1, 2`;
+}
+
+/**
+ * Pipeline articles per issue per news day in the window. An article at t belongs to the news day ending at the
+ * next 07.00 WIB, (t WIB + 17 h)::date; the running day's articles past 07.00 still count for `lastDay`.
+ */
+export async function listIssueChronology(w: LiveWindow, lastDay: string): Promise<ChronologyCell[]> {
+  return sql<ChronologyCell[]>`
+    select a.issue_key, coalesce(i.short_name, i.name) as label,
+           to_char(least(((a.published_at at time zone 'Asia/Jakarta') + interval '17 hours')::date, ${lastDay}::date), 'YYYY-MM-DD') as date,
+           count(*)::int as articles
+    from articles a join issues i on i.key = a.issue_key
+    where a.source like 'pipeline:%' and a.published_at >= ${w.from} and a.published_at < ${w.to}
+    group by 1, 2, 3`;
 }

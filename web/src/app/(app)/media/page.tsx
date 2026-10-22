@@ -1,19 +1,36 @@
 import { notFound } from "next/navigation";
-import { Card, Drawer, EmptyState, FallbackNote, KPI, KPIRow, PageHeader, Reveal, SectionLegend, Tabs, type LegendItem } from "@/components/ui";
+import {
+  BlufCard,
+  Card,
+  Drawer,
+  EmptyState,
+  FallbackNote,
+  KPI,
+  KPIRow,
+  PageHeader,
+  Reveal,
+  SectionLegend,
+  StatusChip,
+  Tabs,
+  type LegendItem,
+} from "@/components/ui";
 import { ClusterDetail } from "@/components/media/ClusterDetail";
 import { ClusterCard, MediaEvidence } from "@/components/media/CuratedSections";
-import { LiveSection } from "@/components/media/LiveSection";
+import { OutletMap } from "@/components/media/OutletMap";
+import { PipelineSections } from "@/components/media/PipelineSections";
 import { TrendChart } from "@/components/media/TrendChart";
 import { VolumeBars } from "@/components/media/VolumeBars";
 import {
   articleScope,
   buildTrend,
+  chronologyGrid,
   lastNDays,
   latestWithDelta,
   mediaRangeTakeaway,
   mediaScopeName,
   mediaScopeTab,
   mediaTakeaway,
+  sentimentShares,
   seriesKeysFor,
   volumePerDay,
   type ArticleRow,
@@ -24,22 +41,34 @@ import { EditionEmpty } from "@/components/people/EditionEmpty";
 import { withParams, type SearchRecord } from "@/components/people/url";
 import { auditView } from "@/lib/audit";
 import { requireUser } from "@/lib/auth";
-import { fmtDate, fmtTime } from "@/lib/format";
+import { fmtDate, fmtNumber, fmtSigned, fmtTime } from "@/lib/format";
 import { fmtWindow } from "@/lib/live";
 import { first, type SearchParams } from "@/lib/page";
 import { latestEditionWith } from "@/lib/queries/editions";
 import { getLiveWindow, getOutletVolume, listLiveByIssue } from "@/lib/queries/live";
-import { getSeriesWindow, latestMediaEdition, listClusters, listKeyArticles, listMediaScopes, listOutlets } from "@/lib/queries/media";
+import {
+  getSeriesWindow,
+  latestMediaEdition,
+  listClusters,
+  listIssueChronology,
+  listIssueSentiment,
+  listKeyArticles,
+  listMediaScopes,
+  listOutlets,
+} from "@/lib/queries/media";
 import { articleStats, resolvePageRange, type PageRange } from "@/lib/queries/range";
-import { coverage, fmtCoverage, fmtSpan, rangeDays, rangeLabel, rangeParams } from "@/lib/range";
+import { addDays, coverage, fmtCoverage, fmtSpan, rangeDays, rangeLabel, rangeParams } from "@/lib/range";
 import { editionLabel } from "@/lib/running";
 import { getRunning } from "@/lib/edition";
 
 const QUESTION = "Media mana yang membentuk narasi?";
 const TREND_DAYS = 7;
 const LIVE_OUTLETS = 12;
-const LIVE_PER_ISSUE = 3;
 const LIVE_ISSUES = 6;
+/** Newest articles per issue fed to the evidence wall (it shows the 12 newest across issues). */
+const WALL_PER_ISSUE = 2;
+/** Issues in the topic chronology. */
+const CHRONO_ISSUES = 10;
 
 /** Curated media sections of one (fallback) edition, for the selected scope (?cakupan=). */
 async function loadCurated(clusterDate: string | null, outletDate: string | null, sp: SearchRecord) {
@@ -105,22 +134,41 @@ export default async function MediaPage({ searchParams }: { searchParams: Search
     latestEditionWith("outlet_stats", date),
     getLiveWindow(date),
   ]);
-  const [curated, volume, liveGroups] = await Promise.all([
+  // Sentiment and chronology read the TREND_DAYS news days ending at the edition (the labels are sparse per day).
+  const days = lastNDays(date, TREND_DAYS);
+  const weekWin = {
+    from: new Date(`${addDays(days[0], -1)}T07:00:00+07:00`),
+    to: win.to,
+  };
+  const [curated, volume, liveGroups, sentiment, chronology, running] = await Promise.all([
     loadCurated(clusterDate, outletDate, sp),
     getOutletVolume(win, LIVE_OUTLETS),
-    listLiveByIssue(win, LIVE_PER_ISSUE),
+    listLiveByIssue(win, WALL_PER_ISSUE),
+    listIssueSentiment(weekWin),
+    listIssueChronology(weekWin, date),
+    getRunning(),
   ]);
   const keep = { d: date };
-  const live = (
-    <LiveSection volume={volume} groups={liveGroups.slice(0, LIVE_ISSUES)} win={win} keep={keep} className="mb-10" />
+  const pipeline = (
+    <PipelineSections
+      win={win}
+      weekLabel={`${TREND_DAYS} hari s.d. ${fmtDate(date, "d MMM")}`}
+      volume={volume}
+      groups={liveGroups}
+      sentiment={sentimentShares(sentiment)}
+      days={days}
+      chronology={chronologyGrid(days, chronology, CHRONO_ISSUES)}
+      partialDay={running?.date === date ? date : null}
+      keep={keep}
+    />
   );
   if (!curated) {
     return (
-      <>
-        <PageHeader eyebrow={QUESTION} title="Media & Bukti" meta={editionLabel(date, await getRunning(), true)} />
-        {live}
+      <div className="space-y-6 md:space-y-8">
+        <PageHeader eyebrow={QUESTION} title="Media & Bukti" meta={editionLabel(date, running, true)} />
+        {pipeline}
         <EditionEmpty what="Ringkasan media" date={date} latest={await latestMediaEdition()} path="/media" />
-      </>
+      </div>
     );
   }
 
@@ -154,52 +202,82 @@ export default async function MediaPage({ searchParams }: { searchParams: Search
       shape: "dash" as const,
     },
   ];
+  const topIssue = liveGroups[0];
 
   return (
-    <>
-      <PageHeader
-        eyebrow={QUESTION}
-        meta={`${editionLabel(date, await getRunning(), true)} · ${mediaScopeName(scope)}`}
+    <div className="space-y-6 md:space-y-8">
+      <BlufCard
+        eyebrow={`Media daring · ${editionLabel(date, running)}`}
         title={mediaTakeaway(scope, latest?.value ?? null, clusters)}
-      />
+        status={
+          latest
+            ? {
+                label: "Score media",
+                value: fmtSigned(latest.value, { digits: 0 }),
+                tone: latest.value > 5 ? "positive" : latest.value < -5 ? "negative" : "default",
+                chip: <StatusChip tone="accent">{fmtNumber(clusters.length)} klaster</StatusChip>,
+              }
+            : undefined
+        }
+        meta={`${mediaScopeName(scope)} · Score Narasi per ${latest ? fmtDate(latest.day, "d MMM") : "—"}`}
+      >
+        {volume.total > 0 ? (
+          <>
+            <span className="num">{fmtNumber(volume.total)}</span> artikel pipeline dalam jendela edisi,{" "}
+            <span className="num">{fmtNumber(volume.tagged)}</span> terkait isu terpantau
+            {topIssue ? `; paling ramai: ${topIssue.label}.` : "."} Media sosial belum terhubung, jadi kesimpulan ini hanya dari
+            berita daring.
+          </>
+        ) : (
+          "Belum ada berita pipeline pada jendela edisi ini; kesimpulan dari analisis kurasi."
+        )}
+      </BlufCard>
 
-      <FallbackNote from={clusterDate ?? outletDate} date={date} className="mb-4" />
+      <FallbackNote from={clusterDate ?? outletDate} date={date} />
 
       {scopes.length > 1 && (
-        <Tabs param="cakupan" label="Cakupan media" className="mb-6" tabs={scopes.map((s) => ({ value: s, label: mediaScopeTab(s) }))} />
+        <Tabs param="cakupan" label="Cakupan media" tabs={scopes.map((s) => ({ value: s, label: mediaScopeTab(s) }))} />
       )}
 
-      <KPIRow className="mb-8">
+      <KPIRow>
         <KPI
           label="Score Narasi"
           value={latest?.value ?? null}
           digits={0}
           delta={latest?.delta}
+          tone={latest ? (latest.value < 0 ? "alert" : "positive") : "default"}
           hint={latest ? `per ${fmtDate(latest.day, "d MMM")}, vs hari sebelumnya` : "Belum ada data"}
         />
         <KPI
           label="Klaster bernada negatif"
           value={clusters.length ? clusters.filter((c) => c.score !== null && c.score < 0).length : null}
+          tone="orange"
           hint={clusters.length ? `dari ${clusters.length} klaster` : undefined}
         />
         <KPI
           label="Media bernada negatif"
           value={outlets.length ? outlets.filter((o) => o.score !== null && o.score < 0).length : null}
+          tone="gold"
           hint={outlets.length ? `dari ${outlets.length} media terpantau` : undefined}
           href={withParams("/media", sp, { lihat: null, urut: "score:asc" })}
         />
         <KPI
           label="Artikel kunci negatif"
           value={articles.length ? articles.filter((a) => a.sentiment === "negatif").length : null}
+          tone="blue"
           hint={articles.length ? `dari ${articles.length} artikel kunci` : undefined}
           href={withParams("/media", sp, { lihat: "artikel", sent: "negatif" })}
         />
       </KPIRow>
 
-      <Reveal className="mb-10 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <Reveal className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <ClusterCard clusters={clusters} scope={scope} sp={sp} />
 
-        <Card title="Tren 7 hari" description={series.labels.get(keys.score)?.label ?? mediaScopeName(scope)} className="min-w-0">
+        <Card
+          title="Tren 7 hari"
+          description={series.labels.get(keys.score)?.label ?? mediaScopeName(scope)}
+          className="min-w-0 lg:self-start"
+        >
           {hasScore || hasVolume ? (
             <>
               <SectionLegend items={trendLegend} className="mb-3" />
@@ -216,14 +294,20 @@ export default async function MediaPage({ searchParams }: { searchParams: Search
         </Card>
       </Reveal>
 
-      {live}
+      <OutletMap outlets={outlets} scope={scope} />
 
-      <h2 className="mb-3 text-md font-bold text-fg">Bukti media</h2>
-      <FallbackNote from={outletDate} date={date} className="mb-4" />
-      <MediaEvidence outlets={outlets} articles={articles} sp={sp} />
+      {pipeline}
+
+      <section aria-labelledby="bukti-h">
+        <h2 id="bukti-h" className="mb-3 font-display text-md font-black text-fg">
+          Bukti media · {mediaScopeTab(scope)}
+        </h2>
+        <FallbackNote from={outletDate} date={date} className="mb-4" />
+        <MediaEvidence outlets={outlets} articles={articles} sp={sp} />
+      </section>
 
       {cluster && <ClusterDrawer cluster={cluster} scope={scope} articles={articles} sp={sp} keep={keep} />}
-    </>
+    </div>
   );
 }
 
@@ -233,14 +317,24 @@ export default async function MediaPage({ searchParams }: { searchParams: Search
  */
 async function MediaRange({ page, sp, userId }: { page: PageRange; sp: SearchRecord; userId: string }) {
   const { span } = page;
-  const [art, clusterDate, outletDate] = await Promise.all([
-    articleStats(page, { outlets: LIVE_OUTLETS, issues: LIVE_ISSUES, perIssue: LIVE_PER_ISSUE }),
+  const [art, clusterDate, outletDate, sentiment, chronology] = await Promise.all([
+    articleStats(page, {
+      outlets: LIVE_OUTLETS,
+      issues: LIVE_ISSUES,
+      perIssue: WALL_PER_ISSUE,
+    }),
     latestEditionWith("clusters", span.to),
     latestEditionWith("outlet_stats", span.to),
+    listIssueSentiment(page.window),
+    listIssueChronology(page.window, span.to),
   ]);
   const curated = await loadCurated(clusterDate, outletDate, sp);
   const keep = rangeParams(page.state, page.latest);
-  if (curated?.cluster) await auditView(userId, "/media", { ...keep, cluster: curated.cluster.key });
+  if (curated?.cluster)
+    await auditView(userId, "/media", {
+      ...keep,
+      cluster: curated.cluster.key,
+    });
 
   const covered = coverage(
     art.perDay.map((d) => d.date),
@@ -252,14 +346,17 @@ async function MediaRange({ page, sp, userId }: { page: PageRange; sp: SearchRec
   const partialNote = `Hari berjalan, s.d. ${fmtTime(page.window.to)}`;
 
   return (
-    <>
-      <PageHeader
-        eyebrow={QUESTION}
-        meta={`Pipeline · ${rangeLabel(page.state)} · ${fmtCoverage(covered)}`}
+    <div className="space-y-6 md:space-y-8">
+      <BlufCard
+        eyebrow={`Media daring · ${rangeLabel(page.state)}`}
         title={mediaRangeTakeaway(art.perDay, art.outlets)}
-      />
+        meta={`Pipeline · ${fmtCoverage(covered)}`}
+      >
+        <span className="num">{fmtNumber(art.total)}</span> artikel pipeline dalam rentang ini. Media sosial belum terhubung, jadi
+        rangkuman ini hanya dari berita daring.
+      </BlufCard>
 
-      <KPIRow className="mb-8">
+      <KPIRow>
         <KPI label="Artikel" value={art.total} hint="semua media pipeline" />
         <KPI
           label="Terkait isu"
@@ -267,18 +364,14 @@ async function MediaRange({ page, sp, userId }: { page: PageRange; sp: SearchRec
           unit="%"
           hint="cocok dengan isu terpantau"
         />
-        <KPI
-          label="Rata-rata per hari"
-          value={days ? Math.round(art.total / days) : null}
-          hint="atas hari yang berdata"
-        />
+        <KPI label="Rata-rata per hari" value={days ? Math.round(art.total / days) : null} hint="atas hari yang berdata" />
       </KPIRow>
 
       <Card
         title="Volume per hari"
         description="Artikel per hari berita (07.00–07.00 WIB)"
         meta={fmtWindow(page.window)}
-        className="mb-10 min-w-0"
+        className="min-w-0"
       >
         {art.total ? (
           <>
@@ -298,42 +391,52 @@ async function MediaRange({ page, sp, userId }: { page: PageRange; sp: SearchRec
       </Card>
 
       {art.total > 0 && (
-        <LiveSection
+        <PipelineSections
+          win={page.window}
+          weekLabel={fmtSpan(span.from, span.to)}
           volume={art}
           groups={art.issues}
-          win={page.window}
+          sentiment={sentimentShares(sentiment)}
+          days={rangeDays(span)}
+          chronology={chronologyGrid(rangeDays(span), chronology, CHRONO_ISSUES)}
+          partialDay={partialDay}
           keep={keep}
-          title="Media dan isu dalam rentang"
-          meta={`Pipeline · ${fmtSpan(span.from, span.to)}`}
-          className="mb-12"
         />
       )}
 
-      <h2 className="mb-3 text-md font-bold text-fg">Analisis kurasi</h2>
-      {curated ? (
-        <>
-          <CuratedNote from={clusterDate ?? outletDate} span={span} className="mb-4" />
-          {curated.scopes.length > 1 && (
-            <Tabs
-              param="cakupan"
-              label="Cakupan media"
-              className="mb-6"
-              tabs={curated.scopes.map((s) => ({ value: s, label: mediaScopeTab(s) }))}
-            />
-          )}
-          <Reveal className="mb-10">
-            <ClusterCard clusters={curated.clusters} scope={curated.scope} sp={sp} />
-          </Reveal>
-          <h3 className="mb-3 text-md font-bold text-fg">Bukti media</h3>
-          {outletDate !== clusterDate && <CuratedNote from={outletDate} span={span} className="mb-4" />}
-          <MediaEvidence outlets={curated.outlets} articles={curated.articles} sp={sp} />
-          {curated.cluster && (
-            <ClusterDrawer cluster={curated.cluster} scope={curated.scope} articles={curated.articles} sp={sp} keep={keep} />
-          )}
-        </>
-      ) : (
-        <EmptyState description="Belum ada edisi kurasi yang memuat klaster atau media sampai akhir rentang ini." />
-      )}
-    </>
+      <section aria-labelledby="kurasi-h">
+        <h2 id="kurasi-h" className="mb-3 font-display text-md font-black text-fg">
+          Analisis kurasi
+        </h2>
+        {curated ? (
+          <>
+            <CuratedNote from={clusterDate ?? outletDate} span={span} className="mb-4" />
+            {curated.scopes.length > 1 && (
+              <Tabs
+                param="cakupan"
+                label="Cakupan media"
+                className="mb-6"
+                tabs={curated.scopes.map((s) => ({
+                  value: s,
+                  label: mediaScopeTab(s),
+                }))}
+              />
+            )}
+            <Reveal className="mb-10">
+              <ClusterCard clusters={curated.clusters} scope={curated.scope} sp={sp} />
+            </Reveal>
+            <OutletMap outlets={curated.outlets} scope={curated.scope} />
+            <h3 className="mb-3 text-md font-bold text-fg">Bukti media</h3>
+            {outletDate !== clusterDate && <CuratedNote from={outletDate} span={span} className="mb-4" />}
+            <MediaEvidence outlets={curated.outlets} articles={curated.articles} sp={sp} />
+            {curated.cluster && (
+              <ClusterDrawer cluster={curated.cluster} scope={curated.scope} articles={curated.articles} sp={sp} keep={keep} />
+            )}
+          </>
+        ) : (
+          <EmptyState description="Belum ada edisi kurasi yang memuat klaster atau media sampai akhir rentang ini." />
+        )}
+      </section>
+    </div>
   );
 }

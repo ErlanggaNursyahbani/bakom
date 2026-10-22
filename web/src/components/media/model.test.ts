@@ -3,7 +3,9 @@ import {
   articleScope,
   buildTrend,
   bulletList,
+  chronologyGrid,
   compareOutletTypes,
+  heatBin,
   lastNDays,
   latestWithDelta,
   mediaRangeTakeaway,
@@ -11,6 +13,7 @@ import {
   orderScopes,
   rankClusters,
   safeUrl,
+  sentimentShares,
   seriesKeysFor,
   volumePerDay,
   type ClusterRow,
@@ -164,5 +167,60 @@ describe("date range", () => {
     expect(mediaRangeTakeaway(perDay, [{ outlet: "Detik" }])).toBe("Pemberitaan memuncak pada Minggu, 18 Okt; Detik paling banyak menulis.");
     expect(mediaRangeTakeaway([perDay[0]], [])).toBe("Berita hanya tercatat pada Jumat, 16 Okt; media penulisnya belum tercatat.");
     expect(mediaRangeTakeaway([], [])).toBe("Belum ada berita pipeline dalam rentang ini.");
+  });
+});
+
+describe("sentimentShares", () => {
+  it("splits the labelled articles and flags small samples", () => {
+    const [a, b] = sentimentShares([
+      { key: "b", label: "B", total: 50, pos: 1, neu: 1, neg: 2 },
+      { key: "a", label: "A", total: 20, pos: 6, neu: 2, neg: 2 },
+    ]);
+    expect(a).toMatchObject({ key: "a", labelled: 10, pos: 60, neu: 20, neg: 20, net: 40, small: false });
+    expect(b).toMatchObject({ key: "b", labelled: 4, net: -25, small: true });
+  });
+
+  it("returns nulls, not zeros, when nothing is labelled", () => {
+    expect(sentimentShares([{ key: "x", label: "X", total: 9, pos: 0, neu: 0, neg: 0 }])[0]).toMatchObject({
+      labelled: 0,
+      pos: null,
+      net: null,
+      small: true,
+    });
+  });
+});
+
+describe("chronologyGrid", () => {
+  const days = ["2026-10-20", "2026-10-21", "2026-10-22"];
+  it("keeps days without any pipeline article as gaps and zero-fills covered days", () => {
+    const rows = chronologyGrid(
+      days,
+      [
+        { issueKey: "a", label: "A", date: "2026-10-21", articles: 5 },
+        { issueKey: "a", label: "A", date: "2026-10-22", articles: 9 },
+        { issueKey: "b", label: "B", date: "2026-10-22", articles: 2 },
+      ],
+      10,
+    );
+    expect(rows[0]).toMatchObject({ key: "a", cells: [null, 5, 9], total: 14, peak: "2026-10-22" });
+    expect(rows[1]).toMatchObject({ key: "b", cells: [null, 0, 2], total: 2 });
+  });
+
+  it("keeps only the busiest issues", () => {
+    const rows = chronologyGrid(
+      days,
+      [
+        { issueKey: "a", label: "A", date: "2026-10-20", articles: 1 },
+        { issueKey: "b", label: "B", date: "2026-10-20", articles: 3 },
+      ],
+      1,
+    );
+    expect(rows.map((r) => r.key)).toEqual(["b"]);
+  });
+});
+
+describe("heatBin", () => {
+  it("bins against the busiest cell", () => {
+    expect([null, 0, 1, 25, 50, 100].map((v) => heatBin(v, 100))).toEqual([0, 0, 1, 1, 2, 4]);
   });
 });
