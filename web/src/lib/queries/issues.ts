@@ -228,3 +228,22 @@ export async function getIssueDetail(date: string, key: string, db: Sql = defaul
 export function stringList(v: unknown): string[] {
   return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string" && x.trim() !== "") : [];
 }
+
+export interface VmExampleRecord {
+  name: string;
+  date: string;
+  vm: number | null;
+  provenance: unknown;
+}
+
+/** Highest-VM issue of the newest pipeline edition whose snapshot stores its VM components (/panduan worked example). */
+export async function getVmExample(db: Sql = defaultSql): Promise<VmExampleRecord | null> {
+  const [r] = await db<VmExampleRecord[]>`
+    select i.name, s.edition_date as date, s.vm::float8 as vm, s.provenance
+    from issue_snapshots s
+    join issues i on i.key = s.issue_key
+    where s.provenance ? 'viral_index'
+    order by s.edition_date desc, s.vm desc nulls last
+    limit 1`;
+  return r ?? null;
+}
