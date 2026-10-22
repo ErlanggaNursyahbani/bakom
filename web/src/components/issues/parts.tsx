@@ -4,7 +4,7 @@ import { Chip, LevelChip, TierChip } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { DASH, NO_DATA, fmtNumber, fmtPercent, fmtSigned } from "@/lib/format";
 import { TIER_LABEL, type Tier } from "@/lib/viral";
-import { KIND_LABEL, explainChange, issueAria, type IssueRow } from "./model";
+import { KIND_LABEL, explainChange, explainDrivers, issueAria, safeUrl, type IssueDrivers, type IssueRow } from "./model";
 
 /** Tier → mark colour for charts (semantic, matches the tier chips). */
 export const TIER_COLOR: Record<Tier, string> = {
@@ -95,9 +95,10 @@ export function IssueStackList({
   );
 }
 
-/** "Kenapa berubah": VM movement sentence + printed trigger. */
-export function ChangeNote({ row, className }: { row: IssueRow; className?: string }) {
+/** "Kenapa berubah": VM movement, the printed trigger, then what the coverage itself shows (pipeline). */
+export function ChangeNote({ row, drivers, className }: { row: IssueRow; drivers?: IssueDrivers; className?: string }) {
   const c = explainChange(row);
+  const d = drivers ? explainDrivers(drivers) : null;
   return (
     <div className={cn("space-y-2 text-base", className)}>
       <p className="text-fg">{c.movement}</p>
@@ -107,7 +108,39 @@ export function ChangeNote({ row, className }: { row: IssueRow; className?: stri
           {c.trigger}
         </p>
       ) : (
-        <p className="text-sm text-fg-subtle">Pemicu tidak dicatat di edisi ini.</p>
+        !d && <p className="text-sm text-fg-subtle">Pemicu tidak dicatat di edisi ini.</p>
+      )}
+      {d && (
+        <>
+          <p className="text-fg-muted">{d.volume}</p>
+          {d.outlets && <p className="text-fg-muted">{d.outlets}</p>}
+        </>
+      )}
+      {drivers && drivers.headlines.length > 0 && (
+        <div className="pt-2">
+          <p className="meta mb-2">Judul yang paling banyak dimuat</p>
+          <ul className="space-y-2">
+            {drivers.headlines.map((h) => {
+              const href = safeUrl(h.url);
+              return (
+                <li key={h.title} className="text-sm">
+                  {href ? (
+                    <a href={href} target="_blank" rel="noopener noreferrer" className="font-semibold text-fg underline-offset-2 hover:underline">
+                      {h.title}
+                    </a>
+                  ) : (
+                    <span className="font-semibold text-fg">{h.title}</span>
+                  )}
+                  <span className="text-fg-subtle">
+                    {" "}
+                    · {h.outlet ?? "—"}
+                    {h.outlets > 1 && ` + ${fmtNumber(h.outlets - 1)} media lain`}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       )}
     </div>
   );

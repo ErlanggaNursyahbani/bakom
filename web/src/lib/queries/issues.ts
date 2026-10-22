@@ -21,6 +21,17 @@ export async function listIssueSnapshots(date: string, db: Sql = defaultSql): Pr
   return (await snapshots(db, date, null)).map(toIssueRow);
 }
 
+/** VM per issue over the last `editions` editions up to `date`, oldest first; null where an edition has no snapshot. */
+export async function listVmHistory(date: string, editions: number, db: Sql = defaultSql): Promise<Map<string, (number | null)[]>> {
+  const rows = await db<{ issueKey: string; vms: (number | null)[] }[]>`
+    with d as (select date from editions where date <= ${date} order by date desc limit ${editions})
+    select i.key as issue_key, array_agg(s.vm::float8 order by d.date) as vms
+    from issues i cross join d
+    left join issue_snapshots s on s.issue_key = i.key and s.edition_date = d.date
+    group by i.key`;
+  return new Map(rows.map((r) => [r.issueKey, r.vms]));
+}
+
 function snapshots(db: Sql, date: string, key: string | null) {
   return db<IssueSnapshotRecord[]>`
     with prev as (select max(date) as d from editions where date < ${date})

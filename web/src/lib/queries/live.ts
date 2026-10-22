@@ -3,6 +3,7 @@ import type { AvatarImages } from "@/components/ui/Avatar";
 import { sql as defaultSql, type Sql } from "@/lib/db";
 import { listEditions } from "@/lib/edition";
 import { liveWindow, rankMentions, type LiveWindow } from "@/lib/live";
+import type { IssueDrivers } from "@/components/issues/model";
 
 /**
  * Live layer: pipeline (RSS/GDELT) articles in the selected edition's window. Server-only; callers ran requireUser().
@@ -71,6 +72,44 @@ export async function listLiveIssueArticles(
     total: rows[0]?.total ?? 0,
     articles: rows.map((r) => ({ id: r.id, title: r.title, url: r.url, outlet: r.outlet, publishedAt: r.publishedAt })),
   };
+}
+
+const HEADLINES = 3;
+const TOP_OUTLETS = 3;
+
+/**
+ * What moved one issue: its unique (title, outlet) articles in the window vs the same length before it,
+ * the outlets that carried it most, and the headlines most outlets ran (newest first on ties).
+ */
+export async function getIssueDrivers(key: string, w: LiveWindow, db: Sql = defaultSql): Promise<IssueDrivers> {
+  const prevFrom = new Date(w.from.getTime() - (w.to.getTime() - w.from.getTime()));
+  const unique = db`
+    select distinct on (lower(a.title), lower(coalesce(a.outlet, ''))) a.title, a.url, a.outlet, a.published_at
+    from articles a
+    where a.issue_key = ${key} and a.source like 'pipeline:%' and a.published_at >= ${prevFrom} and a.published_at < ${w.to}
+    order by lower(a.title), lower(coalesce(a.outlet, '')), a.published_at, a.id`;
+  const [[counts], topOutlets, headlines] = await Promise.all([
+    db<{ articles: number; prevArticles: number; outlets: number }[]>`
+      with u as (${unique})
+      select count(*) filter (where published_at >= ${w.from})::int as articles,
+             count(*) filter (where published_at < ${w.from})::int as prev_articles,
+             count(distinct outlet) filter (where published_at >= ${w.from})::int as outlets
+      from u`,
+    db<{ outlet: string; articles: number }[]>`
+      with u as (${unique})
+      select outlet, count(*)::int as articles from u
+      where published_at >= ${w.from} and outlet is not null
+      group by outlet order by articles desc, outlet limit ${TOP_OUTLETS}`,
+    db<IssueDrivers["headlines"]>`
+      with u as (${unique})
+      select (array_agg(title order by published_at desc))[1] as title,
+             (array_agg(url order by published_at desc))[1] as url,
+             (array_agg(outlet order by published_at desc))[1] as outlet,
+             count(distinct outlet)::int as outlets
+      from u where published_at >= ${w.from}
+      group by lower(title) order by outlets desc, max(published_at) desc limit ${HEADLINES}`,
+  ]);
+  return { articles: counts?.articles ?? 0, prevArticles: counts?.prevArticles ?? 0, outlets: counts?.outlets ?? 0, topOutlets, headlines };
 }
 
 export interface OutletVolume {

@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   collectSources,
   explainChange,
+  explainDrivers,
   facetCount,
   filterIssues,
   highestLevel,
   hrefWith,
   isIssueKey,
+  isInterimSentiment,
   issueHeadline,
   issueHref,
   issuesMovesTakeaway,
@@ -15,6 +17,7 @@ import {
   needsAttention,
   parseIssueFilters,
   safeUrl,
+  sentimentInterim,
   sentimentPending,
   toIssueRow,
   topIssue,
@@ -230,5 +233,40 @@ describe("sentimentPending", () => {
     expect(sentimentPending([row(null, null), row(40, null)])).toBe(false);
     expect(sentimentPending([row(null, "siaga")])).toBe(false);
     expect(sentimentPending([])).toBe(false);
+  });
+});
+
+describe("interim sentiment (one-shot Claude labels)", () => {
+  it("flags kontra that rests on interim labels only", () => {
+    expect(isInterimSentiment(row({ key: "a", kontraPct: 40, provenance: { labelled_interim: 12 } }))).toBe(true);
+    expect(isInterimSentiment(row({ key: "a", kontraPct: 40, provenance: { labelled_interim: 0 } }))).toBe(false);
+    expect(isInterimSentiment(row({ key: "a", kontraPct: 40, provenance: { pdf: "Daily_Brief.pdf", page: 2 } }))).toBe(false);
+    expect(isInterimSentiment(row({ key: "a", kontraPct: null, provenance: { labelled_interim: 12 } }))).toBe(false);
+  });
+
+  it("is true for a section when any row is interim", () => {
+    expect(sentimentInterim([row({ key: "a" }), row({ key: "b", kontraPct: 10, provenance: { labelled_interim: 3 } })])).toBe(true);
+    expect(sentimentInterim([row({ key: "a" })])).toBe(false);
+  });
+});
+
+describe("explainDrivers", () => {
+  const base = { articles: 0, prevArticles: 0, outlets: 0, topOutlets: [], headlines: [] };
+
+  it("returns null without any coverage", () => {
+    expect(explainDrivers(base)).toBeNull();
+  });
+
+  it("states the change against the previous window and the top outlets", () => {
+    const d = explainDrivers({ ...base, articles: 150, prevArticles: 100, outlets: 40, topOutlets: [{ outlet: "Kompas", articles: 12 }, { outlet: "Antara", articles: 9 }] });
+    expect(d?.volume).toBe("Diberitakan 150 berita dari 40 media, naik 50% dari 100 berita di 24 jam sebelumnya.");
+    expect(d?.outlets).toBe("Paling banyak dari Kompas (12), Antara (9).");
+  });
+
+  it("handles a fall, no change and an empty previous window", () => {
+    expect(explainDrivers({ ...base, articles: 50, prevArticles: 100, outlets: 5 })?.volume).toContain("turun 50%");
+    expect(explainDrivers({ ...base, articles: 10, prevArticles: 10, outlets: 2 })?.volume).toContain("sama dengan");
+    expect(explainDrivers({ ...base, articles: 10, outlets: 2 })?.volume).toContain("belum ada berita");
+    expect(explainDrivers({ ...base, articles: 10, outlets: 2 })?.outlets).toBeNull();
   });
 });

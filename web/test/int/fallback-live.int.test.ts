@@ -2,8 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { requireEnv } from "../../scripts/env";
 import { createSql } from "@/lib/db-core";
 import { latestEditionWith } from "@/lib/queries/editions";
-import { getIssueDetail } from "@/lib/queries/issues";
-import { getOutletVolume, listLiveByIssue, listLiveIssueArticles, rankOfficialMentions } from "@/lib/queries/live";
+import { getIssueDetail, listVmHistory } from "@/lib/queries/issues";
+import { getIssueDrivers, getOutletVolume, listLiveByIssue, listLiveIssueArticles, rankOfficialMentions } from "@/lib/queries/live";
 import { getOverview } from "@/lib/queries/overview";
 
 /**
@@ -132,5 +132,20 @@ describe("live layer", () => {
   it("ranks officials by articles naming them in title or snippet, rank prefix optional", async () => {
     const r = await rankOfficialMentions(WIN, 50, sql);
     expect(r.officials.find((o) => o.slug === OFF)?.mentions).toBe(2);
+  });
+
+  it("explains an issue's coverage: unique articles vs the window before, top outlets, headlines", async () => {
+    const d = await getIssueDrivers(A, WIN, sql);
+    expect(d).toMatchObject({ articles: 3, prevArticles: 0, outlets: 2 });
+    expect(d.topOutlets).toEqual([
+      { outlet: "Zzfl Media", articles: 2 },
+      { outlet: "Zzfl Lain", articles: 1 },
+    ]);
+    expect(d.headlines.map((h) => h.title)).toEqual(["Berita 3", "Berita 2", "Zulfa Ramadhani bicara soal Alpha"]);
+  });
+
+  it("lists each issue's VM over the last editions, oldest first", async () => {
+    const h = await listVmHistory(D2, 2, sql);
+    expect(h.get(A)).toEqual([70, 75]);
   });
 });

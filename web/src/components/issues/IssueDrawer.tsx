@@ -1,8 +1,8 @@
 import { ArrowRight } from "lucide-react";
-import { ButtonLink, Drawer, EmptyState, LevelChip, PendingSentiment, TierChip } from "@/components/ui";
+import { ButtonLink, Drawer, EmptyState, InterimSentimentInfo, LevelChip, PendingSentiment, TierChip } from "@/components/ui";
 import { fmtDate } from "@/lib/format";
 import type { IssueDetail } from "@/lib/queries/issues";
-import { KIND_LABEL, collectSources, issueHref } from "./model";
+import { KIND_LABEL, collectSources, isInterimSentiment, issueHref } from "./model";
 import { ChangeNote, IssueNumbers, SourceList } from "./parts";
 
 /** Layer 2 for an issue row (/?isu= and /isu?item=): summary, 4 numbers, why it changed, analysis. */
@@ -18,6 +18,7 @@ export function IssueDrawer({ detail, date, closeHref }: { detail: IssueDetail; 
           <>
             {s.level ? <LevelChip level={s.level} /> : s.kontraPct === null && <PendingSentiment />}
             <TierChip tier={s.tier} />
+            {isInterimSentiment(s) && <InterimSentimentInfo align="end" />}
           </>
         )
       }

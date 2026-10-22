@@ -40,6 +40,8 @@ export interface IssueSnapshotRecord {
 export interface Provenance {
   pdf?: string;
   page?: number;
+  /** Pipeline snapshots: how many of the labelled articles carry the interim one-shot Claude label (JSON, snake_case). */
+  labelled_interim?: number;
 }
 
 export interface IssueRow extends IssueSnapshotRecord {
@@ -92,6 +94,16 @@ export function highestLevel(rows: readonly IssueRow[]): Level | null {
  */
 export function sentimentPending(rows: readonly IssueRow[]): boolean {
   return rows.length > 0 && rows.every((r) => r.kontraPct === null && r.level === null);
+}
+
+/** % kontra (and so the level) comes from the interim one-shot Claude labels, not Jev. */
+export function isInterimSentiment(r: Pick<IssueRow, "kontraPct" | "provenance">): boolean {
+  return r.kontraPct !== null && (r.provenance?.labelled_interim ?? 0) > 0;
+}
+
+/** Any issue of the edition shows interim kontra: say so once per section. */
+export function sentimentInterim(rows: readonly IssueRow[]): boolean {
+  return rows.some(isInterimSentiment);
 }
 
 /** Highest-VM issue (ties keep rank order). */
@@ -280,6 +292,35 @@ export function explainChange(r: Pick<IssueRow, "vm" | "vmBefore" | "delta" | "t
     movement: `VM ${direction} dari ${fmtNumber(r.vmBefore, { digits: 1 })} di edisi sebelumnya.`,
     trigger,
   };
+}
+
+/** Pipeline coverage of one issue in the edition window vs the 24 h before (unique title + outlet). */
+export interface IssueDrivers {
+  articles: number;
+  prevArticles: number;
+  outlets: number;
+  topOutlets: { outlet: string; articles: number }[];
+  headlines: { title: string; url: string | null; outlet: string | null; outlets: number }[];
+}
+
+/** "Kenapa berubah" from the coverage itself: volume vs the previous window, then who carried it. */
+export function explainDrivers(d: IssueDrivers): { volume: string; outlets: string | null } | null {
+  if (d.articles === 0 && d.prevArticles === 0) return null;
+  const now = `${fmtNumber(d.articles)} berita dari ${fmtNumber(d.outlets)} media`;
+  let volume: string;
+  if (d.prevArticles === 0) volume = `Diberitakan ${now}; 24 jam sebelumnya belum ada berita.`;
+  else {
+    const change = Math.round(((d.articles - d.prevArticles) / d.prevArticles) * 100);
+    const was = `${fmtNumber(d.prevArticles)} berita di 24 jam sebelumnya`;
+    volume =
+      change === 0
+        ? `Diberitakan ${now}, sama dengan ${was}.`
+        : `Diberitakan ${now}, ${change > 0 ? "naik" : "turun"} ${fmtNumber(Math.abs(change))}% dari ${was}.`;
+  }
+  const outlets = d.topOutlets.length
+    ? `Paling banyak dari ${d.topOutlets.map((o) => `${o.outlet} (${fmtNumber(o.articles)})`).join(", ")}.`
+    : null;
+  return { volume, outlets };
 }
 
 /** Accessible one-line description of an issue's numbers (chart rows, tooltips). */

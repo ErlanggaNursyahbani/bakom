@@ -1,6 +1,19 @@
 import Link from "next/link";
 import { ArrowRight, FileText } from "lucide-react";
-import { ButtonLink, EmptyState, FallbackNote, KPI, KPIRow, LevelChip, PageHeader, Reveal, Table, type Column } from "@/components/ui";
+import {
+  ButtonLink,
+  EmptyState,
+  FallbackNote,
+  InterimSentimentInfo,
+  InterimSentimentNote,
+  KPI,
+  KPIRow,
+  LevelChip,
+  PageHeader,
+  Reveal,
+  Table,
+  type Column,
+} from "@/components/ui";
 import { ArahanList } from "@/components/overview/ArahanList";
 import { HariIniPeriod } from "@/components/overview/HariIniPeriod";
 import { VmRankChart } from "@/components/overview/VmRankChart";
@@ -16,6 +29,7 @@ import {
   issueHref,
   joinId,
   needsAttention,
+  sentimentInterim,
   sentimentPending,
   topIssue,
   type IssueRow,
@@ -64,6 +78,7 @@ export default async function HariIniPage({ searchParams }: { searchParams: Sear
   // Pipeline editions can have VM but no level yet (no real % kontra): the Siaga count is unknown, not 0.
   const levelsKnown = issues.some((r) => r.level);
   const pending = sentimentPending(issues);
+  const interim = sentimentInterim(issues);
   const PENDING = "Menunggu label sentimen (Jev)";
   const notes = ov.notes;
 
@@ -116,7 +131,14 @@ export default async function HariIniPage({ searchParams }: { searchParams: Sear
         <KPI
           label="Status nasional"
           value={status ? LEVEL_CODE[status] : null}
-          adornment={status && <LevelChip level={status} />}
+          adornment={
+            status && (
+              <>
+                <LevelChip level={status} />
+                {interim && !edition.statusLevel && <InterimSentimentInfo />}
+              </>
+            )
+          }
           // The chip already names the level; the hint says where it comes from (or, once, why it's missing).
           hint={
             !status
@@ -184,6 +206,7 @@ export default async function HariIniPage({ searchParams }: { searchParams: Sear
             <EmptyState title="Tidak ada isu Siaga atau Krisis" description="Semua isu edisi ini berada di level Waspada atau belum diberi level." />
           ) : (
             <>
+              {interim && <InterimSentimentNote className="mb-3" />}
               <IssueStackList rows={attention} hrefFor={drawerHref} label="Isu perlu perhatian" className="md:hidden" />
               <Table
                 className="hidden md:block"
