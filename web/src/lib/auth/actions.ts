@@ -8,6 +8,7 @@ import { z } from "zod";
 import { sql } from "../db";
 import { requestIp, writeAudit } from "../audit";
 import { getSession } from "./index";
+import { demoNoLogin } from "./demo";
 import { checkMfaCode } from "./mfa";
 import { safeNext } from "./redirect";
 import { dummyPasswordHash, verifyPassword } from "./password";
@@ -65,9 +66,12 @@ export async function loginAction(_prev: FormState, form: FormData): Promise<For
   }
 
   await settleAttempt(attempt, true);
-  await createSession(user.id, false, meta);
-  await writeAudit({ actorId: user.id, action: "auth.login", meta: { stage: "password" }, ip: meta.ip });
+  // Demo mode (lib/auth/demo.ts): the password alone signs in, no MFA step.
+  const demo = demoNoLogin();
+  await createSession(user.id, demo, meta);
+  await writeAudit({ actorId: user.id, action: "auth.login", meta: { stage: "password", ...(demo && { demo }) }, ip: meta.ip });
   const next = safeNext(form.get("next"));
+  if (demo) redirect(next);
   const q = next === "/" ? "" : `?next=${encodeURIComponent(next)}`;
   redirect(user.mfaEnabled ? `/login/mfa${q}` : `/setup-mfa${q}`);
 }

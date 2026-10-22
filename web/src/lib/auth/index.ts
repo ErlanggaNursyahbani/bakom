@@ -8,7 +8,7 @@ export type { Session, SessionUser, Role } from "./session";
 
 /**
  * Current session (validated against DB, memoized per request). May be a pre-MFA session.
- * Local demo mode (lib/auth/demo.ts) treats every real session as MFA-verified: the demo login buttons skip MFA.
+ * Demo mode (lib/auth/demo.ts) treats every real session as MFA-verified: demo logins skip MFA.
  */
 export const getSession = cache(async (): Promise<Session | null> => {
   const session = await validateSession();
