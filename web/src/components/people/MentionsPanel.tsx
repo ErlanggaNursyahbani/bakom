@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Avatar, EmptyState } from "@/components/ui";
-import { fmtNumber } from "@/lib/format";
+import { Avatar } from "@/components/ui";
+import { fmtDate, fmtNumber } from "@/lib/format";
 import { fmtWindow, type LiveWindow } from "@/lib/live";
 import type { OfficialMention } from "@/lib/queries/live";
 import { editionHref } from "./url";
@@ -23,12 +23,14 @@ export function MentionsPanel({
   className?: string;
 }) {
   const top = Math.max(1, ...rows.map((r) => r.mentions));
+  // An older edition's window ends at exactly 07.00 WIB on its date (lib/live.liveWindow); the latest one ends "now".
+  const isLive = win.to.getTime() !== new Date(`${date}T07:00:00+07:00`).getTime();
   return (
     <section aria-labelledby="disebut-h" className={className}>
       <header className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <div>
           <h2 id="disebut-h" className="text-md font-bold text-fg">
-            Paling disebut hari ini
+            {isLive ? "Paling disebut hari ini" : `Paling disebut · ${fmtDate(date)}`}
           </h2>
           <p className="mt-1 text-sm text-fg-muted">Pejabat yang namanya muncul di judul atau ringkasan berita, menurut jumlah artikel.</p>
         </div>
@@ -37,7 +39,7 @@ export function MentionsPanel({
         </p>
       </header>
       {rows.length === 0 ? (
-        <EmptyState className="py-6" description="Belum ada pejabat yang disebut di berita pipeline pada jendela edisi ini." />
+        <p className="text-sm text-fg-muted">Belum ada berita pipeline pada jendela edisi ini.</p>
       ) : (
         <ol aria-label="Pejabat paling disebut" className="grid grid-cols-1 gap-x-6 gap-y-1 md:grid-cols-2">
           {rows.map((r) => (
