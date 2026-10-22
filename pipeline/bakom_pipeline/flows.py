@@ -22,7 +22,20 @@ def retention_flow() -> None:
         raise RuntimeError("retensi gagal; lihat pipeline_runs")
 
 
+def check_api_url(url: str | None) -> None:
+    """Bakom data must stay in Indonesia, so never register flows on Prefect Cloud: a developer machine's
+    global Prefect profile often points at another workspace."""
+    if not url:
+        raise SystemExit("PREFECT_API_URL belum diset; arahkan ke Prefect server self-hosted (lihat pipeline/README.md).")
+    if "api.prefect.cloud" in url:
+        raise SystemExit("PREFECT_API_URL menunjuk ke Prefect Cloud; Bakom wajib memakai Prefect server self-hosted.")
+
+
 def serve_all() -> None:
+    from prefect.settings import get_current_settings
+
+    api_url = get_current_settings().api.url
+    check_api_url(str(api_url) if api_url else None)
     # MODULE_PATH: the package is pip-installed in the image, so a file path relative to cwd would not resolve.
     module = EntrypointType.MODULE_PATH
     serve(

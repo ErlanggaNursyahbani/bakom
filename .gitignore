@@ -14,3 +14,4 @@ data/private/
 coverage/
 test-results/
 playwright-report/
+pipeline/.prefect/
