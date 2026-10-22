@@ -1,13 +1,62 @@
 import Link from "next/link";
-import { Clock, FileText, Users } from "lucide-react";
-import { Chip, EmptyState, FallbackNote } from "@/components/ui";
-import { cn } from "@/lib/cn";
+import { FileText } from "lucide-react";
+import { Chip, EmptyState, FallbackNote, SectionPanel, type ChipTone } from "@/components/ui";
 import { fmtDate } from "@/lib/format";
 import { issueHref } from "@/components/issues/model";
 import type { Arahan } from "@/lib/queries/overview";
 import { fmtActors } from "./model";
 
-/** Cream suggestion box: the Daily Brief's P1 directives (action, timing, actors). */
+/** Filled priority chip: P1 solid red, P2 orange, P3 gold (text says the priority; colour is never the only cue). */
+const PRIORITY_TONE: Record<Arahan["priority"], ChipTone> = { P1: "negative-solid", P2: "orange", P3: "gold" };
+
+/** Numbered directives: when (teal), priority chip, the action, then who and which issue. */
+export function ArahanItems({ items, hrefFor }: { items: Arahan[]; hrefFor: (issueKey: string) => string }) {
+  return (
+    <ol className="divide-y divide-line">
+      {items.map((a, i) => {
+        const actors = fmtActors(a.actors);
+        return (
+          <li key={a.id} className="flex gap-3 py-4 first:pt-0 last:pb-0">
+            <span
+              aria-hidden
+              className="num mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-gold-soft text-xs font-bold text-gold-fg"
+            >
+              {i + 1}
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-start justify-between gap-3">
+                <p className="font-display text-sm font-extrabold text-accent-fg">{a.timing ?? "Waktu belum ditentukan"}</p>
+                <Chip tone={PRIORITY_TONE[a.priority]}>{a.priority}</Chip>
+              </div>
+              <p className="mt-1 text-base text-pretty text-fg">{a.action}</p>
+              {(actors || (a.issueKey && a.issueLabel)) && (
+                <p className="mt-1.5 text-sm text-fg-muted">
+                  {actors && (
+                    <>
+                      <span className="text-fg-subtle">Siapa: </span>
+                      <span className="font-semibold">{actors}</span>
+                    </>
+                  )}
+                  {actors && a.issueKey && a.issueLabel && <span aria-hidden> · </span>}
+                  {a.issueKey && a.issueLabel && (
+                    <Link
+                      href={hrefFor(a.issueKey)}
+                      className="font-semibold text-fg-muted underline decoration-line-strong underline-offset-4 hover:text-fg hover:decoration-accent"
+                    >
+                      isu {a.issueLabel}
+                    </Link>
+                  )}
+                </p>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** "Arahan Tindakan Bakom · 24–72 jam": the Daily Brief's short directives, in a highlighted (cream) panel. */
 export function ArahanList({
   items,
   date,
@@ -26,73 +75,28 @@ export function ArahanList({
   className?: string;
 }) {
   return (
-    <section
-      aria-labelledby="arahan-p1"
-      className={cn("rounded-[var(--radius-lg)] border border-line bg-surface-2 p-4 md:p-6", className)}
+    <SectionPanel
+      as="aside"
+      tone="cream"
+      title="Arahan Tindakan Bakom · 24–72 jam"
+      description="Langkah komunikasi prioritas dari Daily Brief."
+      className={className}
     >
-      <header className="mb-4">
-        <h2 id="arahan-p1" className="text-md font-bold text-fg">
-          Arahan P1
-        </h2>
-        <p className="mt-1 text-sm text-fg-muted">Langkah komunikasi prioritas dari Daily Brief.</p>
-        {periodFrom && from ? (
-          <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <Chip icon={<FileText aria-hidden />}>Edisi {fmtDate(from)}</Chip>
-            <span className="meta">
-              {from >= periodFrom ? "edisi kurasi terakhir dalam periode" : "sebelum periode: belum ada arahan di periode ini"}
-            </span>
-          </p>
-        ) : (
-          <FallbackNote from={from} date={date} className="mt-3" />
-        )}
-      </header>
-      {items.length === 0 ? (
-        <EmptyState className="bg-surface/60" description="Belum ada Daily Brief yang memuat arahan P1." />
+      {periodFrom && from ? (
+        <p className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <Chip icon={<FileText aria-hidden />}>Edisi {fmtDate(from)}</Chip>
+          <span className="meta">
+            {from >= periodFrom ? "edisi kurasi terakhir dalam periode" : "sebelum periode: belum ada arahan di periode ini"}
+          </span>
+        </p>
       ) : (
-        <ol className="divide-y divide-line">
-          {items.map((a) => {
-            const actors = fmtActors(a.actors);
-            return (
-              <li key={a.id} className="py-4 first:pt-0 last:pb-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Chip tone="brand">{a.priority}</Chip>
-                  {a.issueKey && a.issueLabel && (
-                    <Link
-                      href={hrefFor(a.issueKey)}
-                      className="text-sm font-semibold text-fg-muted underline decoration-line-strong hover:text-fg"
-                    >
-                      {a.issueLabel}
-                    </Link>
-                  )}
-                </div>
-                <p className="mt-2 text-base text-fg">{a.action}</p>
-                {(a.timing || actors) && (
-                  <dl className="mt-2 space-y-1 text-sm text-fg-muted">
-                    {a.timing && (
-                      <div className="flex items-start gap-1.5">
-                        <dt>
-                          <Clock aria-hidden className="mt-0.5 size-4 text-fg-subtle" />
-                          <span className="sr-only">Waktu</span>
-                        </dt>
-                        <dd>{a.timing}</dd>
-                      </div>
-                    )}
-                    {actors && (
-                      <div className="flex items-start gap-1.5">
-                        <dt>
-                          <Users aria-hidden className="mt-0.5 size-4 text-fg-subtle" />
-                          <span className="sr-only">Pelaksana</span>
-                        </dt>
-                        <dd>{actors}</dd>
-                      </div>
-                    )}
-                  </dl>
-                )}
-              </li>
-            );
-          })}
-        </ol>
+        <FallbackNote from={from} date={date} className="mb-4" />
       )}
-    </section>
+      {items.length === 0 ? (
+        <EmptyState className="py-6 md:py-6" description="Belum ada Daily Brief yang memuat arahan tindakan." />
+      ) : (
+        <ArahanItems items={items} hrefFor={hrefFor} />
+      )}
+    </SectionPanel>
   );
 }

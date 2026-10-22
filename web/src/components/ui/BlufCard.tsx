@@ -38,7 +38,7 @@ export function BlufCard({ eyebrow, chips, title, headingLevel = 1, children, st
   return (
     <section
       className={cn(
-        "grid min-w-0 gap-5 rounded-[var(--radius-lg)] border border-accent-line bg-surface-2 p-4 shadow-[var(--glow)] md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-8 md:px-6 md:py-5",
+        "grid min-w-0 grid-cols-1 gap-5 rounded-[var(--radius-lg)] border border-accent-line bg-surface-2 p-4 shadow-[var(--glow)] md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-8 md:px-6 md:py-5",
         "bg-[linear-gradient(110deg,var(--accent-soft),transparent_50%,color-mix(in_srgb,var(--negative-soft)_60%,transparent))]",
         className,
       )}
@@ -55,7 +55,7 @@ export function BlufCard({ eyebrow, chips, title, headingLevel = 1, children, st
         {meta && <p className="meta mt-3">{meta}</p>}
       </div>
       {status && (
-        <div className="flex items-center gap-4 border-t border-line pt-4 md:flex-col md:items-center md:gap-1.5 md:border-t-0 md:border-l md:pt-0 md:pl-8 md:text-center">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-4 md:flex-col md:items-center md:gap-1.5 md:border-t-0 md:border-l md:pt-0 md:pl-8 md:text-center">
           <p className="label-caps">{status.label}</p>
           <p className={cn("num text-3xl leading-none font-extrabold tracking-[0.02em] uppercase", VALUE_TONE[status.tone ?? "default"])}>
             {status.value}

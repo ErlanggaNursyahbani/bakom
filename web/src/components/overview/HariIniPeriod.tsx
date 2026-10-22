@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Card, EmptyState, KPI, KPIRow, PageHeader, Reveal } from "@/components/ui";
+import { BlufCard, Card, EmptyState, KPI, KPIRow, Reveal } from "@/components/ui";
 import { hrefWith, type QueryState } from "@/components/issues/model";
 import { periodIssueHref, periodTakeaway, reachedTinggi, topRiser } from "@/components/issues/period";
 import { fmtDate, fmtDateTime, fmtNumber, fmtSigned } from "@/lib/format";
@@ -39,7 +39,8 @@ export async function HariIniPeriod({ page, sp }: { page: PageRange; sp: QuerySt
 
   return (
     <>
-      <PageHeader
+      <BlufCard
+        className="mb-6 md:mb-8"
         eyebrow={`Brief periode · ${rangeLabel(page.state)}`}
         title={
           <>
@@ -50,7 +51,7 @@ export async function HariIniPeriod({ page, sp }: { page: PageRange; sp: QuerySt
         meta={`Berita s.d. ${fmtDateTime(page.window.to)} · ${fmtNumber(vm.issues.length)} isu dipantau`}
       />
 
-      <KPIRow className="mb-8 md:mb-12">
+      <KPIRow className="mb-6 md:mb-8">
         <KPI
           label="Isu sempat bertier Tinggi"
           value={vm.issues.length ? reachedTinggi(vm.issues) : null}
@@ -79,7 +80,7 @@ export async function HariIniPeriod({ page, sp }: { page: PageRange; sp: QuerySt
         />
       </KPIRow>
 
-      <Reveal className="grid gap-8 *:min-w-0 lg:grid-cols-12 lg:gap-x-8 lg:gap-y-12">
+      <Reveal className="grid gap-4 *:min-w-0 lg:grid-cols-12">
         <Card
           className="lg:col-span-12"
           title="Viral Meter per isu per hari"

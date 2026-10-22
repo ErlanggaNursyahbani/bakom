@@ -1,5 +1,6 @@
 import "server-only";
 import { sql as defaultSql, type Sql } from "@/lib/db";
+import type { LiveWindow } from "@/lib/live";
 import type { Level } from "@/lib/viral";
 import { isAttentionLevel, type IssueRow, type Provenance } from "@/components/issues/model";
 import { seriesKpi, type SeriesKpi, type SeriesPoint } from "@/components/overview/model";
@@ -80,14 +81,14 @@ export async function getOverview(date: string, db: Sql = defaultSql): Promise<O
       where series_key = ${SCORE_NARASI_SERIES}
         and ts < (${date}::date + 1)::timestamp at time zone 'Asia/Jakarta'
       order by ts desc limit 2`,
-    // "Arahan P1" = the Daily Brief's top directives (CONTRACT §4).
+    // "Arahan Tindakan" = the Daily Brief's short directives (CONTRACT §4), P1 first.
     db<Arahan[]>`
       select r.id, r.issue_key, coalesce(i.short_name, i.name) as issue_label, r.priority, r.timing, r.action,
              r.actors, r.provenance
       from recommendations r
       left join issues i on i.key = r.issue_key
-      where r.edition_date = ${arahanDate} and r.product = 'daily' and r.kind = 'arahan_ringkas' and r.priority = 'P1'
-      order by r.sort_order, r.id`,
+      where r.edition_date = ${arahanDate} and r.product = 'daily' and r.kind = 'arahan_ringkas'
+      order by r.priority, r.sort_order, r.id`,
     db<{ id: string }[]>`
       select id from briefs where edition_date = ${date} and kind = 'daily'
       order by (status = 'published') desc, created_at desc limit 1`,
@@ -115,4 +116,47 @@ export function parseFindings(v: unknown): EditionFinding[] {
       ? [{ title: String((f as EditionFinding).title ?? ""), body: (f as EditionFinding).body }]
       : [],
   );
+}
+
+/** The Daily Brief's longer directives: per issue ("arahan_isu") and the proposed agenda ("usulan_agenda"). */
+export type DailyRecKind = "arahan_isu" | "usulan_agenda";
+
+/** Daily Brief recommendations other than the short Arahan, from the latest edition ≤ `date` that has them. */
+export async function listDailyRecommendations(
+  date: string,
+  db: Sql = defaultSql,
+): Promise<{ date: string | null; items: (Arahan & { kind: DailyRecKind })[] }> {
+  const [r] = await db<{ d: string | null }[]>`
+    select max(edition_date) as d from recommendations
+    where product = 'daily' and kind in ('arahan_isu', 'usulan_agenda') and edition_date <= ${date}`;
+  const from = r?.d ?? null;
+  if (!from) return { date: null, items: [] };
+  const items = await db<(Arahan & { kind: DailyRecKind })[]>`
+    select r.id, r.kind, r.issue_key, coalesce(i.short_name, i.name) as issue_label, r.priority, r.timing, r.action,
+           r.actors, r.provenance
+    from recommendations r
+    left join issues i on i.key = r.issue_key
+    where r.edition_date = ${from} and r.product = 'daily' and r.kind in ('arahan_isu', 'usulan_agenda')
+    order by r.kind, r.priority, r.sort_order, r.id`;
+  return { date: from, items };
+}
+
+export interface ArticleSentiment {
+  /** Pipeline articles in the window. */
+  total: number;
+  positif: number;
+  netral: number;
+  negatif: number;
+}
+
+/** Sentiment label counts of the window's pipeline articles (interim one-shot Claude labels until Jev lands). */
+export async function articleSentiment(w: LiveWindow, db: Sql = defaultSql): Promise<ArticleSentiment> {
+  const [r] = await db<ArticleSentiment[]>`
+    select count(*)::int as total,
+           count(*) filter (where a.sentiment = 'positif')::int as positif,
+           count(*) filter (where a.sentiment = 'netral')::int as netral,
+           count(*) filter (where a.sentiment = 'negatif')::int as negatif
+    from articles a
+    where a.source like 'pipeline:%' and a.published_at >= ${w.from} and a.published_at < ${w.to}`;
+  return r ?? { total: 0, positif: 0, netral: 0, negatif: 0 };
 }
