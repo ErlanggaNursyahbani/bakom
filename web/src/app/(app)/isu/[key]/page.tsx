@@ -10,13 +10,15 @@ import { IssuePeriod } from "@/components/issues/IssuePeriod";
 import { KIND_LABEL, collectSources, hrefWith, isIssueKey, issueHeadline } from "@/components/issues/model";
 import { auditView } from "@/lib/audit";
 import { requireUser } from "@/lib/auth";
-import { fmtDateLong, fmtNumber, fmtPercent } from "@/lib/format";
+import { fmtNumber, fmtPercent } from "@/lib/format";
 import type { Params, SearchParams } from "@/lib/page";
 import { fmtWindow } from "@/lib/live";
 import { getIssueDetail } from "@/lib/queries/issues";
 import { getLiveWindow, listLiveIssueArticles } from "@/lib/queries/live";
 import { resolvePageRange } from "@/lib/queries/range";
 import { getViralConfig } from "@/lib/settings";
+import { editionDayLong } from "@/lib/running";
+import { getRunning } from "@/lib/edition";
 
 const LIVE_LIMIT = 10;
 
@@ -49,7 +51,7 @@ export default async function IsuKeyPage({ params, searchParams }: { params: Par
       Semua isu
     </Link>
   );
-  const eyebrow = `${KIND_LABEL[issue.kind]} · ${fmtDateLong(date)}`;
+  const eyebrow = `${KIND_LABEL[issue.kind]} · ${editionDayLong(date, await getRunning())}`;
 
   if (!s) {
     return (

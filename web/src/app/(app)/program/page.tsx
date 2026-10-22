@@ -7,7 +7,6 @@ import { TIER_COLOR } from "@/components/programs/VmMiniChart";
 import { programsRangeTakeaway, programsTakeaway, rankProgramVm, rankPrograms, type ProgramRow } from "@/components/programs/model";
 import { withParams } from "@/components/people/url";
 import { requireUser } from "@/lib/auth";
-import { fmtDate } from "@/lib/format";
 import type { SearchParams } from "@/lib/page";
 import { latestEditionWith } from "@/lib/queries/editions";
 import { latestProgramEdition, listAllPrograms, listPrograms } from "@/lib/queries/programs";
@@ -15,6 +14,8 @@ import { issueSeries, resolvePageRange, type PageRange } from "@/lib/queries/ran
 import { coverage, fmtCoverage, fmtSpan, rangeDays, rangeLabel, rangeParams } from "@/lib/range";
 import { getViralConfig } from "@/lib/settings";
 import { TIER_LABEL, type ViralConfig } from "@/lib/viral";
+import { editionLabel } from "@/lib/running";
+import { getRunning } from "@/lib/edition";
 
 const QUESTION = "Bagaimana persepsi program prioritas?";
 
@@ -98,7 +99,7 @@ export default async function ProgramPage({ searchParams }: { searchParams: Sear
     <>
       <PageHeader
         eyebrow={QUESTION}
-        meta={`Kartu program edisi ${fmtDate(progDate)} · ${programs.length} program`}
+        meta={`Kartu program ${progDate ? editionLabel(progDate, await getRunning()) : "edisi —"} · ${programs.length} program`}
         title={programsTakeaway(programs)}
       />
 

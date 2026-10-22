@@ -16,10 +16,12 @@ import {
 } from "@/components/issues/model";
 import { auditView } from "@/lib/audit";
 import { requireUser } from "@/lib/auth";
-import { fmtDateLong, fmtNumber } from "@/lib/format";
+import { fmtNumber } from "@/lib/format";
 import { first, type SearchParams } from "@/lib/page";
 import { getIssueDetail, listIssueSnapshots } from "@/lib/queries/issues";
 import { resolvePageRange } from "@/lib/queries/range";
+import { editionDayLong } from "@/lib/running";
+import { getRunning } from "@/lib/edition";
 
 const QUESTION = "Isu mana yang paling viral dan kenapa berubah?";
 
@@ -77,7 +79,7 @@ export default async function IsuPage({ searchParams }: { searchParams: SearchPa
   return (
     <>
       <PageHeader
-        eyebrow={`${QUESTION.replace("?", "")} · ${fmtDateLong(date)}`}
+        eyebrow={`${QUESTION.replace("?", "")} · ${editionDayLong(date, await getRunning())}`}
         title={issuesMovesTakeaway(rows)}
         description="Diurutkan menurut Viral Meter. Pilih isu untuk melihat alasan perubahan, arahan, dan bukti."
       />

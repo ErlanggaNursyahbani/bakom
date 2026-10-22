@@ -6,12 +6,23 @@ import { useNativeDialog } from "@/components/ui/Dialog";
 import { slideIn } from "@/lib/motion";
 import type { Theme } from "@/lib/theme";
 import { BrandMark } from "./BrandMark";
+import type { Running } from "@/lib/running";
 import { EditionPicker, type EditionOption } from "./EditionPicker";
 import { ThemeToggle } from "./ThemeToggle";
 import { NavLinks } from "./NavLinks";
 
 /** < 768px: hamburger opens the navy navigation as a left sheet (never a stacked sidebar). */
-export function MobileNav({ isAdmin, editions, theme }: { isAdmin: boolean; editions: EditionOption[]; theme: Theme }) {
+export function MobileNav({
+  isAdmin,
+  editions,
+  running,
+  theme,
+}: {
+  isAdmin: boolean;
+  editions: EditionOption[];
+  running: Running | null;
+  theme: Theme;
+}) {
   const [open, setOpen] = useState(false);
   const ref = useNativeDialog(open, () => setOpen(false));
 
@@ -63,7 +74,7 @@ export function MobileNav({ isAdmin, editions, theme }: { isAdmin: boolean; edit
           </div>
           <div className="mt-4 border-t border-nav-line pt-4 sm:hidden">
             <Suspense>
-              <EditionPicker editions={editions} onNavigate={() => setOpen(false)} className="w-full" />
+              <EditionPicker editions={editions} running={running} onNavigate={() => setOpen(false)} className="w-full" />
             </Suspense>
           </div>
         </div>

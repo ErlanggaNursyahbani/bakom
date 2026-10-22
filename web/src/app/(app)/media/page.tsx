@@ -32,6 +32,8 @@ import { getLiveWindow, getOutletVolume, listLiveByIssue } from "@/lib/queries/l
 import { getSeriesWindow, latestMediaEdition, listClusters, listKeyArticles, listMediaScopes, listOutlets } from "@/lib/queries/media";
 import { articleStats, resolvePageRange, type PageRange } from "@/lib/queries/range";
 import { coverage, fmtCoverage, fmtSpan, rangeDays, rangeLabel, rangeParams } from "@/lib/range";
+import { editionLabel } from "@/lib/running";
+import { getRunning } from "@/lib/edition";
 
 const QUESTION = "Media mana yang membentuk narasi?";
 const TREND_DAYS = 7;
@@ -115,7 +117,7 @@ export default async function MediaPage({ searchParams }: { searchParams: Search
   if (!curated) {
     return (
       <>
-        <PageHeader eyebrow={QUESTION} title="Media & Bukti" meta={`Edisi ${fmtDate(date)}`} />
+        <PageHeader eyebrow={QUESTION} title="Media & Bukti" meta={editionLabel(date, await getRunning(), true)} />
         {live}
         <EditionEmpty what="Ringkasan media" date={date} latest={await latestMediaEdition()} path="/media" />
       </>
@@ -157,7 +159,7 @@ export default async function MediaPage({ searchParams }: { searchParams: Search
     <>
       <PageHeader
         eyebrow={QUESTION}
-        meta={`Edisi ${fmtDate(date)} · ${mediaScopeName(scope)}`}
+        meta={`${editionLabel(date, await getRunning(), true)} · ${mediaScopeName(scope)}`}
         title={mediaTakeaway(scope, latest?.value ?? null, clusters)}
       />
 

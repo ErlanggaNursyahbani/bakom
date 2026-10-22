@@ -1,17 +1,19 @@
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { Avatar, AvatarCredit, ButtonLink, Chip, EmptyState, FallbackNote, KPI, KPIRow, PageHeader } from "@/components/ui";
+import { ButtonLink, Chip, EmptyState, FallbackNote, KPI, KPIRow, PageHeader } from "@/components/ui";
+import { ProfilePortrait } from "@/components/people/ProfilePortrait";
 import { SentimentByScope } from "@/components/people/SentimentByScope";
 import { StatementTimeline } from "@/components/people/StatementTimeline";
 import { countAlignments, groupLabel, notAligned, officialTakeaway, pickMeasure } from "@/components/people/model";
 import { rangeQuery } from "@/lib/range";
 import { auditView } from "@/lib/audit";
 import { requireUser } from "@/lib/auth";
-import { fmtDate } from "@/lib/format";
+import { getRunning } from "@/lib/edition";
 import type { Params, SearchParams } from "@/lib/page";
 import { latestEditionWith } from "@/lib/queries/editions";
 import { getOfficial } from "@/lib/queries/people";
 import { resolvePageRange } from "@/lib/queries/range";
+import { editionLabel } from "@/lib/running";
 
 export default async function TokohSlugPage({ params, searchParams }: { params: Params<"slug">; searchParams: SearchParams }) {
   const user = await requireUser();
@@ -44,13 +46,8 @@ export default async function TokohSlugPage({ params, searchParams }: { params: 
         eyebrow={[official.position, official.institutionName ?? official.institutionAbbr].filter(Boolean).join(" · ")}
         chips={<Chip>{groupLabel(official.group)}</Chip>}
         title={officialTakeaway(official.name, counts, comments, news)}
-        description={
-          <>
-            Profil {official.name} · edisi {fmtDate(date)}
-            <AvatarCredit images={official} className="mt-1 block w-fit" />
-          </>
-        }
-        leading={<Avatar name={official.name} images={official} size={64} />}
+        description={`Profil ${official.name} · ${editionLabel(date, await getRunning())}`}
+        figure={<ProfilePortrait name={official.name} images={official} />}
       />
 
       <FallbackNote from={stDate} date={date} className="mb-4" />

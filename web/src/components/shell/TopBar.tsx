@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { Search } from "lucide-react";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
+import type { Running } from "@/lib/running";
 import type { Theme } from "@/lib/theme";
 import { BrandMark } from "./BrandMark";
 import { OPEN_PALETTE_EVENT } from "./CommandPalette";
@@ -14,6 +15,8 @@ import { ThemeToggle } from "./ThemeToggle";
 export interface TopBarProps {
   user: { name: string; email: string; role: "admin" | "user" };
   editions: EditionOption[];
+  /** The edition still collecting (server clock), labelled "berjalan". */
+  running: Running | null;
   theme: Theme;
   /** Unread notifications, server-rendered; the bell polls after hydration. */
   unread: number;
@@ -26,13 +29,13 @@ const openPalette = () => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT));
 const noSubscribe = () => () => {};
 const platformMod = () => (/Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘" : "Ctrl");
 
-export function TopBar({ user, editions, theme, unread }: TopBarProps) {
+export function TopBar({ user, editions, running, theme, unread }: TopBarProps) {
   // "⌘ K" on Apple platforms, "Ctrl K" elsewhere; the server renders "Ctrl".
   const mod = useSyncExternalStore(noSubscribe, platformMod, () => "Ctrl");
 
   return (
     <header className="sticky top-0 z-20 flex h-[var(--topbar-h)] items-center gap-2 border-b border-line bg-bg/90 px-4 backdrop-blur-md md:px-8">
-      <MobileNav isAdmin={user.role === "admin"} editions={editions} theme={theme} />
+      <MobileNav isAdmin={user.role === "admin"} editions={editions} running={running} theme={theme} />
       <span className="mr-1 md:hidden [&_img]:size-9">
         <BrandMark compact />
       </span>
@@ -41,7 +44,7 @@ export function TopBar({ user, editions, theme, unread }: TopBarProps) {
         COMINT
       </span>
       <div className="hidden min-w-0 sm:block">
-        <EditionPicker editions={editions} />
+        <EditionPicker editions={editions} running={running} />
       </div>
       <div className="flex-1" />
       <button

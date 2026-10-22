@@ -7,6 +7,7 @@ Faces for officials and logos for institutions. They appear in the "Tokoh & K/L"
 | What | Where |
 |---|---|
 | Official photos | `web/public/avatars/officials/<slug>.webp` |
+| Official portraits (profile header) | `web/public/avatars/officials-lg/<slug>.webp`: 480×600 (4:5) WebP under 60 KB, one for every official photo, from the same Commons file. The UI derives the path from `avatar_path` (same slug), so there is no DB column; `avatars.json` lists it as `portrait`. |
 | Institution logos | `web/public/avatars/institutions/<abbr>.webp`. The file name is the abbr lowercased, with every run of non-alphanumeric characters replaced by `-`. For example `ATR/BPN` becomes `atr-bpn`, `Kemenko Polkam` becomes `kemenko-polkam` and `Kementerian Investasi & Hilirisasi` becomes `kementerian-investasi-hilirisasi`. |
 | Mapping + credits | `data/seed/avatars.json`: `{officials: [{slug, file, source_url, license, artist, wikidata}], institutions: [{abbr, file, source_url, license, artist}]}`. `file` is the public URL path, such as `/avatars/officials/prabowo-subianto.webp`. |
 | DB columns | `db/migrations/010_avatars.sql` adds `officials.avatar_path / avatar_credit / avatar_source_url` and `institutions.logo_path / logo_credit / logo_source_url`. |
@@ -69,6 +70,8 @@ CC BY and CC BY-SA images legally require credit. Public-domain and CC0 images g
 - **Lists and register rows:** small avatars there need no inline credit, as long as the drawer, or a "Kredit gambar" page or footer, carries it.
 - **No edits beyond crop and resize.** Never recolour, add overlays to or distort emblems.
 
+Portraits keep the head and shoulders: full width with the top kept for tall sources, full height centred for wide ones. Four full-body shots have a hand-set crop (`PORTRAIT_CROPS` in `scripts/avatars/build.py`: abdul-muti, arrmanatha-nasir, suyudi-ario-seto, diaz-hendropriyono), and the six hand-set faces in `recrop.py` reuse their face centre.
+
 ## How to refresh
 
 The fetch was a one-off scripted pass over the Wikidata and Commons APIs. Repeat it like this:
@@ -82,6 +85,7 @@ The fetch was a one-off scripted pass over the Wikidata and Commons APIs. Repeat
    - Send `User-Agent: BakomCOMINT/0.1 (internal dashboard; contact admin@bakom.test)`.
    - Make at most 1 request per second.
 4. **Convert.** Download `thumburl`, convert with Pillow to 160×160 WebP as described under Files, and check each file is under 20 KB.
-5. **Update and review.** Update `data/seed/avatars.json`. Look over a contact sheet of every image before committing, to catch wrong faces and bad crops.
+5. **Portraits.** `python -I scripts/avatars/build.py portraits [cache_dir]` makes the 480×600 files for every official in `avatars.json` and adds their `portrait` paths. It needs Pillow and fetches each Commons file at 960px under the same User-Agent and rate limit. A new official photo needs its portrait too: the profile header expects it.
+6. **Update and review.** Update `data/seed/avatars.json`. Look over a contact sheet of every image before committing, to catch wrong faces and bad crops.
 
 New officials in a later edition only need their row added. Files are keyed by slug or abbr, so existing images stay valid.

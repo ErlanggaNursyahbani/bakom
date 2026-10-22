@@ -22,13 +22,15 @@ import {
 } from "@/components/issues/model";
 import { auditView } from "@/lib/audit";
 import { requireUser } from "@/lib/auth";
-import { fmtDate, fmtDateLong, fmtNumber, fmtSigned, fmtTime } from "@/lib/format";
+import { fmtDate, fmtNumber, fmtSigned, fmtTime } from "@/lib/format";
 import { first, type SearchParams } from "@/lib/page";
 import { getIssueDetail } from "@/lib/queries/issues";
 import { getOverview } from "@/lib/queries/overview";
 import { resolvePageRange } from "@/lib/queries/range";
 import { getViralConfig } from "@/lib/settings";
 import { LEVEL_CODE } from "@/lib/viral";
+import { editionDayLong } from "@/lib/running";
+import { getRunning } from "@/lib/edition";
 
 const QUESTION = "Apa yang harus saya tahu pagi ini?";
 
@@ -90,7 +92,7 @@ export default async function HariIniPage({ searchParams }: { searchParams: Sear
   return (
     <>
       <PageHeader
-        eyebrow={`Brief pagi · ${fmtDateLong(date)}`}
+        eyebrow={`Brief pagi · ${editionDayLong(date, await getRunning())}`}
         title={edition.headline ?? issuesTakeaway(issues)}
         description={
           edition.headline && top ? (

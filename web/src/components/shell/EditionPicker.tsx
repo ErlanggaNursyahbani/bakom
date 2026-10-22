@@ -7,6 +7,7 @@ import { Chip } from "@/components/ui/Chip";
 import { DatePicker, type DayKind } from "@/components/ui/DatePicker";
 import { cn } from "@/lib/cn";
 import { hrefWith, rangeLabel, resolveRange, shiftRange, type RangeState } from "@/lib/range";
+import { runningAsOf, runningNote, type Running } from "@/lib/running";
 
 export interface EditionOption {
   date: string;
@@ -20,13 +21,16 @@ const arrowBtn =
  * Date chooser in the top bar: prev/next arrows around a trigger that opens the calendar. The selection lives
  * in the URL (lib/range): no param = latest edition, ?d= one edition, ?r=3d|7d|30d or ?from&to a range.
  * Arrows step one edition in day mode and shift the whole window in range mode. `editions` is newest first.
+ * The running edition (dated tomorrow until its 07.00 freeze, lib/running) reads "Hari ini · berjalan".
  */
 export function EditionPicker({
   editions,
+  running = null,
   onNavigate,
   className,
 }: {
   editions: EditionOption[];
+  running?: Running | null;
   onNavigate?: () => void;
   className?: string;
 }) {
@@ -55,6 +59,8 @@ export function EditionPicker({
     [older, newer] = [shiftRange(state, -1, bounds), shiftRange(state, 1, bounds)];
   }
   const unit = state.mode === "day" ? "Edisi" : "Rentang";
+  const label = (s: RangeState) => (s.mode === "day" && s.date === running?.date ? "Hari ini · berjalan" : rangeLabel(s));
+  const live = state.mode === "day" && running?.date === state.date ? running : null;
 
   const go = (next: RangeState) => {
     setOpen(false);
@@ -73,7 +79,7 @@ export function EditionPicker({
         type="button"
         disabled={!older}
         onClick={() => older && go(older)}
-        aria-label={older ? `${unit} sebelumnya, ${rangeLabel(older)}` : `Tidak ada ${unit.toLowerCase()} sebelumnya`}
+        aria-label={older ? `${unit} sebelumnya, ${label(older)}` : `Tidak ada ${unit.toLowerCase()} sebelumnya`}
         className={cn(arrowBtn, "border-r border-line")}
       >
         <ChevronLeft aria-hidden className="size-4" />
@@ -84,18 +90,28 @@ export function EditionPicker({
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
+        title={live ? `${runningAsOf(live)}, ${runningNote(live)}` : undefined}
         className="inline-flex min-w-0 flex-1 items-center gap-2 px-3 text-sm font-semibold transition-colors duration-[var(--dur-fast)] hover:bg-sunken active:bg-line"
       >
         <CalendarDays aria-hidden className="size-4 shrink-0 text-fg-subtle" />
         <span className="sr-only">{state.mode === "day" ? "Edisi" : "Periode"}</span>
-        <span className="num truncate">{rangeLabel(state)}</span>
-        {state.mode === "day" && state.date === latest && <Chip>Terbaru</Chip>}
+        <span className={cn("truncate", !live && "num")}>{label(state)}</span>
+        {live ? (
+          <>
+            <span className="meta hidden whitespace-nowrap lg:inline">{runningAsOf(live)}</span>
+            <span className="sr-only">
+              , {runningAsOf(live)}, {runningNote(live)}
+            </span>
+          </>
+        ) : (
+          state.mode === "day" && state.date === latest && <Chip>Terbaru</Chip>
+        )}
       </button>
       <button
         type="button"
         disabled={!newer}
         onClick={() => newer && go(newer)}
-        aria-label={newer ? `${unit} berikutnya, ${rangeLabel(newer)}` : `Tidak ada ${unit.toLowerCase()} berikutnya`}
+        aria-label={newer ? `${unit} berikutnya, ${label(newer)}` : `Tidak ada ${unit.toLowerCase()} berikutnya`}
         className={cn(arrowBtn, "border-l border-line")}
       >
         <ChevronRight aria-hidden className="size-4" />
@@ -106,6 +122,7 @@ export function EditionPicker({
         days={days}
         value={state}
         latest={latest}
+        running={running}
         onChange={go}
         anchorRef={trigger}
       />

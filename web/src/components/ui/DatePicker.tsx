@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { fmtDate, todayWib } from "@/lib/format";
 import { slideIn } from "@/lib/motion";
 import { PRESETS, addDays, rangeDays, type Preset, type RangeState } from "@/lib/range";
+import { runningAsOf, runningNote, type Running } from "@/lib/running";
 import { CloseButton, useNativeDialog } from "./Dialog";
 
 /* ---------- Calendar model (pure; dates are 'YYYY-MM-DD' WIB days, months 'YYYY-MM') ---------- */
@@ -111,7 +112,9 @@ const POPOVER_W = 344;
 const GRID_KEYS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"];
 const LONG = "EEEE, d MMMM yyyy";
 
-function Marker({ kind, onBrand }: { kind: DayKind; onBrand?: boolean }) {
+function Marker({ kind, onBrand }: { kind: DayKind | "running"; onBrand?: boolean }) {
+  // The running edition: a short bar, so it differs from the dots by shape, not colour alone.
+  if (kind === "running") return <span aria-hidden className={cn("block h-1.5 w-3 rounded-full", onBrand ? "bg-on-brand" : "bg-gold-fg")} />;
   return (
     <span
       aria-hidden
@@ -132,6 +135,8 @@ export interface DatePickerProps {
   /** The current selection: one edition day or a range (see lib/range). */
   value: RangeState;
   latest: string;
+  /** The edition still collecting (lib/running), marked "sedang berjalan". */
+  running?: Running | null;
   onChange: (next: RangeState) => void;
   /** The trigger: the desktop popover opens under it. */
   anchorRef: RefObject<HTMLElement | null>;
@@ -141,7 +146,7 @@ export interface DatePickerProps {
  * Date chooser: presets (Hari ini · 3/7/30 hari · Rentang) above a calendar. Popover on desktop, bottom sheet
  * ≤ 768px. Native modal <dialog> (focus trap, Esc).
  */
-export function DatePicker({ open, onClose, days, value, latest, onChange, anchorRef }: DatePickerProps) {
+export function DatePicker({ open, onClose, days, value, latest, running, onChange, anchorRef }: DatePickerProps) {
   const ref = useNativeDialog(open, onClose);
 
   // Runs after useNativeDialog's showModal(): place the popover, slide the sheet, focus the selected day.
@@ -169,12 +174,12 @@ export function DatePicker({ open, onClose, days, value, latest, onChange, ancho
         "min-[769px]:backdrop:bg-transparent min-[769px]:open:animate-[rise-in_var(--dur-fast)_var(--ease-out)]",
       )}
     >
-      {open && <Calendar days={days} value={value} latest={latest} onChange={onChange} onClose={onClose} />}
+      {open && <Calendar days={days} value={value} latest={latest} running={running} onChange={onChange} onClose={onClose} />}
     </dialog>
   );
 }
 
-function Calendar({ days, value, latest, onChange, onClose }: Omit<DatePickerProps, "open" | "anchorRef">) {
+function Calendar({ days, value, latest, running, onChange, onClose }: Omit<DatePickerProps, "open" | "anchorRef">) {
   const editionDays = useMemo(() => [...days.keys()].sort(), [days]);
   const first = editionDays[0];
   const end = value.mode === "day" ? value.date : value.to;
@@ -339,6 +344,7 @@ function Calendar({ days, value, latest, onChange, onClose }: Omit<DatePickerPro
                 const label = [
                   fmtDate(d, LONG),
                   kind ? KIND_SR[kind] : "tidak ada edisi",
+                  d === running?.date && `sedang berjalan, ${runningAsOf(running)}, ${runningNote(running)}`,
                   band && d === band.from && "awal rentang",
                   band && d === band.to && "akhir rentang",
                   isToday && "hari ini",
@@ -374,7 +380,7 @@ function Calendar({ days, value, latest, onChange, onClose }: Omit<DatePickerPro
                       )}
                     >
                       {Number(d.slice(8))}
-                      {kind ? <Marker kind={kind} onBrand={solid} /> : <span aria-hidden className="size-2" />}
+                      {kind ? <Marker kind={d === running?.date ? "running" : kind} onBrand={solid} /> : <span aria-hidden className="size-2" />}
                     </span>
                   </td>
                 );
@@ -392,6 +398,19 @@ function Calendar({ days, value, latest, onChange, onClose }: Omit<DatePickerPro
             {k === "pipeline" && <span className="text-fg-subtle">· Viral Meter saja</span>}
           </span>
         ))}
+        {running && (
+          <span className="flex basis-full items-baseline gap-1.5">
+            <span className="self-center">
+              <Marker kind="running" />
+            </span>
+            <span>
+              Sedang berjalan{" "}
+              <span className="text-fg-subtle">
+                · {runningAsOf(running)} · {runningNote(running)}
+              </span>
+            </span>
+          </span>
+        )}
       </p>
     </div>
   );

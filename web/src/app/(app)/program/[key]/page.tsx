@@ -28,6 +28,8 @@ import { getProgram, getProgramScoreSeries, listProgramRecommendations } from "@
 import { resolvePageRange } from "@/lib/queries/range";
 import { getViralConfig } from "@/lib/settings";
 import { tierOf } from "@/lib/viral";
+import { editionLabel } from "@/lib/running";
+import { getRunning } from "@/lib/edition";
 
 const TREND_DAYS = 7;
 const VERDICT_TONE = {
@@ -77,7 +79,7 @@ export default async function ProgramKeyPage({ params, searchParams }: { params:
 
       <PageHeader
         eyebrow="Bagaimana persepsi program prioritas?"
-        meta={`${program.name} · edisi ${fmtDate(date)}`}
+        meta={`${program.name} · ${editionLabel(date, await getRunning())}`}
         chips={
           <>
             {program.level && <LevelChip level={program.level} />}

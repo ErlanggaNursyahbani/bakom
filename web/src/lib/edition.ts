@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { sql } from "./db";
 import { parseDateParam } from "./format";
+import { runningEdition, type Running } from "./running";
 
 export interface EditionSummary {
   date: string; // 'YYYY-MM-DD' (WIB day)
@@ -24,3 +25,6 @@ export async function resolveEditionDate(d: string | string[] | undefined): Prom
   if (wanted && editions.some((e) => e.date === wanted)) return wanted;
   return editions[0]?.date ?? null;
 }
+
+/** The edition still collecting (dated after the last 07.00 WIB freeze), or null. Server clock, once per request. */
+export const getRunning = cache(async (): Promise<Running | null> => runningEdition(await listEditions(), new Date()));

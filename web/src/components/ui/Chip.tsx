@@ -87,10 +87,12 @@ const ALIGNMENT: Record<Alignment, { tone: ChipTone; label: string }> = {
   netral: { tone: "neutral", label: "Netral" },
 };
 
-export function AlignmentChip({ alignment, className }: { alignment: Alignment; className?: string }) {
+/** `count` prefixes a number ("3 Sejalan"). */
+export function AlignmentChip({ alignment, count, className }: { alignment: Alignment; count?: number; className?: string }) {
   const a = ALIGNMENT[alignment];
   return (
     <Chip tone={a.tone} dot className={className}>
+      {count !== undefined && <span className="num">{fmtNumber(count)}</span>}
       {a.label}
     </Chip>
   );

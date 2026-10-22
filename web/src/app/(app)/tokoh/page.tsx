@@ -36,6 +36,8 @@ import {
 import { resolvePageRange } from "@/lib/queries/range";
 import { fmtCoverage, fmtSpan, rangeLabel, rangeParams } from "@/lib/range";
 import { getViralConfig } from "@/lib/settings";
+import { editionLabel } from "@/lib/running";
+import { getRunning } from "@/lib/edition";
 
 const QUESTION = "Siapa bicara apa, dan apakah sejalan?";
 const TABS = ["pejabat", "instansi", "register"] as const;
@@ -101,7 +103,7 @@ export default async function TokohPage({ searchParams }: { searchParams: Search
   if (statements.length === 0) {
     return (
       <>
-        <PageHeader eyebrow={QUESTION} title="Tokoh & K/L" meta={`Edisi ${fmtDate(date)}`} />
+        <PageHeader eyebrow={QUESTION} title="Tokoh & K/L" meta={editionLabel(date, await getRunning(), true)} />
         {mentionsPanel}
         <EditionEmpty what="Peta pernyataan pejabat" date={date} latest={await latestStatementEdition()} path="/tokoh" />
       </>
@@ -139,7 +141,7 @@ export default async function TokohPage({ searchParams }: { searchParams: Search
     <>
       <PageHeader
         eyebrow={QUESTION}
-        meta={span ? rangeMeta : `Peta pernyataan edisi ${fmtDate(stDate)} · ${statements.length} pernyataan terpetakan`}
+        meta={span ? rangeMeta : `Peta pernyataan ${stDate ? editionLabel(stDate, await getRunning()) : "edisi —"} · ${statements.length} pernyataan terpetakan`}
         title={peopleTakeaway(statements)}
       />
 
