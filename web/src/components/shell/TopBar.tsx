@@ -1,8 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { Bell, Search } from "lucide-react";
-import { Tooltip } from "@/components/ui/Tooltip";
+import { Search } from "lucide-react";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import type { Theme } from "@/lib/theme";
 import { BrandMark } from "./BrandMark";
 import { OPEN_PALETTE_EVENT } from "./CommandPalette";
@@ -15,6 +15,8 @@ export interface TopBarProps {
   user: { name: string; email: string; role: "admin" | "user" };
   editions: EditionOption[];
   theme: Theme;
+  /** Unread notifications, server-rendered; the bell polls after hydration. */
+  unread: number;
 }
 
 const iconBtn =
@@ -24,7 +26,7 @@ const openPalette = () => window.dispatchEvent(new Event(OPEN_PALETTE_EVENT));
 const noSubscribe = () => () => {};
 const platformMod = () => (/Mac|iPhone|iPad/.test(navigator.userAgent) ? "⌘" : "Ctrl");
 
-export function TopBar({ user, editions, theme }: TopBarProps) {
+export function TopBar({ user, editions, theme, unread }: TopBarProps) {
   // "⌘ K" on Apple platforms, "Ctrl K" elsewhere; the server renders "Ctrl".
   const mod = useSyncExternalStore(noSubscribe, platformMod, () => "Ctrl");
 
@@ -34,7 +36,8 @@ export function TopBar({ user, editions, theme }: TopBarProps) {
       <span className="mr-1 md:hidden [&_img]:size-9">
         <BrandMark compact />
       </span>
-      <span translate="no" className="text-base font-black tracking-[0.04em] text-fg md:hidden">
+      {/* Below 360px the seal alone carries the brand, so search + bell + profile fit without overflow. */}
+      <span translate="no" className="text-base font-black tracking-[0.04em] text-fg max-[359px]:hidden md:hidden">
         COMINT
       </span>
       <div className="hidden min-w-0 sm:block">
@@ -56,12 +59,8 @@ export function TopBar({ user, editions, theme }: TopBarProps) {
       <button type="button" aria-label="Cari" onClick={openPalette} className={`${iconBtn} md:hidden`}>
         <Search aria-hidden className="size-5" />
       </button>
+      <NotificationBell initialUnread={unread} />
       <span className="hidden items-center gap-1 sm:inline-flex">
-        <Tooltip content="Belum ada notifikasi" side="bottom">
-          <button type="button" aria-label="Notifikasi (belum ada)" className={iconBtn}>
-            <Bell aria-hidden className="size-5" />
-          </button>
-        </Tooltip>
         <ThemeToggle initial={theme} />
       </span>
       <span className="ml-1">

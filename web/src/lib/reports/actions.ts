@@ -10,6 +10,7 @@ import { checkMfaCode } from "@/lib/auth/mfa";
 import { requestIp, writeAudit } from "@/lib/audit";
 import { getSetting } from "@/lib/settings";
 import { resolveEditionDate } from "@/lib/edition";
+import { notifyBrief } from "@/lib/queries/notifications";
 import { getEditionDraftData, toSections, type StoredSection } from "@/lib/queries/reports";
 import { draftDailyBrief } from "./drafter";
 import { setStepUpCookie } from "./fresh-auth";
@@ -127,6 +128,7 @@ export async function submitBriefAction(briefId: string): Promise<ActionResult> 
       await tx`update briefs set status = 'in_review', submitted_by = ${user.id}, submitted_at = now(), updated_at = now()
                where id = ${briefId}`;
       await tx`insert into brief_approvals ${tx({ briefId, version: b.currentVersion, actorId: user.id, decision: "submit" })}`;
+      await notifyBrief(tx, briefId, user, "submitted");
       await writeAudit({ actorId: user.id, action: "brief.submit", targetType: "brief", targetId: briefId, meta: { version: b.currentVersion } }, tx);
       return b.currentVersion;
     });
@@ -152,6 +154,7 @@ export async function approveBriefAction(briefId: string, comment: string): Prom
       await tx`update briefs set status = 'published', approved_by = ${user.id}, approved_at = now(),
                  published_at = now(), published_version = ${v}, updated_at = now()
                where id = ${briefId}`;
+      await notifyBrief(tx, briefId, user, "approved");
       const meta = { version: v };
       await writeAudit({ actorId: user.id, action: "brief.approve", targetType: "brief", targetId: briefId, meta }, tx);
       await writeAudit({ actorId: user.id, action: "brief.publish", targetType: "brief", targetId: briefId, meta }, tx);
@@ -174,6 +177,7 @@ export async function requestChangesAction(briefId: string, comment: string): Pr
       const b = await lockBrief(tx, briefId, "request_changes", user);
       await tx`insert into brief_approvals ${tx({ briefId, version: b.currentVersion, actorId: user.id, decision: "request_changes", comment: c.data })}`;
       await tx`update briefs set status = 'draft', updated_at = now() where id = ${briefId}`;
+      await notifyBrief(tx, briefId, user, "returned", c.data);
       await writeAudit(
         { actorId: user.id, action: "brief.reject", targetType: "brief", targetId: briefId, meta: { version: b.currentVersion, decision: "request_changes" } },
         tx,

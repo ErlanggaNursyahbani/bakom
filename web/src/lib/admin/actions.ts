@@ -11,6 +11,7 @@ import { hashPassword } from "@/lib/auth/password";
 import { revokeUserSessions } from "@/lib/auth/session";
 import { updateSetting } from "@/lib/settings";
 import { updateSessionSetting } from "@/lib/queries/admin";
+import { notifyAccount } from "@/lib/queries/notifications";
 import type { ActionState, ChainState } from "./form-state";
 import {
   ROLE_LABEL,
@@ -54,6 +55,7 @@ export async function createUserAction(_prev: ActionState, form: FormData): Prom
       values (${email}, ${name}, ${role}, ${tempHash}, false, true)
       on conflict (email) do nothing
       returning id`;
+    if (row) await notifyAccount(tx, row.id, "created");
     if (row) await writeAudit({ actorId: admin.id, action: "user.create", targetType: "user", targetId: row.id, meta: { email, role } }, tx);
     return row;
   });
@@ -115,11 +117,13 @@ export async function updateUserAction(_prev: ActionState, form: FormData): Prom
     if (op === "reset_mfa") {
       await tx`update users set mfa_enabled = false, totp_secret = null, totp_last_step = null, updated_at = now()
                where id = ${userId}`;
+      await notifyAccount(tx, userId, "mfa_reset");
     }
     if (op === "reset_password") {
       await tx`update users set password_hash = ${tempHash!}, password_changed_at = now(), must_change_password = true,
                  updated_at = now()
                where id = ${userId}`;
+      await notifyAccount(tx, userId, "password_reset");
     }
     await writeAudit(
       {

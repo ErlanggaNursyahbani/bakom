@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import type { SessionUser } from "@/lib/auth";
 import type { EditionSummary } from "@/lib/edition";
 import { listEditionDays } from "@/lib/queries/editions";
+import { unreadCount } from "@/lib/queries/notifications";
 import type { Theme } from "@/lib/theme";
 import { CommandPalette } from "./CommandPalette";
 import { Sidebar } from "./Sidebar";
@@ -18,7 +19,7 @@ export async function AppShell({
   theme: Theme;
   children: ReactNode;
 }) {
-  const editions = await listEditionDays();
+  const [editions, unread] = await Promise.all([listEditionDays(), unreadCount(user.id)]);
   const isAdmin = user.role === "admin";
   return (
     <div className="min-h-dvh md:pl-[var(--rail-w)] xl:pl-[var(--sidebar-w)]">
@@ -30,7 +31,7 @@ export async function AppShell({
       </a>
       <Sidebar isAdmin={isAdmin} />
       <Suspense>
-        <TopBar user={{ name: user.name, email: user.email, role: user.role }} editions={editions} theme={theme} />
+        <TopBar user={{ name: user.name, email: user.email, role: user.role }} editions={editions} theme={theme} unread={unread} />
       </Suspense>
       <main id="main" className="mx-auto w-full max-w-[var(--content-max)] px-4 pt-6 pb-16 md:px-8 md:pt-10">
         {children}
