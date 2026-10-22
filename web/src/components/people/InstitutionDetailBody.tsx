@@ -26,7 +26,7 @@ export function InstitutionDetailBody({ inst, counts, keep }: { inst: Institutio
           <AlignmentBar counts={counts} className="justify-start" />
           {counts.total > 0 && (
             <ButtonLink
-              href={withParams("/tokoh", {
+              href={withParams("/kl", {
                 ...keep,
                 tab: "register",
                 inst: inst.abbr,
@@ -56,7 +56,7 @@ export function InstitutionDetailBody({ inst, counts, keep }: { inst: Institutio
             {inst.officials.map((o) => (
               <li key={o.slug}>
                 <Link
-                  href={withParams(`/tokoh/${encodeURIComponent(o.slug)}`, keep)}
+                  href={withParams(`/kl/${encodeURIComponent(o.slug)}`, keep)}
                   className="flex items-center gap-3 px-4 py-3 transition-colors duration-[var(--dur-fast)] hover:bg-sunken"
                 >
                   <Avatar name={o.name} images={{ avatarPath: o.avatarPath, logoPath: inst.logoPath }} size={40} />

@@ -16,6 +16,13 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // K/L Watch moved from /tokoh (revamp, Oct 2026); old links and bookmarks keep working (308).
+  async redirects() {
+    return [
+      { source: "/tokoh", destination: "/kl", permanent: true },
+      { source: "/tokoh/:path*", destination: "/kl/:path*", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

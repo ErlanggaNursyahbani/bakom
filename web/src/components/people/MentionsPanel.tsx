@@ -8,7 +8,7 @@ import { fmtSpan } from "@/lib/range";
 import { withParams, type SearchRecord } from "./url";
 
 /**
- * Live layer of /tokoh: officials named most often in the selected edition's (or range's) pipeline articles.
+ * Live layer of /kl: officials named most often in the selected edition's (or range's) pipeline articles.
  * Counts only (articles that name them); no sentiment and no quotes: those come from the curated register.
  * `span` = range mode (the window covers the whole range); `keep` = the date params the profile links carry.
  */
@@ -57,7 +57,7 @@ export function MentionsPanel({
           {rows.map((r) => (
             <li key={r.slug}>
               <Link
-                href={withParams(`/tokoh/${encodeURIComponent(r.slug)}`, keep)}
+                href={withParams(`/kl/${encodeURIComponent(r.slug)}`, keep)}
                 className="relative flex min-h-14 items-center gap-3 overflow-hidden rounded-[var(--radius-sm)] px-2.5 py-2 transition-colors duration-[var(--dur-fast)] hover:bg-sunken active:bg-line/60"
               >
                 <span

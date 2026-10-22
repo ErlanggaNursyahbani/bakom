@@ -104,7 +104,7 @@ export function InstitutionsPanel({ rows, sp, cfg }: { rows: InstitutionListRow[
         columns={columns}
         rows={ordered}
         rowKey={(r) => r.abbr}
-        rowHref={(r) => withParams("/tokoh", sp, { ki: r.abbr })}
+        rowHref={(r) => withParams("/kl", sp, { ki: r.abbr })}
         sort={typeof sp.urut === "string" ? sp.urut : null}
         sortParam="urut"
         maxHeightClass="max-h-[640px]"

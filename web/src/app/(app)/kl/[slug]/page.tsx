@@ -29,7 +29,7 @@ export default async function TokohSlugPage({ params, searchParams }: { params: 
   ]);
   const official = await getOfficial(stDate ?? date, decodeURIComponent(slug), sentDate ?? date);
   if (!official) notFound();
-  await auditView(user.id, `/tokoh/${official.slug}`, { d: date });
+  await auditView(user.id, `/kl/${official.slug}`, { d: date });
 
   // No curated sentiment for this official: fall back to the interim-labelled pipeline news that names them.
   const live = official.sentiment.length ? null : await officialNewsSentiment(official.name, date);
@@ -49,7 +49,7 @@ export default async function TokohSlugPage({ params, searchParams }: { params: 
   const news = pickMeasure(sentiment, "netNews");
   const comments = pickMeasure(sentiment, "netComments");
   // Back keeps the chooser's selection (a range too); without one it is the latest edition, as before.
-  const back = `/tokoh${rangeQuery(sp)}`;
+  const back = `/kl${rangeQuery(sp)}`;
 
   return (
     <>

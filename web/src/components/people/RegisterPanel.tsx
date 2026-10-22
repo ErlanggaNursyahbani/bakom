@@ -31,7 +31,7 @@ export function StatementFlags({ s }: { s: Pick<StatementRow, "isNew" | "isTrigg
 
 function FilterForm({ f, clusters, institutions, keep }: { f: RegisterFilters; clusters: string[]; institutions: string[]; keep: Record<string, string> }) {
   return (
-    <form method="get" action="/tokoh" className="rounded-[var(--radius-md)] border border-line bg-surface p-4 shadow-1">
+    <form method="get" action="/kl" className="rounded-[var(--radius-md)] border border-line bg-surface p-4 shadow-1">
       {Object.entries(keep).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
@@ -111,7 +111,7 @@ function FilterForm({ f, clusters, institutions, keep }: { f: RegisterFilters; c
           Terapkan
         </button>
         {activeFilterCount(f) > 0 && (
-          <Link href={withParams("/tokoh", { ...keep, tab: "register" })} className={buttonClass("ghost", "sm")} scroll={false}>
+          <Link href={withParams("/kl", { ...keep, tab: "register" })} className={buttonClass("ghost", "sm")} scroll={false}>
             Hapus filter
           </Link>
         )}
@@ -211,7 +211,7 @@ export function RegisterPanel({
         columns={columns}
         rows={rows}
         rowKey={(s) => String(s.id)}
-        rowHref={(s) => withParams("/tokoh", sp, { item: itemOf(s) })}
+        rowHref={(s) => withParams("/kl", sp, { item: itemOf(s) })}
         sort={typeof sp.urut === "string" ? sp.urut : null}
         sortParam="urut"
         maxHeightClass="max-h-[720px]"

@@ -52,7 +52,7 @@ export default async function TokohPage({ searchParams }: { searchParams: Search
     return (
       <>
         <PageHeader eyebrow={QUESTION} title="Tokoh & K/L" />
-        <EditionEmpty what="Peta pernyataan pejabat" date={null} latest={null} path="/tokoh" />
+        <EditionEmpty what="Peta pernyataan pejabat" date={null} latest={null} path="/kl" />
       </>
     );
   }
@@ -91,7 +91,7 @@ export default async function TokohPage({ searchParams }: { searchParams: Search
           description={`Register kurasi belum memuat pernyataan bertanggal ${fmtSpan(span.from, span.to)}.`}
           action={
             stDate ? (
-              <ButtonLink href={`/tokoh?d=${stDate}`} variant="secondary" size="sm">
+              <ButtonLink href={`/kl?d=${stDate}`} variant="secondary" size="sm">
                 Buka register edisi {fmtDate(stDate)}
               </ButtonLink>
             ) : undefined
@@ -105,7 +105,7 @@ export default async function TokohPage({ searchParams }: { searchParams: Search
       <>
         <PageHeader eyebrow={QUESTION} title="Tokoh & K/L" meta={editionLabel(date, await getRunning(), true)} />
         {mentionsPanel}
-        <EditionEmpty what="Peta pernyataan pejabat" date={date} latest={await latestStatementEdition()} path="/tokoh" />
+        <EditionEmpty what="Peta pernyataan pejabat" date={date} latest={await latestStatementEdition()} path="/kl" />
       </>
     );
   }
@@ -121,7 +121,7 @@ export default async function TokohPage({ searchParams }: { searchParams: Search
   ]);
   const counts = countAlignments(statements);
   // KPI links jump down to the filtered register (#tampilan); without the hash the page stays at the top.
-  const reg = (patch: Record<string, string>) => `${withParams("/tokoh", { ...keep, tab: "register" }, patch)}#tampilan`;
+  const reg = (patch: Record<string, string>) => `${withParams("/kl", { ...keep, tab: "register" }, patch)}#tampilan`;
   // A range lists several registers, whose printed numbers repeat: there the drawer is keyed by id, prefixed so
   // an id kept in the URL when switching back to a day never opens the statement with that printed number.
   const itemOf = (s: { id: number; no: number }) => (span ? `i${s.id}` : String(s.no));
@@ -135,8 +135,8 @@ export default async function TokohPage({ searchParams }: { searchParams: Search
   const kiAbbr = tab === "instansi" ? first(sp.ki) : undefined;
   const inst = kiAbbr ? await getInstitution(sentimentDate, kiAbbr) : null;
   if (kiAbbr && !inst) notFound();
-  if (statement) await auditView(user.id, "/tokoh", { ...keep, statement: statement.no });
-  if (inst) await auditView(user.id, "/tokoh", { ...keep, institution: inst.abbr });
+  if (statement) await auditView(user.id, "/kl", { ...keep, statement: statement.no });
+  if (inst) await auditView(user.id, "/kl", { ...keep, institution: inst.abbr });
 
   return (
     <>
@@ -209,7 +209,7 @@ export default async function TokohPage({ searchParams }: { searchParams: Search
 
       {statement && (
         <Drawer
-          closeHref={withParams("/tokoh", sp, { item: null })}
+          closeHref={withParams("/kl", sp, { item: null })}
           eyebrow={`Pernyataan no. ${statement.no} · ${fmtDate(statement.date)}`}
           title={speakerOf(statement)}
           headerExtra={
@@ -224,7 +224,7 @@ export default async function TokohPage({ searchParams }: { searchParams: Search
       )}
       {inst && (
         <Drawer
-          closeHref={withParams("/tokoh", sp, { ki: null })}
+          closeHref={withParams("/kl", sp, { ki: null })}
           eyebrow={`Instansi · ${institutionTypeLabel(inst.type)}`}
           title={inst.name}
           headerExtra={<Chip>{inst.abbr}</Chip>}

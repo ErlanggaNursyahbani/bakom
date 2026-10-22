@@ -44,15 +44,17 @@ Tests live next to the owner's code (`web/src/**/x.test.ts`) or in `web/test/<ow
 
 | Route | Answers | Owner |
 |---|---|---|
-| `/` Hari Ini | Apa yang harus saya tahu pagi ini? | overview-issues |
+| `/` Command Overview | Apa yang harus saya tahu pagi ini? | overview-issues |
+| `/presiden` President Watch | Bagaimana Presiden dan Wapres diberitakan? | (revamp) |
 | `/isu`, `/isu/[key]` | Isu mana yang paling viral dan kenapa berubah? | overview-issues |
-| `/tokoh`, `/tokoh/[slug]` | Siapa bicara apa, dan apakah sejalan? | people-media-programs |
+| `/kl`, `/kl/[slug]` (was `/tokoh`, 308-redirected) | Siapa bicara apa, dan apakah sejalan? | people-media-programs |
 | `/media` | Media mana yang membentuk narasi? | people-media-programs |
 | `/program`, `/program/[key]` | Bagaimana persepsi program prioritas? | people-media-programs |
 | `/laporan`, `/laporan/[id]` | Brief draft → review → published | reports |
 | `/laporan/[id]/print` (route group `(print)`, no shell) | A4 print view | reports |
 | `/api/laporan/[id]/pdf` | watermarked PDF (playwright-core) | reports |
 | `/admin/pengguna`, `/admin/log`, `/admin/kesehatan`, `/admin/pengaturan` | Sistem (admin only; `admin/layout.tsx` already calls `requireAdmin()`) | admin-system |
+| `/panduan` Knowledge Management | Level eskalasi, cara hitung Viral Meter, glosarium | (revamp) |
 | `/profil` | account, password, MFA | admin-system |
 | `/login`, `/login/mfa`, `/setup-mfa` | auth | foundation |
 | `/api/search?q=` | command palette | foundation |
@@ -151,7 +153,7 @@ import { writeAudit, auditView } from "@/lib/audit";
 await writeAudit({ actorId: user.id, action: "brief.approve", targetType: "brief", targetId: id, meta: { version } });
 // Inside a business transaction, pass it as the 2nd argument (last statement), so both commit together:
 await sql.begin(async (tx) => { /* … */ await writeAudit({ /* … */ }, tx); });
-await auditView(user.id, "/tokoh/prabowo", { d: date }); // sensitive page reads
+await auditView(user.id, "/kl/prabowo", { d: date }); // sensitive page reads
 ```
 
 Write an entry for every login (done), sensitive read (`view.page`), edit, submit, approve, reject, publish, download, user/role change, settings change. Known actions: `auth.*`, `view.page`, `brief.{create,edit,submit,approve,reject,publish,download}`, `user.{create,update,role_change,deactivate,mfa_reset}`, `settings.update`. `meta` must not contain secrets or private citizens' data. The chain is verified with `verifyAuditChain()` → `{ ok, brokenAt, checked }` (show it on `/admin/kesehatan`). Scripts/pipeline use `appendAudit(sql, entry)` from `@/lib/audit-core`.
@@ -262,5 +264,5 @@ Rules for range mode:
 - **State coverage honestly**: show `fmtCoverage(...)` next to the period dateline (`.meta`). Days without data are gaps in charts (null points), never zeros or interpolations. A KPI over a period says which days it covers.
 - Use `rangeDays(page.span)` for a chart's x-axis; map missing days to `null`.
 - Curated sections (statements, Arahan, clusters…) only exist for curated editions: say "Data kurasi s.d. <date>" when the register stops before `span.to`.
-- Single-record pages without a period view (`/tokoh/[slug]`, `/program/[key]`) show the edition at `page.span.to` (the day itself in day mode, the range's last day otherwise), with the usual section fallback.
+- Single-record pages without a period view (`/kl/[slug]`, `/program/[key]`) show the edition at `page.span.to` (the day itself in day mode, the range's last day otherwise), with the usual section fallback.
 - Links that should keep the selection: `hrefWith(path, searchParams, state, latest)` / `rangeQuery(searchParams)` from `@/lib/range`. Labels: `rangeLabel(state)` → "Kamis, 22 Okt 2026" / "7 hari · 16–22 Okt 2026"; `fmtSpan(from, to)` → "16–22 Okt 2026".

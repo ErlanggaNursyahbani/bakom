@@ -37,9 +37,9 @@ export async function GET(req: NextRequest) {
       type: "Tokoh",
       label: r.name,
       sublabel: r.position ?? undefined,
-      href: `/tokoh/${encodeURIComponent(r.slug)}`,
+      href: `/kl/${encodeURIComponent(r.slug)}`,
     })),
-    ...institutions.map((r) => ({ type: "K/L", label: r.abbr, sublabel: r.name, href: `/tokoh?kl=${encodeURIComponent(r.abbr)}` })),
+    ...institutions.map((r) => ({ type: "K/L", label: r.abbr, sublabel: r.name, href: `/kl?kl=${encodeURIComponent(r.abbr)}` })),
     ...programs.map((r) => ({ type: "Program", label: r.name, href: `/program/${encodeURIComponent(r.key)}` })),
   ];
   return NextResponse.json({ data });

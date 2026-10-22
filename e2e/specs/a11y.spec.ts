@@ -4,11 +4,13 @@ import { useRole } from "../lib/run";
 
 const MAIN_ROUTES = [
   "/",
+  "/presiden",
   "/isu",
-  "/tokoh",
+  "/kl",
   "/media",
   "/program",
   "/laporan",
+  "/panduan",
   "/profil",
   "/admin/pengguna",
   "/admin/log",
@@ -17,7 +19,7 @@ const MAIN_ROUTES = [
   // Range mode (top-bar chooser on "7 hari")
   "/?r=7d",
   "/isu?r=7d",
-  "/tokoh?r=7d",
+  "/kl?r=7d",
   "/media?r=7d",
   "/program?r=7d",
   "/laporan?r=7d",

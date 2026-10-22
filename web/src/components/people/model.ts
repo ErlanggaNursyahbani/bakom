@@ -298,7 +298,7 @@ export function sharePct(part: number, total: number): number | null {
 }
 
 /**
- * Page takeaway for /tokoh. Written as a conclusion and uses a share (not the raw counts the KPI row shows),
+ * Page takeaway for /kl. Written as a conclusion and uses a share (not the raw counts the KPI row shows),
  * so no number is repeated on screen.
  */
 export function peopleTakeaway(rows: readonly StatementRow[]): string {

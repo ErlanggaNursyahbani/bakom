@@ -236,8 +236,8 @@ describe("helpers", () => {
   });
 
   it("builds URLs keeping state and removing cleared params", () => {
-    expect(withParams("/tokoh", { d: "2026-10-20", tab: "register", item: "5" }, { item: null, al: "menekan" })).toBe(
-      "/tokoh?al=menekan&d=2026-10-20&tab=register",
+    expect(withParams("/kl", { d: "2026-10-20", tab: "register", item: "5" }, { item: null, al: "menekan" })).toBe(
+      "/kl?al=menekan&d=2026-10-20&tab=register",
     );
   });
 });

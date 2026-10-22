@@ -26,7 +26,7 @@ export function StatementDetail({ s, keep }: { s: StatementRow; keep: SearchReco
           {s.speakerPosition && <p className="text-sm text-fg-muted">{s.speakerPosition}</p>}
           {s.officialSlug && (
             <Link
-              href={withParams(`/tokoh/${encodeURIComponent(s.officialSlug)}`, keep)}
+              href={withParams(`/kl/${encodeURIComponent(s.officialSlug)}`, keep)}
               className="inline-block text-sm font-semibold text-fg underline underline-offset-4"
             >
               Lihat profil {speakerOf(s)}

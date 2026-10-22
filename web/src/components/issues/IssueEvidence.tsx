@@ -208,7 +208,7 @@ export function StatementList({
     <div>
       <p className="mb-3 text-sm text-fg-muted">
         {fmtNumber(total)} pernyataan tercatat ({breakdown}). Ditampilkan: pemicu, pernyataan baru, lalu yang menekan.{" "}
-        <Link href={hrefWith("/tokoh", {}, { d: date })} className="font-semibold text-fg underline decoration-line-strong">
+        <Link href={hrefWith("/kl", {}, { d: date })} className="font-semibold text-fg underline decoration-line-strong">
           Lihat register lengkap
         </Link>
       </p>
@@ -227,7 +227,7 @@ export function StatementList({
               <p className="mt-2 text-sm">
                 {s.officialSlug ? (
                   <Link
-                    href={hrefWith(`/tokoh/${encodeURIComponent(s.officialSlug)}`, {}, { d: date })}
+                    href={hrefWith(`/kl/${encodeURIComponent(s.officialSlug)}`, {}, { d: date })}
                     className="font-semibold text-fg underline decoration-line-strong"
                   >
                     {s.speaker}

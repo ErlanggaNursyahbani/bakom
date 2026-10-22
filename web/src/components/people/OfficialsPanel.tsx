@@ -5,7 +5,7 @@ import { groupLabel } from "./model";
 import { withParams, type SearchRecord } from "./url";
 
 /**
- * Pejabat tab: news and comment sentiment as two columns, statement mix per official; row -> /tokoh/[slug].
+ * Pejabat tab: news and comment sentiment as two columns, statement mix per official; row -> /kl/[slug].
  * `keep` = the date params the row links carry.
  */
 export function OfficialsPanel({ rows, sp, keep }: { rows: OfficialListRow[]; sp: SearchRecord; keep: SearchRecord }) {
@@ -93,7 +93,7 @@ export function OfficialsPanel({ rows, sp, keep }: { rows: OfficialListRow[]; sp
         columns={columns}
         rows={ordered}
         rowKey={(r) => r.slug}
-        rowHref={(r) => withParams(`/tokoh/${encodeURIComponent(r.slug)}`, keep)}
+        rowHref={(r) => withParams(`/kl/${encodeURIComponent(r.slug)}`, keep)}
         sort={typeof sp.urut === "string" ? sp.urut : null}
         sortParam="urut"
         maxHeightClass="max-h-[640px]"
