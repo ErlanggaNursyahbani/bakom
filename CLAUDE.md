@@ -1,6 +1,6 @@
 # Bakom COMINT
 
-Production rebuild of Bakom RI's communication-intelligence dashboard. Standalone project: own git repo, private on GitHub at `alva-intelligence/bakom` (push to `main` deploys to Vercel `bakom-comint`), own Postgres DB `bakom_dev`. Read `docs/CONTRACT.md` and `DESIGN.md` before changing code.
+Production rebuild of Bakom RI's communication-intelligence dashboard. Standalone project: own git repo, private on GitHub at `ErlanggaNursyahbani/bakom` (push to `main` deploys to Vercel `bakom-comint`), own Postgres DB `bakom_dev`. Read `docs/CONTRACT.md` and `DESIGN.md` before changing code.
 
 ## Coding standard: ponytail
 
