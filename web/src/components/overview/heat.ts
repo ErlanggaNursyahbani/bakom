@@ -14,8 +14,8 @@ export type HeatCfg = Pick<ViralConfig, "tierGoldMin" | "tierRedMin">;
 
 /** Mirror of --heat-<tier>-1/2 in globals.css (heat.test.ts reads the stylesheet to keep them equal). */
 export const HEAT: Record<Theme, Record<Tier, readonly [string, string]>> = {
-  light: { grey: ["#eef0f3", "#d3d8df"], gold: ["#f2d58a", "#dcae45"], red: ["#e2766c", "#a51f19"] },
-  dark: { grey: ["#1e2938", "#334155"], gold: ["#6b5320", "#a8802f"], red: ["#c8443c", "#ef6b63"] },
+  light: { grey: ["#eef1f4", "#d3dae1"], gold: ["#f2d58a", "#dcae45"], red: ["#f08a84", "#c42a25"] },
+  dark: { grey: ["#1a2a3d", "#2c3f55"], gold: ["#6b5420", "#b8922e"], red: ["#a3302b", "#ef3b36"] },
 };
 
 /** Pure white / black inks keep every fill ≥ 4,5:1 (at worst ~4,6:1 where the two cross). */

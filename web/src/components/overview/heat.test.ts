@@ -11,12 +11,13 @@ const rgb = (hex: string) => [1, 3, 5].map((k) => Number.parseInt(hex.slice(k, k
 describe("HEAT mirror", () => {
   it("equals --heat-<tier>-1/2 in globals.css for both themes", () => {
     const css = readFileSync(path.resolve(__dirname, "../../app/globals.css"), "utf8");
-    const dark = css.indexOf(':root[data-theme="dark"]');
+    // Dark is the :root default; light overrides under [data-theme="light"].
+    const light = css.indexOf(':root[data-theme="light"]');
     const read = (from: number, tier: string, n: number) =>
       new RegExp(`--heat-${tier}-${n}:\\s*(#[0-9a-f]{6})`, "i").exec(css.slice(from))?.[1].toLowerCase();
     for (const tier of TIERS) {
-      expect([read(0, tier, 1), read(0, tier, 2)]).toEqual(HEAT.light[tier]);
-      expect([read(dark, tier, 1), read(dark, tier, 2)]).toEqual(HEAT.dark[tier]);
+      expect([read(light, tier, 1), read(light, tier, 2)]).toEqual(HEAT.light[tier]);
+      expect([read(0, tier, 1), read(0, tier, 2)]).toEqual(HEAT.dark[tier]);
     }
   });
 });

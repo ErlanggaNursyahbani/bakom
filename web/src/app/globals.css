@@ -3,92 +3,116 @@
 /* `dark:` follows the theme cookie (<html data-theme="dark">), not the OS setting. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/*
- * Bakom COMINT design tokens. Source of truth: /DESIGN.md ("editorial intelligence briefing").
- * Components use the Tailwind utilities mapped below (bg-surface, text-fg, border-line, ...)
- * or var(--token) directly. Never hardcode hex values in components.
+/* Hallmark · studied: yes · DNA-source: client's previous COMINT dashboard (bakom-ops-dashboard.space.fast, 2026-10-22)
+ * theme: studied-DNA · command-center dark (paper #050C17, panels #0B1828/#0E1E33) · accent teal #2EC4B6
+ * fonts: Nunito (display 800–900) + Nunito Sans (body) + JetBrains Mono (numbers, dates, labels)
+ *
+ * Bakom COMINT design tokens. Source of truth: /DESIGN.md. Dark is the default (no cookie); light is
+ * [data-theme="light"], derived from the same hues at AA. Components use the Tailwind utilities mapped below
+ * (bg-surface, text-fg, border-line, ...) or var(--token). Never hardcode hex values in components.
  */
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  /* Surfaces: warm paper canvas < white cards < cream callouts; sunken = wells & inputs. */
-  --bg: #f5f3ee;
-  --surface: #ffffff;
-  --surface-2: #f7f1e3; /* cream panel (brand, from the PDF briefs) */
-  --sunken: #edf0f3;
-  --overlay: rgb(10 20 36 / 0.45);
+  /* Surfaces: deep canvas < panel < raised panel; sunken = wells, inputs, tracks. */
+  --bg: #050c17;
+  --surface: #0b1828; /* panel */
+  --surface-2: #0e1e33; /* raised panel, popovers, callouts */
+  --sunken: #08131f;
+  --overlay: rgb(2 6 12 / 0.72);
+  /* Panel fill: a faint top-lit gradient over the panel colour (old .c). */
+  --panel: linear-gradient(180deg, rgb(14 30 51 / 0.94), rgb(11 24 40 / 0.94));
+  /* Page atmosphere: teal light from top-right, blue from bottom-left. */
+  --atmosphere: radial-gradient(1200px 600px at 70% -10%, rgb(46 196 182 / 0.07), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgb(76 155 232 / 0.06), transparent 60%);
 
-  /* Lines */
-  --line: #dde2e7;
-  --line-strong: #c9d0d6;
+  /* Lines: translucent steel. */
+  --line: rgb(132 182 214 / 0.13);
+  --line-strong: rgb(132 182 214 / 0.24);
 
   /* Text */
-  --fg: #0e1b2e;
-  --fg-muted: #46546a;
-  --fg-subtle: #5b6878;
+  --fg: #e6eef5;
+  --fg-muted: #a9bacb;
+  --fg-subtle: #8da1b6; /* ≥ 4.6:1 on every surface incl. teal-tinted */
 
-  /* Brand */
-  --brand: #112a4f; /* navy = seal */
-  --brand-hover: #0b1f3d;
-  --on-brand: #ffffff;
-  --gold: #b8912f; /* PDF gold: lines/marks on light, never body text */
-  --gold-fg: #7a5c12;
-  --gold-soft: #f5ebcf;
+  /* Accent = teal: eyebrows, active nav, primary action, focus. */
+  --accent: #2ec4b6;
+  --accent-fg: #5fd6ca;
+  --accent-soft: rgb(46 196 182 / 0.12);
+  --accent-line: rgb(46 196 182 / 0.36);
+  --glow: 0 8px 24px -10px rgb(46 196 182 / 0.45);
 
-  /* Navigation surface (sidebar, rail, mobile sheet): navy in both themes. */
-  --nav-bg: #112a4f;
-  --nav-fg: #ffffff;
-  --nav-fg-muted: #b7c3d4;
-  --nav-accent: #e4bf75; /* seal-rim gold: highlights on navy */
-  --nav-hover: rgb(255 255 255 / 0.08);
-  --nav-line: rgb(255 255 255 / 0.12);
-  --nav-active-bg: #f7f1e3;
-  --nav-active-fg: #112a4f;
+  /* Brand (primary action) = teal; dark ink on it. */
+  --brand: #2ec4b6;
+  --brand-hover: #4fd3c6;
+  --on-brand: #04201d;
 
-  /* Semantic — teal = positive only, red = negative only. */
-  --positive: #40817a;
-  --positive-fg: #2c625c;
-  --positive-soft: #ddeeeb;
-  --negative: #ba231d;
-  --negative-fg: #a01d18;
-  --negative-soft: #f9e0de;
-  --negative-strong: #ba231d; /* solid fills with white text (Krisis, danger button) */
-  --negative-strong-hover: #9a1c17;
-  --neutral: #c9d0d6; /* fills (stacked bars) — only next to a direct label */
-  --neutral-mark: #8a96a3; /* lines/dots: 3:1 on white */
-  --neutral-fg: #46546a;
-  --neutral-soft: #eceff2;
+  /* Palette hues. -fg = text on panels / tinted fills, -soft = tinted fill. */
+  --gold: #d4af37;
+  --gold-fg: #e2c25a;
+  --gold-soft: rgb(212 175 55 / 0.12);
+  --orange: #e9741b;
+  --orange-fg: #ffb070;
+  --orange-soft: rgb(233 116 27 / 0.12);
+  --blue: #4c9be8;
+  --blue-fg: #8cc0f2;
+  --blue-soft: rgb(76 155 232 / 0.12);
 
-  --ring: #112a4f;
+  /* Navigation surface (sidebar, rail, mobile sheet): deep navy in both themes. */
+  --nav-bg: #071322;
+  --nav-grad: linear-gradient(180deg, #071322, #050c17);
+  --nav-fg: #e6eef5;
+  --nav-fg-muted: #a9bacb;
+  --nav-accent: #2ec4b6;
+  --nav-hover: rgb(46 196 182 / 0.07);
+  --nav-line: rgb(132 182 214 / 0.13);
+  --nav-active-bg: rgb(46 196 182 / 0.15);
+  --nav-active-fg: #ffffff;
 
-  /* Charts — categorical order (no teal/red: those are sentiment). CVD-checked, ≥3:1 on surface. */
-  --chart-1: #112a4f;
-  --chart-2: #a8842a;
-  --chart-3: #4a86c8;
-  --chart-4: #7b4e9a;
-  --chart-5: #8a96a3;
+  /* Semantic. green = positive, red = negative/alert, slate = neutral. */
+  --positive: #3bb273;
+  --positive-fg: #8be0ad;
+  --positive-soft: rgb(59 178 115 / 0.12);
+  --negative: #ef3b36;
+  --negative-fg: #ff8b87;
+  --negative-soft: rgb(239 59 54 / 0.13);
+  --negative-strong: #c9302c; /* solid fills with white text (Krisis, danger button), 5.3:1 */
+  --negative-strong-hover: #d83a35;
+  --neutral: #50647a; /* fills (stacked bars) — only next to a direct label */
+  --neutral-mark: #7f93a8; /* lines/dots */
+  --neutral-fg: #a9bacb;
+  --neutral-soft: rgb(132 182 214 / 0.1);
+
+  --ring: #2ec4b6;
+
+  /* Charts — categorical order. Green/red stay sentiment; teal is category 4 only. */
+  --chart-1: #4c9be8;
+  --chart-2: #d4af37;
+  --chart-3: #b48ce0;
+  --chart-4: #2ec4b6;
+  --chart-5: #7f93a8;
   --chart-6: var(--chart-5); /* deprecated alias: max 5 categories */
-  --chart-grid: #e6e9ed;
-  /* Sequential (heatmap) — one navy ramp, light to dark. */
-  --seq-1: #eef1f5;
-  --seq-2: #c9d4e3;
-  --seq-3: #9cb0cc;
-  --seq-4: #6b87af;
-  --seq-5: #3d5e8c;
-  --seq-6: #112a4f;
-  /* VM heatmap — one short ramp per tier (Rendah grey · Sedang gold · Tinggi red), each tier hotter than the last. */
-  --heat-grey-1: #eef0f3;
-  --heat-grey-2: #d3d8df;
-  --heat-gold-1: #f2d58a;
-  --heat-gold-2: #dcae45;
-  --heat-red-1: #e2766c;
-  --heat-red-2: #a51f19;
+  --chart-grid: rgb(132 182 214 / 0.1);
+  /* Sequential (density) — one blue ramp, dark to bright. */
+  --seq-1: #102236;
+  --seq-2: #16385a;
+  --seq-3: #1f5283;
+  --seq-4: #2f6fae;
+  --seq-5: #4c9be8;
+  --seq-6: #9cc8f3;
+  /* VM heatmap — one short ramp per tier (Rendah slate · Sedang gold · Tinggi red). */
+  --heat-grey-1: #1a2a3d;
+  --heat-grey-2: #2c3f55;
+  --heat-gold-1: #6b5420;
+  --heat-gold-2: #b8922e;
+  --heat-red-1: #a3302b;
+  --heat-red-2: #ef3b36;
 
-  /* Elevation: offset + soft blur, tinted navy. */
-  --shadow-1: 0 1px 2px rgb(17 42 79 / 0.05), 0 1px 1px rgb(17 42 79 / 0.03);
-  --shadow-2: 0 6px 16px -4px rgb(17 42 79 / 0.12), 0 2px 4px rgb(17 42 79 / 0.05);
-  --shadow-3: 0 24px 48px -12px rgb(17 42 79 / 0.24), 0 6px 14px rgb(17 42 79 / 0.08);
+  /* Elevation: offset + soft blur. */
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-2: 0 10px 24px -8px rgb(0 0 0 / 0.6), 0 2px 4px rgb(0 0 0 / 0.3);
+  --shadow-3: 0 28px 56px -12px rgb(0 0 0 / 0.7), 0 6px 14px rgb(0 0 0 / 0.35);
 
   /* Radius */
   --radius-sm: 6px;
@@ -105,81 +129,98 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
   /* Layout */
-  --sidebar-w: 272px;
+  --sidebar-w: 256px;
   --rail-w: 76px;
-  --topbar-h: 60px;
-  --content-max: 1360px;
+  --topbar-h: 68px;
+  --content-max: 1440px;
 }
 
-:root[data-theme="dark"] {
-  color-scheme: dark;
+:root[data-theme="light"] {
+  color-scheme: light;
 
-  --bg: #0a1424;
-  --surface: #0f1e36;
-  --surface-2: #142744;
-  --sunken: #0c192e;
-  --overlay: rgb(2 6 14 / 0.62);
+  --bg: #f2f5f8;
+  --surface: #ffffff;
+  --surface-2: #f7fafc;
+  --sunken: #e8eef3;
+  --overlay: rgb(8 19 31 / 0.45);
+  --panel: linear-gradient(180deg, #ffffff, #fbfcfd);
+  --atmosphere: radial-gradient(1200px 600px at 70% -10%, rgb(19 163 150 / 0.07), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgb(47 127 208 / 0.05), transparent 60%);
 
-  --line: #213656;
-  --line-strong: #2d4669;
+  --line: #d6dfe8;
+  --line-strong: #bac7d4;
 
-  --fg: #e8edf4;
-  --fg-muted: #b1bdcc;
-  --fg-subtle: #94a3b8;
+  --fg: #0b1a2a;
+  --fg-muted: #3d5166;
+  --fg-subtle: #4f6276;
 
-  --brand: #e4bf75; /* seal-rim gold from the official logo */
-  --brand-hover: #edcf91;
-  --on-brand: #0a1424;
-  --gold: #e4bf75;
-  --gold-fg: #ebcb8b;
-  --gold-soft: rgb(228 191 117 / 0.16);
+  --accent: #13a396;
+  --accent-fg: #096a62;
+  --accent-soft: rgb(19 163 150 / 0.1);
+  --accent-line: rgb(19 163 150 / 0.42);
+  --glow: 0 8px 22px -12px rgb(19 163 150 / 0.5);
 
-  --nav-bg: #081325;
-  --nav-fg: #e8edf4;
-  --nav-fg-muted: #a9b6c9;
-  --nav-accent: #e4bf75;
-  --nav-hover: rgb(255 255 255 / 0.06);
-  --nav-line: rgb(255 255 255 / 0.08);
-  --nav-active-bg: #e4bf75;
-  --nav-active-fg: #0a1424;
+  --brand: #0b7a71;
+  --brand-hover: #096a62;
+  --on-brand: #ffffff;
 
-  --positive: #5fb3a9;
-  --positive-fg: #7cc8be;
-  --positive-soft: rgb(95 179 169 / 0.16);
-  --negative: #ef6b63;
-  --negative-fg: #f58d86;
-  --negative-soft: rgb(239 107 99 / 0.16);
-  --negative-strong: #c23a33;
-  --negative-strong-hover: #d2463f;
-  --neutral: #6b7d95;
-  --neutral-mark: #7f8b99;
-  --neutral-fg: #b1bdcc;
-  --neutral-soft: rgb(148 163 184 / 0.14);
+  --gold: #b8912f;
+  --gold-fg: #7a5c12;
+  --gold-soft: #f7eed3;
+  --orange: #d9661a;
+  --orange-fg: #a34a0c;
+  --orange-soft: #fbe9db;
+  --blue: #2f7fd0;
+  --blue-fg: #22609f;
+  --blue-soft: #e3eefa;
 
-  --ring: #e4bf75;
+  --nav-bg: #0a1a2e;
+  --nav-grad: linear-gradient(180deg, #0c1f37, #0a1a2e);
+  --nav-fg: #e6eef5;
+  --nav-fg-muted: #a9bacb;
+  --nav-accent: #2ec4b6;
+  --nav-hover: rgb(46 196 182 / 0.08);
+  --nav-line: rgb(132 182 214 / 0.16);
+  --nav-active-bg: rgb(46 196 182 / 0.16);
+  --nav-active-fg: #ffffff;
 
-  --chart-1: #a9c4ec;
-  --chart-2: #e4bf75;
-  --chart-3: #5a8fd6;
-  --chart-4: #c78bc4;
-  --chart-5: #7f8b99;
-  --chart-grid: #1c2f4d;
-  --seq-1: #16263f;
-  --seq-2: #22406a;
-  --seq-3: #33598f;
-  --seq-4: #5079b0;
-  --seq-5: #7fa1d1;
-  --seq-6: #c2d4ee;
-  --heat-grey-1: #1e2938;
-  --heat-grey-2: #334155;
-  --heat-gold-1: #6b5320;
-  --heat-gold-2: #a8802f;
-  --heat-red-1: #c8443c;
-  --heat-red-2: #ef6b63;
+  --positive: #2e9a62;
+  --positive-fg: #1d7546;
+  --positive-soft: #dff3e8;
+  --negative: #d7322d;
+  --negative-fg: #b42420;
+  --negative-soft: #fbe3e2;
+  --negative-strong: #c42a25;
+  --negative-strong-hover: #a82220;
+  --neutral: #c3cdd7;
+  --neutral-mark: #7d8da0;
+  --neutral-fg: #3d5166;
+  --neutral-soft: #e8edf2;
 
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
-  --shadow-2: 0 8px 20px -6px rgb(0 0 0 / 0.5), 0 2px 4px rgb(0 0 0 / 0.25);
-  --shadow-3: 0 28px 56px -12px rgb(0 0 0 / 0.65), 0 6px 14px rgb(0 0 0 / 0.3);
+  --ring: #0b7a71;
+
+  --chart-1: #2f6fb8;
+  --chart-2: #a8842a;
+  --chart-3: #8456b8;
+  --chart-4: #0e8a80;
+  --chart-5: #7d8da0;
+  --chart-grid: #e3e9ef;
+  --seq-1: #eaf2fb;
+  --seq-2: #c6dcf3;
+  --seq-3: #93bde8;
+  --seq-4: #5c98d6;
+  --seq-5: #2f6fb8;
+  --seq-6: #173f6e;
+  --heat-grey-1: #eef1f4;
+  --heat-grey-2: #d3dae1;
+  --heat-gold-1: #f2d58a;
+  --heat-gold-2: #dcae45;
+  --heat-red-1: #f08a84;
+  --heat-red-2: #c42a25;
+
+  --shadow-1: 0 1px 2px rgb(11 26 42 / 0.06), 0 1px 1px rgb(11 26 42 / 0.03);
+  --shadow-2: 0 8px 20px -6px rgb(11 26 42 / 0.14), 0 2px 4px rgb(11 26 42 / 0.05);
+  --shadow-3: 0 24px 48px -12px rgb(11 26 42 / 0.26), 0 6px 14px rgb(11 26 42 / 0.08);
 }
 
 @theme inline {
@@ -199,6 +240,16 @@
   --color-gold: var(--gold);
   --color-gold-fg: var(--gold-fg);
   --color-gold-soft: var(--gold-soft);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+  --color-orange: var(--orange);
+  --color-orange-fg: var(--orange-fg);
+  --color-orange-soft: var(--orange-soft);
+  --color-blue: var(--blue);
+  --color-blue-fg: var(--blue-fg);
+  --color-blue-soft: var(--blue-soft);
   --color-nav: var(--nav-bg);
   --color-nav-fg: var(--nav-fg);
   --color-nav-fg-muted: var(--nav-fg-muted);
@@ -221,8 +272,9 @@
   --color-neutral-soft: var(--neutral-soft);
   --color-ring: var(--ring);
 
-  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+  --font-sans: var(--font-nunito-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-nunito), var(--font-nunito-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", monospace;
 
   /* Type scale — nothing below 12px. */
   --text-xs: 12px;
@@ -249,6 +301,7 @@
   --shadow-1: var(--shadow-1);
   --shadow-2: var(--shadow-2);
   --shadow-3: var(--shadow-3);
+  --shadow-glow: var(--glow);
 }
 
 @layer base {
@@ -261,7 +314,8 @@
     scroll-padding-top: calc(var(--topbar-h) + 16px);
   }
   body {
-    background: var(--bg);
+    background: var(--atmosphere), var(--bg);
+    background-attachment: fixed;
     color: var(--fg);
     font-family: var(--font-sans);
     font-size: var(--text-base);
@@ -273,7 +327,10 @@
   }
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 800;
     text-wrap: balance;
   }
   a {
@@ -287,7 +344,7 @@
     border-radius: 4px;
   }
   ::selection {
-    background: var(--gold-soft);
+    background: color-mix(in srgb, var(--accent) 32%, transparent);
     color: var(--fg);
   }
   input::placeholder,
@@ -324,21 +381,36 @@
 }
 
 @layer utilities {
-  /* Tabular numerals for every number shown in tables, KPIs and charts (Figtree, as in OLRANGE OS). */
+  /* Every number in tables, KPIs and charts: JetBrains Mono, tabular. */
   .num {
-    font-family: var(--font-sans);
+    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1, "zero" 0;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
   }
-  /* The question a screen answers, above its takeaway. */
+  /* Teal context label above a headline: "MODUL · SITUASI NASIONAL", "RINGKASAN EKSEKUTIF". */
   .eyebrow {
+    font-family: var(--font-display);
     font-size: var(--text-xs);
     line-height: 16px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-fg);
+  }
+  /* Small uppercase group label in grey (nav groups, table heads, panel kickers). */
+  .label-caps {
+    font-family: var(--font-display);
+    font-size: var(--text-xs);
+    line-height: 16px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--fg-subtle);
+  }
+  /* Panel fill (top-lit gradient over the panel colour). */
+  .bg-panel {
+    background: var(--panel);
   }
   /* Dateline / provenance / section meta: "DATA S.D. 07.00 WIB · 1.284 ARTIKEL". */
   .meta {
@@ -353,10 +425,11 @@
   }
   /* The takeaway sentence (page h1). */
   .takeaway {
+    font-family: var(--font-display);
     font-size: var(--text-xl);
     line-height: var(--text-xl--line-height);
-    font-weight: 700;
-    letter-spacing: -0.012em;
+    font-weight: 900;
+    letter-spacing: -0.005em;
     color: var(--fg);
     text-wrap: balance;
     max-width: 44ch;

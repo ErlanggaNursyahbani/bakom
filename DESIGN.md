@@ -1,215 +1,158 @@
 # Bakom COMINT — Design System
 
-Binding contract for every screen. Re-read before each page. Tokens live in `web/src/app/globals.css` (CSS custom properties mapped to Tailwind utilities). Components live in `web/src/components/ui/` (import from the barrel `@/components/ui`). A live gallery of every component in every state runs at `/design` in development (not linked, 404 in production). Reference screenshots: `docs/design/screens/`.
+Binding contract for every screen. Re-read before each page. Tokens live in `web/src/app/globals.css` (CSS custom properties mapped to Tailwind utilities). Components live in `web/src/components/ui/` (import from the barrel `@/components/ui`); the app shell lives in `web/src/components/shell/`. A live gallery of every component in every state runs at `/design` in development (not linked, 404 in production).
+
+## Provenance
+
+The DNA below was extracted on **2026-10-22** (hallmark study, image + CSS mode) from the client's own previous COMINT dashboard, **https://bakom-ops-dashboard.space.fast/** (v4.0 local copy, v4.5 live), which this project rebuilds. The client asked for its look and menu to be carried over. What was taken: the command-center canvas and panel colours, the teal/gold/red/orange/blue/green palette, Nunito + Nunito Sans + JetBrains Mono, the numbered module sidebar, the top bar with `MODUL · …` eyebrow and status pills, the LIVE ALERT strip, the BLUF card, tinted KPI cards, numbered step pills and the split login. What was left behind (breaks our rules or was rejected): coloured side rails on cards and quotes, semicircle gauges, "CONTOH / DUMMY" chips and sample data, the vertical "BLUF" label, an unstoppable ticker, and every section that had no real data source (shown as "Sumber belum terhubung" instead). The reference copy is outside git (`~/Documents/ALVA/Project/bakom-reference/`) and contains citizen data: never copy files from it.
 
 ## 1. Point of view
 
-**An editorial intelligence briefing.** It is not a control room. Senior government communicators open it at 06.30 on a phone or a laptop and need one conclusion, the few numbers behind it, and the evidence on demand. The page reads like the front of a well-edited morning brief:
+**A night-shift command center, made legible.** Analysts at Kedeputian I keep COMINT open on a wide screen all day and check it on a phone in the morning. The page answers one question with a conclusion first (BLUF), then the few numbers behind it, then the evidence on demand.
 
-- **Calm light canvas.** Warm paper (`--bg`) → white cards → cream callouts. Depth comes from these three surfaces and hairlines, not from heavy shadows.
-- **Navy authority.** The navigation is a navy column carrying the official seal (Hollis's dark rail, in Bakom's navy). Navy is also the primary action. In dark theme the seal-rim gold takes over as the action colour.
-- **Gold used sparingly.** Rim gold `#E4BF75` highlights on navy (nav eyebrow, active item in dark, focus ring in dark). PDF gold `#B8912F` is for lines and marks on light, never body text. Gold text uses `--gold-fg`.
-- **Numbers set large.** Every figure is Figtree with tabular numerals (`.num`). Headline numbers are 32–40px, weight 500, tight tracking (Northbeam). The data supplies the visual interest; nothing is added for decoration.
-- **One question per screen.** Layer 1 = one takeaway sentence + at most 4 numbers. Layer 2 = detail on click (drawer or page). Layer 3 = evidence and provenance inside the detail.
-
-### Reference DNA (hallmark study, image mode)
-
-| Reference | What we take | What we leave |
-|---|---|---|
-| **Hollis** (overview) | Headline sentence with one emphasised phrase; 4-number row; one chart per section with a subtitle ("Weekly through Oct 17 · all entities"); "needs a second look" table with a tinted flagged row; suggestion box on a tinted panel; dark nav column with a light pill for the active item | The red left rail on the flagged KPI/row (we tint instead); sans numbers (we use mono) |
-| **Approva** (approvals) | Inbox list with status chips and SLA counts next to the page title; approval chain as connected step nodes (initials + decision + time); decision buttons with keyboard hints; audit log as an immutable, mono, hash-chained list | Neo-brutalist hard offset shadows, thick black borders, mint paper (wrong register for a ministry) |
-| **Northbeam** (analytics) | KPI band: one surface split by hairlines, label above, big mono number, small delta; section header = sentence-case title left + mono meta right; heatmap on a single-hue sequential ramp with a gradient legend; provenance footer in mono ("synced 2 min ago · 24,680 records") | Electric blue accent; uppercase mono on every label (we keep mono for numbers, datelines and provenance only) |
+- **Deep canvas, lit panels.** Near-black navy canvas (`--bg` #050C17) with a faint teal light from the top right and blue from the bottom left (`--atmosphere`). Panels (`--surface` #0B1828 → `--surface-2` #0E1E33, top-lit gradient `--panel`) sit on it with translucent steel hairlines (`--line`). Depth = surfaces + hairlines + soft shadow, not borders of colour.
+- **Teal means "here / now / act".** Eyebrows, the active menu item, the primary button, focus rings and the BLUF frame are teal (`--accent` #2EC4B6). Active things carry a tinted fill and a soft teal glow (`--glow`), never a side rail.
+- **Colour is semantic.** Red = alert, Siaga/Krisis, negative. Orange = escalation momentum (a status value such as SIAGA in the BLUF). Gold = Waspada / Sedang / caution chips. Green = positive. Blue = information / category 1. Slate = neutral.
+- **Numbers in mono.** Every figure, date and time is JetBrains Mono, tabular. Headline numbers are big and coloured by their tier or tone.
+- **Dark is the default; light is a full theme.** No cookie → dark. The light theme uses the same hues, darkened to AA on a cool paper canvas; the sidebar stays deep navy in both.
 
 ## 2. Colour tokens
 
-Use the utility (left) or the variable. Never hardcode hex in components. Light is the default; dark is opt-in (`theme` cookie → `<html data-theme="dark">`, no flash). Both themes are designed: dark is navy-black paper with gold actions, not an inversion. The `dark:` variant follows `data-theme`, not the OS setting.
+Use the utility (left) or the variable. Never hardcode hex in components. `dark:` means `data-theme="dark"` (always set by the root layout, dark by default).
 
-| Utility | Var | Light | Dark | Use |
+| Utility | Var | Dark (default) | Light | Use |
 |---|---|---|---|---|
-| `bg-bg` | `--bg` | #F5F3EE warm paper | #0A1424 | page canvas |
-| `bg-surface` | `--surface` | #FFFFFF | #0F1E36 | cards, tables, drawers, inputs |
-| `bg-surface-2` | `--surface-2` | #F7F1E3 cream | #142744 | takeaway / suggestion panels only |
-| `bg-sunken` | `--sunken` | #EDF0F3 | #0C192E | wells, hover fill, skeleton, segmented track |
-| `border-line` / `-strong` | `--line` / `--line-strong` | #DDE2E7 / #C9D0D6 | #213656 / #2D4669 | hairlines / input borders, table header rule |
-| `text-fg` | `--fg` | #0E1B2E | #E8EDF4 | body, numbers |
-| `text-fg-muted` | `--fg-muted` | #46546A | #B1BDCC | secondary text, labels |
-| `text-fg-subtle` | `--fg-subtle` | #5B6878 | #94A3B8 | captions, eyebrows, meta, placeholders (≥ 4.97:1 on every surface) |
-| `bg-brand` / `text-on-brand` | `--brand` | #112A4F navy / white | #E4BF75 gold / #0A1424 | primary button, active tab, count badges |
-| `bg-nav` … | `--nav-*` | navy #112A4F, fg white, muted #B7C3D4, accent #E4BF75, active cream #F7F1E3 + navy text | #081325, active gold + navy text | sidebar, rail, mobile sheet, login brand panel |
-| `text-gold-fg` / `bg-gold-soft` | `--gold*` | #7A5C12 / #F5EBCF (mark #B8912F) | #EBCB8B / gold 16% | Sedang, Waspada, Perlu diselaraskan, Ditinjau |
-| `text-positive-fg` / `bg-positive-soft` | `--positive*` | #2C625C / #DDEEEB (mark teal #40817A) | #7CC8BE / teal 16% | **positive sentiment only**: positif, sejalan, improving, Terbit |
-| `text-negative-fg` / `bg-negative-soft` | `--negative*` | #A01D18 / #F9E0DE (mark red #BA231D) | #F58D86 / red 16% | **negative only**: negatif, menekan, Tinggi, Siaga |
-| `bg-negative-strong` | `--negative-strong` | #BA231D (6.3:1 with white) | #C23A33 (5.3:1) | solid fills with white text: Krisis chip, danger button |
-| `text-neutral-fg` / `bg-neutral-soft` | `--neutral*` | #46546A / #ECEFF2 | #B1BDCC / slate 14% | netral, Rendah, Draf |
-| `bg-neutral` / `neutral-mark` | `--neutral` / `--neutral-mark` | #C9D0D6 fill / #8A96A3 mark | #6B7D95 / #7F8B99 | grey **fill** only next to a direct label; lines/dots use `--neutral-mark` (3:1) |
-| `ring` | `--ring` | navy | rim gold | focus outline; on navy surfaces use `focus-visible:outline-nav-accent` |
+| `bg-bg` | `--bg` | #050C17 | #F2F5F8 | canvas (body also gets `--atmosphere`) |
+| `bg-surface` | `--surface` | #0B1828 | #FFFFFF | panels, tables, inputs |
+| `bg-surface-2` | `--surface-2` | #0E1E33 | #F7FAFC | raised panels: BLUF, drawers, dialogs, popovers, login card |
+| `.bg-panel` | `--panel` | gradient #0E1E33→#0B1828 | white→#FBFCFD | default panel fill (Card, KPI, step strip) |
+| `bg-sunken` | `--sunken` | #08131F | #E8EEF3 | wells, inputs (login), tracks, skeleton |
+| `border-line` / `-strong` | `--line` / `--line-strong` | steel 13% / 24% | #D6DFE8 / #BAC7D4 | hairlines / input + table-head rules |
+| `text-fg` / `-muted` / `-subtle` | `--fg*` | #E6EEF5 / #A9BACB / #8DA1B6 | #0B1A2A / #3D5166 / #4F6276 | body / secondary / captions, meta (all ≥ 4.5:1 on every surface incl. tints) |
+| `bg-accent`, `text-accent-fg`, `bg-accent-soft`, `border-accent-line` | `--accent*` | #2EC4B6 / #5FD6CA / 12% / 36% | #13A396 / #096A62 / 10% / 42% | eyebrows, active nav, step pills, BLUF frame, focus |
+| `bg-brand` / `text-on-brand` | `--brand` | teal #2EC4B6 / ink #04201D | #0B7A71 / white | primary button, active step number, count badges, avatar |
+| `shadow-[var(--glow)]` | `--glow` | teal, offset 8px blur 24px | softer | active nav, BLUF, highlighted panel, KPI hover |
+| `text-gold-fg` / `bg-gold-soft` / `border-gold` | `--gold*` | #E2C25A / 12% (mark #D4AF37) | #7A5C12 / #F7EED3 (mark #B8912F) | Waspada, Sedang, caution chips |
+| `text-orange-fg` / `bg-orange-soft` | `--orange*` | #FFB070 / 12% (mark #E9741B) | #A34A0C / #FBE9DB | escalation momentum, BLUF status value |
+| `text-blue-fg` / `bg-blue-soft` | `--blue*` | #8CC0F2 / 12% (mark #4C9BE8) | #22609F / #E3EEFA | information chips |
+| `text-positive-fg` / `bg-positive-soft` | `--positive*` | #8BE0AD / 12% (mark #3BB273) | #1D7546 / #DFF3E8 | positive sentiment, sejalan, Terbit, improving |
+| `text-negative-fg` / `bg-negative-soft` | `--negative*` | #FF8B87 / 13% (mark #EF3B36) | #B42420 / #FBE3E2 | negative, menekan, Tinggi, Siaga, LIVE ALERT |
+| `bg-negative-strong` | `--negative-strong` | #C9302C (5.3:1 white) | #C42A25 | solid fills with white text: Krisis chip, danger button |
+| `text-neutral-fg` / `bg-neutral-soft` / `neutral-mark` | `--neutral*` | #A9BACB / steel 10% / #7F93A8 | #3D5166 / #E8EDF2 / #7D8DA0 | netral, Rendah, Draf; lines/dots use `--neutral-mark` |
+| `bg-nav` … | `--nav-*`, `--nav-grad` | #071322→#050C17, teal accent, active = teal 15% + white | #0C1F37→#0A1A2E (navy in light too) | sidebar, rail, mobile sheet |
+| `ring` | `--ring` | teal | #0B7A71 | focus outline; on nav surfaces `focus-visible:outline-nav-accent` |
 
-All text/background pairs are WCAG AA (≥ 4.5:1, measured). Raw `--gold` (#B8912F) is 2.95:1 on white: never text, never a 1px line on white. Selection, caret, `accent-color` and scrollbars are themed in `globals.css`.
+Raw marks (`--gold`, `--orange`, `--blue`, `--negative`, `--positive`, `--accent`) are for fills, dots and chart marks, not small text; text uses the `-fg` shade. Selection, caret, `accent-color` and scrollbars are themed in `globals.css`.
 
 ## 3. Typography
 
-- **Figtree** (UI, prose, numbers) + **Geist Mono** (datelines, provenance, `.meta`), the same pair as OLRANGE OS. Two families, self-hosted via `next/font`. No third.
-- Scale (px / line-height): `text-xs` 12/16 · `text-sm` 13/18 · `text-base` 15/22 · `text-md` 17/24 · `text-lg` 20/28 · `text-xl` 24/32 · `text-2xl` 30/36 · `text-3xl` 38/44. **Nothing below 12px**, including chart ticks, legends and chips.
-- Headings are never italic. Emphasis = weight, semantic colour, or a drawn underline.
+- **Nunito** (`font-display`, headings, labels, buttons, chips; 700–900) + **Nunito Sans** (`font-sans`, body) + **JetBrains Mono** (`font-mono`, `.num`, `.meta`: numbers, dates, times, provenance). Self-hosted via `next/font` in `app/layout.tsx`. No fourth family.
+- Scale (px / line-height): `text-xs` 12/16 · `text-sm` 13/18 · `text-base` 15/22 · `text-md` 17/24 · `text-lg` 20/28 · `text-xl` 24/32 · `text-2xl` 30/36 · `text-3xl` 38/44. **Nothing below 12px.**
+- Headings are never italic. h1–h4 are Nunito 800 by default (base layer).
 
 | Role | How | Spec |
 |---|---|---|
-| Eyebrow (the question / context) | `.eyebrow` | 12px Figtree 700, uppercase, 0.08em, `fg-subtle`. Once per page header or drawer; not above every card. |
-| Takeaway headline (page h1) | `<PageHeader title>` → `.takeaway` | 24px → 30px (md), 700, −0.012em, balanced, max 44ch. A conclusion, not a label. |
-| Takeaway emphasis | `<span className="hl-negative">` (`hl-positive`, `hl-gold`) | max **one** phrase per sentence; semantic colour + 2px underline; never italic |
-| Section title | `<Card title>` / h2 | 17px 700 sentence case; subtitle `description` 13px `fg-subtle` |
-| KPI number | `<KPI>` | Mono 32px → 40px (md), weight 500, −0.035em, unit in `fg-muted` |
-| KPI label | `<KPI label>` | 13px Figtree 600 `fg-muted`, sentence case |
-| Table header | `<Table>` | 12px Figtree 700 uppercase 0.06em `fg-subtle` |
-| Table cell | `<Table>` | 15px (13px `dense`); numbers right-aligned in `.num` |
-| Meta / dateline / provenance | `.meta` | 12px Mono 500 uppercase 0.04em tabular `fg-subtle`: "DATA S.D. 07.00 WIB · 1.284 ARTIKEL" |
-| Caption / hint | `text-sm text-fg-subtle` | 13px |
+| Eyebrow | `.eyebrow` | Nunito 800, 12px, uppercase, 0.16em, `accent-fg`. Module eyebrow, BLUF dateline, panel kicker. Max one per block. |
+| Group label | `.label-caps` | Nunito 800, 12px, uppercase, 0.14em, `fg-subtle`: nav groups, BLUF status label, table heads |
+| Page conclusion (h1) | `BlufCard title` or `PageHeader title` (`.takeaway`) | Nunito 900, 20→24px (BLUF) / 24→30px (PageHeader), balanced. A conclusion, not a label. |
+| Emphasis in a conclusion | `.hl-negative` / `.hl-positive` / `.hl-gold` | max one phrase, semantic colour + drawn underline |
+| Panel title | `SectionPanel title` | Nunito 900, 17px, sentence case; `description` 13px `fg-subtle` |
+| KPI value | `KpiCard` | JetBrains Mono 700, 30→34px, −0.03em, coloured by tone/tier; unit 13px `fg-subtle` |
+| KPI label | `KpiCard label` | Nunito 800, 13px, `fg-muted` |
+| Status value (BLUF) | `BlufCard status.value` | JetBrains Mono 800, 30px, uppercase, tone colour |
+| Table header | `Table` | Nunito 800, 12px, uppercase, 0.12em, `fg-subtle` |
+| Meta / provenance | `.meta` | JetBrains Mono 500, 12px, uppercase, 0.04em, `fg-subtle` |
+| Status pill | `StatusChip` | Nunito 800, 12px, uppercase, 0.08em, dot + tinted fill + hue hairline |
 
-- Weights: 400 body · 600 labels · 700 headings · 800–900 the COMINT wordmark only · KPI numbers 500 (mono reads heavy; don't bold it).
-- Number format: always via `@/lib/format` (id-ID: `91,9` · `18.460` · `+12,3` · `20 Okt 2026, 07.30 WIB`). Every number on screen sits in `.num` (or a component that applies it).
+Number format: always via `@/lib/format` (id-ID: `91,9` · `18.460` · `+12,3` · `20 Okt 2026, 07.30 WIB`), inside `.num` or a component that applies it.
 
 ## 4. Space, radius, elevation
 
-**Spacing (4px base, not uniform).** Use 4/8/12/16/20/24/32/40/48/64. The rhythm is deliberate:
+Spacing on a 4px base: 4/8/12/16/20/24/32/40/48. Inside a group 4–12; panel padding 16 → 20 (md); cards in a row 12 → 16; sections 24–40; main gutters 16 (mobile) / 24 (md+), max 1440px.
 
-| Between | Gap |
+Radius: `--radius-sm` 6 (inputs inside groups, tooltips, bar fills) · `--radius-md` 10 (buttons, nav items, inputs, list rows) · `--radius-lg` **14** (panels, KPI cards, BLUF, tables, dialogs, login card) · pill (chips, step pills, deltas).
+
+Elevation: `shadow-1` resting panels · `shadow-2` menus, popovers · `shadow-3` dialogs, drawers · `--glow` for the active/highlighted thing only. Z-order: content 0 · sticky table head 10 · top bar 20 · sidebar 30 · menus 40 · tooltips 50 · toasts 100 · `<dialog>` top layer.
+
+## 5. Shell
+
+- **Sidebar** (`shell/Sidebar`, `NavLinks`, `BrandMark`): brand block (seal left; teal eyebrow "BAKOM RI · KEDEPUTIAN I" over two lines, COMINT wordmark, two-line subtitle; links to `/`), then **MODUL UTAMA** 1–7 with a mono number badge on the right, then **SISTEM** (Knowledge Management, plus Pengguna, Log Audit, Kesehatan Sistem, Pengaturan for admins). Active = teal tinted fill + teal hairline + glow + teal icon. ≥ 1280: 256px with labels; 768–1279: 76px icon rail with tips; < 768: left sheet from the top-bar menu button.
+- **Menu source of truth:** `web/src/lib/nav.ts` (`PRODUCT_NAV`, `SYSTEM_NAV`, `ADMIN_NAV`, `pageContext(pathname)`). Command palette, sidebar and top bar read it.
+- **Top bar** (`shell/TopBar`, 68px, sticky, translucent canvas + blur): menu (mobile) · eyebrow `MODUL · <section>` + module title (from the path; a `<p>`, the page owns its h1) · Cari perintah ⌘K (pill ≥ 1400px, icon below) · date chooser (`EditionPicker`, teal frame) · status chips (≥ 1280px: national level of the latest edition, e.g. `SIAGA · HARI INI`, and data freshness `DATA 09.53 WIB`) · notifications · theme · avatar.
+- **LIVE ALERT strip** (`shell/AlertStrip`): under the top bar, only when the latest edition has Siaga/Krisis issues. Red label block, then each issue: dot, linked name, `VM 73,4 (−1,3)`, level. Scrolls (GSAP `marquee`) only when it overflows; pauses on hover, focus and with its pause button; static and scrollable under reduced motion.
+
+## 6. Components
+
+| Component | Use (props) |
 |---|---|
-| inside a group (label → value, chip row) | 4–12 |
-| inside a card (header → body) | 20 (`mb-5`); card padding 16 → 24 (md) |
-| cards in one section | 16–24 |
-| sections on a page | 48 (`space-y-12`) |
-| page header → content | 32 → 40 (md), closed by a hairline |
-| main content | 16px gutters (mobile) / 32px (md+), max 1360px, top 24 → 40 |
+| `BlufCard` | Page opener: `eyebrow` (dateline), `chips`, `title` (conclusion, h1 by default, `headingLevel={2}` if the page has another h1), `children` (2–3 sentences), `status={{ label, value, tone, chip }}` (right column: e.g. "Status nasional" · "SIAGA" orange · `StatusChip` "L2 · 4 isu tinggi"), `meta`. Teal frame + glow + tint, no rail. |
+| `KPI` (= `KpiCard`) / `KPIRow` | `label`, `value`, `unit`, `delta` + `good`, `hint`, `href`, `adornment`, `tone` (`default·alert·accent·gold·orange·blue·positive`) or `tier` (VM tier → colour). Tinted card per tone. `KPIRow` = grid of separate cards (2 cols mobile, one row ≥ 1024). Count-up on by default. Max 4 per row. |
+| `StepTabs` | Numbered pills in a panel strip synced to `?<param>=` (old "Alur Daily Brief Lite"): `label` (visible eyebrow + aria name), `tabs`, `param`, `defaultValue`. The page renders the active step's panel. |
+| `StatusChip` | Uppercase pill with dot: `tone` (`neutral·gold·positive·negative·negative-solid·brand·accent·orange·blue`). Header/top-bar status only. |
+| `Chip` + `TierChip`, `LevelChip`, `AlignmentChip`, `SentimentChip`, `BriefStatusChip` | Tinted pill + hue hairline, Nunito 800, dot or icon + text. |
+| `SectionPanel` (= `Card`) | Panel with title row: `title`, `eyebrow`, `description`, `meta`, `actions`, `tone` (`default` panel · `cream` = highlighted, teal tint + glow · `sunken`), `headingLevel`, `as`, `padded`. |
+| `SourcePending` | "Sumber belum terhubung" note for an old-site section with no data source: `what`, `note`. Never fill with sample data. |
+| `PageHeader` | Takeaway masthead for list/detail pages without a BLUF. |
+| `Button` / `ButtonLink` | primary teal (dark ink) · secondary raised panel + hairline (teal on hover) · ghost (teal tint on hover) · danger. sm 36 / md 40. `loading`. |
+| `Table` | Panel table, sticky head, hairline rows, teal-tint hover, whole-row link, `rowTone`, `dense`. |
+| `Tabs` | URL-synced: `underline` (teal underline) · `segmented` · `steps` (use `StepTabs`). |
+| `Drawer`, `Dialog`, `EmptyState`, `Skeleton`, `Tooltip`, `VmMeter`, `BarList`, `Sparkline`, `SectionLegend`, `FallbackNote`, `Reveal`, `CountUp` | As before; restyled through tokens. VM is always the bar meter (`VmMeter`), never a gauge. |
 
-More space above a heading than below it. Don't pad everything the same.
+## 7. Module page composition
 
-**Radius.** `--radius-sm` 6 (inputs, segmented items, tooltips, bar fills) · `--radius-md` 10 (buttons, cards, tables, KPI band, nav items) · `--radius-lg` 14 (dialogs, login card) · pill (status chips, deltas, count badges). Drawers are square-edged against the viewport.
+Every module page under `(app)` follows the same order; leave out what has no data.
 
-**Elevation (layering).** `shadow-1` resting cards, inputs, buttons (offset 1px, soft) · `shadow-2` menus, popovers, primary-button hover, login card · `shadow-3` dialogs, drawers, toasts. Shadows are navy-tinted with an offset and a blur. Never zero-offset glows, never hard offset blocks. Z-order: content 0 · sticky table header 10 · top bar 20 · sidebar 30 · menus 40 · tooltips 50 · toasts 100 · `<dialog>` top layer.
+1. **Opener**: `BlufCard` (dashboard modules: Command Overview, President Watch, K/L Watch) or `PageHeader` (lists, editors, admin). One h1 per page. The top bar already shows the module name; don't repeat it as the h1.
+2. **Numbers**: one `KPIRow` of ≤ 4 `KPI`s with tones/tiers (VM → `tier`).
+3. **Flow** (optional): `StepTabs` when the page is a sequence of views (e.g. Daily Brief Lite).
+4. **Panels**: `SectionPanel`s in a 2-column grid on desktop (`grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]`, main left, actions/arahan right), one column below 1024. Prioritised actions (P1–P3) go in a `tone="cream"` panel with filled P-chips.
+5. **Evidence**: tables / drawers with provenance in `.meta`.
+6. **No source** → `SourcePending` in place of the panel body, or leave the section out.
 
-## 5. Data visualisation
+Gaps: sections `space-y-6` (`md:space-y-8`); cards in a grid `gap-4`. Wrap groups that appear together in `<Reveal>` (never the h1).
 
-- **One chart per question, one legend per section** (`<SectionLegend>` above the chart group, never per card). Direct-label line ends when ≤ 3 series; label bar values directly.
-- Forms: line (trend of VM / sentiment), horizontal bar or `<BarList>` (ranking), 100% stacked bar (pro/kontra/netral), heatmap grid (hour × day). No pies/donuts, 3D or dual axes.
-- **Sentiment** is fixed: positif `--positive` · netral `--neutral` (fill, with a 2px `--surface` gap between stacked segments) or `--neutral-mark` (line/dot) · negatif `--negative`. Teal and red mean sentiment and nothing else.
-- **Categorical** series use `--chart-1..5` in order (navy, gold, steel blue, plum, slate). No teal or red in the categorical set. CVD-checked (protan/deutan/tritan simulated, min ΔE 14.8 light / 12.4 dark); every mark ≥ 3:1 on its surface. Max 5 categories; more → group as "Lainnya". `--chart-6` is a deprecated alias of `--chart-5`.
-- **Tier** (VM): Rendah `--neutral-mark` · Sedang `--chart-2` gold · Tinggi `--negative`. Thresholds 55 / 72 as dashed reference lines in `--line-strong` with a 12px label.
-- **Level**: Waspada gold soft · Siaga negative soft · Krisis `--negative-strong` solid.
-- **Sequential** (density, hour × day): `--seq-1..6`, one navy ramp (light → dark in light theme, dark → light in dark theme).
-- **VM heatmap**: each cell in its tier hue, same as the bar meter: `--heat-{grey,gold,red}-1 → -2` across the tier range, hard hue change at 55 / 72. Legend = one 0–100 bar with the thresholds ticked; cell values printed with the ink (black/white) that passes AA.
-- Axes: 12px `.num` ticks in `--fg-subtle`, horizontal gridlines only in `--chart-grid`, no axis lines. Percent and VM axes fixed 0–100.
-- Tooltips: `bg-surface` + `shadow-2`, id-ID values, WIB time.
-- Every chart has a text alternative (the takeaway above it or an `aria-label` summary), a skeleton while loading, an error state with retry, and "Belum ada data" when empty.
-- `<Sparkline>`: pure SVG, no axes, 1.5px `currentColor`, last point dotted; `label` is required.
+## 8. Data visualisation
 
-## 6. Components (props in `docs/CONTRACT.md` §7; additions below are optional and backwards-compatible)
+- **Categorical** `--chart-1..5`: blue, gold, plum, teal, slate (max 5; more → "Lainnya"). Green and red never mean a category.
+- **Sentiment** fixed: positif `--positive` (green) · netral `--neutral` fill / `--neutral-mark` line · negatif `--negative` (red).
+- **VM tier**: Rendah `--neutral-mark` · Sedang `--chart-2` gold · Tinggi `--negative`; thresholds 55 / 72 as dashed `--line-strong` references. VM heatmap `--heat-{grey,gold,red}-{1,2}` (mirrored in `components/overview/heat.ts`; keep both in sync, the test checks).
+- **Level**: Waspada gold · Siaga red tint · Krisis `--negative-strong` solid.
+- **Sequential** `--seq-1..6`: one blue ramp.
+- Axes: 12px `.num` ticks `--fg-subtle`, horizontal grid `--chart-grid`, no axis lines; percent and VM axes fixed 0–100. Tooltips `bg-surface-2` + `shadow-2`. No pies, donuts, gauges, 3D or dual axes.
+- Every chart has a text alternative, a skeleton, an error state with retry, and "Belum ada data" when empty.
 
-| Component | Use | Added (optional) |
-|---|---|---|
-| `Button` / `ButtonLink` / `buttonClass` | primary navy (gold in dark) · secondary outline · ghost · danger (`negative-strong`); sm 36px / md 40px | `loading` (spinner, disabled, `aria-busy`); `Spinner` export |
-| `Chip` + `TierChip`, `LevelChip`, `AlignmentChip`, `SentimentChip`, `BriefStatusChip` | filled/tinted pill, 24px, 12px bold, dot or icon + text | — |
-| `Card` | section container; `tone` default / cream / sunken | `description` (subtitle), `meta` (mono, right) |
-| `KPI` / `KPIRow` | KPIRow = one hairline band (2 cols mobile, odd last cell spans; one row from 1024) | `tone="alert"` (the one number that needs action: tinted surface + red value), `animate` (count-up, default on) |
-| `Table` | sticky surface header, hairline rows, no zebra, row hover, whole-row link + focus ring | `rowTone` (`"negative" \| "gold"`): tint rows that need a second look; keep a chip in the row too |
-| `Tabs` | URL-synced | `variant="segmented"` for compact filters in a card/table header |
-| `Drawer` | layer-2 detail; right panel ≥ 768, bottom sheet < 768; GSAP slide in/out | — |
-| `Dialog` | confirmations only (destructive, irreversible) | — |
-| `EmptyState` | dashed well + icon + title + why + next step | `tone="error"` (role=alert, retry action) |
-| `Skeleton` / `PageSkeleton` | shimmer placeholders mirroring the final layout | — |
-| `Tooltip` | CSS-only; 400ms hover delay, instant on focus | — |
-| `PageHeader` | masthead: eyebrow + chips · takeaway h1 · description · actions, closed by a hairline | `meta` (mono dateline) |
-| `SectionLegend`, `Sparkline`, `BarList`, `useToast` | as in CONTRACT | — |
-| `Reveal`, `CountUp` (new) | motion primitives (see §8) | — |
-
-## 7. Interaction states (every interactive element)
+## 9. Interaction states
 
 | State | Treatment |
 |---|---|
-| hover | fill shifts one step (`surface → sunken`, `brand → brand-hover`), 120ms; links/rows never move |
-| focus-visible | 2px `--ring` outline, offset 2px, appears instantly (never transitioned). On navy: `outline-nav-accent`. Table rows: ring around the whole row. |
-| active (pressed) | 1px `translate-y` on buttons; fill one step deeper (`active:bg-line`) on ghost/rows; shadows drop |
-| disabled | 50% opacity, `pointer-events: none` / `not-allowed`, real `disabled` attribute |
-| loading | `Button loading` (spinner replaces icon, label stays) · `Skeleton` for content · never a centred spinner over content |
-| error | inline `role="alert"` message under the field or as `EmptyState tone="error"`; field `aria-invalid` (red border + faint red fill); focus returns to the field to fix |
-| selected / current | nav: cream pill + navy text (gold pill in dark) · tabs: 2px brand underline or raised segment · `aria-current` set |
-| empty | `EmptyState`: what's missing, why, what happens next. Inline empty value: `—` with `title="Belum ada data"`. Never invent numbers. |
+| hover | fill one step (panel → teal tint, `brand → brand-hover`), hairline turns teal; 120ms colour only |
+| focus-visible | 2px `--ring` outline, offset 2px, instant; on nav `outline-nav-accent`; table rows ring the whole row |
+| active | 1px press on buttons; fill one step deeper |
+| current | nav: teal tint + hairline + glow; tabs: teal underline; steps: filled number + tint; `aria-current` set |
+| disabled / loading / error / empty | 50% + real `disabled` · `Button loading` / `Skeleton` · inline `role="alert"` / `EmptyState tone="error"` · `EmptyState` with the reason; `—` + `title="Belum ada data"` inline |
 
-Touch targets ≥ 40px (nav items 44px). Inputs: `bg-surface`, `border-line-strong`, typed text `text-fg`, placeholder `text-fg-subtle`, labels always visible above the field.
+Touch targets ≥ 40px (nav 44px). Inputs: `bg-surface` (login: `bg-sunken`), `border-line-strong`, teal on hover/focus, typed text `text-fg`, placeholder `text-fg-subtle`, labels always visible.
 
-## 8. Motion (GSAP via `@/lib/motion`, client components only)
+## 10. Motion (GSAP only via `@/lib/motion`, client components)
 
-**Thesis:** the one authored moment is the brief "arriving": headline numbers count up once. Everything else is feedback and continuity. Product pages never make people watch choreography.
+One authored moment: the brief arriving (KPI count-up). Everything else is feedback.
 
-| Token | Value | Use |
-|---|---|---|
-| `--dur-fast` / `DUR.fast` | 120ms | hover, press, tooltip, menu |
-| `--dur-normal` / `DUR.normal` | 200ms | dialog, toast, backdrop |
-| `--dur-slow` / `DUR.slow` | 320ms | section entrance |
-| drawer in / out | 280ms / 160ms | exit faster than entrance |
-| count-up | 900ms | KPI numbers |
-| `--ease-out` / `EASE.out` (expo.out) | entrances, state changes |
-| `--ease-in` / `EASE.in` | exits |
-| `--ease-in-out` | shimmer, swaps |
-
-What animates:
-- **KPI count-up**: automatic in `<KPI>` for numeric values (`animate={false}` to opt out). Server renders the final text; width is reserved, so nothing shifts.
-- **Section entrance stagger**: wrap a group that appears as a set in `<Reveal>` (children rise 8px + fade, 40ms stagger, ≤ 300ms total). Never wrap the page h1 (it's the LCP) and don't wrap every section.
-- **Drawer/sheet slide**: built into `<Drawer>` and the mobile nav. **Dialog** rises in (CSS). **Toast** slides up (CSS). **Skeleton** shimmer (`.shimmer`, transform-only). **Chip/row/button hover**: colour transitions only.
-- Compositor-only: `transform`, `opacity` (plus colour transitions on hover). Never width/height/top/left/margin.
-- `prefers-reduced-motion: reduce`: every helper is a no-op, content is visible immediately, CSS durations collapse. Hidden-until-hydrated elements (`[data-motion="reveal"] > *`, `[data-countup]`) have a 700ms CSS safety net, so they appear even if JS never runs, and are always visible in print.
-- Helpers: `revealChildren(el)`, `countUp(el, to, format, finalText)`, `slideIn(el, "right"|"bottom"|"left")`, `slideOut(el, from, done)`, `prefersReducedMotion()`. Import `gsap` nowhere else.
-
-## 9. States & patterns
-
-- **Loading**: route `loading.tsx` uses `PageSkeleton` (masthead → KPI band → chart + side). Sections loading separately use `Skeleton` shaped like the final content.
-- **Empty**: `EmptyState` with a reason ("Data masuk setiap pagi; pilih edisi lain di bilah atas."). Charts show it inside the chart frame.
-- **Error**: `EmptyState tone="error"` + "Coba lagi" button; route errors use `(app)/error.tsx`. Messages name the problem and the recovery, in Bahasa Indonesia.
-- **Provenance**: every detail shows its source in `.meta` (PDF + page, outlet + time, "data s.d. … WIB").
-
-## 10. Page templates
-
-**Hari Ini (`/`)** answers "Apa yang harus saya tahu pagi ini?"
-1. `PageHeader`: eyebrow "Brief pagi · Senin, 20 Oktober 2026", takeaway with one `hl-*` phrase, `meta` "Data s.d. 07.00 WIB", level chip, action Unduh PDF.
-2. `KPIRow` ≤ 4 (one may be `tone="alert"`).
-3. One chart card (VM trend, 7 days): title + `description` + `SectionLegend` + `meta` source.
-4. "Perlu perhatian" `Table` with `rowTone` for issues whose level rose; row → Drawer.
-5. Cream `Card` "Arahan P1": action, actors, timing.
-Desktop grid: chart 2/3 + Arahan 1/3; table full width below. **Mobile "Brief pagi"** (< 768): one column: takeaway → KPI 2×2 band → perlu perhatian as stacked rows (name + chips, then numbers) → Arahan P1 → chart collapsed to sparklines.
-
-**List + detail (`/isu`, `/tokoh`, `/media`, `/program`)** → PageHeader → URL filters (`Tabs`, segmented for in-card filters) → sortable `Table` or `BarList` → row opens `Drawer` (`?item=`; 560px, `lg` 760px) or the full page on mobile. Detail order: summary sentence → ≤ 4 numbers → trend → analysis / do's / don'ts → evidence with provenance.
-
-**Editor with version diff (`/laporan/[id]`)** ≥ 1024: two columns. Left = the document (sections, 68ch measure). Right rail (320px, sticky) = `BriefStatusChip`, approval chain, version history, actions (Simpan · Ajukan · Setujui · Terbitkan; one primary at a time). Approval chain (Approva): vertical list of steps, each a 32px initials circle (filled `positive-soft` approved, `gold-soft` pending, `negative-soft` rejected, dashed outline for future), name, decision, `.meta` time, joined by a 1px `--line-strong` connector. Version diff: inline, removed text `bg-negative-soft` + strikethrough, added text `bg-positive-soft` + underline, never colour alone. Published = read-only with a tinted lock banner (`bg-surface-2` + lock icon), not a rail. < 1024: rail content moves above the document, actions in a sticky bottom bar.
-
-**Approval inbox (`/laporan`)** PageHeader title states the queue ("3 brief menunggu persetujuan Anda") with count chips beside the eyebrow. Rows: title, kind, `BriefStatusChip`, submitter, `.meta` age; overdue age in `text-negative-fg` + "lewat" label. Segmented tabs: Menunggu saya · Semua · Terbit.
-
-**Admin table / health (`/admin/*`)** PageHeader with a factual sentence ("12 pengguna aktif, 2 tanpa MFA") → filter bar → `Table dense` → row actions in a menu → destructive actions confirm in a `Dialog` and are audited. Audit log: dense mono table (time, actor, action, target, short hash), chain status shown above it as a chip ("Rantai utuh · 1.204 entri" positive / "Rantai rusak di #n" negative-strong). Health: one `KPIRow` (sources OK, last run, failed runs) + a sources table with status chips; stale = gold, failed = negative.
+- Helpers: `revealChildren`, `countUp`, `slideIn` / `slideOut` (drawer, sheet), `marquee` (LIVE ALERT; returns a tween to pause/play; null under reduced motion), `prefersReducedMotion`.
+- Durations: 120 / 200 / 320ms, drawer 280 in / 160 out, count-up 900ms. Ease-out expo for entrances.
+- Transform/opacity only. Under `prefers-reduced-motion` every helper is a no-op and the alert strip is static. No pulsing rings, no animated dashes.
 
 ## 11. Layout & responsive (verify at 320, 375, 768, 1024, 1440, 1920)
 
-| Width | Navigation | Content |
+| Width | Navigation | Top bar |
 |---|---|---|
-| ≥ 1280 | navy sidebar 272px: full brand block (seal + eyebrow + COMINT + subtitle), labels | gutters 32px, max 1360px |
-| 768–1279 | **rail 76px**: seal only, icons, labels as hover/focus tips (still in the a11y tree) | gutters 32px |
-| < 768 | no sidebar. Top bar: menu button · seal + COMINT · search · avatar. Menu opens the navy nav as a **left sheet** (plus edition picker + theme below 640). | gutters 16px |
+| ≥ 1280 | sidebar 256px | title + date chooser + status chips; search pill from 1400 |
+| 768–1279 | icon rail 76px | title + search icon + date chooser |
+| < 768 | left sheet (menu button) | seal + title, search icon, bell, avatar; date chooser in the sheet below 640 |
 
-- Top bar (60px, sticky, translucent paper): edition picker · search pill with `⌘K` / `Ctrl K` hint (Cmd/Ctrl+K opens the palette) · notifications · theme toggle · profile.
-- No horizontal page scroll at any width (`overflow-x: clip` on html/body). Wide tables scroll inside their own container or hide low-priority columns (`hidden md:table-cell`). Grids use `minmax(0,1fr)`; flex children that hold text get `min-w-0`.
-- The sidebar never stacks above content (the old app's biggest failure).
+No horizontal page scroll (`overflow-x: clip` on html/body). Wide tables scroll in their own container. Grids use `minmax(0,1fr)`; flex text children get `min-w-0`.
 
 ## 12. Do / Don't
 
-Do
-- One takeaway sentence per screen, written as a conclusion ("Isu MBG naik ke Siaga; 64% percakapan kontra.").
-- Max 4 KPIs in layer 1. Each number appears **once** per screen.
-- Filters, tabs, sort, selected item and edition (`?d=`) in the URL.
-- Show provenance inside detail views. Officials, institutions and outlets by name; private citizens never.
-- Pair colour with text or an icon, every time.
+Do: conclusion first · ≤ 4 KPIs per row · filters/tabs/steps/edition in the URL · provenance in detail views · officials, institutions and outlets by name, private citizens never · colour always paired with text or an icon.
 
-Don't
-- **No coloured left/right border rails** to mark status or category. Use a filled chip, a tinted surface, or a dot.
-- No emoji icons (`lucide-react` only, 16px dense / 20px nav, `aria-hidden` unless standalone).
-- No text below 12px. No dark text on dark surfaces. No italic headings.
-- No repeated numbers, no legend per card, no pies, no gradient blobs or gradient text, no glass decoration, no hard offset shadows.
-- No uniform card grids without hierarchy, no wall of KPIs, no eyebrow above every card.
-- No mono as a costume: mono is for numbers, datelines and provenance.
-- No invented numbers, quotes or survey figures. Missing → "Belum ada data".
+Don't: coloured left/right border rails (use tint + glow, a filled chip or a dot) · gauges · emoji or unicode glyphs as icons (lucide or inline SVG) · text below 12px · dark text on dark · italic headings · invented numbers, quotes, survey figures or "contoh" data in product pages · mono as a costume for words (mono = numbers, dates, provenance, the console label) · pies, gradient text, glass decoration, hard offset shadows.
