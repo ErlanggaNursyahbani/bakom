@@ -1,12 +1,31 @@
 import "server-only";
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
-import { validateSession, type Session, type SessionUser } from "./session";
+import { sql } from "@/lib/db";
+import { demoNoLogin } from "./demo";
+import { validateSession, type Role, type Session, type SessionUser } from "./session";
 
 export type { Session, SessionUser, Role } from "./session";
 
 /** Current session (validated against DB, memoized per request). May be a pre-MFA session. */
-export const getSession = cache(async (): Promise<Session | null> => validateSession());
+export const getSession = cache(async (): Promise<Session | null> => (await validateSession()) ?? demoSession());
+
+/** Local demo without login (lib/auth/demo.ts): a fully verified session for the env admin. */
+async function demoSession(): Promise<Session | null> {
+  if (!demoNoLogin()) return null;
+  const [u] = await sql<{ id: string; email: string; name: string; role: Role }[]>`
+    select id, email, name, role from users
+    where email = ${process.env.BAKOM_ADMIN_EMAIL ?? ""} and active and role = 'admin'`;
+  if (!u) return null;
+  const now = new Date();
+  return {
+    tokenHash: "demo",
+    mfaVerified: true,
+    createdAt: now,
+    expiresAt: now,
+    user: { ...u, mfaEnabled: true, active: true, mustChangePassword: false },
+  };
+}
 
 /** Where a user with a temporary password is sent until they change it. */
 export const PASSWORD_CHANGE_PATH = "/profil?wajib=sandi";

@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { demoNoLogin } from "@/lib/auth/demo";
 import { PRINT_TOKEN_HEADER, readPrintToken } from "@/lib/reports/tokens";
 
 /**
@@ -50,7 +51,7 @@ export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const hasSession = request.cookies.has(SESSION_COOKIE);
 
-  if (!hasSession && !isPublic(pathname) && !hasPrintToken(request)) {
+  if (!hasSession && !demoNoLogin() && !isPublic(pathname) && !hasPrintToken(request)) {
     if (pathname.startsWith("/api/")) {
       return NextResponse.json({ error: "Tidak terautentikasi" }, { status: 401 });
     }
