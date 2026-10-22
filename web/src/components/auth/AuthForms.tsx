@@ -13,8 +13,8 @@ import {
 } from "@/lib/auth/actions";
 
 const inputCls =
-  "h-11 w-full rounded-[var(--radius-sm)] border border-line-strong bg-surface px-3 text-base text-fg shadow-1 " +
-  "transition-colors duration-[var(--dur-fast)] hover:border-fg-subtle/60 " +
+  "h-11 w-full rounded-[var(--radius-md)] border border-line-strong bg-sunken px-3 text-base text-fg shadow-1 " +
+  "transition-colors duration-[var(--dur-fast)] hover:border-accent-line focus-visible:border-accent " +
   "aria-[invalid=true]:border-negative aria-[invalid=true]:bg-negative-soft/30";
 
 function Submit({ children }: { children: string }) {
@@ -44,7 +44,7 @@ function ErrorText({ id, error }: { id: string; error?: string }) {
 function Field({ id, label, hint, children }: { id: string; label: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-sm font-semibold text-fg">
+      <label htmlFor={id} className="block font-display text-xs font-extrabold tracking-[0.12em] text-fg-muted uppercase">
         {label}
       </label>
       {children}

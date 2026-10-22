@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
   const err = first(sp.e);
   return (
     <>
-      <h1 className="text-xl font-bold text-fg">Masuk</h1>
+      <h1 className="font-display text-[26px] leading-8 font-black text-fg">Masuk ke Command Center</h1>
       <p className="mt-1 mb-6 text-sm text-fg-muted">
         {demoNoLogin() ? "Mode demo: masuk dengan akun demo, tanpa kode MFA." : "Gunakan akun yang diberikan administrator."}
       </p>
