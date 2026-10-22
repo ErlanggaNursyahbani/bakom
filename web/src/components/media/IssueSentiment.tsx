@@ -21,7 +21,7 @@ export function IssueSentiment({ rows, keep }: { rows: SentimentShare[]; keep: S
     <ul className="space-y-3.5">
       {rows.map((r) => (
         <li key={r.key} className="min-w-0">
-          <div className="mb-1.5 flex items-baseline justify-between gap-3 text-sm">
+          <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-sm">
             <Link
               href={withParams(`/isu/${encodeURIComponent(r.key)}`, keep)}
               className="min-w-0 truncate font-semibold text-fg hover:underline"

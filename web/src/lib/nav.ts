@@ -28,7 +28,7 @@ export interface NavItem {
 export const PRODUCT_NAV: NavItem[] = [
   { href: "/", label: "Command Overview", section: "Situasi nasional", question: "Apa yang harus saya tahu pagi ini?", icon: LayoutDashboard },
   { href: "/presiden", label: "President Watch", section: "Presiden & Wapres", question: "Bagaimana Presiden dan Wapres diberitakan?", icon: Crown },
-  { href: "/kl", label: "K/L Watch", section: "Kementerian & lembaga", question: "Siapa bicara apa, dan apakah sejalan?", icon: Landmark },
+  { href: "/kl", label: "K/L Watch", section: "K/L & pejabat", question: "Siapa bicara apa, dan apakah sejalan?", icon: Landmark },
   { href: "/media", label: "Media & Social Watch", section: "Berita & medsos", question: "Media mana yang membentuk narasi?", icon: Newspaper },
   { href: "/program", label: "Program Prioritas", section: "Program unggulan", question: "Bagaimana persepsi program prioritas?", icon: Flag },
   { href: "/isu", label: "Issue & Actor Discovery", section: "Isu & aktor", question: "Isu mana yang paling viral, dan siapa aktornya?", icon: Network },

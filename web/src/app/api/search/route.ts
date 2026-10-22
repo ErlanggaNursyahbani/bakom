@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
       sublabel: r.position ?? undefined,
       href: `/kl/${encodeURIComponent(r.slug)}`,
     })),
-    ...institutions.map((r) => ({ type: "K/L", label: r.abbr, sublabel: r.name, href: `/kl?kl=${encodeURIComponent(r.abbr)}` })),
+    ...institutions.map((r) => ({ type: "K/L", label: r.abbr, sublabel: r.name, href: `/kl?ki=${encodeURIComponent(r.abbr)}` })),
     ...programs.map((r) => ({ type: "Program", label: r.name, href: `/program/${encodeURIComponent(r.key)}` })),
   ];
   return NextResponse.json({ data });

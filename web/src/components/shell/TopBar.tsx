@@ -77,18 +77,18 @@ export function TopBar({ user, editions, running, theme, unread, status }: TopBa
   return (
     <header className="sticky top-0 z-20 flex h-[var(--topbar-h)] items-center gap-2 border-b border-line bg-bg/85 px-4 backdrop-blur-md md:gap-3 md:px-6">
       <MobileNav isAdmin={user.role === "admin"} editions={editions} running={running} theme={theme} />
-      <span className="shrink-0 md:hidden [&_img]:size-9">
+      <span className="hidden shrink-0 min-[420px]:inline md:hidden [&_img]:size-9">
         <BrandMark compact />
       </span>
       <div className="min-w-0 flex-1 md:min-w-36">
         <p className="eyebrow truncate">{ctx.eyebrow}</p>
-        <p className="truncate font-display text-lg leading-6 font-black text-fg md:text-xl md:leading-7">{ctx.title}</p>
+        <p className="truncate font-display text-base leading-6 font-black text-fg sm:text-lg xl:text-xl xl:leading-7">{ctx.title}</p>
       </div>
       <button
         type="button"
         onClick={openPalette}
         aria-keyshortcuts="Control+K Meta+K"
-        className="hidden h-10 shrink-0 items-center gap-2 rounded-[var(--radius-md)] border border-line-strong bg-surface pr-1.5 pl-3 font-display text-sm font-bold text-fg shadow-1 transition-colors duration-[var(--dur-fast)] hover:border-accent-line hover:bg-surface-2 min-[1400px]:inline-flex"
+        className="hidden h-10 shrink-0 items-center gap-2 rounded-[var(--radius-md)] border border-line-strong bg-surface pr-1.5 pl-3 font-display text-sm font-bold text-fg shadow-1 transition-colors duration-[var(--dur-fast)] hover:border-accent-line hover:bg-surface-2 min-[1600px]:inline-flex"
       >
         <Command aria-hidden className="size-4 text-fg-muted" />
         Cari perintah
@@ -96,7 +96,7 @@ export function TopBar({ user, editions, running, theme, unread, status }: TopBa
           {mod} K
         </kbd>
       </button>
-      <button type="button" aria-label="Cari perintah" onClick={openPalette} className={`${iconBtn} min-[1400px]:hidden`}>
+      <button type="button" aria-label="Cari perintah" onClick={openPalette} className={`${iconBtn} min-[1600px]:hidden`}>
         <Search aria-hidden className="size-5" />
       </button>
       <div className="hidden min-w-0 shrink sm:block">

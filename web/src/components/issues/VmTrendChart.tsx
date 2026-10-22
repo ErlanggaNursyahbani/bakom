@@ -15,9 +15,9 @@ export function VmTrendChart({ points, gold, red, label }: { points: VmTrendPoin
   return (
     <div role="img" aria-label={label} className="h-56 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={points} margin={{ top: 8, right: 16, bottom: 0, left: -16 }}>
+        <LineChart data={points} margin={{ top: 8, right: 24, bottom: 0, left: -16 }}>
           <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
-          <XAxis dataKey="date" tickFormatter={(d: string) => fmtDate(d, "d MMM")} tick={TICK} axisLine={false} tickLine={false} />
+          <XAxis dataKey="date" tickFormatter={(d: string) => fmtDate(d, "d MMM")} tick={TICK} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={16} />
           <YAxis domain={[0, 100]} ticks={[0, gold, red, 100]} tick={TICK} axisLine={false} tickLine={false} width={48} />
           {[gold, red].map((y) => (
             <ReferenceLine key={y} y={y} stroke="var(--line-strong)" strokeDasharray="4 3" />

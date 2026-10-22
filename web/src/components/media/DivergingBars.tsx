@@ -87,11 +87,13 @@ export function DivergingAxis({ left = "Lebih negatif", right = "Lebih positif" 
       <span className="flex flex-1 items-center gap-3">
         <span className="flex flex-1 justify-between">
           <span>
-            <span className="num">−100</span> · {left}
+            <span className="num">−100</span>
+            <span className="hidden sm:inline"> · {left}</span>
           </span>
           <span className="num">0</span>
           <span>
-            {right} · <span className="num">+100</span>
+            <span className="hidden sm:inline">{right} · </span>
+            <span className="num">+100</span>
           </span>
         </span>
         <span className="w-12 shrink-0" />

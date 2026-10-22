@@ -61,7 +61,7 @@ export function MentionTrend({ rows, series, summary }: { rows: TrendRow[]; seri
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={rows} margin={margin} barCategoryGap="24%" barGap={2}>
             <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
-            <XAxis dataKey="day" tick={tick} axisLine={false} tickLine={false} tickMargin={8} tickFormatter={dayTick} interval="preserveStartEnd" minTickGap={12} />
+            <XAxis dataKey="day" tick={tick} axisLine={false} tickLine={false} tickMargin={8} tickFormatter={dayTick} interval="preserveStartEnd" minTickGap={20} />
             <YAxis tick={tick} axisLine={false} tickLine={false} width={40} allowDecimals={false} tickFormatter={(v: number) => fmtNumber(v)} />
             <Tooltip cursor={{ fill: "var(--sunken)" }} content={<Tip series={series} kind="count" />} />
             {series.map((s) => (
@@ -76,7 +76,7 @@ export function MentionTrend({ rows, series, summary }: { rows: TrendRow[]; seri
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={rows} margin={margin}>
               <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
-              <XAxis dataKey="day" tick={tick} axisLine={false} tickLine={false} tickMargin={8} padding={{ left: 20, right: 20 }} tickFormatter={dayTick} interval="preserveStartEnd" minTickGap={12} />
+              <XAxis dataKey="day" tick={tick} axisLine={false} tickLine={false} tickMargin={8} padding={{ left: 20, right: 20 }} tickFormatter={dayTick} interval="preserveStartEnd" minTickGap={20} />
               <YAxis
                 tick={tick}
                 axisLine={false}

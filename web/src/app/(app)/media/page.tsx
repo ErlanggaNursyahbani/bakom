@@ -242,8 +242,7 @@ export default async function MediaPage({ searchParams }: { searchParams: Search
       <KPIRow>
         <KPI
           label="Score Narasi"
-          value={latest?.value ?? null}
-          digits={0}
+          value={latest ? fmtSigned(latest.value, { digits: 0 }) : null}
           delta={latest?.delta}
           tone={latest ? (latest.value < 0 ? "alert" : "positive") : "default"}
           hint={latest ? `per ${fmtDate(latest.day, "d MMM")}, vs hari sebelumnya` : "Belum ada data"}
