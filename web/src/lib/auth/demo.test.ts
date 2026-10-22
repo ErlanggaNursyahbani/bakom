@@ -25,4 +25,13 @@ describe("demoNoLogin", () => {
     vi.stubEnv("APP_URL", "");
     expect(demoNoLogin()).toBe(false);
   });
+
+  it("opens on any host only with the explicit public flag too", () => {
+    vi.stubEnv("APP_URL", "https://bakom-comint.vercel.app");
+    vi.stubEnv("BAKOM_DEMO_PUBLIC", "1");
+    vi.stubEnv("BAKOM_DEMO_NO_LOGIN", "1");
+    expect(demoNoLogin()).toBe(true);
+    vi.stubEnv("BAKOM_DEMO_NO_LOGIN", "");
+    expect(demoNoLogin()).toBe(false);
+  });
 });
