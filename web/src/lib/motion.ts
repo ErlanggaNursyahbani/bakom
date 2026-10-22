@@ -115,3 +115,12 @@ export function slideOut(el: HTMLElement, from: SlideFrom, done: () => void): vo
     onComplete: done,
   });
 }
+
+/**
+ * Endless ticker: slides `track` left by `distance` px (the width of one copy of its content) and loops.
+ * The caller renders the content twice so the loop is seamless. Null under reduced motion (stays static).
+ */
+export function marquee(track: HTMLElement, distance: number, pxPerSecond = 40): gsap.core.Tween | null {
+  if (prefersReducedMotion() || distance <= 0) return null;
+  return gsap.fromTo(track, { x: 0 }, { x: -distance, duration: distance / pxPerSecond, ease: "none", repeat: -1 });
+}

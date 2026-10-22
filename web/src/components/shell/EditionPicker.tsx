@@ -71,7 +71,7 @@ export function EditionPicker({
   return (
     <div
       className={cn(
-        "inline-flex h-10 max-w-full min-w-0 items-stretch overflow-hidden rounded-[var(--radius-md)] border border-line-strong bg-surface text-fg shadow-1",
+        "inline-flex h-10 max-w-full min-w-0 items-stretch overflow-hidden rounded-[var(--radius-md)] border border-accent-line bg-surface text-fg shadow-1",
         className,
       )}
     >
@@ -91,14 +91,14 @@ export function EditionPicker({
         aria-haspopup="dialog"
         aria-expanded={open}
         title={live ? `${runningAsOf(live)}, ${runningNote(live)}` : undefined}
-        className="inline-flex min-w-0 flex-1 items-center gap-2 px-3 text-sm font-semibold transition-colors duration-[var(--dur-fast)] hover:bg-sunken active:bg-line"
+        className="inline-flex min-w-0 flex-1 items-center gap-2 px-3 font-display text-sm font-bold transition-colors duration-[var(--dur-fast)] hover:bg-sunken active:bg-line"
       >
-        <CalendarDays aria-hidden className="size-4 shrink-0 text-fg-subtle" />
+        <CalendarDays aria-hidden className="size-4 shrink-0 text-accent-fg" />
         <span className="sr-only">{state.mode === "day" ? "Edisi" : "Periode"}</span>
         <span className={cn("truncate", !live && "num")}>{label(state)}</span>
         {live ? (
           <>
-            <span className="meta hidden whitespace-nowrap lg:inline">{runningAsOf(live)}</span>
+            <span className="meta hidden whitespace-nowrap lg:inline xl:hidden">{runningAsOf(live)}</span>
             <span className="sr-only">
               , {runningAsOf(live)}, {runningNote(live)}
             </span>

@@ -45,7 +45,7 @@ export function MobileNav({
         ref={ref}
         aria-label="Menu utama"
         onClick={(e) => e.target === e.currentTarget && setOpen(false)}
-        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(320px,calc(100vw-48px))] max-w-none bg-nav p-0 text-nav-fg shadow-3"
+        className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(320px,calc(100vw-48px))] max-w-none bg-nav bg-[image:var(--nav-grad)] p-0 text-nav-fg shadow-3"
       >
         <div className="flex h-full flex-col px-4 pt-5 pb-[max(16px,env(safe-area-inset-bottom))]">
           <div className="mb-6 flex items-start justify-between gap-2">

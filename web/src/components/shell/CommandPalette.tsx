@@ -5,7 +5,7 @@ import { useEffect, useId, useMemo, useState } from "react";
 import { CornerDownLeft, Search } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
 import { cn } from "@/lib/cn";
-import { ADMIN_NAV, PRODUCT_NAV } from "@/lib/nav";
+import { ADMIN_NAV, PRODUCT_NAV, SYSTEM_NAV } from "@/lib/nav";
 
 export const OPEN_PALETTE_EVENT = "bakom:open-palette";
 
@@ -70,8 +70,8 @@ export function CommandPalette({ isAdmin }: { isAdmin: boolean }) {
 
   const results = useMemo(() => {
     const term = q.trim().toLowerCase();
-    const menus = [...PRODUCT_NAV, ...(isAdmin ? ADMIN_NAV : [])]
-      .filter((n) => !term || n.label.toLowerCase().includes(term) || n.question.toLowerCase().includes(term))
+    const menus = [...PRODUCT_NAV, ...SYSTEM_NAV, ...(isAdmin ? ADMIN_NAV : [])]
+      .filter((n) => !term || [n.label, n.section, n.question].some((t) => t.toLowerCase().includes(term)))
       .map((n) => ({ type: "Menu", label: n.label, sublabel: n.question, href: n.href }));
     return term.length >= 2 ? [...menus, ...hits] : menus;
   }, [q, hits, isAdmin]);
