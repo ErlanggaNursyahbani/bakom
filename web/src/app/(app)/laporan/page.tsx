@@ -3,7 +3,7 @@ import { CircleAlert, FilePlus2 } from "lucide-react";
 import { BriefInbox } from "@/components/reports/BriefInbox";
 import { PeriodPanel } from "@/components/reports/PeriodPanel";
 import { SubmitButton } from "@/components/reports/SubmitButton";
-import { PageHeader, Tabs } from "@/components/ui";
+import { PageHeader, SectionPanel, Tabs } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { fmtDate } from "@/lib/format";
 import { first, type SearchParams } from "@/lib/page";
@@ -53,16 +53,6 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
             ? "Prinsip empat mata aktif: brief disetujui oleh orang yang tidak ikut menulis atau mengajukannya."
             : "Draf diajukan, disetujui, lalu terbit terkunci dan bisa diunduh sebagai PDF bertanda air."
         }
-        actions={
-          edition && (
-            <form action={createDraftFromEditionAction}>
-              <input type="hidden" name="d" value={edition} />
-              <SubmitButton icon={<FilePlus2 aria-hidden className="size-4" />}>
-                Buat draft dari edisi {fmtDate(edition, "d MMM")}
-              </SubmitButton>
-            </form>
-          )
-        }
       />
 
       {galat && Object.hasOwn(GALAT, galat) && (
@@ -71,17 +61,29 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
         </p>
       )}
 
-      {page && <PeriodPanel page={page} editions={editions} sp={sp} />}
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
+        <div className="space-y-4">
+          {edition && (
+            <SectionPanel
+              title="Generate cepat: Daily Brief"
+              description={`Draf brief harian dari edisi ${fmtDate(edition, "d MMM yyyy")}; langsung terbuka di editor untuk dilengkapi.`}
+            >
+              <form action={createDraftFromEditionAction}>
+                <input type="hidden" name="d" value={edition} />
+                <SubmitButton icon={<FilePlus2 aria-hidden className="size-4" />}>
+                  Buat draft dari edisi {fmtDate(edition, "d MMM")}
+                </SubmitButton>
+              </form>
+            </SectionPanel>
+          )}
+          {page && <PeriodPanel page={page} editions={editions} sp={sp} />}
+        </div>
 
-      <Tabs
-        label="Status brief"
-        tabs={STATUS_TABS.map((t) => ({ ...t, count: counts[t.value] }))}
-        className="mb-6"
-      />
-
-      <section aria-label={STATUS_TABS.find((t) => t.value === tab)?.label}>
-        <BriefInbox rows={rows} status={tab} userId={user.id} fourEyes={fourEyes.enabled} />
-      </section>
+        <section aria-label={STATUS_TABS.find((t) => t.value === tab)?.label} className="min-w-0">
+          <Tabs label="Status brief" tabs={STATUS_TABS.map((t) => ({ ...t, count: counts[t.value] }))} className="mb-4" />
+          <BriefInbox rows={rows} status={tab} userId={user.id} fourEyes={fourEyes.enabled} />
+        </section>
+      </div>
     </>
   );
 }

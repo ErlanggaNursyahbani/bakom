@@ -69,7 +69,7 @@ export function PeriodPanel({ page, editions, sp }: { page: PageRange; editions:
             ))}
           </div>
         }
-        className="mb-8 [&>header]:mb-0"
+        className="[&>header]:mb-0"
       />
     );
   }
@@ -81,7 +81,6 @@ export function PeriodPanel({ page, editions, sp }: { page: PageRange; editions:
       title={periodTitle(page.span)}
       description="Draf berisi isu teratas, media, tokoh, pernyataan dan arahan terakhir. Hari tanpa data tidak diisi."
       meta={fmtCoverage(page.coverage)}
-      className="mb-8"
     >
       <SectionLegend items={LEGEND} className="mb-3" />
       <CoverageStrip days={days} editions={editions} />

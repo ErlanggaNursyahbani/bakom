@@ -184,8 +184,8 @@ export default async function AdminKesehatanPage() {
           adornment={<Chip tone={freshTone}>{freshLabel}</Chip>}
           hint={edition?.asOf ? `data s.d. ${fmtDateTime(edition.asOf)}` : undefined}
         />
-        <KPI label="Alur pipeline gagal/macet" value={failedFlows} hint={`dari ${fmtNumber(flows.length)} alur`} />
-        <KPI label="Sumber bermasalah" value={badSources} hint={`dari ${fmtNumber(sources.length)} sumber`} />
+        <KPI label="Alur pipeline gagal/macet" value={failedFlows} tone={failedFlows > 0 ? "alert" : "default"} hint={`dari ${fmtNumber(flows.length)} alur`} />
+        <KPI label="Sumber bermasalah" value={badSources} tone={badSources > 0 ? "orange" : "default"} hint={`dari ${fmtNumber(sources.length)} sumber`} />
         <KPI
           label="Rantai log audit"
           // The number is the entries checked; the verdict is a word, so it goes in the chip (mono is for numbers).
