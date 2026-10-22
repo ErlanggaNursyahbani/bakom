@@ -48,11 +48,11 @@ export function VmMeter({ vm, cfg = DEFAULT_VIRAL_CONFIG, size = "sm", showValue
       aria-valuemax={100}
       aria-valuenow={vm!}
       aria-valuetext={`Viral Meter ${fmtNumber(vm, { digits: 0 })}, ${TIER_LABEL[m.tier]}`}
-      className={cn("flex w-full min-w-0 items-center gap-2.5", className)}
+      className={cn("flex w-full min-w-0 gap-2.5", md ? "items-start" : "items-center", className)}
     >
       {showValue && <span className="num w-[2.5ch] shrink-0 text-right text-sm font-bold text-fg">{fmtNumber(vm, { digits: 0 })}</span>}
-      <span className={cn("relative block min-w-12 flex-1", md && "pb-4")}>
-        <span className={cn("relative block overflow-hidden rounded-full bg-sunken", md ? "h-2.5" : "h-1.5")}>
+      <span className={cn("relative block min-w-12 flex-1", md && "md:pb-4")}>
+        <span className={cn("relative block overflow-hidden rounded-full bg-line", md ? "h-2.5" : "h-1.5")}>
           <span
             className="absolute inset-y-0 left-0 block rounded-full"
             style={{ width: `${m.pct}%`, background: m.fill }}
@@ -61,11 +61,12 @@ export function VmMeter({ vm, cfg = DEFAULT_VIRAL_CONFIG, size = "sm", showValue
         {m.ticks.map((t) => (
           <span key={t} aria-hidden className="absolute top-0 block" style={{ left: `${t}%` }}>
             <span className={cn("block w-px -translate-x-1/2 -translate-y-[3px] bg-fg-subtle", md ? "h-4" : "h-3")} />
-            {md && <span className="num absolute top-4 -translate-x-1/2 text-xs text-fg-subtle">{t}</span>}
+            {/* Threshold numerals collide on a narrow (phone) bar; the ticks stay. */}
+            {md && <span className="num absolute top-4 hidden -translate-x-1/2 text-xs text-fg-subtle md:block">{t}</span>}
           </span>
         ))}
       </span>
-      <span className="w-[6ch] shrink-0 text-xs font-semibold text-fg-muted">{TIER_LABEL[m.tier]}</span>
+      <span className={cn("w-[6ch] shrink-0 text-xs font-semibold text-fg-muted", md && "-mt-[3px]")}>{TIER_LABEL[m.tier]}</span>
     </span>
   );
 }
