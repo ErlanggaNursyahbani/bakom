@@ -15,3 +15,8 @@ coverage/
 test-results/
 playwright-report/
 pipeline/.prefect/
+
+# Agent skills installed locally by `vercel integration add neon`
+web/.agents/
+web/.claude/
+web/skills-lock.json
