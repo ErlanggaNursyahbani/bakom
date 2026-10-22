@@ -23,7 +23,7 @@ export function EvidenceWall({ groups, keep, limit = 12 }: { groups: LiveIssueGr
         return (
           <li
             key={a.id}
-            className="flex min-w-0 flex-col gap-3 max-sm:[&:nth-child(n+7)]:hidden rounded-[var(--radius-lg)] border border-line bg-sunken/50 p-4 transition-colors duration-[var(--dur-fast)] hover:border-accent-line"
+            className="flex min-w-0 flex-col gap-3 max-sm:[&:nth-child(n+7)]:hidden rounded-[var(--radius-lg)] bg-panel border border-line p-4 shadow-1 transition-colors duration-[var(--dur-fast)] hover:border-accent-line"
           >
             <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm">
               <span className="truncate font-display font-extrabold text-fg">{a.outlet ?? "Media tidak tercatat"}</span>

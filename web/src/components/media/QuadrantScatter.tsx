@@ -56,7 +56,7 @@ export function QuadrantScatter({
         <p className="label-caps flex w-5 shrink-0 items-center justify-center [writing-mode:vertical-rl] rotate-180">
           {y.label}
         </p>
-        <div className="relative h-[340px] min-w-0 flex-1 rounded-[var(--radius-md)] border border-line bg-sunken/50 md:h-[380px]">
+        <div className="relative h-[340px] min-w-0 flex-1 rounded-[var(--radius-md)] border border-line bg-sunken/50 md:h-[420px]">
           <span
             aria-hidden
             className="absolute inset-y-0 w-px border-l border-dashed border-line-strong"

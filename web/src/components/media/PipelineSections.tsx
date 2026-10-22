@@ -36,14 +36,20 @@ export function PipelineSections({
 }) {
   return (
     <>
-      <Card
-        title="Dinding bukti · berita terbaru"
-        description="Berita terbaru dari isu yang paling ramai; klik judul untuk membuka sumbernya"
-        meta={`Pipeline · ${fmtWindow(win)}`}
-        className="min-w-0"
-      >
+      <section aria-labelledby="wall-h" className="min-w-0">
+        <header className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+          <div>
+            <h2 id="wall-h" className="font-display text-md font-black text-fg">
+              Dinding bukti · berita terbaru
+            </h2>
+            <p className="text-sm text-fg-subtle">
+              Berita terbaru dari isu yang paling ramai; klik judul untuk membuka sumbernya
+            </p>
+          </div>
+          <p className="meta">Pipeline · {fmtWindow(win)}</p>
+        </header>
         <EvidenceWall groups={groups} keep={keep} />
-      </Card>
+      </section>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Card
