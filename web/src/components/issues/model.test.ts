@@ -15,6 +15,7 @@ import {
   needsAttention,
   parseIssueFilters,
   safeUrl,
+  sentimentPending,
   toIssueRow,
   topIssue,
   type IssueRow,
@@ -161,7 +162,8 @@ describe("sentences", () => {
 
   it("issuesTakeaway does not claim 'no Siaga' when no level is stored", () => {
     const rows = [row({ key: "a", shortName: "Karhutla", vm: 76.4, level: null }), row({ key: "b", vm: 70, level: null })];
-    expect(issuesTakeaway(rows)).toBe("Karhutla memimpin Viral Meter; level isu belum dihitung.");
+    expect(issuesTakeaway(rows)).toBe("Karhutla memimpin Viral Meter; level isu menunggu label sentimen.");
+    expect(issuesTakeaway([...rows, row({ key: "k", vm: 30, kontraPct: 40 })])).toContain("level isu belum dihitung");
     expect(issuesTakeaway([...rows, row({ key: "c", vm: 40, level: "waspada" })])).toContain("tidak ada isu berstatus Siaga");
   });
 
@@ -218,5 +220,15 @@ describe("highestLevel", () => {
   it("returns the most severe stored level or null", () => {
     expect(highestLevel([row({ key: "a", level: "waspada" }), row({ key: "b", level: "siaga" })])).toBe("siaga");
     expect(highestLevel([row({ key: "a" })])).toBeNull();
+  });
+});
+
+describe("sentimentPending", () => {
+  const row = (kontraPct: number | null, level: "siaga" | null) => ({ kontraPct, level }) as IssueRow;
+  it("is true only when no issue has % kontra or a level", () => {
+    expect(sentimentPending([row(null, null), row(null, null)])).toBe(true);
+    expect(sentimentPending([row(null, null), row(40, null)])).toBe(false);
+    expect(sentimentPending([row(null, "siaga")])).toBe(false);
+    expect(sentimentPending([])).toBe(false);
   });
 });

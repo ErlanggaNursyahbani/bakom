@@ -3,6 +3,7 @@ import { sql as defaultSql, type Sql } from "@/lib/db";
 import type { Level } from "@/lib/viral";
 import { isAttentionLevel, type IssueRow, type Provenance } from "@/components/issues/model";
 import { seriesKpi, type SeriesKpi, type SeriesPoint } from "@/components/overview/model";
+import { latestEditionWith } from "./editions";
 import { listIssueSnapshots } from "./issues";
 
 /** Daily Score Narasi of online news (Media Summary). Pipeline may later add its own key. */
@@ -36,13 +37,24 @@ export interface Arahan {
   provenance: Provenance | null;
 }
 
+/** Summary + findings, from the latest edition that has them (may be older than the selected one). */
+export interface EditionNotes {
+  date: string;
+  summary: string | null;
+  findings: EditionFinding[];
+  provenance: Provenance | null;
+}
+
 export interface Overview {
   edition: OverviewEdition;
+  notes: EditionNotes | null;
   issues: IssueRow[];
   /** Siaga/Krisis count of the previous edition; null when there is none. */
   prevAttentionCount: number | null;
   scoreNarasi: SeriesKpi;
   arahan: Arahan[];
+  /** Edition the Arahan P1 come from (latest one ≤ the selected edition that has them); null when none has. */
+  arahanDate: string | null;
   /** The edition's daily brief (any status), for the header link. */
   dailyBriefId: string | null;
 }
@@ -54,7 +66,11 @@ export async function getOverview(date: string, db: Sql = defaultSql): Promise<O
     from editions where date = ${date}`;
   if (!edition) return null;
 
-  const [issues, prev, points, arahan, brief] = await Promise.all([
+  const [arahanDate, notesDate] = await Promise.all([
+    latestEditionWith("arahan", date, db),
+    latestEditionWith("findings", date, db),
+  ]);
+  const [issues, prev, points, arahan, brief, notes] = await Promise.all([
     listIssueSnapshots(date, db),
     db<{ level: Level | null }[]>`
       select level from issue_snapshots
@@ -70,11 +86,13 @@ export async function getOverview(date: string, db: Sql = defaultSql): Promise<O
              r.actors, r.provenance
       from recommendations r
       left join issues i on i.key = r.issue_key
-      where r.edition_date = ${date} and r.product = 'daily' and r.kind = 'arahan_ringkas' and r.priority = 'P1'
+      where r.edition_date = ${arahanDate} and r.product = 'daily' and r.kind = 'arahan_ringkas' and r.priority = 'P1'
       order by r.sort_order, r.id`,
     db<{ id: string }[]>`
       select id from briefs where edition_date = ${date} and kind = 'daily'
       order by (status = 'published') desc, created_at desc limit 1`,
+    db<(Omit<EditionNotes, "findings"> & { findings: unknown })[]>`
+      select date, summary, findings, provenance from editions where date = ${notesDate}`,
   ]);
 
   return {
@@ -83,6 +101,8 @@ export async function getOverview(date: string, db: Sql = defaultSql): Promise<O
     prevAttentionCount: prev.length ? prev.filter((r) => isAttentionLevel(r.level)).length : null,
     scoreNarasi: seriesKpi(points, date),
     arahan,
+    arahanDate,
+    notes: notes[0] ? { ...notes[0], findings: parseFindings(notes[0].findings) } : null,
     dailyBriefId: brief[0]?.id ?? null,
   };
 }

@@ -78,9 +78,11 @@ export function IssueStackList({
             </span>
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-fg-muted">
               {r.level && <LevelChip level={r.level} />}
-              <span>
-                Kontra <Pct value={r.kontraPct} />
-              </span>
+              {r.kontraPct !== null && (
+                <span>
+                  Kontra <Pct value={r.kontraPct} />
+                </span>
+              )}
               <span className="inline-flex items-center gap-1">
                 Δ <Delta value={r.delta} />
               </span>

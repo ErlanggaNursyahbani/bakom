@@ -9,6 +9,7 @@ import {
   type Provenance,
 } from "@/components/issues/model";
 import type { Level } from "@/lib/viral";
+import { latestEditionWith } from "./editions";
 
 /**
  * Issue queries for /, /isu and /isu/[key]. Server-only; every caller must have run requireUser().
@@ -117,6 +118,8 @@ export interface IssueDetail {
   statements: IssueStatement[];
   /** Totals of the whole statement register for this issue (not just the listed ones). */
   statementCounts: Record<Alignment, number>;
+  /** Edition each curated section comes from: the latest one ≤ the selected edition that has it (null: none has). */
+  curated: { recommendations: string | null; clusters: string | null; statements: string | null };
 }
 
 /** Max key articles / statements listed in the detail (layer 3 stays scannable). */
@@ -131,6 +134,11 @@ export async function getIssueDetail(date: string, key: string, db: Sql = defaul
     select key, name, short_name, kind, responsible_kl from issues where key = ${key}`;
   if (!issue) return null;
 
+  const [recDate, clusterDate, statementDate] = await Promise.all([
+    latestEditionWith("recommendations", date, db),
+    latestEditionWith("clusters", date, db),
+    latestEditionWith("statements", date, db),
+  ]);
   const [snapRows, texts, history, recommendations, articles, clusters, statements, counts] = await Promise.all([
     snapshots(db, date, key),
     db<{ analysis: unknown; dos: unknown; donts: unknown }[]>`
@@ -144,7 +152,7 @@ export async function getIssueDetail(date: string, key: string, db: Sql = defaul
     db<IssueRecommendation[]>`
       select id, product, kind, priority, priority_label, timing, action, actors, kpi, goal, channel, risk, provenance
       from recommendations
-      where edition_date = ${date} and issue_key = ${key}
+      where edition_date = ${recDate} and issue_key = ${key}
       order by case product when 'daily' then 1 when 'media_summary' then 2 when 'topic' then 3 when 'statement_map' then 4 else 5 end,
                priority, sort_order, id`,
     db<IssueArticle[]>`
@@ -159,7 +167,7 @@ export async function getIssueDetail(date: string, key: string, db: Sql = defaul
     db<IssueCluster[]>`
       select key, name, scope, "window", share_pct, score, positive_narrative, critical_narrative, provenance
       from clusters
-      where edition_date = ${date} and issue_key = ${key}
+      where edition_date = ${clusterDate} and issue_key = ${key}
       order by share_pct desc nulls last, name`,
     // Statements belong to an issue through the edition's statement-map brief for that topic.
     db<IssueStatement[]>`
@@ -169,7 +177,7 @@ export async function getIssueDetail(date: string, key: string, db: Sql = defaul
              st.institution_abbr, st.url, st.outlets, st.provenance
       from statements st
       left join officials o on o.slug = st.official_slug
-      where st.edition_date = ${date}
+      where st.edition_date = ${statementDate}
         and exists (select 1 from briefs b where b.edition_date = st.edition_date
                     and b.kind = 'statement_map' and b.topic_key = ${key})
       order by st.is_trigger desc, st.is_new desc,
@@ -179,7 +187,7 @@ export async function getIssueDetail(date: string, key: string, db: Sql = defaul
     db<{ alignment: Alignment; n: number }[]>`
       select st.alignment, count(*)::int as n
       from statements st
-      where st.edition_date = ${date}
+      where st.edition_date = ${statementDate}
         and exists (select 1 from briefs b where b.edition_date = st.edition_date
                     and b.kind = 'statement_map' and b.topic_key = ${key})
       group by st.alignment`,
@@ -201,6 +209,7 @@ export async function getIssueDetail(date: string, key: string, db: Sql = defaul
     clusters,
     statements,
     statementCounts,
+    curated: { recommendations: recDate, clusters: clusterDate, statements: statementDate },
   };
 }
 

@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react";
-import { ButtonLink, Drawer, EmptyState, LevelChip, TierChip } from "@/components/ui";
+import { ButtonLink, Drawer, EmptyState, LevelChip, PendingSentiment, TierChip } from "@/components/ui";
 import { fmtDate } from "@/lib/format";
 import type { IssueDetail } from "@/lib/queries/issues";
 import { KIND_LABEL, collectSources, issueHref } from "./model";
@@ -16,7 +16,7 @@ export function IssueDrawer({ detail, date, closeHref }: { detail: IssueDetail; 
       headerExtra={
         s && (
           <>
-            {s.level && <LevelChip level={s.level} />}
+            {s.level ? <LevelChip level={s.level} /> : s.kontraPct === null && <PendingSentiment />}
             <TierChip tier={s.tier} />
           </>
         )

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { Avatar, AvatarCredit, ButtonLink, Chip, EmptyState, KPI, KPIRow, PageHeader } from "@/components/ui";
+import { Avatar, AvatarCredit, ButtonLink, Chip, EmptyState, FallbackNote, KPI, KPIRow, PageHeader } from "@/components/ui";
 import { SentimentByScope } from "@/components/people/SentimentByScope";
 import { StatementTimeline } from "@/components/people/StatementTimeline";
 import { countAlignments, groupLabel, notAligned, officialTakeaway, pickMeasure } from "@/components/people/model";
@@ -10,6 +10,7 @@ import { requireUser } from "@/lib/auth";
 import { resolveEditionDate } from "@/lib/edition";
 import { fmtDate } from "@/lib/format";
 import type { Params, SearchParams } from "@/lib/page";
+import { latestEditionWith } from "@/lib/queries/editions";
 import { getOfficial } from "@/lib/queries/people";
 
 export default async function TokohSlugPage({ params, searchParams }: { params: Params<"slug">; searchParams: SearchParams }) {
@@ -18,7 +19,11 @@ export default async function TokohSlugPage({ params, searchParams }: { params: 
   const date = await resolveEditionDate(sp.d);
   if (!date) return <EmptyState description="Belum ada edisi yang dimuat." />;
 
-  const official = await getOfficial(date, decodeURIComponent(slug));
+  const [stDate, sentDate] = await Promise.all([
+    latestEditionWith("statements", date),
+    latestEditionWith("official_sentiment", date),
+  ]);
+  const official = await getOfficial(stDate ?? date, decodeURIComponent(slug), sentDate ?? date);
   if (!official) notFound();
   await auditView(user.id, `/tokoh/${official.slug}`, { d: date });
 
@@ -46,6 +51,7 @@ export default async function TokohSlugPage({ params, searchParams }: { params: 
         leading={<Avatar name={official.name} images={official} size={64} />}
       />
 
+      <FallbackNote from={stDate} date={date} className="mb-4" />
       <KPIRow className="mb-10 lg:grid-cols-2 lg:max-w-2xl">
         <KPI label="Pernyataan terpetakan" value={counts.total} />
         <KPI label="Belum sejalan" value={counts.total ? notAligned(counts) : null} hint="perlu diselaraskan + menekan" />

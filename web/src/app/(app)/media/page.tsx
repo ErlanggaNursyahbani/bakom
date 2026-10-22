@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
-import { Card, Drawer, EmptyState, KPI, KPIRow, PageHeader, Reveal, SectionLegend, Tabs, type LegendItem } from "@/components/ui";
+import { Card, Drawer, EmptyState, FallbackNote, KPI, KPIRow, PageHeader, Reveal, SectionLegend, Tabs, type LegendItem } from "@/components/ui";
 import { ClusterDetail } from "@/components/media/ClusterDetail";
 import { DivergingAxis, DivergingBars } from "@/components/media/DivergingBars";
 import { KeyArticles } from "@/components/media/KeyArticles";
+import { LiveSection } from "@/components/media/LiveSection";
 import { OutletsSection } from "@/components/media/OutletsSection";
 import { TrendChart } from "@/components/media/TrendChart";
 import {
@@ -24,20 +25,47 @@ import { requireUser } from "@/lib/auth";
 import { resolveEditionDate } from "@/lib/edition";
 import { fmtDate, fmtPercent } from "@/lib/format";
 import { first, type SearchParams } from "@/lib/page";
+import { latestEditionWith } from "@/lib/queries/editions";
+import { getLiveWindow, getOutletVolume, listLiveByIssue } from "@/lib/queries/live";
 import { getSeriesWindow, latestMediaEdition, listClusters, listKeyArticles, listMediaScopes, listOutlets } from "@/lib/queries/media";
 
 const QUESTION = "Media mana yang membentuk narasi?";
 const TREND_DAYS = 7;
+const LIVE_OUTLETS = 12;
+const LIVE_PER_ISSUE = 3;
+const LIVE_ISSUES = 6;
 
 export default async function MediaPage({ searchParams }: { searchParams: SearchParams }) {
   const user = await requireUser();
   const sp = await searchParams;
   const date = await resolveEditionDate(sp.d);
-  const scopes = date ? await listMediaScopes(date) : [];
-  if (!date || scopes.length === 0) {
+  if (!date) {
     return (
       <>
         <PageHeader eyebrow={QUESTION} title="Media & Bukti" />
+        <EditionEmpty what="Ringkasan media" date={date} latest={null} path="/media" />
+      </>
+    );
+  }
+  // Curated sections fall back to the latest edition that has them; the live layer follows the selected edition.
+  const [clusterDate, outletDate, win] = await Promise.all([
+    latestEditionWith("clusters", date),
+    latestEditionWith("outlet_stats", date),
+    getLiveWindow(date),
+  ]);
+  const [scopes, volume, liveGroups] = await Promise.all([
+    listMediaScopes(clusterDate, outletDate),
+    getOutletVolume(win, LIVE_OUTLETS),
+    listLiveByIssue(win, LIVE_PER_ISSUE),
+  ]);
+  const live = (
+    <LiveSection volume={volume} groups={liveGroups.slice(0, LIVE_ISSUES)} win={win} date={date} className="mb-10" />
+  );
+  if (scopes.length === 0) {
+    return (
+      <>
+        <PageHeader eyebrow={QUESTION} title="Media & Bukti" meta={`Edisi ${fmtDate(date)}`} />
+        {live}
         <EditionEmpty what="Ringkasan media" date={date} latest={await latestMediaEdition()} path="/media" />
       </>
     );
@@ -47,9 +75,9 @@ export default async function MediaPage({ searchParams }: { searchParams: Search
   const scope = wanted && scopes.includes(wanted) ? wanted : scopes[0];
   const keys = seriesKeysFor(scope);
   const [clusters, outlets, allArticles, series] = await Promise.all([
-    listClusters(date, scope),
-    listOutlets(date, scope),
-    listKeyArticles(date),
+    listClusters(clusterDate, scope),
+    listOutlets(outletDate, scope),
+    clusterDate ? listKeyArticles(clusterDate) : Promise.resolve([]),
     getSeriesWindow([keys.score, keys.volume], date, TREND_DAYS),
   ]);
 
@@ -97,6 +125,8 @@ export default async function MediaPage({ searchParams }: { searchParams: Search
         meta={`Edisi ${fmtDate(date)} · ${mediaScopeName(scope)}`}
         title={mediaTakeaway(scope, latest?.value ?? null, clusters)}
       />
+
+      <FallbackNote from={clusterDate ?? outletDate} date={date} className="mb-4" />
 
       {scopes.length > 1 && (
         <Tabs param="cakupan" label="Cakupan media" className="mb-6" tabs={scopes.map((s) => ({ value: s, label: mediaScopeTab(s) }))} />
@@ -171,6 +201,10 @@ export default async function MediaPage({ searchParams }: { searchParams: Search
         </Card>
       </Reveal>
 
+      {live}
+
+      <h2 className="mb-3 text-md font-bold text-fg">Bukti media</h2>
+      <FallbackNote from={outletDate} date={date} className="mb-4" />
       <Tabs
         param="lihat"
         label="Bukti media"

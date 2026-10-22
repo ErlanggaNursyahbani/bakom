@@ -20,3 +20,4 @@ export type { BarListItem } from "./BarList";
 export { ToastProvider, useToast } from "./Toast";
 export { Reveal, CountUp } from "./Motion";
 export { Avatar, AvatarCredit } from "./Avatar";
+export { FallbackNote, PendingSentiment } from "./FallbackNote";

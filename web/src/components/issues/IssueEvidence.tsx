@@ -116,7 +116,11 @@ function articleTime(d: Date | null): string | null {
   return fmtTime(d) === "00.00 WIB" ? fmtDate(d) : fmtDateTime(d);
 }
 
-export function ArticleList({ items }: { items: IssueArticle[] }) {
+/** Curated key articles carry sentiment and bullets; pipeline articles don't (their labels are still stubs). */
+type ArticleItem = Pick<IssueArticle, "id" | "title" | "url" | "outlet" | "publishedAt"> &
+  Partial<Pick<IssueArticle, "sentiment" | "bullets">>;
+
+export function ArticleList({ items }: { items: ArticleItem[] }) {
   return (
     <ul className="divide-y divide-line rounded-[var(--radius-md)] border border-line bg-surface">
       {items.map((a) => {
@@ -131,7 +135,7 @@ export function ArticleList({ items }: { items: IssueArticle[] }) {
               {a.sentiment && <SentimentChip sentiment={a.sentiment} />}
               {!href && <span className="text-fg-subtle">Tautan tidak tercetak di PDF</span>}
             </p>
-            {a.bullets.length > 0 && (
+            {a.bullets && a.bullets.length > 0 && (
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-fg-muted">
                 {a.bullets.map((b) => (
                   <li key={b}>{b}</li>

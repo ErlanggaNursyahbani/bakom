@@ -1,13 +1,24 @@
 import Link from "next/link";
 import { Clock, Users } from "lucide-react";
-import { Chip, EmptyState } from "@/components/ui";
+import { Chip, EmptyState, FallbackNote } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { issueHref } from "@/components/issues/model";
 import type { Arahan } from "@/lib/queries/overview";
 import { fmtActors } from "./model";
 
 /** Cream suggestion box: the Daily Brief's P1 directives (action, timing, actors). */
-export function ArahanList({ items, date, className }: { items: Arahan[]; date: string; className?: string }) {
+export function ArahanList({
+  items,
+  date,
+  from,
+  className,
+}: {
+  items: Arahan[];
+  date: string;
+  /** Edition the items come from, when it is older than `date`. */
+  from: string | null;
+  className?: string;
+}) {
   return (
     <section
       aria-labelledby="arahan-p1"
@@ -18,9 +29,10 @@ export function ArahanList({ items, date, className }: { items: Arahan[]; date: 
           Arahan P1
         </h2>
         <p className="mt-1 text-sm text-fg-muted">Langkah komunikasi prioritas dari Daily Brief.</p>
+        <FallbackNote from={from} date={date} className="mt-3" />
       </header>
       {items.length === 0 ? (
-        <EmptyState className="bg-surface/60" description="Daily Brief edisi ini belum memuat arahan P1." />
+        <EmptyState className="bg-surface/60" description="Belum ada Daily Brief yang memuat arahan P1." />
       ) : (
         <ol className="divide-y divide-line">
           {items.map((a) => {

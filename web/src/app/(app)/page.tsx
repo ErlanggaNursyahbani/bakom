@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, FileText } from "lucide-react";
-import { ButtonLink, EmptyState, KPI, KPIRow, LevelChip, PageHeader, Reveal, Table, type Column } from "@/components/ui";
+import { ButtonLink, EmptyState, FallbackNote, KPI, KPIRow, LevelChip, PageHeader, Reveal, Table, type Column } from "@/components/ui";
 import { ArahanList } from "@/components/overview/ArahanList";
 import { VmRankChart } from "@/components/overview/VmRankChart";
 import { countDelta } from "@/components/overview/model";
@@ -15,6 +15,7 @@ import {
   issueHref,
   joinId,
   needsAttention,
+  sentimentPending,
   topIssue,
   type IssueRow,
 } from "@/components/issues/model";
@@ -56,6 +57,9 @@ export default async function HariIniPage({ searchParams }: { searchParams: Sear
   const status = edition.statusLevel ?? highestLevel(issues);
   // Pipeline editions can have VM but no level yet (no real % kontra): the Siaga count is unknown, not 0.
   const levelsKnown = issues.some((r) => r.level);
+  const pending = sentimentPending(issues);
+  const PENDING = "Menunggu label sentimen (Jev)";
+  const notes = ov.notes;
 
   const selected = first(sp.isu);
   const detail = isIssueKey(selected) ? await getIssueDetail(date, selected) : null;
@@ -110,7 +114,9 @@ export default async function HariIniPage({ searchParams }: { searchParams: Sear
           // The chip already names the level; the hint says where it comes from (or, once, why it's missing).
           hint={
             !status
-              ? "Level isu belum dihitung: % kontra belum ada"
+              ? pending
+                ? PENDING
+                : "Level isu belum dihitung: % kontra belum ada"
               : edition.statusLevel
                 ? "Level tertinggi edisi"
                 : "Level tertinggi di antara isu"
@@ -123,7 +129,7 @@ export default async function HariIniPage({ searchParams }: { searchParams: Sear
           tone={attention.length > 0 ? "alert" : "default"}
           delta={levelsKnown ? (prevCount ?? undefined) : undefined}
           good="down"
-          hint={`dari ${fmtNumber(issues.length)} isu`}
+          hint={pending ? PENDING : `dari ${fmtNumber(issues.length)} isu`}
           href={hrefWith("/isu", {}, { d: date, level: attention.some((r) => r.level === "krisis") ? "krisis" : "siaga" })}
         />
         {/* Not "VM tertinggi": the top VM is already the first bar of the chart below (one number, once). */}
@@ -143,7 +149,7 @@ export default async function HariIniPage({ searchParams }: { searchParams: Sear
             score.value === null
               ? "berita daring"
               : score.stale
-                ? `berita daring, data ${fmtDate(score.day)}`
+                ? `berita daring · data per ${fmtDate(score.day)}`
                 : "berita daring, % positif − % negatif"
           }
         />
@@ -159,7 +165,15 @@ export default async function HariIniPage({ searchParams }: { searchParams: Sear
             linkLabel="Semua isu"
           />
           {!levelsKnown ? (
-            <EmptyState title="Belum ada isu berlevel" description="Daftar ini terisi begitu level isu edisi ini dihitung." />
+            <EmptyState
+              className="py-6 md:py-6"
+              title={pending ? "Menunggu label sentimen" : "Belum ada isu berlevel"}
+              description={
+                pending
+                  ? "Level Siaga/Krisis dihitung dari % kontra. Daftar ini terisi begitu label sentimen (Jev) edisi ini masuk."
+                  : "Daftar ini terisi begitu level isu edisi ini dihitung."
+              }
+            />
           ) : attention.length === 0 ? (
             <EmptyState title="Tidak ada isu Siaga atau Krisis" description="Semua isu edisi ini berada di level Waspada atau belum diberi level." />
           ) : (
@@ -178,7 +192,7 @@ export default async function HariIniPage({ searchParams }: { searchParams: Sear
           )}
         </section>
 
-        <ArahanList items={ov.arahan} date={date} className="order-2 lg:col-span-5 lg:self-start" />
+        <ArahanList items={ov.arahan} date={date} from={ov.arahanDate} className="order-2 lg:col-span-5 lg:self-start" />
 
         <section aria-labelledby="peringkat-vm" className="order-3 lg:order-first lg:col-span-7">
           <SectionHead
@@ -195,17 +209,18 @@ export default async function HariIniPage({ searchParams }: { searchParams: Sear
           )}
         </section>
 
-        {(edition.summary || edition.findings.length > 0) && (
+        {notes && (notes.summary || notes.findings.length > 0) && (
           <details className="group order-4 rounded-[var(--radius-md)] border border-line bg-surface lg:col-span-12">
             <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-semibold text-fg hover:bg-sunken/60 md:px-5">
               Ringkasan edisi & temuan
               <ArrowRight aria-hidden className="size-4 text-fg-subtle transition-transform duration-[var(--dur-fast)] group-open:rotate-90" />
             </summary>
             <div className="space-y-6 border-t border-line px-4 py-5 md:px-5">
-              {edition.summary && <p className="max-w-[68ch] text-base text-fg">{edition.summary}</p>}
-              {edition.findings.length > 0 && (
+              <FallbackNote from={notes.date} date={date} />
+              {notes.summary && <p className="max-w-[68ch] text-base text-fg">{notes.summary}</p>}
+              {notes.findings.length > 0 && (
                 <dl className="grid gap-x-8 gap-y-5 md:grid-cols-2">
-                  {edition.findings.map((f) => (
+                  {notes.findings.map((f) => (
                     <div key={f.title + f.body.slice(0, 24)}>
                       <dt className="font-bold text-fg">{f.title}</dt>
                       <dd className="mt-1 text-sm text-fg-muted">{f.body}</dd>
@@ -213,7 +228,7 @@ export default async function HariIniPage({ searchParams }: { searchParams: Sear
                   ))}
                 </dl>
               )}
-              {fmtProvenance(edition.provenance) && <p className="meta">Sumber: {fmtProvenance(edition.provenance)}</p>}
+              {fmtProvenance(notes.provenance) && <p className="meta">Sumber: {fmtProvenance(notes.provenance)}</p>}
             </div>
           </details>
         )}

@@ -26,7 +26,8 @@ export function FilterBar({ rows, filters, query }: { rows: IssueRow[]; filters:
   const active = GROUPS.some((g) => filters[g.dim] !== null);
   return (
     <nav aria-label="Filter isu" className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-8">
-      {GROUPS.map((g) => (
+      {/* No issue has a level yet (sentiment labels pending): a Level group would only say "Tanpa level". */}
+      {GROUPS.filter((g) => g.dim !== "level" || rows.some((r) => r.level)).map((g) => (
         <div key={g.dim} role="group" aria-labelledby={`f-${g.dim}`} className="flex min-w-0 items-center gap-3">
           <span id={`f-${g.dim}`} className="w-16 shrink-0 text-sm font-semibold text-fg-muted lg:w-auto">
             {g.label}

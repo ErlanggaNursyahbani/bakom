@@ -86,6 +86,14 @@ export function highestLevel(rows: readonly IssueRow[]): Level | null {
   return best;
 }
 
+/**
+ * Pipeline editions have VM but no % kontra until the sentiment labels (Jev) land, so no level can be derived.
+ * True when no issue has either: show "Menunggu label sentimen" once instead of a dash per row.
+ */
+export function sentimentPending(rows: readonly IssueRow[]): boolean {
+  return rows.length > 0 && rows.every((r) => r.kontraPct === null && r.level === null);
+}
+
 /** Highest-VM issue (ties keep rank order). */
 export function topIssue(rows: readonly IssueRow[]): IssueRow | null {
   let best: IssueRow | null = null;
@@ -212,7 +220,7 @@ export function issuesTakeaway(rows: readonly IssueRow[]): string {
     status = "tidak ada isu berstatus Siaga atau Krisis";
   } else {
     // No level stored at all (e.g. % kontra not labelled yet): don't claim "no Siaga".
-    status = "level isu belum dihitung";
+    status = sentimentPending(rows) ? "level isu menunggu label sentimen" : "level isu belum dihitung";
   }
   return `${lead}; ${status}.`;
 }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Check, ChevronLeft, X } from "lucide-react";
-import { Chip, EmptyState, KPI, KPIRow, LevelChip, PageHeader, TierChip } from "@/components/ui";
+import { Chip, EmptyState, FallbackNote, KPI, KPIRow, LevelChip, PageHeader, PendingSentiment, TierChip } from "@/components/ui";
 import { ArticleList, ClusterList, RecommendationList, StatementList } from "@/components/issues/IssueEvidence";
 import { ChangeNote, SourceList } from "@/components/issues/parts";
 import { VmTrendChart } from "@/components/issues/VmTrendChart";
@@ -12,9 +12,12 @@ import { requireUser } from "@/lib/auth";
 import { resolveEditionDate } from "@/lib/edition";
 import { fmtDateLong, fmtNumber, fmtPercent } from "@/lib/format";
 import type { Params, SearchParams } from "@/lib/page";
+import { fmtWindow } from "@/lib/live";
 import { getIssueDetail } from "@/lib/queries/issues";
+import { getLiveWindow, listLiveIssueArticles } from "@/lib/queries/live";
 import { getViralConfig } from "@/lib/settings";
 
+const LIVE_LIMIT = 10;
 
 // Owner: overview-issues
 export default async function IsuKeyPage({ params, searchParams }: { params: Params<"key">; searchParams: SearchParams }) {
@@ -24,7 +27,12 @@ export default async function IsuKeyPage({ params, searchParams }: { params: Par
   const date = await resolveEditionDate(sp.d);
   if (!date) notFound();
 
-  const [detail, cfg] = await Promise.all([getIssueDetail(date, key), getViralConfig()]);
+  const win = await getLiveWindow(date);
+  const [detail, cfg, live] = await Promise.all([
+    getIssueDetail(date, key),
+    getViralConfig(),
+    listLiveIssueArticles(key, win, LIVE_LIMIT),
+  ]);
   if (!detail) notFound();
   await auditView(user.id, `/isu/${key}`, { d: date });
 
@@ -64,7 +72,7 @@ export default async function IsuKeyPage({ params, searchParams }: { params: Par
       {back}
       <PageHeader
         eyebrow={eyebrow}
-        chips={s.level && <LevelChip level={s.level} />}
+        chips={s.level ? <LevelChip level={s.level} /> : s.kontraPct === null && <PendingSentiment />}
         title={issueHeadline(s)}
         description={s.summary ?? undefined}
         meta={issue.responsibleKl.length > 0 ? `K/L: ${issue.responsibleKl.join(" · ")}` : undefined}
@@ -76,7 +84,13 @@ export default async function IsuKeyPage({ params, searchParams }: { params: Par
           label="Kontra"
           value={s.kontraPct}
           unit="%"
-          hint={s.proPct !== null ? `pro ${fmtPercent(s.proPct, { digits: 0 })}` : undefined}
+          hint={
+            s.proPct !== null
+              ? `pro ${fmtPercent(s.proPct, { digits: 0 })}`
+              : s.kontraPct === null
+                ? "Menunggu label sentimen (Jev)"
+                : undefined
+          }
         />
         <KPI label="Porsi berita daring" value={s.onlineShare} unit="%" />
         <KPI label="Porsi media sosial" value={s.socialShare} unit="%" />
@@ -119,17 +133,26 @@ export default async function IsuKeyPage({ params, searchParams }: { params: Par
         )}
 
         <Section id="rekomendasi" title="Rekomendasi" className="lg:col-span-12">
+          <FallbackNote from={detail.curated.recommendations} date={date} className="mb-3" />
           {detail.recommendations.length > 0 ? (
             <RecommendationList items={detail.recommendations} />
           ) : (
-            <EmptyState className="py-6" description="Belum ada rekomendasi untuk isu ini di edisi ini." />
+            <EmptyState className="py-6" description="Belum ada rekomendasi untuk isu ini." />
           )}
         </Section>
 
         <Section id="bukti" title="Bukti" className="lg:col-span-12">
           <div className="space-y-8">
+            <Sub title="Berita terbaru" meta={`Pipeline · ${fmtWindow(win)} · ${fmtNumber(live.total)} berita`}>
+              {live.articles.length > 0 ? (
+                <ArticleList items={live.articles} />
+              ) : (
+                <EmptyState className="py-6" description="Belum ada berita pipeline untuk isu ini di jendela edisi ini." />
+              )}
+            </Sub>
             {detail.clusters.length > 0 && (
               <Sub title="Klaster pemberitaan">
+                <FallbackNote from={detail.curated.clusters} date={date} className="mb-3" />
                 <ClusterList items={detail.clusters} />
               </Sub>
             )}
@@ -142,6 +165,7 @@ export default async function IsuKeyPage({ params, searchParams }: { params: Par
             </Sub>
             {detail.statements.length > 0 && (
               <Sub title="Pernyataan pejabat">
+                <FallbackNote from={detail.curated.statements} date={date} className="mb-3" />
                 <StatementList items={detail.statements} counts={detail.statementCounts} date={date} />
               </Sub>
             )}
@@ -166,10 +190,13 @@ function Section({ id, title, className, children }: { id: string; title: string
   );
 }
 
-function Sub({ title, children }: { title: string; children: ReactNode }) {
+function Sub({ title, meta, children }: { title: string; meta?: string; children: ReactNode }) {
   return (
     <div>
-      <h3 className="mb-3 text-base font-bold text-fg">{title}</h3>
+      <div className="mb-3">
+        <h3 className="text-base font-bold text-fg">{title}</h3>
+        {meta && <p className="meta mt-1">{meta}</p>}
+      </div>
       {children}
     </div>
   );

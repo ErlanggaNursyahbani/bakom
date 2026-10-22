@@ -5,6 +5,7 @@ import {
   Card,
   Chip,
   EmptyState,
+  FallbackNote,
   LevelChip,
   PageHeader,
   SectionLegend,
@@ -22,6 +23,7 @@ import { requireUser } from "@/lib/auth";
 import { resolveEditionDate } from "@/lib/edition";
 import { fmtDate, fmtSigned } from "@/lib/format";
 import type { Params, SearchParams } from "@/lib/page";
+import { latestEditionWith } from "@/lib/queries/editions";
 import { getProgram, getProgramScoreSeries, listProgramRecommendations } from "@/lib/queries/programs";
 import { getViralConfig } from "@/lib/settings";
 import { tierOf } from "@/lib/viral";
@@ -39,12 +41,16 @@ export default async function ProgramKeyPage({ params, searchParams }: { params:
   const date = await resolveEditionDate(sp.d);
   if (!date) return <EmptyState description="Belum ada edisi yang dimuat." />;
 
-  const program = await getProgram(date, decodeURIComponent(key));
+  const [progDate, recDate] = await Promise.all([
+    latestEditionWith("program_snapshots", date),
+    latestEditionWith("recommendations", date),
+  ]);
+  const program = await getProgram(progDate ?? date, decodeURIComponent(key));
   if (!program) notFound();
   await auditView(user.id, `/program/${program.key}`, { d: date });
 
   const [recs, trend, cfg] = await Promise.all([
-    listProgramRecommendations(date, program.issueKey),
+    recDate ? listProgramRecommendations(recDate, program.issueKey) : Promise.resolve([]),
     getProgramScoreSeries(date, program.key, TREND_DAYS),
     getViralConfig(),
   ]);
@@ -92,6 +98,7 @@ export default async function ProgramKeyPage({ params, searchParams }: { params:
         }
       />
 
+      <FallbackNote from={progDate} date={date} className="mb-4" />
       {nothing ? (
         <EmptyState
           title="Program ini belum terukur di edisi ini"
@@ -230,6 +237,7 @@ export default async function ProgramKeyPage({ params, searchParams }: { params:
             <h2 id="pg-rec" className="mb-4 text-lg font-bold text-fg">
               Rekomendasi
             </h2>
+            {recDate !== progDate && <FallbackNote from={recDate} date={date} className="mb-3" />}
             <Recommendations rows={recs} />
           </section>
         </>

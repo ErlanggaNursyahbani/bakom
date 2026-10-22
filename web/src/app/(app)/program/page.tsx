@@ -1,4 +1,4 @@
-import { PageHeader, Reveal, SectionLegend } from "@/components/ui";
+import { FallbackNote, PageHeader, Reveal, SectionLegend } from "@/components/ui";
 import { EditionEmpty } from "@/components/people/EditionEmpty";
 import { ProgramCard } from "@/components/programs/ProgramCard";
 import { programsTakeaway, rankPrograms } from "@/components/programs/model";
@@ -7,6 +7,7 @@ import { requireUser } from "@/lib/auth";
 import { resolveEditionDate } from "@/lib/edition";
 import { fmtDate } from "@/lib/format";
 import type { SearchParams } from "@/lib/page";
+import { latestEditionWith } from "@/lib/queries/editions";
 import { latestProgramEdition, listPrograms } from "@/lib/queries/programs";
 import { getViralConfig } from "@/lib/settings";
 
@@ -16,8 +17,10 @@ export default async function ProgramPage({ searchParams }: { searchParams: Sear
   await requireUser();
   const sp = await searchParams;
   const date = await resolveEditionDate(sp.d);
-  const [programs, cfg] = await Promise.all([date ? listPrograms(date) : Promise.resolve([]), getViralConfig()]);
-  if (!date || programs.length === 0) {
+  // Program cards fall back to the latest edition that has them.
+  const progDate = date ? await latestEditionWith("program_snapshots", date) : null;
+  const [programs, cfg] = await Promise.all([progDate ? listPrograms(progDate) : Promise.resolve([]), getViralConfig()]);
+  if (!date || !progDate || programs.length === 0) {
     return (
       <>
         <PageHeader eyebrow={QUESTION} title="Program prioritas" />
@@ -33,7 +36,13 @@ export default async function ProgramPage({ searchParams }: { searchParams: Sear
 
   return (
     <>
-      <PageHeader eyebrow={QUESTION} meta={`Edisi ${fmtDate(date)} · ${programs.length} program`} title={programsTakeaway(programs)} />
+      <PageHeader
+        eyebrow={QUESTION}
+        meta={`Kartu program edisi ${fmtDate(progDate)} · ${programs.length} program`}
+        title={programsTakeaway(programs)}
+      />
+
+      <FallbackNote from={progDate} date={date} className="mb-4" />
 
       <SectionLegend
         className="mb-6"

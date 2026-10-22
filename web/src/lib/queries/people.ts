@@ -199,7 +199,8 @@ export interface OfficialDetail extends AvatarImages {
   statements: StatementRow[];
 }
 
-export async function getOfficial(date: string, slug: string): Promise<OfficialDetail | null> {
+/** Profile with the statements of `date` and the sentiment of `sentimentDate` (pages pass each section's fallback edition). */
+export async function getOfficial(date: string, slug: string, sentimentDate: string = date): Promise<OfficialDetail | null> {
   const [o] = await sql<Omit<OfficialDetail, "sentiment" | "statements">[]>`
     select o.slug, o.name, o.position, o."group", o.institution_abbr, i.name as institution_name,
            o.avatar_path, o.avatar_credit, o.avatar_source_url, i.logo_path, i.logo_credit, i.logo_source_url
@@ -210,7 +211,7 @@ export async function getOfficial(date: string, slug: string): Promise<OfficialD
     sql<SentimentRow[]>`
       select scope, net_news, net_comments, net_comments_like_weighted, n, note, provenance
       from official_sentiment
-      where edition_date = ${date} and official_slug = ${slug}
+      where edition_date = ${sentimentDate} and official_slug = ${slug}
       order by scope`,
     sql<Omit<StatementRow, keyof AvatarImages>[]>`
       select s.id, s.no, s.date, s.official_slug, ${o.name}::text as official_name, s.speaker_name, s.speaker_position,

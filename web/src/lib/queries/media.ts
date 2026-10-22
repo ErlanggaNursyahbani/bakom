@@ -2,16 +2,16 @@ import "server-only";
 import { sql } from "@/lib/db";
 import { orderScopes, type ArticleRow, type ClusterRow, type DayValue, type OutletRow } from "@/components/media/model";
 
-/** Media scopes present in the edition (umum first). */
-export async function listMediaScopes(date: string): Promise<string[]> {
+/** Media scopes of the clusters and outlet stats shown (umum first); each comes from its own (fallback) edition. */
+export async function listMediaScopes(clusterDate: string | null, outletDate: string | null = clusterDate): Promise<string[]> {
   const rows = await sql<{ scope: string }[]>`
-    select scope from clusters where edition_date = ${date}
+    select scope from clusters where edition_date = ${clusterDate}
     union
-    select scope from outlet_stats where edition_date = ${date}`;
+    select scope from outlet_stats where edition_date = ${outletDate}`;
   return orderScopes(rows.map((r) => r.scope));
 }
 
-export async function listClusters(date: string, scope: string): Promise<ClusterRow[]> {
+export async function listClusters(date: string | null, scope: string): Promise<ClusterRow[]> {
   return sql<ClusterRow[]>`
     select key, name, scope, issue_key, "window", share_pct, score, positive_narrative, critical_narrative, provenance
     from clusters
@@ -19,7 +19,7 @@ export async function listClusters(date: string, scope: string): Promise<Cluster
     order by score desc nulls last, name`;
 }
 
-export async function listOutlets(date: string, scope: string): Promise<OutletRow[]> {
+export async function listOutlets(date: string | null, scope: string): Promise<OutletRow[]> {
   return sql<OutletRow[]>`
     select s.outlet, m.type, s.articles, s.score, s.volume_rank, s.note, s.provenance
     from outlet_stats s

@@ -1,9 +1,18 @@
 import Link from "next/link";
-import { EmptyState, LevelChip, PageHeader, Table, TierChip, type Column } from "@/components/ui";
+import { EmptyState, LevelChip, PageHeader, PendingSentiment, Table, TierChip, type Column } from "@/components/ui";
 import { FilterBar } from "@/components/issues/FilterBar";
 import { IssueDrawer } from "@/components/issues/IssueDrawer";
 import { Delta, IssueName, IssueStackList, Pct } from "@/components/issues/parts";
-import { LEVEL_SEVERITY, filterIssues, isIssueKey, hrefWith, issuesMovesTakeaway, parseIssueFilters, type IssueRow } from "@/components/issues/model";
+import {
+  LEVEL_SEVERITY,
+  filterIssues,
+  isIssueKey,
+  hrefWith,
+  issuesMovesTakeaway,
+  parseIssueFilters,
+  sentimentPending,
+  type IssueRow,
+} from "@/components/issues/model";
 import { auditView } from "@/lib/audit";
 import { requireUser } from "@/lib/auth";
 import { resolveEditionDate } from "@/lib/edition";
@@ -12,6 +21,15 @@ import { first, type SearchParams } from "@/lib/page";
 import { getIssueDetail, listIssueSnapshots } from "@/lib/queries/issues";
 
 const QUESTION = "Isu mana yang paling viral dan kenapa berubah?";
+
+/** Columns dropped when no issue of the edition has a value (e.g. pipeline editions before sentiment labels). */
+const OPTIONAL: Record<string, (r: IssueRow) => unknown> = {
+  kontra: (r) => r.kontraPct,
+  online: (r) => r.onlineShare,
+  social: (r) => r.socialShare,
+  level: (r) => r.level,
+  trigger: (r) => r.trigger,
+};
 
 // Owner: overview-issues
 export default async function IsuPage({ searchParams }: { searchParams: SearchParams }) {
@@ -36,7 +54,7 @@ export default async function IsuPage({ searchParams }: { searchParams: SearchPa
   if (detail) await auditView(user.id, `/isu/${detail.issue.key}`, { d: date, via: "drawer" });
 
   const drawerHref = (r: IssueRow) => hrefWith("/isu", sp, { item: r.key });
-  const columns: Column<IssueRow>[] = [
+  const allColumns: Column<IssueRow>[] = [
     { key: "isu", header: "Isu", render: (r) => <IssueName row={r} />, sortValue: (r) => r.label },
     { key: "vm", header: "Viral Meter", render: (r) => <TierChip tier={r.tier} vm={r.vm} />, sortValue: (r) => r.vm },
     { key: "delta", header: "Δ", align: "right", render: (r) => <Delta value={r.delta} />, sortValue: (r) => r.delta },
@@ -51,6 +69,7 @@ export default async function IsuPage({ searchParams }: { searchParams: SearchPa
       render: (r) => <span className="line-clamp-2 text-sm text-fg-muted">{r.trigger ?? "—"}</span>,
     },
   ];
+  const columns = allColumns.filter((c) => !OPTIONAL[c.key] || rows.some((r) => OPTIONAL[c.key](r) !== null));
 
   return (
     <>
@@ -65,10 +84,18 @@ export default async function IsuPage({ searchParams }: { searchParams: SearchPa
       ) : (
         <div className="space-y-5">
           <FilterBar rows={rows} filters={filters} query={sp} />
-          <p className="text-sm text-fg-muted" aria-live="polite">
-            Menampilkan <span className="num font-semibold text-fg">{fmtNumber(shown.length)}</span> dari{" "}
-            <span className="num">{fmtNumber(rows.length)}</span> isu
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <p className="text-sm text-fg-muted" aria-live="polite">
+              Menampilkan <span className="num font-semibold text-fg">{fmtNumber(shown.length)}</span> dari{" "}
+              <span className="num">{fmtNumber(rows.length)}</span> isu
+            </p>
+            {sentimentPending(rows) && (
+              <p className="flex flex-wrap items-center gap-2 text-sm text-fg-subtle">
+                <PendingSentiment />
+                Kontra dan level muncul setelah label sentimen (Jev) masuk.
+              </p>
+            )}
+          </div>
           {shown.length === 0 ? (
             <EmptyState
               title="Tidak ada isu yang cocok"
