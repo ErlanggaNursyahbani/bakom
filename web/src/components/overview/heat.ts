@@ -1,45 +1,54 @@
 /**
  * Pure colour logic for the VM heatmap (VmHeatmap.tsx). Unit-tested in heat.test.ts.
  *
- * VM 0–100 maps continuously onto the --seq-1..6 ramp (stops every 20 points), mixed in sRGB like the
- * legend's linear-gradient, so the colour the browser paints is the one `heatRgb` computes. Each cell's
- * text takes whichever ink contrasts more with that colour, separately per theme (the ramp runs light →
- * dark in light theme and dark → light in dark theme); heat.test.ts checks ≥ 4.5:1 everywhere.
+ * A cell takes its tier's hue, the same as the bar meter (Rendah grey · Sedang gold · Tinggi red), and runs
+ * from that tier's --heat-<tier>-1 to -2 across the tier's range, mixed in sRGB like the legend's gradient, so
+ * the colour the browser paints is the one `heatRgb` computes. The hue jumps at the tier thresholds on purpose.
+ * Each cell's text takes whichever ink contrasts more with that colour, per theme; heat.test.ts checks ≥ 4.5:1.
  */
 import type { IssueSeries } from "@/lib/queries/range";
+import { DEFAULT_VIRAL_CONFIG, tierOf, type Tier, type ViralConfig } from "@/lib/viral";
 
 export type Theme = "light" | "dark";
+export type HeatCfg = Pick<ViralConfig, "tierGoldMin" | "tierRedMin">;
 
-/** Mirror of --seq-1..6 in globals.css (heat.test.ts reads the stylesheet to keep them equal). */
-export const SEQ: Record<Theme, readonly string[]> = {
-  light: ["#eef1f5", "#c9d4e3", "#9cb0cc", "#6b87af", "#3d5e8c", "#112a4f"],
-  dark: ["#16263f", "#22406a", "#33598f", "#5079b0", "#7fa1d1", "#c2d4ee"],
+/** Mirror of --heat-<tier>-1/2 in globals.css (heat.test.ts reads the stylesheet to keep them equal). */
+export const HEAT: Record<Theme, Record<Tier, readonly [string, string]>> = {
+  light: { grey: ["#eef0f3", "#d3d8df"], gold: ["#f2d58a", "#dcae45"], red: ["#e2766c", "#a51f19"] },
+  dark: { grey: ["#1e2938", "#334155"], gold: ["#6b5320", "#a8802f"], red: ["#c8443c", "#ef6b63"] },
 };
 
-/** Mid-ramp navies fail AA with a navy-black ink (4,2:1); pure black keeps every step ≥ 4,6:1. */
+/** Pure white / black inks keep every fill ≥ 4,5:1 (at worst ~4,6:1 where the two cross). */
 export const INKS = ["#ffffff", "#000000"] as const;
 
-/** Segment index (0–4) and position in it (0–1, rounded to 0,1% like the CSS) for a VM. */
-function segment(vm: number): [number, number] {
-  const p = (Math.min(100, Math.max(0, vm)) / 100) * (SEQ.light.length - 1);
-  const i = Math.min(Math.floor(p), SEQ.light.length - 2);
-  return [i, Math.round((p - i) * 1000) / 1000];
+/** The VM's tier and its position inside that tier's range (0–1, rounded to 0,1% like the CSS). */
+function place(vm: number, cfg: HeatCfg): [Tier, number] {
+  const v = Math.min(100, Math.max(0, vm));
+  const tier = tierOf(v, cfg) ?? "grey";
+  const [lo, hi] = tier === "grey" ? [0, cfg.tierGoldMin] : tier === "gold" ? [cfg.tierGoldMin, cfg.tierRedMin] : [cfg.tierRedMin, 100];
+  return [tier, Math.round(((v - lo) / (hi - lo)) * 1000) / 1000];
 }
 
-/** CSS background for a VM: a --seq token, or a mix of the two around it. */
-export function heatFill(vm: number): string {
-  const [i, t] = segment(vm);
-  if (t === 0 || t === 1) return `var(--seq-${i + 1 + t})`;
-  return `color-mix(in srgb, var(--seq-${i + 2}) ${Math.round(t * 1000) / 10}%, var(--seq-${i + 1}))`;
+/** CSS background for a VM: one of its tier's two tokens, or a mix of them. */
+export function heatFill(vm: number, cfg: HeatCfg = DEFAULT_VIRAL_CONFIG): string {
+  const [tier, t] = place(vm, cfg);
+  if (t === 0 || t === 1) return `var(--heat-${tier}-${1 + t})`;
+  return `color-mix(in srgb, var(--heat-${tier}-2) ${Math.round(t * 1000) / 10}%, var(--heat-${tier}-1))`;
+}
+
+/** The legend bar: each tier's ramp over its range, hard stops at the thresholds. */
+export function heatRamp(cfg: HeatCfg = DEFAULT_VIRAL_CONFIG): string {
+  const g = cfg.tierGoldMin;
+  const r = cfg.tierRedMin;
+  return `linear-gradient(to right, var(--heat-grey-1) 0%, var(--heat-grey-2) ${g}%, var(--heat-gold-1) ${g}%, var(--heat-gold-2) ${r}%, var(--heat-red-1) ${r}%, var(--heat-red-2) 100%)`;
 }
 
 const rgb = (hex: string) => [1, 3, 5].map((k) => Number.parseInt(hex.slice(k, k + 2), 16));
 
-/** The painted colour of `heatFill(vm)` in a theme, as 0–255 sRGB. */
-export function heatRgb(vm: number, theme: Theme): number[] {
-  const [i, t] = segment(vm);
-  const a = rgb(SEQ[theme][i]);
-  const b = rgb(SEQ[theme][i + 1]);
+/** The painted colour of `heatFill(vm, cfg)` in a theme, as 0–255 sRGB. */
+export function heatRgb(vm: number, theme: Theme, cfg: HeatCfg = DEFAULT_VIRAL_CONFIG): number[] {
+  const [tier, t] = place(vm, cfg);
+  const [a, b] = HEAT[theme][tier].map(rgb);
   return a.map((v, k) => v + (b[k] - v) * t);
 }
 
@@ -58,8 +67,8 @@ export function contrast(a: readonly number[], b: readonly number[]): number {
 }
 
 /** Text colour for a cell of this VM in this theme: the ink with the higher contrast. */
-export function heatInk(vm: number, theme: Theme): string {
-  const bg = heatRgb(vm, theme);
+export function heatInk(vm: number, theme: Theme, cfg: HeatCfg = DEFAULT_VIRAL_CONFIG): string {
+  const bg = heatRgb(vm, theme, cfg);
   const [white, black] = INKS;
   return contrast(bg, rgb(white)) >= contrast(bg, rgb(black)) ? white : black;
 }

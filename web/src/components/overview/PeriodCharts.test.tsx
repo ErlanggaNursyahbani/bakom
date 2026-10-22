@@ -37,13 +37,12 @@ describe("VmHeatmap", () => {
     expect(rows.map((r) => within(r).getByRole("link").textContent)).toEqual(["MBG", "Karhutla"]);
     const cells = within(rows[1]).getAllByRole("cell");
     expect(cells).toHaveLength(3);
-    expect(cells[0].getAttribute("style")).toContain("var(--seq-5)");
-    expect(cells[0].getAttribute("style")).toContain("--ink: #ffffff");
+    expect(cells[0].getAttribute("style")).toContain("color-mix(in srgb, var(--heat-red-2) 28.6%, var(--heat-red-1))");
     expect(cells[0].querySelector(".sr-only")?.textContent).toBe("VM 80,0");
     expect(cells[0].querySelector("[aria-hidden] .num")?.textContent).toBe("80,0");
     expect(cells[1].getAttribute("style")).toBeNull();
     expect(cells[1].textContent).toBe("tidak ada data");
-    expect(cells[2].getAttribute("style")).toContain("background: var(--seq-3)");
+    expect(cells[2].getAttribute("style")).toContain("var(--heat-grey-2) 72.7%, var(--heat-grey-1)");
     expect(cells[2].querySelector(".sr-only")?.textContent).toBe("VM 40,0, turun 40,0");
     expect(cells[2].querySelector("[aria-hidden]")?.textContent).toBe("40,0▼");
     expect(cells[2].getAttribute("title")).toBe("Karhutla · 18 Okt: VM 40,0, turun 40,0");

@@ -3,20 +3,18 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { fmtDate, fmtNumber } from "@/lib/format";
 import type { IssueSeries } from "@/lib/queries/range";
-import { TIER_LABEL, type ViralConfig } from "@/lib/viral";
+import { TIER_LABEL } from "@/lib/viral";
 import { vmByDay } from "@/components/issues/period";
-import { byLatestVm, dayDeltas, heatFill, heatInk } from "./heat";
+import { byLatestVm, dayDeltas, heatFill, heatInk, heatRamp, type HeatCfg } from "./heat";
 
-type Cfg = Pick<ViralConfig, "tierGoldMin" | "tierRedMin">;
 
 const NO_DATA_CELL = "border border-dashed border-line-strong";
 /** Day columns never grow past this (a 3-day range stays compact) nor shrink below the minimum (then it scrolls). */
 const CELL_MAX_PX = 120;
 const CELL_MIN_PX = 28;
-const RAMP = "linear-gradient(to right, var(--seq-1), var(--seq-2), var(--seq-3), var(--seq-4), var(--seq-5), var(--seq-6))";
 
 /**
- * Viral Meter per issue × day on a continuous --seq ramp (Northbeam), the value printed in each cell when the
+ * Viral Meter per issue × day, each cell in its tier's hue (as the bar meter) and darker/hotter within the tier, the value printed in each cell when the
  * cell is wide enough (≥ 2,75rem; always in title and the screen-reader text). A real <table>; a dashed cell
  * means no snapshot that day, never zero. Rows: highest latest VM first. Server-rendered, no chart lib.
  */
@@ -28,7 +26,7 @@ export function VmHeatmap({
 }: {
   series: IssueSeries[];
   days: string[];
-  cfg: Cfg;
+  cfg: HeatCfg;
   hrefFor: (key: string) => string;
 }) {
   const short = days.length <= 7;
@@ -61,7 +59,7 @@ export function VmHeatmap({
           </thead>
           <tbody>
             {byLatestVm(series).map((s) => (
-              <HeatRow key={s.key} series={s} days={days} href={hrefFor(s.key)} />
+              <HeatRow key={s.key} series={s} days={days} cfg={cfg} href={hrefFor(s.key)} />
             ))}
           </tbody>
         </table>
@@ -70,7 +68,7 @@ export function VmHeatmap({
   );
 }
 
-function HeatRow({ series: s, days, href }: { series: IssueSeries; days: string[]; href: string }) {
+function HeatRow({ series: s, days, cfg, href }: { series: IssueSeries; days: string[]; cfg: HeatCfg; href: string }) {
   const values = vmByDay(s.points, days);
   const deltas = dayDeltas(values);
   return (
@@ -92,7 +90,7 @@ function HeatRow({ series: s, days, href }: { series: IssueSeries; days: string[
         const d = deltas[i];
         const move = d === null || d === 0 ? "" : `, ${d > 0 ? "naik" : "turun"} ${fmtNumber(Math.abs(d), { digits: 1 })}`;
         const text = `VM ${fmtNumber(vm, { digits: 1 })}${move}`;
-        const style = { background: heatFill(vm), "--ink": heatInk(vm, "light"), "--ink-dark": heatInk(vm, "dark") };
+        const style = { background: heatFill(vm, cfg), "--ink": heatInk(vm, "light", cfg), "--ink-dark": heatInk(vm, "dark", cfg) };
         return (
           <td
             key={days[i]}
@@ -114,8 +112,8 @@ function HeatRow({ series: s, days, href }: { series: IssueSeries; days: string[
   );
 }
 
-/** One legend: a continuous 0–100 bar with the tier boundaries as ticks, the tier names under it, and no data. */
-function HeatLegend({ cfg }: { cfg: Cfg }) {
+/** One legend: a 0–100 bar in the three tier ramps with the tier boundaries as ticks, the tier names under it, and no data. */
+function HeatLegend({ cfg }: { cfg: HeatCfg }) {
   const g = cfg.tierGoldMin;
   const r = cfg.tierRedMin;
   const ticks = [0, g, r, 100];
@@ -131,7 +129,7 @@ function HeatLegend({ cfg }: { cfg: Cfg }) {
         role="img"
         aria-label={`Skala Viral Meter 0–100: ${TIER_LABEL.grey} sampai ${g}, ${TIER_LABEL.gold} sampai ${r}, ${TIER_LABEL.red} di atas ${r}`}
       >
-        <div className="relative h-2.5 rounded-[2px]" style={{ background: RAMP }}>
+        <div className="relative h-2.5 rounded-[2px]" style={{ background: heatRamp(cfg) }}>
           {[g, r].map((t) => (
             <span key={t} className="absolute -top-1 -bottom-1 w-0.5 -translate-x-1/2 bg-fg" style={{ left: `${t}%` }} />
           ))}

@@ -77,6 +77,13 @@
   --seq-4: #6b87af;
   --seq-5: #3d5e8c;
   --seq-6: #112a4f;
+  /* VM heatmap — one short ramp per tier (Rendah grey · Sedang gold · Tinggi red), each tier hotter than the last. */
+  --heat-grey-1: #eef0f3;
+  --heat-grey-2: #d3d8df;
+  --heat-gold-1: #f2d58a;
+  --heat-gold-2: #dcae45;
+  --heat-red-1: #e2766c;
+  --heat-red-2: #a51f19;
 
   /* Elevation: offset + soft blur, tinted navy. */
   --shadow-1: 0 1px 2px rgb(17 42 79 / 0.05), 0 1px 1px rgb(17 42 79 / 0.03);
@@ -163,6 +170,12 @@
   --seq-4: #5079b0;
   --seq-5: #7fa1d1;
   --seq-6: #c2d4ee;
+  --heat-grey-1: #1e2938;
+  --heat-grey-2: #334155;
+  --heat-gold-1: #6b5320;
+  --heat-gold-2: #a8802f;
+  --heat-red-1: #c8443c;
+  --heat-red-2: #ef6b63;
 
   --shadow-1: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-2: 0 8px 20px -6px rgb(0 0 0 / 0.5), 0 2px 4px rgb(0 0 0 / 0.25);

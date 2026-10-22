@@ -52,7 +52,10 @@ export const LEVEL_CODE: Record<Level, string> = {
   krisis: "L3",
 };
 
-export function tierOf(vm: number | null | undefined, cfg: ViralConfig = DEFAULT_VIRAL_CONFIG): Tier | null {
+export function tierOf(
+  vm: number | null | undefined,
+  cfg: Pick<ViralConfig, "tierGoldMin" | "tierRedMin"> = DEFAULT_VIRAL_CONFIG,
+): Tier | null {
   if (vm === null || vm === undefined || Number.isNaN(vm)) return null;
   if (vm > cfg.tierRedMin) return "red";
   if (vm > cfg.tierGoldMin) return "gold";
