@@ -4,19 +4,20 @@ import { Avatar, AvatarCredit, ButtonLink, Chip, EmptyState, FallbackNote, KPI, 
 import { SentimentByScope } from "@/components/people/SentimentByScope";
 import { StatementTimeline } from "@/components/people/StatementTimeline";
 import { countAlignments, groupLabel, notAligned, officialTakeaway, pickMeasure } from "@/components/people/model";
-import { withParams } from "@/components/people/url";
+import { rangeQuery } from "@/lib/range";
 import { auditView } from "@/lib/audit";
 import { requireUser } from "@/lib/auth";
-import { resolveEditionDate } from "@/lib/edition";
 import { fmtDate } from "@/lib/format";
 import type { Params, SearchParams } from "@/lib/page";
 import { latestEditionWith } from "@/lib/queries/editions";
 import { getOfficial } from "@/lib/queries/people";
+import { resolvePageRange } from "@/lib/queries/range";
 
 export default async function TokohSlugPage({ params, searchParams }: { params: Params<"slug">; searchParams: SearchParams }) {
   const user = await requireUser();
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
-  const date = await resolveEditionDate(sp.d);
+  // A day, or the last day of the chooser's range (the profile is per edition; sections fall back below).
+  const date = (await resolvePageRange(sp))?.span.to;
   if (!date) return <EmptyState description="Belum ada edisi yang dimuat." />;
 
   const [stDate, sentDate] = await Promise.all([
@@ -30,7 +31,8 @@ export default async function TokohSlugPage({ params, searchParams }: { params: 
   const counts = countAlignments(official.statements);
   const news = pickMeasure(official.sentiment, "netNews");
   const comments = pickMeasure(official.sentiment, "netComments");
-  const back = withParams("/tokoh", { d: date });
+  // Back keeps the chooser's selection (a range too); without one it is the latest edition, as before.
+  const back = `/tokoh${rangeQuery(sp)}`;
 
   return (
     <>

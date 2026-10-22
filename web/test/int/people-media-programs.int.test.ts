@@ -239,6 +239,14 @@ describe("people queries (bakom_test)", () => {
     expect(inst?.officials).toBe(1);
   });
 
+  it("lists the statements dated inside a range with their register", async () => {
+    const rows = await people.listStatementsIn({ from: "2002-02-02", to: "2002-02-02" });
+    expect(rows.map((r) => r.summary).sort()).toEqual(["Dua", "Tiga"]);
+    expect(rows[0]).toMatchObject({ editionDate: D, institutionAbbr: INST, urls: [] });
+    expect(rows.find((r) => r.summary === "Dua")).toMatchObject({ no: 2, officialName: "Pejabat Uji", isNew: true });
+    expect(await people.listStatementsIn({ from: "2002-01-01", to: "2002-01-31" })).toEqual([]);
+  });
+
   it("returns an official profile and null for unknown slugs", async () => {
     const o = await people.getOfficial(D, OFF);
     expect(o?.institutionName).toBe("Instansi Uji");
@@ -297,5 +305,6 @@ describe("program queries (bakom_test)", () => {
     expect((await programs.getProgramScoreSeries(D, PROG, 7)).points.map((x) => x.value)).toEqual([10, 15]);
     expect(await programs.getProgram(D, "zz-pmp-none")).toBeNull();
     expect(await programs.listProgramRecommendations(D, null)).toEqual([]);
+    expect((await programs.listAllPrograms()).find((p) => p.key === PROG)).toEqual({ key: PROG, name: "Program Uji", issueKey: ISSUE });
   });
 });

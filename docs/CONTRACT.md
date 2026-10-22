@@ -213,3 +213,54 @@ Shell (`@/components/shell/*`) is owned by foundation: sidebar, top bar (edition
 - Unit: vitest (`npm test`), files `*.test.ts(x)`; `@/` alias and a `server-only` stub are configured; jsdom available via `// @vitest-environment jsdom` + `@testing-library/react`.
 - Integration: `web/test/int/*.int.test.ts` against `bakom_test` (`npm run test:int` migrates it first). Use `createSql(process.env.TEST_DATABASE_URL)` from `@/lib/db-core` (load env via `import { requireEnv } from "../../scripts/env"`). Never point tests at `bakom_dev`.
 - E2E/visual: `playwright-core` with the system Chrome (`chromium.launch({ channel: "chrome" })`) — no browser download. Breakpoints 320/768/1024/1440, both themes.
+
+## 10. Date range
+
+The top-bar chooser (`components/shell/EditionPicker.tsx` + `components/ui/DatePicker.tsx`) offers **Hari ini · 3 hari · 7 hari · 30 hari · Rentang**. The selection lives in the URL; the sidebar and every chooser change keep all other params.
+
+| URL | State (`RangeState` from `@/lib/range`) |
+|---|---|
+| no param | `{ mode: "day", date: <latest edition> }` (default, unchanged) |
+| `?d=YYYY-MM-DD` | `{ mode: "day", date }` if it is an edition, else the latest |
+| `?r=3d\|7d\|30d` (+ optional `?d=` as the end) | `{ mode: "range", from, to, preset }`, `to` = `?d` clamped into the data, else the latest edition |
+| `?from=YYYY-MM-DD&to=YYYY-MM-DD` | `{ mode: "range", from, to }`, ordered and clamped to [first edition, latest edition]; wins over `?r`/`?d` |
+
+### In a page (server component)
+
+```ts
+import { resolvePageRange, issueSeries, articleStats, statementsIn, editionsIn } from "@/lib/queries/range";
+import { rankOfficialMentions } from "@/lib/queries/live";
+import { coverage, fmtCoverage, rangeDays, fmtSpan } from "@/lib/range";
+
+const page = await resolvePageRange(await searchParams); // null → <EmptyState> (no editions at all)
+if (page.state.mode === "day") {
+  const date = page.state.date; // exactly what resolveEditionDate() gave: render the single-edition page as before
+} else {
+  // Range mode: period aggregates over page.span ({from, to}).
+  const [vm, art, mentions, stmts] = await Promise.all([
+    issueSeries(page.span),
+    articleStats(page, { outlets: 10, issues: 5, perIssue: 3 }),
+    rankOfficialMentions(page.window, 10),
+    statementsIn(page.span),
+  ]);
+  fmtCoverage(page.coverage);              // "Data tersedia 5 dari 7 hari" (days with an edition)
+  fmtCoverage(coverage(vm.days, page.span)); // per dataset: days that have snapshots
+}
+```
+
+`PageRange` = `{ state, span: {from, to}, first, latest, coverage: {available, total}, window: {from, to} }`. Compute nothing time-based in render: `window` is already resolved (07.00 WIB the day before `from` → 07.00 WIB on `to`, or **now** when `to` is the latest edition).
+
+| Query (`@/lib/queries/range`, server-only) | Returns |
+|---|---|
+| `editionsIn(span)` | `{date, kind: "curated"\|"pipeline"}[]`, oldest first |
+| `issueSeries(span)` | `{ days, issues: IssueSeries[] }`; per issue `points` (only days with a snapshot), `latest {date, vm, tier, level}`, `avgVm`, `peak {vm, date}`, `daysTinggi`, `delta` (last − first VM, null with < 2). Sorted by `avgVm` desc |
+| `articleStats(page, {outlets, issues, perIssue})` | `{ total, tagged, outlets[], perDay: {date, articles}[] (only days with articles), issues: LiveIssueGroup[] }` (pipeline articles; stance/sentiment never read) |
+| `rankOfficialMentions(page.window, limit)` (`@/lib/queries/live`) | officials named in the window's articles |
+| `statementsIn(span)` | statements whose `date` is in the span, newest first, de-duplicated across registers; `editionDate` = the register (provenance) |
+
+Rules for range mode:
+- **State coverage honestly**: show `fmtCoverage(...)` next to the period dateline (`.meta`). Days without data are gaps in charts (null points), never zeros or interpolations. A KPI over a period says which days it covers.
+- Use `rangeDays(page.span)` for a chart's x-axis; map missing days to `null`.
+- Curated sections (statements, Arahan, clusters…) only exist for curated editions: say "Data kurasi s.d. <date>" when the register stops before `span.to`.
+- Single-record pages without a period view (`/tokoh/[slug]`, `/program/[key]`) show the edition at `page.span.to` (the day itself in day mode, the range's last day otherwise), with the usual section fallback.
+- Links that should keep the selection: `hrefWith(path, searchParams, state, latest)` / `rangeQuery(searchParams)` from `@/lib/range`. Labels: `rangeLabel(state)` → "Kamis, 22 Okt 2026" / "7 hari · 16–22 Okt 2026"; `fmtSpan(from, to)` → "16–22 Okt 2026".

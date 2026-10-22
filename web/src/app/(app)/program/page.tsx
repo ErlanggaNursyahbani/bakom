@@ -1,49 +1,40 @@
-import { FallbackNote, PageHeader, Reveal, SectionLegend } from "@/components/ui";
+import { EmptyState, FallbackNote, PageHeader, Reveal, SectionLegend } from "@/components/ui";
+import { CuratedNote } from "@/components/people/CuratedNote";
 import { EditionEmpty } from "@/components/people/EditionEmpty";
 import { ProgramCard } from "@/components/programs/ProgramCard";
-import { programsTakeaway, rankPrograms } from "@/components/programs/model";
+import { ProgramTrendCard } from "@/components/programs/ProgramTrendCard";
+import { TIER_COLOR } from "@/components/programs/VmMiniChart";
+import { programsRangeTakeaway, programsTakeaway, rankProgramVm, rankPrograms, type ProgramRow } from "@/components/programs/model";
 import { withParams } from "@/components/people/url";
 import { requireUser } from "@/lib/auth";
-import { resolveEditionDate } from "@/lib/edition";
 import { fmtDate } from "@/lib/format";
 import type { SearchParams } from "@/lib/page";
 import { latestEditionWith } from "@/lib/queries/editions";
-import { latestProgramEdition, listPrograms } from "@/lib/queries/programs";
+import { latestProgramEdition, listAllPrograms, listPrograms } from "@/lib/queries/programs";
+import { issueSeries, resolvePageRange, type PageRange } from "@/lib/queries/range";
+import { coverage, fmtCoverage, fmtSpan, rangeDays, rangeLabel, rangeParams } from "@/lib/range";
 import { getViralConfig } from "@/lib/settings";
+import { TIER_LABEL, type ViralConfig } from "@/lib/viral";
 
 const QUESTION = "Bagaimana persepsi program prioritas?";
 
-export default async function ProgramPage({ searchParams }: { searchParams: SearchParams }) {
-  await requireUser();
-  const sp = await searchParams;
-  const date = await resolveEditionDate(sp.d);
-  // Program cards fall back to the latest edition that has them.
-  const progDate = date ? await latestEditionWith("program_snapshots", date) : null;
-  const [programs, cfg] = await Promise.all([progDate ? listPrograms(progDate) : Promise.resolve([]), getViralConfig()]);
-  if (!date || !progDate || programs.length === 0) {
-    return (
-      <>
-        <PageHeader eyebrow={QUESTION} title="Program prioritas" />
-        <EditionEmpty what="Kartu program prioritas" date={date} latest={await latestProgramEdition()} path="/program" />
-      </>
-    );
-  }
-
+/** Curated program cards (client PDFs): Siaga/Krisis first, then the rest. */
+function ProgramCards({
+  programs,
+  href,
+  cfg,
+  Heading = "h2",
+}: {
+  programs: ProgramRow[];
+  href: (key: string) => string;
+  cfg: ViralConfig;
+  Heading?: "h2" | "h3";
+}) {
   const ranked = rankPrograms(programs);
   const urgent = ranked.filter((p) => p.level === "siaga" || p.level === "krisis");
   const others = ranked.filter((p) => !urgent.includes(p));
-  const href = (key: string) => withParams(`/program/${encodeURIComponent(key)}`, { d: date });
-
   return (
     <>
-      <PageHeader
-        eyebrow={QUESTION}
-        meta={`Kartu program edisi ${fmtDate(progDate)} · ${programs.length} program`}
-        title={programsTakeaway(programs)}
-      />
-
-      <FallbackNote from={progDate} date={date} className="mb-4" />
-
       <SectionLegend
         className="mb-6"
         items={[
@@ -54,9 +45,9 @@ export default async function ProgramPage({ searchParams }: { searchParams: Sear
 
       {urgent.length > 0 && (
         <section aria-labelledby="pg-urgent" className="mb-10">
-          <h2 id="pg-urgent" className="mb-3 text-md font-bold text-fg">
+          <Heading id="pg-urgent" className="mb-3 text-md font-bold text-fg">
             Perlu perhatian
-          </h2>
+          </Heading>
           <Reveal as="ul" className="grid gap-4 md:grid-cols-2">
             {urgent.map((p) => (
               <li key={p.key}>
@@ -69,9 +60,9 @@ export default async function ProgramPage({ searchParams }: { searchParams: Sear
 
       {others.length > 0 && (
         <section aria-labelledby="pg-others">
-          <h2 id="pg-others" className="mb-3 text-md font-bold text-fg">
+          <Heading id="pg-others" className="mb-3 text-md font-bold text-fg">
             {urgent.length ? "Program lain yang dipantau" : "Program dipantau"}
-          </h2>
+          </Heading>
           <Reveal as="ul" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {others.map((p) => (
               <li key={p.key}>
@@ -80,6 +71,118 @@ export default async function ProgramPage({ searchParams }: { searchParams: Sear
             ))}
           </Reveal>
         </section>
+      )}
+    </>
+  );
+}
+
+export default async function ProgramPage({ searchParams }: { searchParams: SearchParams }) {
+  await requireUser();
+  const sp = await searchParams;
+  const page = await resolvePageRange(sp);
+  if (page?.state.mode === "range") return <ProgramRange page={page} />;
+  const date = page?.state.date ?? null;
+  // Program cards fall back to the latest edition that has them.
+  const progDate = date ? await latestEditionWith("program_snapshots", date) : null;
+  const [programs, cfg] = await Promise.all([progDate ? listPrograms(progDate) : Promise.resolve([]), getViralConfig()]);
+  if (!date || !progDate || programs.length === 0) {
+    return (
+      <>
+        <PageHeader eyebrow={QUESTION} title="Program prioritas" />
+        <EditionEmpty what="Kartu program prioritas" date={date} latest={await latestProgramEdition()} path="/program" />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <PageHeader
+        eyebrow={QUESTION}
+        meta={`Kartu program edisi ${fmtDate(progDate)} · ${programs.length} program`}
+        title={programsTakeaway(programs)}
+      />
+
+      <FallbackNote from={progDate} date={date} className="mb-4" />
+
+      <ProgramCards programs={programs} cfg={cfg} href={(key) => withParams(`/program/${encodeURIComponent(key)}`, { d: date })} />
+    </>
+  );
+}
+
+/**
+ * Range mode: each program's Viral Meter across the span (its linked issue's snapshots; gaps stay gaps), then
+ * the curated cards from the latest curated edition up to the span's end.
+ */
+async function ProgramRange({ page }: { page: PageRange }) {
+  const { span } = page;
+  const [all, vm, progDate, cfg] = await Promise.all([
+    listAllPrograms(),
+    issueSeries(span),
+    latestEditionWith("program_snapshots", span.to),
+    getViralConfig(),
+  ]);
+  const programs = progDate ? await listPrograms(progDate) : [];
+  const keep = rangeParams(page.state, page.latest);
+  const href = (key: string) => withParams(`/program/${encodeURIComponent(key)}`, keep);
+  const byIssue = new Map(vm.issues.map((s) => [s.key, s]));
+  const trends = rankProgramVm(all.map((p) => ({ ...p, series: (p.issueKey && byIssue.get(p.issueKey)) || null })));
+  const days = rangeDays(span);
+
+  return (
+    <>
+      <PageHeader
+        eyebrow={QUESTION}
+        meta={`Viral Meter · ${rangeLabel(page.state)} · ${fmtCoverage(coverage(vm.days, span))}`}
+        title={programsRangeTakeaway(trends)}
+      />
+
+      <section aria-labelledby="pg-trend" className="mb-12">
+        <header className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+          <div>
+            <h2 id="pg-trend" className="text-md font-bold text-fg">
+              Tren Viral Meter per program
+            </h2>
+            <p className="mt-1 text-sm text-fg-muted">
+              VM isu yang terkait dengan tiap program, {fmtSpan(span.from, span.to)}. Hari tanpa snapshot dibiarkan kosong.
+            </p>
+          </div>
+          <SectionLegend
+            items={[
+              { label: TIER_LABEL.grey, color: TIER_COLOR.grey },
+              { label: TIER_LABEL.gold, color: TIER_COLOR.gold },
+              { label: TIER_LABEL.red, color: TIER_COLOR.red },
+              { label: `Ambang ${cfg.tierGoldMin} / ${cfg.tierRedMin}`, color: "var(--line-strong)", shape: "dash" },
+            ]}
+          />
+        </header>
+        {trends.length ? (
+          <Reveal as="ul" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {trends.map((t) => (
+              <li key={t.key} className="min-w-0">
+                <ProgramTrendCard
+                  name={t.name}
+                  href={href(t.key)}
+                  series={t.series}
+                  days={days}
+                  gold={cfg.tierGoldMin}
+                  red={cfg.tierRedMin}
+                />
+              </li>
+            ))}
+          </Reveal>
+        ) : (
+          <EmptyState description="Belum ada program prioritas yang terdaftar." />
+        )}
+      </section>
+
+      <h2 className="mb-3 text-md font-bold text-fg">Kartu program kurasi</h2>
+      {programs.length ? (
+        <>
+          <CuratedNote from={progDate} span={span} className="mb-4" />
+          <ProgramCards programs={programs} cfg={cfg} href={href} Heading="h3" />
+        </>
+      ) : (
+        <EmptyState description="Belum ada edisi kurasi yang memuat kartu program sampai akhir rentang ini." />
       )}
     </>
   );

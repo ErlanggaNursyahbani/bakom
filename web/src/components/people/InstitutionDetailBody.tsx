@@ -4,10 +4,13 @@ import type { InstitutionDetail } from "@/lib/queries/people";
 import { AlignmentBar } from "./bits";
 import type { AlignmentCounts } from "./model";
 import { SentimentByScope } from "./SentimentByScope";
-import { withParams } from "./url";
+import { withParams, type SearchRecord } from "./url";
 
-/** Institution drawer body: statement mix -> sentiment per scope -> officials (each links to its profile). */
-export function InstitutionDetailBody({ inst, counts, date }: { inst: InstitutionDetail; counts: AlignmentCounts; date: string }) {
+/**
+ * Institution drawer body: statement mix -> sentiment per scope -> officials (each links to its profile).
+ * `keep` = the date params links carry (`{ d }`, or the range params in range mode).
+ */
+export function InstitutionDetailBody({ inst, counts, keep }: { inst: InstitutionDetail; counts: AlignmentCounts; keep: SearchRecord }) {
   return (
     <div className="space-y-8">
       <div className="flex items-center gap-4">
@@ -17,14 +20,14 @@ export function InstitutionDetailBody({ inst, counts, date }: { inst: Institutio
 
       <section aria-labelledby="ki-st" className="space-y-3">
         <h3 id="ki-st" className="text-sm font-bold text-fg">
-          Pernyataan di edisi ini
+          {keep.r || keep.from ? "Pernyataan dalam rentang" : "Pernyataan di edisi ini"}
         </h3>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <AlignmentBar counts={counts} className="justify-start" />
           {counts.total > 0 && (
             <ButtonLink
               href={withParams("/tokoh", {
-                d: date,
+                ...keep,
                 tab: "register",
                 inst: inst.abbr,
               })}
@@ -53,9 +56,7 @@ export function InstitutionDetailBody({ inst, counts, date }: { inst: Institutio
             {inst.officials.map((o) => (
               <li key={o.slug}>
                 <Link
-                  href={withParams(`/tokoh/${encodeURIComponent(o.slug)}`, {
-                    d: date,
-                  })}
+                  href={withParams(`/tokoh/${encodeURIComponent(o.slug)}`, keep)}
                   className="flex items-center gap-3 px-4 py-3 transition-colors duration-[var(--dur-fast)] hover:bg-sunken"
                 >
                   <Avatar name={o.name} images={{ avatarPath: o.avatarPath, logoPath: inst.logoPath }} size={40} />

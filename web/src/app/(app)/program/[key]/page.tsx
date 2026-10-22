@@ -15,16 +15,17 @@ import {
 } from "@/components/ui";
 import { NetValue, ProvenanceNote } from "@/components/people/bits";
 import { withParams } from "@/components/people/url";
+import { rangeQuery } from "@/lib/range";
 import { Recommendations } from "@/components/programs/Recommendations";
 import { StackedBar } from "@/components/programs/StackedBar";
 import { parseNewsSentiment, parseSubtopics, proKontraSplit, programTakeaway, verdictSentiment } from "@/components/programs/model";
 import { auditView } from "@/lib/audit";
 import { requireUser } from "@/lib/auth";
-import { resolveEditionDate } from "@/lib/edition";
 import { fmtDate, fmtSigned } from "@/lib/format";
 import type { Params, SearchParams } from "@/lib/page";
 import { latestEditionWith } from "@/lib/queries/editions";
 import { getProgram, getProgramScoreSeries, listProgramRecommendations } from "@/lib/queries/programs";
+import { resolvePageRange } from "@/lib/queries/range";
 import { getViralConfig } from "@/lib/settings";
 import { tierOf } from "@/lib/viral";
 
@@ -38,7 +39,8 @@ const VERDICT_TONE = {
 export default async function ProgramKeyPage({ params, searchParams }: { params: Params<"key">; searchParams: SearchParams }) {
   const user = await requireUser();
   const [{ key }, sp] = await Promise.all([params, searchParams]);
-  const date = await resolveEditionDate(sp.d);
+  // A day, or the last day of the chooser's range (the profile is per edition; sections fall back below).
+  const date = (await resolvePageRange(sp))?.span.to;
   if (!date) return <EmptyState description="Belum ada edisi yang dimuat." />;
 
   const [progDate, recDate] = await Promise.all([
@@ -64,7 +66,7 @@ export default async function ProgramKeyPage({ params, searchParams }: { params:
   return (
     <>
       <ButtonLink
-        href={withParams("/program", { d: date })}
+        href={`/program${rangeQuery(sp)}`}
         variant="ghost"
         size="sm"
         icon={<ArrowLeft aria-hidden className="size-4" />}

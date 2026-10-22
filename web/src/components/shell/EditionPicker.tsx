@@ -6,7 +6,7 @@ import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { Chip } from "@/components/ui/Chip";
 import { DatePicker, type DayKind } from "@/components/ui/DatePicker";
 import { cn } from "@/lib/cn";
-import { fmtDate } from "@/lib/format";
+import { hrefWith, rangeLabel, resolveRange, shiftRange, type RangeState } from "@/lib/range";
 
 export interface EditionOption {
   date: string;
@@ -17,8 +17,9 @@ const arrowBtn =
   "inline-flex w-10 shrink-0 items-center justify-center text-fg-muted transition-colors duration-[var(--dur-fast)] hover:bg-sunken hover:text-fg active:bg-line disabled:pointer-events-none disabled:opacity-50";
 
 /**
- * Edition date: prev/next arrows around a trigger that opens the calendar. The selection lives in the URL
- * as ?d=YYYY-MM-DD; the latest edition has no ?d. `editions` is newest first.
+ * Date chooser in the top bar: prev/next arrows around a trigger that opens the calendar. The selection lives
+ * in the URL (lib/range): no param = latest edition, ?d= one edition, ?r=3d|7d|30d or ?from&to a range.
+ * Arrows step one edition in day mode and shift the whole window in range mode. `editions` is newest first.
  */
 export function EditionPicker({
   editions,
@@ -41,20 +42,23 @@ export function EditionPicker({
   }
 
   const latest = editions[0].date;
-  const wanted = search.get("d");
-  const selected = wanted && days.has(wanted) ? wanted : latest;
-  const i = editions.findIndex((e) => e.date === selected);
-  const older = editions[i + 1]?.date;
-  const newer = editions[i - 1]?.date;
-  const isLatest = selected === latest;
+  const bounds = { first: editions[editions.length - 1].date, latest };
+  const state = resolveRange(search, [...days.keys()], bounds);
 
-  const go = (date: string) => {
+  let older: RangeState | null;
+  let newer: RangeState | null;
+  if (state.mode === "day") {
+    const i = editions.findIndex((e) => e.date === state.date);
+    const at = (j: number): RangeState | null => (editions[j] ? { mode: "day", date: editions[j].date } : null);
+    [older, newer] = [at(i + 1), at(i - 1)];
+  } else {
+    [older, newer] = [shiftRange(state, -1, bounds), shiftRange(state, 1, bounds)];
+  }
+  const unit = state.mode === "day" ? "Edisi" : "Rentang";
+
+  const go = (next: RangeState) => {
     setOpen(false);
-    const p = new URLSearchParams(search.toString());
-    if (date === latest) p.delete("d");
-    else p.set("d", date);
-    const qs = p.toString();
-    router.push(qs ? `${pathname}?${qs}` : pathname);
+    router.push(hrefWith(pathname, search, next, latest));
     onNavigate?.();
   };
 
@@ -69,7 +73,7 @@ export function EditionPicker({
         type="button"
         disabled={!older}
         onClick={() => older && go(older)}
-        aria-label={older ? `Edisi sebelumnya, ${fmtDate(older, "EEEE, d MMMM yyyy")}` : "Tidak ada edisi sebelumnya"}
+        aria-label={older ? `${unit} sebelumnya, ${rangeLabel(older)}` : `Tidak ada ${unit.toLowerCase()} sebelumnya`}
         className={cn(arrowBtn, "border-r border-line")}
       >
         <ChevronLeft aria-hidden className="size-4" />
@@ -83,15 +87,15 @@ export function EditionPicker({
         className="inline-flex min-w-0 flex-1 items-center gap-2 px-3 text-sm font-semibold transition-colors duration-[var(--dur-fast)] hover:bg-sunken active:bg-line"
       >
         <CalendarDays aria-hidden className="size-4 shrink-0 text-fg-subtle" />
-        <span className="sr-only">Edisi</span>
-        <span className="truncate">{fmtDate(selected, "EEEE, d MMM yyyy")}</span>
-        {isLatest && <Chip>Terbaru</Chip>}
+        <span className="sr-only">{state.mode === "day" ? "Edisi" : "Periode"}</span>
+        <span className="num truncate">{rangeLabel(state)}</span>
+        {state.mode === "day" && state.date === latest && <Chip>Terbaru</Chip>}
       </button>
       <button
         type="button"
         disabled={!newer}
         onClick={() => newer && go(newer)}
-        aria-label={newer ? `Edisi berikutnya, ${fmtDate(newer, "EEEE, d MMMM yyyy")}` : "Tidak ada edisi berikutnya"}
+        aria-label={newer ? `${unit} berikutnya, ${rangeLabel(newer)}` : `Tidak ada ${unit.toLowerCase()} berikutnya`}
         className={cn(arrowBtn, "border-l border-line")}
       >
         <ChevronRight aria-hidden className="size-4" />
@@ -100,9 +104,9 @@ export function EditionPicker({
         open={open}
         onClose={() => setOpen(false)}
         days={days}
-        value={selected}
+        value={state}
         latest={latest}
-        onSelect={go}
+        onChange={go}
         anchorRef={trigger}
       />
     </div>

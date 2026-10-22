@@ -4,6 +4,10 @@ import type { Level } from "@/lib/viral";
 import type { SessionUser } from "@/lib/auth/session";
 import type { BriefKind, BriefStatus } from "@/lib/reports/workflow";
 import { TOP_ISSUES, type BriefSection, type EditionDraftData } from "@/lib/reports/template";
+import type { ArahanItem, PeriodDraftData } from "@/lib/reports/period";
+import { latestEditionWith } from "./editions";
+import { rankOfficialMentions } from "./live";
+import { articleStats, editionsIn, issueSeries, statementsIn, type PageRange } from "./range";
 
 export interface BriefRow {
   id: string;
@@ -19,6 +23,8 @@ export interface BriefRow {
   submittedByName: string | null;
   submittedAt: Date | null;
   publishedAt: Date | null;
+  /** Period briefs keep their span here (see readPeriod in lib/reports/period.ts). */
+  provenance: unknown;
 }
 
 type Viewer = Pick<SessionUser, "id" | "role">;
@@ -35,7 +41,7 @@ export function listBriefs(status: BriefStatus, viewer: Viewer): Promise<BriefRo
   return sql<BriefRow[]>`
     select b.id, b.kind, b.title, b.edition_date, b.status, b.current_version, b.updated_at,
            ue.name as last_editor_name, array_remove(array(select distinct author_id from brief_versions where brief_id = b.id) || b.submitted_by, null) as contributor_ids,
-           us.name as submitted_by_name, b.submitted_at, b.published_at
+           us.name as submitted_by_name, b.submitted_at, b.published_at, b.provenance
     from briefs b
     left join brief_versions v on v.brief_id = b.id and v.version = b.current_version
     left join users ue on ue.id = v.author_id
@@ -61,7 +67,6 @@ export interface BriefDetail extends BriefRow {
   approvedByName: string | null;
   approvedAt: Date | null;
   createdByName: string | null;
-  provenance: unknown;
   /** Creator, authors and workflow actors (see `canView`). */
   participantIds: string[];
 }
@@ -148,6 +153,40 @@ export function listApprovals(briefId: string): Promise<ApprovalRow[]> {
     order by a.created_at, a.id`;
 }
 
+/** Arahan P1 ("arahan ringkas") of one edition, in printed order. */
+function arahanOf(date: string) {
+  return sql<ArahanItem[]>`
+    select timing, action, actors, provenance from recommendations
+    where edition_date = ${date} and product = 'daily' and kind = 'arahan_ringkas'
+    order by sort_order, id`;
+}
+
+/** Everything the period template needs for a resolved range (callers ran requireUser()). */
+export async function getPeriodDraftData(page: Pick<PageRange, "span" | "window">): Promise<PeriodDraftData> {
+  const { span } = page;
+  const [editions, vm, articles, mentions, statements, statementsThrough, arahanDate] = await Promise.all([
+    editionsIn(span),
+    issueSeries(span),
+    articleStats(page, { outlets: 5, issues: 5, perIssue: 1 }),
+    rankOfficialMentions(page.window, 5),
+    statementsIn(span),
+    latestEditionWith("statements", span.to),
+    latestEditionWith("arahan", span.to),
+  ]);
+  return {
+    period: span,
+    editions,
+    window: page.window,
+    issueDays: vm.days,
+    issues: vm.issues,
+    articles,
+    mentions,
+    statements,
+    statementsThrough,
+    arahan: arahanDate ? { editionDate: arahanDate, items: await arahanOf(arahanDate) } : null,
+  };
+}
+
 /** Everything the template drafter needs for one edition, or null if the edition doesn't exist. */
 export async function getEditionDraftData(date: string): Promise<EditionDraftData | null> {
   const [e] = await sql<
@@ -169,10 +208,7 @@ export async function getEditionDraftData(date: string): Promise<EditionDraftDat
       where s.edition_date = ${date}
       order by s.rank nulls last, s.vm desc nulls last
       limit ${TOP_ISSUES}`,
-    sql<EditionDraftData["arahan"]>`
-      select timing, action, actors from recommendations
-      where edition_date = ${date} and product = 'daily' and kind = 'arahan_ringkas'
-      order by sort_order, id`,
+    arahanOf(date),
   ]);
   return {
     date,

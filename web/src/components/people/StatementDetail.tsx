@@ -4,7 +4,7 @@ import { Avatar, AvatarCredit, Chip } from "@/components/ui";
 import { fmtDateLong } from "@/lib/format";
 import { NetValue, ProvenanceNote, SourceLinks } from "./bits";
 import { speakerOf, statementClusterLabel, statementLinks, type StatementRow } from "./model";
-import { withParams } from "./url";
+import { withParams, type SearchRecord } from "./url";
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -15,8 +15,8 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** Statement detail body (layer 2 + layer 3 evidence). Used inside the register drawer. */
-export function StatementDetail({ s, date }: { s: StatementRow; date: string }) {
+/** Statement detail body (layer 2 + layer 3 evidence). Used inside the register drawer. `keep` = the date params links carry. */
+export function StatementDetail({ s, keep }: { s: StatementRow; keep: SearchRecord }) {
   return (
     <div className="space-y-6">
       <div className="flex items-start gap-4">
@@ -26,7 +26,7 @@ export function StatementDetail({ s, date }: { s: StatementRow; date: string }) 
           {s.speakerPosition && <p className="text-sm text-fg-muted">{s.speakerPosition}</p>}
           {s.officialSlug && (
             <Link
-              href={withParams(`/tokoh/${encodeURIComponent(s.officialSlug)}`, { d: date })}
+              href={withParams(`/tokoh/${encodeURIComponent(s.officialSlug)}`, keep)}
               className="inline-block text-sm font-semibold text-fg underline underline-offset-4"
             >
               Lihat profil {speakerOf(s)}

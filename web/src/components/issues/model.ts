@@ -134,7 +134,10 @@ export function parseIssueFilters(sp: Record<string, Raw>): IssueFilters {
   };
 }
 
-export function filterIssues(rows: readonly IssueRow[], f: IssueFilters): IssueRow[] {
+/** What the filters read; range-mode rows carry their latest level/tier and no kind. */
+export type FilterFields = Pick<IssueRow, "level" | "tier"> & { kind: IssueKind | null };
+
+export function filterIssues<T extends FilterFields>(rows: readonly T[], f: IssueFilters): T[] {
   return rows.filter(
     (r) =>
       (f.level === null || (f.level === "none" ? r.level === null : r.level === f.level)) &&
@@ -161,7 +164,7 @@ export const KIND_FILTER_OPTIONS: { value: IssueKind; label: string }[] = KIND_V
 }));
 
 /** How many rows an option would show, given the other active filters (faceted count). */
-export function facetCount(rows: readonly IssueRow[], f: IssueFilters, dim: keyof IssueFilters, value: string): number {
+export function facetCount(rows: readonly FilterFields[], f: IssueFilters, dim: keyof IssueFilters, value: string): number {
   return filterIssues(rows, { ...f, [dim]: value } as IssueFilters).length;
 }
 

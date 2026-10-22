@@ -1,6 +1,6 @@
 /** Program prioritas domain logic. Pure and unit-tested; validates the jsonb fields before the UI trusts them. */
 import { fmtNumber } from "@/lib/format";
-import type { Level } from "@/lib/viral";
+import type { Level, Tier } from "@/lib/viral";
 import type { Provenance } from "@/components/people/model";
 
 export type Sentiment = "positif" | "netral" | "negatif";
@@ -122,6 +122,44 @@ export function programsTakeaway(rows: readonly ProgramRow[]): string {
   if (!opposed) return `${head}.`;
   if (siaga.length === 1 && opposed.r === siaga[0]) return `${head} dan paling banyak ditolak di media sosial.`;
   return `${head}; ${shortName(opposed.r.name)} paling banyak ditolak di media sosial.`;
+}
+
+// ---------------------------------------------------------------- date range
+
+/** A program's Viral Meter over a range: its linked issue's snapshots (null when it has none in the range). */
+export interface ProgramVm {
+  key: string;
+  name: string;
+  series: { avgVm: number | null; daysTinggi: number } | null;
+}
+
+/** Highest average VM first; programs without one last, then by name. */
+export function rankProgramVm<T extends ProgramVm>(rows: readonly T[]): T[] {
+  return [...rows].sort((a, b) => (b.series?.avgVm ?? -1) - (a.series?.avgVm ?? -1) || a.name.localeCompare(b.name, "id"));
+}
+
+export interface VmDay {
+  date: string;
+  vm: number | null;
+  tier: Tier | null;
+}
+
+/** One point per day of the range; days without a snapshot stay null (a gap, never interpolated). */
+export function fillDays(days: readonly string[], points: readonly VmDay[]): VmDay[] {
+  const m = new Map(points.map((p) => [p.date, p]));
+  return days.map((date) => m.get(date) ?? { date, vm: null, tier: null });
+}
+
+/** Range takeaway: the most viral program on average and how many touched Tinggi, in words where possible. */
+export function programsRangeTakeaway(rows: readonly ProgramVm[]): string {
+  const ranked = rankProgramVm(rows).filter((r) => r.series?.avgVm != null);
+  if (ranked.length === 0) return "Belum ada Viral Meter program prioritas dalam rentang ini.";
+  const top = shortName(ranked[0].name);
+  const hot = ranked.filter((r) => (r.series?.daysTinggi ?? 0) > 0);
+  if (hot.length === 0) return `${top} paling viral sepanjang rentang; tidak ada program yang masuk zona Tinggi.`;
+  if (hot.length > 1 && hot.length === rows.length) return `${top} paling viral sepanjang rentang; semua program sempat masuk zona Tinggi.`;
+  if (hot.length === 1 && hot[0] === ranked[0]) return `${top} paling viral sepanjang rentang dan satu-satunya yang masuk zona Tinggi.`;
+  return `${top} paling viral sepanjang rentang; ${fmtNumber(hot.length)} program sempat masuk zona Tinggi.`;
 }
 
 const WORD: Record<Sentiment, string> = {

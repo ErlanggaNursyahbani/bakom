@@ -1,5 +1,6 @@
 /** Media & Bukti domain logic. Pure: unit-tested, usable by server pages and client charts. */
 import { scopeLabel, type Provenance } from "@/components/people/model";
+import { fmtDate } from "@/lib/format";
 
 /** Daily series per media scope. Volume keys that don't exist yet simply render "Belum ada data". */
 const SCOPE_SERIES: Record<string, { score: string; volume: string }> = {
@@ -122,6 +123,36 @@ export function mediaTakeaway(scope: string, score: number | null, clusters: rea
   if (negative.length === 0) return `${head}; tidak ada klaster yang bernada negatif.`;
   // One cluster only keeps the headline near the 44ch measure; the rest are in the chart.
   return `${head}; tekanan terbesar dari ${negative[0]}.`;
+}
+
+// ---------------------------------------------------------------- date range
+
+export interface DayVolume {
+  date: string;
+  /** null = no articles that day (a gap, never a zero). */
+  articles: number | null;
+}
+
+/** One row per day of the range; days without articles stay null. */
+export function volumePerDay(days: readonly string[], perDay: readonly { date: string; articles: number }[]): DayVolume[] {
+  const m = new Map(perDay.map((p) => [p.date, p.articles]));
+  return days.map((date) => ({ date, articles: m.get(date) ?? null }));
+}
+
+/**
+ * Range-mode /media takeaway: the busiest news day and the most active outlet, in words (the KPIs and charts
+ * carry the numbers). Ties on the peak: the earliest day.
+ */
+export function mediaRangeTakeaway(
+  perDay: readonly { date: string; articles: number }[],
+  outlets: readonly { outlet: string }[],
+): string {
+  if (perDay.length === 0) return "Belum ada berita pipeline dalam rentang ini.";
+  const top = outlets[0]?.outlet;
+  const tail = top ? `${top} paling banyak menulis` : "media penulisnya belum tercatat";
+  if (perDay.length === 1) return `Berita hanya tercatat pada ${fmtDate(perDay[0].date, "EEEE, d MMM")}; ${tail}.`;
+  const peak = perDay.reduce((p, d) => (d.articles > p.articles ? d : p));
+  return `Pemberitaan memuncak pada ${fmtDate(peak.date, "EEEE, d MMM")}; ${tail}.`;
 }
 
 // ---------------------------------------------------------------- outlets

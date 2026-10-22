@@ -1,6 +1,7 @@
 import "server-only";
 import type { AvatarImages } from "@/components/ui/Avatar";
 import { sql } from "@/lib/db";
+import { statementsIn, type DateSpan } from "@/lib/queries/range";
 import {
   abbrSlug,
   countAlignmentsBy,
@@ -12,18 +13,38 @@ import {
   type StatementRow,
 } from "@/components/people/model";
 
+/** Register columns (+ the register's edition) with the official's name and images joined (a function so the pool is only created on first use). */
+const statementFrom = () => sql`
+  s.id, s.no, s.date, s.official_slug, o.name as official_name, s.speaker_name, s.speaker_position,
+  s.institution_abbr, s.cluster, s.subtopic, s.summary, s.alignment, s.is_new, s.is_trigger, s.period_tag,
+  s.response_net, s.response_label, s.outlets, s.url, s.urls, s.provenance,
+  o.avatar_path, o.avatar_credit, o.avatar_source_url, i.logo_path, i.logo_credit, i.logo_source_url, s.edition_date
+  from statements s
+  left join officials o on o.slug = s.official_slug
+  left join institutions i on i.abbr = coalesce(o.institution_abbr, s.institution_abbr)`;
+
 /** Statements of one edition, newest statement date first. Officials joined for display names. */
 export async function listStatements(date: string): Promise<StatementRow[]> {
   return sql<StatementRow[]>`
-    select s.id, s.no, s.date, s.official_slug, o.name as official_name, s.speaker_name, s.speaker_position,
-           s.institution_abbr, s.cluster, s.subtopic, s.summary, s.alignment, s.is_new, s.is_trigger, s.period_tag,
-           s.response_net, s.response_label, s.outlets, s.url, s.urls, s.provenance,
-           o.avatar_path, o.avatar_credit, o.avatar_source_url, i.logo_path, i.logo_credit, i.logo_source_url
-    from statements s
-    left join officials o on o.slug = s.official_slug
-    left join institutions i on i.abbr = coalesce(o.institution_abbr, s.institution_abbr)
+    select ${statementFrom()}
     where s.edition_date = ${date}
     order by s.date desc nulls last, s.no desc`;
+}
+
+/** A register row of a date range, with the curated edition whose register lists it. */
+export type RangeStatementRow = StatementRow & { editionDate: string };
+
+/**
+ * Statements made inside the span with every register column, newest first. Which rows (one per statement,
+ * from the newest register that lists it) is decided by statementsIn() from the range core.
+ */
+export async function listStatementsIn(span: DateSpan): Promise<RangeStatementRow[]> {
+  const ids = (await statementsIn(span)).map((s) => s.id);
+  if (ids.length === 0) return [];
+  return sql<RangeStatementRow[]>`
+    select ${statementFrom()}
+    where s.id = any(${ids})
+    order by s.date desc, s.id desc`;
 }
 
 interface SentimentDbRow extends SentimentRow {

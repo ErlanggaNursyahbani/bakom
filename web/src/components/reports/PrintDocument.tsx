@@ -1,6 +1,8 @@
 import { BrandLockup } from "@/components/shell/BrandMark";
 import { fmtDateLong, fmtDateTime } from "@/lib/format";
 import type { BriefDetail, StoredSection } from "@/lib/queries/reports";
+import { readPeriod } from "@/lib/reports/period";
+import { fmtCoverage } from "@/lib/range";
 import { KIND_LABEL } from "@/lib/reports/workflow";
 import { Markdown } from "./Markdown";
 
@@ -16,6 +18,7 @@ export interface WatermarkInfo {
 export function PrintDocument({ brief, version, sections, watermark }: { brief: BriefDetail; version: number; sections: StoredSection[]; watermark: WatermarkInfo }) {
   const product = KIND_LABEL[brief.kind];
   const dataAsOf = fmtDateTime(brief.asOf ?? brief.editionAsOf);
+  const period = readPeriod(brief.provenance);
   const mark = `${watermark.email} · ${fmtDateTime(watermark.at)} · ID ${watermark.id}`;
   return (
     <article className="pr-sheet">
@@ -39,7 +42,7 @@ export function PrintDocument({ brief, version, sections, watermark }: { brief: 
           <p className="pr-eyebrow">{product} · Kedeputian I · Monitoring &amp; Narasi</p>
           <h1>{brief.title}</h1>
           <p className="pr-dateline">
-            Edisi {fmtDateLong(brief.editionDate)} · Data per {dataAsOf} · Versi {version}
+            {period ? fmtCoverage(period.coverage) : `Edisi ${fmtDateLong(brief.editionDate)}`} · Data per {dataAsOf} · Versi {version}
           </p>
         </div>
       </header>

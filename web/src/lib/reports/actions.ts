@@ -11,7 +11,9 @@ import { requestIp, writeAudit } from "@/lib/audit";
 import { getSetting } from "@/lib/settings";
 import { resolveEditionDate } from "@/lib/edition";
 import { notifyBrief } from "@/lib/queries/notifications";
-import { getEditionDraftData, toSections, type StoredSection } from "@/lib/queries/reports";
+import { getEditionDraftData, getPeriodDraftData, toSections, type StoredSection } from "@/lib/queries/reports";
+import { resolvePageRange } from "@/lib/queries/range";
+import { buildPeriodDraft, periodTitle } from "./period";
 import { draftDailyBrief } from "./drafter";
 import { setStepUpCookie } from "./fresh-auth";
 import { dailyDraftTitle } from "./template";
@@ -201,11 +203,7 @@ export async function createDraftFromEditionAction(form: FormData): Promise<void
   const base = dailyDraftTitle(date);
 
   const id = await sql.begin(async (tx) => {
-    const taken = await tx<{ title: string }[]>`
-      select title from briefs where edition_date = ${date} and kind = 'daily' and title like ${`${base}%`}`;
-    const titles = new Set(taken.map((t) => t.title));
-    let title = base;
-    for (let n = 2; titles.has(title); n++) title = `${base} (${n})`;
+    const title = await freeTitle(tx, date, "daily", base);
     const [b] = await tx<{ id: string }[]>`
       insert into briefs (edition_date, kind, title, created_by, as_of, provenance)
       values (${date}, 'daily', ${title}, ${user.id}, ${data.asOf}, ${tx.json({ generator: source, edition: date })})
@@ -215,6 +213,55 @@ export async function createDraftFromEditionAction(form: FormData): Promise<void
       values (${b.id}, 1, ${tx.json({ sections } as never)}, ${user.id},
               ${source === "llm" ? "Draf awal dari LLM drafter" : "Draf awal dari templat edisi"})`;
     await writeAudit({ actorId: user.id, action: "brief.create", targetType: "brief", targetId: b.id, meta: { edition: date, source } }, tx);
+    return b.id;
+  });
+  redirect(`/laporan/${id}`);
+}
+
+/** First free title: `base`, `base (2)`, … (titles are unique per edition date and kind). */
+async function freeTitle(tx: TxSql, date: string, kind: string, base: string): Promise<string> {
+  const taken = await tx<{ title: string }[]>`
+    select title from briefs where edition_date = ${date} and kind = ${kind} and title like ${`${base}%`}`;
+  const titles = new Set(taken.map((t) => t.title));
+  let title = base;
+  for (let n = 2; titles.has(title); n++) title = `${base} (${n})`;
+  return title;
+}
+
+const rangeForm = z.object({
+  r: z.enum(["3d", "7d", "30d"]).optional(),
+  d: z.iso.date().optional(),
+  from: z.iso.date().optional(),
+  to: z.iso.date().optional(),
+});
+
+/** "Buat laporan periode": template period report over the chooser's range (?r / ?from&to, as in the URL). */
+export async function createPeriodDraftAction(form: FormData): Promise<void> {
+  const user = await requireUser();
+  const parsed = rangeForm.safeParse(Object.fromEntries(["r", "d", "from", "to"].flatMap((k) => (form.get(k) ? [[k, String(form.get(k))]] : []))));
+  const page = parsed.success ? await resolvePageRange(parsed.data) : null;
+  if (!page || page.state.mode !== "range") redirect("/laporan?galat=periode");
+  if (page.coverage.available === 0) redirect("/laporan?galat=periode-kosong");
+  const data = await getPeriodDraftData(page);
+  const sections = buildPeriodDraft(data);
+  const period = { ...page.span, ...(page.state.preset ? { preset: page.state.preset } : {}) };
+  // The brief hangs off the newest edition in the period (briefs.edition_date references editions).
+  const anchor = data.editions[data.editions.length - 1].date;
+
+  const id = await sql.begin(async (tx) => {
+    const title = await freeTitle(tx, anchor, "period", periodTitle(period));
+    const [b] = await tx<{ id: string }[]>`
+      insert into briefs (edition_date, kind, title, created_by, as_of, provenance)
+      values (${anchor}, 'period', ${title}, ${user.id}, ${page.window.to},
+              ${tx.json({ generator: "template", period, coverage: { ...page.coverage } })})
+      returning id`;
+    await tx`
+      insert into brief_versions (brief_id, version, content, author_id, change_note)
+      values (${b.id}, 1, ${tx.json({ sections } as never)}, ${user.id}, 'Draf awal dari templat periode')`;
+    await writeAudit(
+      { actorId: user.id, action: "brief.create", targetType: "brief", targetId: b.id, meta: { kind: "period", period, coverage: page.coverage, source: "template" } },
+      tx,
+    );
     return b.id;
   });
   redirect(`/laporan/${id}`);

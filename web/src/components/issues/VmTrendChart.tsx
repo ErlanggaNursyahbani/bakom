@@ -1,7 +1,7 @@
 "use client";
 
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { fmtDate, fmtNumber } from "@/lib/format";
+import { NO_DATA, fmtDate, fmtNumber } from "@/lib/format";
 
 export interface VmTrendPoint {
   date: string;
@@ -10,7 +10,7 @@ export interface VmTrendPoint {
 
 const TICK = { fontSize: 12, fill: "var(--fg-subtle)", fontFamily: "var(--font-mono)" };
 
-/** VM of one issue across editions: one series, fixed 0–100 axis, dashed tier thresholds. */
+/** VM of one issue across editions: one series, fixed 0–100 axis, dashed tier thresholds. Null days stay gaps. */
 export function VmTrendChart({ points, gold, red, label }: { points: VmTrendPoint[]; gold: number; red: number; label: string }) {
   return (
     <div role="img" aria-label={label} className="h-56 w-full">
@@ -33,7 +33,7 @@ export function VmTrendChart({ points, gold, red, label }: { points: VmTrendPoin
               color: "var(--fg)",
             }}
             labelFormatter={(d) => fmtDate(String(d))}
-            formatter={(v) => [fmtNumber(Number(v), { digits: 1 }), "Viral Meter"]}
+            formatter={(v) => [v === null || v === undefined ? NO_DATA : fmtNumber(Number(v), { digits: 1 }), "Viral Meter"]}
           />
           <Line
             type="monotone"

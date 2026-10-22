@@ -4,8 +4,11 @@ import { AlignmentBar, AlignmentLegend, NetValue, StackedSentiment } from "./bit
 import { groupLabel } from "./model";
 import { withParams, type SearchRecord } from "./url";
 
-/** Pejabat tab: news and comment sentiment as two columns, statement mix per official; row -> /tokoh/[slug]. */
-export function OfficialsPanel({ rows, sp, date }: { rows: OfficialListRow[]; sp: SearchRecord; date: string }) {
+/**
+ * Pejabat tab: news and comment sentiment as two columns, statement mix per official; row -> /tokoh/[slug].
+ * `keep` = the date params the row links carry.
+ */
+export function OfficialsPanel({ rows, sp, keep }: { rows: OfficialListRow[]; sp: SearchRecord; keep: SearchRecord }) {
   const groups = [...new Set(rows.map((r) => r.group ?? "lainnya"))].sort();
   const grp = typeof sp.grp === "string" && groups.includes(sp.grp) ? sp.grp : null;
   const visible = grp ? rows.filter((r) => (r.group ?? "lainnya") === grp) : rows;
@@ -90,7 +93,7 @@ export function OfficialsPanel({ rows, sp, date }: { rows: OfficialListRow[]; sp
         columns={columns}
         rows={ordered}
         rowKey={(r) => r.slug}
-        rowHref={(r) => withParams(`/tokoh/${encodeURIComponent(r.slug)}`, { d: date })}
+        rowHref={(r) => withParams(`/tokoh/${encodeURIComponent(r.slug)}`, keep)}
         sort={typeof sp.urut === "string" ? sp.urut : null}
         sortParam="urut"
         maxHeightClass="max-h-[640px]"

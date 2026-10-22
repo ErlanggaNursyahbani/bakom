@@ -8,6 +8,11 @@ const programColumns = () => sql`
   p.key, p.name, p.issue_key, s.social_pro, s.social_kontra, s.social_note, s.news_verdict, s.news_sentiment,
   s.subtopics, s.top_comment_paraphrase, s.vm, s.level, s.provenance`;
 
+/** Every program with its linked issue (for the range-mode Viral Meter trend), by name. */
+export async function listAllPrograms(): Promise<{ key: string; name: string; issueKey: string | null }[]> {
+  return sql`select key, name, issue_key from programs order by name`;
+}
+
 /** Programs with a snapshot in the edition. */
 export async function listPrograms(date: string): Promise<ProgramRow[]> {
   return sql<ProgramRow[]>`

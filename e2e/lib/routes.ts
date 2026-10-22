@@ -25,6 +25,9 @@ export const APP_ROUTES = [
   "/profil",
 ];
 
+/** Routes with a range mode (CONTRACT "Date range"). */
+export const RANGE_ROUTES = ["/", "/isu", "/isu/[key]", "/tokoh", "/tokoh/[slug]", "/media", "/program", "/program/[key]", "/laporan"];
+
 const SAMPLE: Record<string, () => Promise<{ v: string | null }[]>> = {
   "[key]@/isu": () => sql`select key as v from issues order by key limit 1`,
   "[slug]@/tokoh": () => sql`select slug as v from officials order by slug limit 1`,

@@ -10,7 +10,9 @@ const fourEyes = { enabled: true };
 vi.mock("@/lib/auth", () => ({ requireUser: async () => current.user, getSession: async () => null }));
 vi.mock("@/lib/settings", () => ({ getSetting: async () => fourEyes }));
 
-const { saveBriefAction, submitBriefAction, approveBriefAction, requestChangesAction } = await import("@/lib/reports/actions");
+const { saveBriefAction, submitBriefAction, approveBriefAction, requestChangesAction, createPeriodDraftAction } = await import(
+  "@/lib/reports/actions"
+);
 const { sql } = await import("@/lib/db");
 const { listBriefs } = await import("@/lib/queries/reports");
 
@@ -113,5 +115,77 @@ describe("brief workflow actions (bakom_test)", () => {
     expect(await approveBriefAction(ids.second, "")).toMatchObject({ ok: false, error: expect.stringMatching(/empat mata/) });
     as(ids.c);
     expect(await approveBriefAction(ids.second, "oke")).toMatchObject({ ok: true, version: 2 });
+  });
+});
+
+/* Period report: fixtures on 2004-05-0x (no other suite uses them). P1 curated, P3 pipeline, no edition on P2. */
+const [P1, P2, P3] = ["2004-05-01", "2004-05-02", "2004-05-03"];
+const ISSUE = `zz-rp-${tag}`;
+
+/** Run a redirecting form action and return where it redirected. */
+async function redirectOf(action: (f: FormData) => Promise<void>, fields: Record<string, string>): Promise<string> {
+  const f = new FormData();
+  for (const [k, v] of Object.entries(fields)) f.set(k, v);
+  try {
+    await action(f);
+  } catch (err) {
+    const digest = String((err as { digest?: string }).digest ?? "");
+    if (digest.startsWith("NEXT_REDIRECT")) return digest.split(";")[2];
+    throw err;
+  }
+  throw new Error("action did not redirect");
+}
+
+describe("createPeriodDraftAction (bakom_test)", () => {
+  const created: string[] = [];
+
+  beforeAll(async () => {
+    await sql`insert into issues (key, name, kind) values (${ISSUE}, 'Isu Periode Uji', 'issue')`;
+    await sql`insert into editions (date, headline) values (${P1}, 'Kurasi uji')`;
+    await sql`insert into editions (date, provenance) values (${P3}, ${sql.json({ pipeline: "test" })})`;
+    await sql`insert into issue_snapshots (edition_date, issue_key, vm, tier) values (${P1}, ${ISSUE}, 50, 'grey'), (${P3}, ${ISSUE}, 74, 'red')`;
+    await sql`insert into recommendations (edition_date, priority, action, actors, product, kind, sort_order)
+              values (${P1}, 'P1', 'Arahan uji periode', ${["Bakom"]}, 'daily', 'arahan_ringkas', 1)`;
+  });
+
+  afterAll(async () => {
+    await sql`delete from briefs where id = any(${created})`;
+    await sql`delete from recommendations where edition_date = ${P1}`;
+    await sql`delete from issue_snapshots where issue_key = ${ISSUE}`;
+    await sql`delete from editions where date in (${P1}, ${P3})`;
+    await sql`delete from issues where key = ${ISSUE}`;
+  });
+
+  it("creates an audited period draft with its span, coverage and template sections", async () => {
+    as(ids.a);
+    const to = await redirectOf(createPeriodDraftAction, { from: P1, to: P3 });
+    const id = to.replace("/laporan/", "");
+    created.push(id);
+    const [b] = await sql<{ kind: string; title: string; editionDate: string; status: string; provenance: unknown }[]>`
+      select kind, title, edition_date, status, provenance from briefs where id = ${id}`;
+    expect(b).toMatchObject({ kind: "period", title: "Laporan 3 hari · 1–3 Mei 2004", editionDate: P3, status: "draft" });
+    expect(b.provenance).toMatchObject({ period: { from: P1, to: P3 }, coverage: { available: 2, total: 3 } });
+    const [v] = await sql<{ content: { sections: { key: string; body_md: string }[] } }[]>`
+      select content from brief_versions where brief_id = ${id} and version = 1`;
+    const body = Object.fromEntries(v.content.sections.map((s) => [s.key, s.body_md]));
+    expect(Object.keys(body)).toHaveLength(8);
+    expect(body["isu-naik"]).toContain("+24,0");
+    expect(body.arahan).toContain("Arahan uji periode");
+    expect(body.cakupan).toContain("Hari tanpa edisi: 2 Mei.");
+    const [audit] = await sql<{ action: string; meta: { kind: string; coverage: unknown } }[]>`
+      select action, meta from audit_log where target_type = 'brief' and target_id = ${id}`;
+    expect(audit).toMatchObject({ action: "brief.create", meta: { kind: "period", coverage: { available: 2, total: 3 } } });
+
+    // The same period again gets a numbered title instead of failing the unique constraint.
+    const again = (await redirectOf(createPeriodDraftAction, { from: P1, to: P3 })).replace("/laporan/", "");
+    created.push(again);
+    expect((await sql<{ title: string }[]>`select title from briefs where id = ${again}`)[0].title).toBe("Laporan 3 hari · 1–3 Mei 2004 (2)");
+  });
+
+  it("refuses a period without editions and a single day", async () => {
+    as(ids.a);
+    expect(await redirectOf(createPeriodDraftAction, { from: P2, to: P2 })).toBe("/laporan?galat=periode-kosong");
+    expect(await redirectOf(createPeriodDraftAction, { d: P1 })).toBe("/laporan?galat=periode");
+    expect(await redirectOf(createPeriodDraftAction, { from: "x", to: P3 })).toBe("/laporan?galat=periode");
   });
 });

@@ -6,11 +6,13 @@ import {
   compareOutletTypes,
   lastNDays,
   latestWithDelta,
+  mediaRangeTakeaway,
   mediaTakeaway,
   orderScopes,
   rankClusters,
   safeUrl,
   seriesKeysFor,
+  volumePerDay,
   type ClusterRow,
   type OutletRow,
 } from "./model";
@@ -140,5 +142,27 @@ describe("articles", () => {
     expect(bulletList({ a: 1 })).toEqual([]);
     expect(safeUrl("javascript:alert(1)")).toBeNull();
     expect(safeUrl("https://kompas.id/x")).toBe("https://kompas.id/x");
+  });
+});
+
+describe("date range", () => {
+  const perDay = [
+    { date: "2026-10-16", articles: 40 },
+    { date: "2026-10-18", articles: 90 },
+    { date: "2026-10-19", articles: 90 },
+  ];
+
+  it("keeps days without articles as gaps, never zeros", () => {
+    expect(volumePerDay(["2026-10-16", "2026-10-17", "2026-10-18"], perDay)).toEqual([
+      { date: "2026-10-16", articles: 40 },
+      { date: "2026-10-17", articles: null },
+      { date: "2026-10-18", articles: 90 },
+    ]);
+  });
+
+  it("names the busiest day (earliest on a tie) and the most active outlet, without numbers", () => {
+    expect(mediaRangeTakeaway(perDay, [{ outlet: "Detik" }])).toBe("Pemberitaan memuncak pada Minggu, 18 Okt; Detik paling banyak menulis.");
+    expect(mediaRangeTakeaway([perDay[0]], [])).toBe("Berita hanya tercatat pada Jumat, 16 Okt; media penulisnya belum tercatat.");
+    expect(mediaRangeTakeaway([], [])).toBe("Belum ada berita pipeline dalam rentang ini.");
   });
 });

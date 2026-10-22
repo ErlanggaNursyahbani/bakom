@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { Clock, Users } from "lucide-react";
+import { Clock, FileText, Users } from "lucide-react";
 import { Chip, EmptyState, FallbackNote } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { fmtDate } from "@/lib/format";
 import { issueHref } from "@/components/issues/model";
 import type { Arahan } from "@/lib/queries/overview";
 import { fmtActors } from "./model";
@@ -11,12 +12,17 @@ export function ArahanList({
   items,
   date,
   from,
+  periodFrom,
+  hrefFor = (key) => issueHref(key, date),
   className,
 }: {
   items: Arahan[];
   date: string;
   /** Edition the items come from, when it is older than `date`. */
   from: string | null;
+  /** Range mode: always name the source edition and whether it lies inside the period. */
+  periodFrom?: string;
+  hrefFor?: (issueKey: string) => string;
   className?: string;
 }) {
   return (
@@ -29,7 +35,16 @@ export function ArahanList({
           Arahan P1
         </h2>
         <p className="mt-1 text-sm text-fg-muted">Langkah komunikasi prioritas dari Daily Brief.</p>
-        <FallbackNote from={from} date={date} className="mt-3" />
+        {periodFrom && from ? (
+          <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <Chip icon={<FileText aria-hidden />}>Edisi {fmtDate(from)}</Chip>
+            <span className="meta">
+              {from >= periodFrom ? "edisi kurasi terakhir dalam periode" : "sebelum periode: belum ada arahan di periode ini"}
+            </span>
+          </p>
+        ) : (
+          <FallbackNote from={from} date={date} className="mt-3" />
+        )}
       </header>
       {items.length === 0 ? (
         <EmptyState className="bg-surface/60" description="Belum ada Daily Brief yang memuat arahan P1." />
@@ -43,7 +58,7 @@ export function ArahanList({
                   <Chip tone="brand">{a.priority}</Chip>
                   {a.issueKey && a.issueLabel && (
                     <Link
-                      href={issueHref(a.issueKey, date)}
+                      href={hrefFor(a.issueKey)}
                       className="text-sm font-semibold text-fg-muted underline decoration-line-strong hover:text-fg"
                     >
                       {a.issueLabel}

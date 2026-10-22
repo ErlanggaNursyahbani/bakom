@@ -18,6 +18,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function fileName(title: string, version: number): string {
   const slug = title
     .normalize("NFKD")
+    .replace(/[–—]/g, "-") // "16–22 Okt" stays readable instead of "1622"
     .replace(/[^\w\s-]/g, "")
     .trim()
     .replace(/\s+/g, "-")

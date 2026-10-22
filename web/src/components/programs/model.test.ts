@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
+  fillDays,
   groupRecommendations,
   parseNewsSentiment,
   parseSubtopics,
   proKontraSplit,
   programTakeaway,
+  programsRangeTakeaway,
   programsTakeaway,
+  rankProgramVm,
   rankPrograms,
   verdictSentiment,
   type ProgramRow,
@@ -153,5 +156,36 @@ describe("recommendations", () => {
     ]);
     expect(g.map((x) => x.label)).toEqual(["Daily Brief", "Media Summary", "Lainnya"]);
     expect(g[0].items.map((r) => r.id)).toEqual([3, 2]);
+  });
+});
+
+describe("date range", () => {
+  const vm = (name: string, avgVm: number | null, daysTinggi = 0) => ({
+    key: name.toLowerCase(),
+    name,
+    series: avgVm === null ? null : { avgVm, daysTinggi },
+  });
+
+  it("ranks by average VM, programs without one last", () => {
+    expect(rankProgramVm([vm("B", null), vm("A", 60), vm("C", 70)]).map((r) => r.name)).toEqual(["C", "A", "B"]);
+  });
+
+  it("fills the range's days, leaving missing snapshots as gaps", () => {
+    expect(fillDays(["2026-10-15", "2026-10-16"], [{ date: "2026-10-16", vm: 70, tier: "gold" }])).toEqual([
+      { date: "2026-10-15", vm: null, tier: null },
+      { date: "2026-10-16", vm: 70, tier: "gold" },
+    ]);
+  });
+
+  it("states the most viral program and how many touched Tinggi", () => {
+    expect(programsRangeTakeaway([vm("MBG (Makan Bergizi Gratis)", 75, 2), vm("CKG", 70, 1), vm("Rumah", 50)])).toBe(
+      "MBG paling viral sepanjang rentang; 2 program sempat masuk zona Tinggi.",
+    );
+    expect(programsRangeTakeaway([vm("MBG", 75, 2), vm("CKG", 70, 1)])).toBe("MBG paling viral sepanjang rentang; semua program sempat masuk zona Tinggi.");
+    expect(programsRangeTakeaway([vm("MBG", 75, 2), vm("CKG", 70)])).toBe(
+      "MBG paling viral sepanjang rentang dan satu-satunya yang masuk zona Tinggi.",
+    );
+    expect(programsRangeTakeaway([vm("CKG", 50)])).toBe("CKG paling viral sepanjang rentang; tidak ada program yang masuk zona Tinggi.");
+    expect(programsRangeTakeaway([vm("CKG", null)])).toBe("Belum ada Viral Meter program prioritas dalam rentang ini.");
   });
 });

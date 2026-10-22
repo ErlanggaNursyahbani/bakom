@@ -2,26 +2,31 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { BarList, Card, EmptyState, PendingSentiment } from "@/components/ui";
 import { ArticleList } from "@/components/issues/IssueEvidence";
-import { issueHref } from "@/components/issues/model";
 import { fmtNumber } from "@/lib/format";
 import { fmtWindow, type LiveWindow } from "@/lib/live";
 import type { LiveIssueGroup, OutletVolume } from "@/lib/queries/live";
+import { withParams, type SearchRecord } from "@/components/people/url";
 
 /**
- * Live layer of /media: the selected edition's pipeline articles, as volume per outlet and the newest
- * stories per issue. Sentiment is left out until the Jev labels replace the pipeline's stub labels.
+ * Live layer of /media: the selected edition's (or range's) pipeline articles, as volume per outlet and the
+ * newest stories per issue. Sentiment is left out until the Jev labels replace the pipeline's stub labels.
+ * `keep` = the date params the issue links carry; `title`/`meta` override the day-mode heading.
  */
 export function LiveSection({
   volume,
   groups,
   win,
-  date,
+  keep,
+  title = "Berita hari ini",
+  meta,
   className,
 }: {
   volume: OutletVolume;
   groups: LiveIssueGroup[];
   win: LiveWindow;
-  date: string;
+  keep: SearchRecord;
+  title?: string;
+  meta?: string;
   className?: string;
 }) {
   return (
@@ -29,10 +34,10 @@ export function LiveSection({
       <header className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div>
           <h2 id="live-h" className="text-md font-bold text-fg">
-            Berita hari ini
+            {title}
           </h2>
           <p className="meta mt-1">
-            Pipeline · {fmtWindow(win)} · {fmtNumber(volume.total)} artikel, {fmtNumber(volume.tagged)} terkait isu
+            {meta ?? `Pipeline · ${fmtWindow(win)} · ${fmtNumber(volume.total)} artikel, ${fmtNumber(volume.tagged)} terkait isu`}
           </p>
         </div>
         <p className="flex flex-wrap items-center gap-2 text-sm text-fg-subtle">
@@ -60,7 +65,7 @@ export function LiveSection({
                   <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3">
                     <h3 className="font-bold text-fg">{g.label}</h3>
                     <Link
-                      href={issueHref(g.key, date)}
+                      href={withParams(`/isu/${encodeURIComponent(g.key)}`, keep)}
                       className="inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-fg-muted hover:text-fg"
                     >
                       <span className="num">{fmtNumber(g.total)}</span> berita

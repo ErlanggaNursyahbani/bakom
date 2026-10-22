@@ -4,9 +4,10 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { ADMIN_NAV, PRODUCT_NAV, isActive, type NavItem } from "@/lib/nav";
+import { rangeQuery } from "@/lib/range";
 
 /**
- * Navigation on the navy nav surface. Keeps the selected edition (?d=) across menus.
+ * Navigation on the navy nav surface. Keeps the selected day or range (?d, ?r, ?from&to) across menus.
  * `collapsible`: icon-only rail from 768px, full labels from 1280px (labels stay in the a11y tree).
  */
 export function NavLinks({
@@ -19,8 +20,8 @@ export function NavLinks({
   collapsible?: boolean;
 }) {
   const pathname = usePathname();
-  const d = useSearchParams().get("d");
-  const withDate = (href: string) => (d ? `${href}?d=${encodeURIComponent(d)}` : href);
+  const query = rangeQuery(useSearchParams());
+  const withDate = (href: string) => `${href}${query}`;
 
   const renderItem = (item: NavItem) => {
     const active = isActive(pathname, item.href);

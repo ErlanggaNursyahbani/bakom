@@ -3,7 +3,9 @@ import { ChevronRight } from "lucide-react";
 import { BriefStatusChip, Chip, EmptyState, Reveal } from "@/components/ui";
 import { fmtDate, fmtDateTime, fmtRelative } from "@/lib/format";
 import type { BriefRow } from "@/lib/queries/reports";
+import { readPeriod } from "@/lib/reports/period";
 import { KIND_LABEL, type BriefStatus } from "@/lib/reports/workflow";
+import { fmtCoverage } from "@/lib/range";
 import { Initials } from "./Rail";
 
 const EMPTY: Record<BriefStatus, string> = {
@@ -30,6 +32,7 @@ export function BriefInbox({ rows, status, userId, fourEyes }: { rows: BriefRow[
     <Reveal as="ul" className="flex flex-col overflow-hidden rounded-[var(--radius-md)] border border-line bg-surface shadow-1">
       {rows.map((b) => {
         const act = activity(b, now);
+        const period = readPeriod(b.provenance);
         const ownVersion = fourEyes && b.status === "in_review" && b.contributorIds.includes(userId);
         return (
           <li key={b.id} className="border-t border-line first:border-t-0">
@@ -43,7 +46,7 @@ export function BriefInbox({ rows, status, userId, fourEyes }: { rows: BriefRow[
                 <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted">
                   <span>{KIND_LABEL[b.kind]}</span>
                   <span aria-hidden>·</span>
-                  <span>Edisi {fmtDate(b.editionDate)}</span>
+                  <span>{period ? fmtCoverage(period.coverage) : `Edisi ${fmtDate(b.editionDate)}`}</span>
                   <span aria-hidden>·</span>
                   <span className="num">v{b.currentVersion}</span>
                 </p>

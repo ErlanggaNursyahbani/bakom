@@ -29,10 +29,12 @@ export function StatementFlags({ s }: { s: Pick<StatementRow, "isNew" | "isTrigg
   );
 }
 
-function FilterForm({ f, clusters, institutions, date }: { f: RegisterFilters; clusters: string[]; institutions: string[]; date: string }) {
+function FilterForm({ f, clusters, institutions, keep }: { f: RegisterFilters; clusters: string[]; institutions: string[]; keep: Record<string, string> }) {
   return (
     <form method="get" action="/tokoh" className="rounded-[var(--radius-md)] border border-line bg-surface p-4 shadow-1">
-      <input type="hidden" name="d" value={date} />
+      {Object.entries(keep).map(([k, v]) => (
+        <input key={k} type="hidden" name={k} value={v} />
+      ))}
       <input type="hidden" name="tab" value="register" />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="sm:col-span-2">
@@ -109,7 +111,7 @@ function FilterForm({ f, clusters, institutions, date }: { f: RegisterFilters; c
           Terapkan
         </button>
         {activeFilterCount(f) > 0 && (
-          <Link href={withParams("/tokoh", { d: date, tab: "register" })} className={buttonClass("ghost", "sm")} scroll={false}>
+          <Link href={withParams("/tokoh", { ...keep, tab: "register" })} className={buttonClass("ghost", "sm")} scroll={false}>
             Hapus filter
           </Link>
         )}
@@ -118,17 +120,22 @@ function FilterForm({ f, clusters, institutions, date }: { f: RegisterFilters; c
   );
 }
 
-/** Register pernyataan: URL-driven filters + sortable table; row opens the statement drawer (?item=<no>). */
+/**
+ * Register pernyataan: URL-driven filters + sortable table; row opens the statement drawer (?item=itemOf(s),
+ * the printed no. by default). `keep` = the date params (`{ d }`, or the range params) the filter form carries.
+ */
 export function RegisterPanel({
   statements,
   filters,
   sp,
-  date,
+  keep,
+  itemOf = (s) => String(s.no),
 }: {
   statements: StatementRow[];
   filters: RegisterFilters;
   sp: SearchRecord;
-  date: string;
+  keep: Record<string, string>;
+  itemOf?: (s: StatementRow) => string;
 }) {
   const rows = filterStatements(statements, filters);
   const clusters = [...new Set(statements.map((s) => s.cluster).filter((c): c is string => !!c))].sort();
@@ -193,7 +200,7 @@ export function RegisterPanel({
   return (
     <div className="space-y-4">
       <CollapsibleFilters active={activeFilterCount(filters)}>
-        <FilterForm f={filters} clusters={clusters} institutions={institutions} date={date} />
+        <FilterForm f={filters} clusters={clusters} institutions={institutions} keep={keep} />
       </CollapsibleFilters>
       <p className="text-sm text-fg-muted" role="status">
         Menampilkan <span className="num font-semibold text-fg">{fmtNumber(rows.length)}</span> pernyataan
@@ -204,7 +211,7 @@ export function RegisterPanel({
         columns={columns}
         rows={rows}
         rowKey={(s) => String(s.id)}
-        rowHref={(s) => withParams("/tokoh", sp, { item: String(s.no) })}
+        rowHref={(s) => withParams("/tokoh", sp, { item: itemOf(s) })}
         sort={typeof sp.urut === "string" ? sp.urut : null}
         sortParam="urut"
         maxHeightClass="max-h-[720px]"

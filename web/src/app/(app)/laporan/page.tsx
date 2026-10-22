@@ -1,18 +1,25 @@
 import type { Metadata } from "next";
 import { CircleAlert, FilePlus2 } from "lucide-react";
 import { BriefInbox } from "@/components/reports/BriefInbox";
+import { PeriodPanel } from "@/components/reports/PeriodPanel";
 import { SubmitButton } from "@/components/reports/SubmitButton";
 import { PageHeader, Tabs } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
-import { resolveEditionDate } from "@/lib/edition";
 import { fmtDate } from "@/lib/format";
 import { first, type SearchParams } from "@/lib/page";
+import { editionsIn, resolvePageRange } from "@/lib/queries/range";
 import { countBriefs, listBriefs } from "@/lib/queries/reports";
 import { createDraftFromEditionAction } from "@/lib/reports/actions";
 import { STATUS_TABS, parseStatusTab } from "@/lib/reports/workflow";
 import { getSetting } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Laporan" };
+
+const GALAT = {
+  edisi: "Edisi tidak ditemukan; draf tidak dibuat.",
+  periode: "Pilih periode (3, 7, 30 hari atau rentang) di bilah atas; laporan periode tidak dibuat.",
+  "periode-kosong": "Tidak ada edisi dalam periode itu; laporan periode tidak dibuat.",
+} as const;
 
 function takeaway(counts: Record<"draft" | "in_review" | "published", number>): string {
   if (counts.in_review > 0) return "Ada brief yang menunggu persetujuan — tinjau sebelum diterbitkan.";
@@ -25,12 +32,16 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
   const user = await requireUser();
   const sp = await searchParams;
   const tab = parseStatusTab(first(sp.tab));
-  const [counts, rows, edition, fourEyes] = await Promise.all([
+  const [counts, rows, page, fourEyes] = await Promise.all([
     countBriefs(user),
     listBriefs(tab, user),
-    resolveEditionDate(sp.d),
+    resolvePageRange(sp),
     getSetting("four_eyes"),
   ]);
+  // Day mode: the selected edition gets the daily draft button. Range mode: the period panel holds the one primary action.
+  const edition = page?.state.mode === "day" ? page.state.date : null;
+  const editions = page?.state.mode === "range" ? await editionsIn(page.span) : [];
+  const galat = first(sp.galat);
 
   return (
     <>
@@ -54,11 +65,13 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
         }
       />
 
-      {first(sp.galat) === "edisi" && (
+      {galat && Object.hasOwn(GALAT, galat) && (
         <p role="alert" className="mb-6 flex items-center gap-2 rounded-[var(--radius-md)] bg-negative-soft px-4 py-3 text-sm font-semibold text-negative-fg">
-          <CircleAlert aria-hidden className="size-4" /> Edisi tidak ditemukan; draf tidak dibuat.
+          <CircleAlert aria-hidden className="size-4 shrink-0" /> {GALAT[galat as keyof typeof GALAT]}
         </p>
       )}
+
+      {page && <PeriodPanel page={page} editions={editions} sp={sp} />}
 
       <Tabs
         label="Status brief"

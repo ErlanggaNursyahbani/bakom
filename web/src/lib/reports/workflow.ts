@@ -5,7 +5,7 @@
  */
 
 export type BriefStatus = "draft" | "in_review" | "published";
-export type BriefKind = "daily" | "media_summary" | "topic" | "statement_map";
+export type BriefKind = "daily" | "media_summary" | "topic" | "statement_map" | "period";
 export type WorkflowAction = "edit" | "submit" | "approve" | "request_changes";
 
 export const KIND_LABEL: Record<BriefKind, string> = {
@@ -13,6 +13,7 @@ export const KIND_LABEL: Record<BriefKind, string> = {
   media_summary: "Media Summary",
   topic: "Ringkasan Topik",
   statement_map: "Peta Pernyataan",
+  period: "Laporan Periode",
 };
 
 export const DECISION_LABEL: Record<string, string> = {

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, FileText } from "lucide-react";
 import { ButtonLink, EmptyState, FallbackNote, KPI, KPIRow, LevelChip, PageHeader, Reveal, Table, type Column } from "@/components/ui";
 import { ArahanList } from "@/components/overview/ArahanList";
+import { HariIniPeriod } from "@/components/overview/HariIniPeriod";
 import { VmRankChart } from "@/components/overview/VmRankChart";
 import { countDelta } from "@/components/overview/model";
 import { IssueDrawer } from "@/components/issues/IssueDrawer";
@@ -21,11 +22,11 @@ import {
 } from "@/components/issues/model";
 import { auditView } from "@/lib/audit";
 import { requireUser } from "@/lib/auth";
-import { resolveEditionDate } from "@/lib/edition";
 import { fmtDate, fmtDateLong, fmtNumber, fmtSigned, fmtTime } from "@/lib/format";
 import { first, type SearchParams } from "@/lib/page";
 import { getIssueDetail } from "@/lib/queries/issues";
 import { getOverview } from "@/lib/queries/overview";
+import { resolvePageRange } from "@/lib/queries/range";
 import { getViralConfig } from "@/lib/settings";
 import { LEVEL_CODE } from "@/lib/viral";
 
@@ -37,7 +38,10 @@ const HL: Record<string, string> = { red: "hl-negative", gold: "hl-gold" };
 export default async function HariIniPage({ searchParams }: { searchParams: SearchParams }) {
   const user = await requireUser();
   const sp = await searchParams;
-  const date = await resolveEditionDate(sp.d);
+  const page = await resolvePageRange(sp);
+  if (page?.state.mode === "range") return <HariIniPeriod page={page} sp={sp} />;
+  // Day mode (the default): the same edition resolveEditionDate() gave.
+  const date = page?.state.mode === "day" ? page.state.date : null;
   const [ov, cfg] = await Promise.all([date ? getOverview(date) : null, getViralConfig()]);
   if (!date || !ov) {
     return (

@@ -18,8 +18,3 @@ export function withParams(path: string, current: SearchRecord, patch: Record<st
   const qs = out.toString();
   return qs ? `${path}?${qs}` : path;
 }
-
-/** Only the edition param: `path?d=…` (for links into another menu). */
-export function editionHref(path: string, date: string | null): string {
-  return date ? `${path}?d=${date}` : path;
-}

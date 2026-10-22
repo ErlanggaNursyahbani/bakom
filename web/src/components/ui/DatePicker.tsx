@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { fmtDate, todayWib } from "@/lib/format";
 import { slideIn } from "@/lib/motion";
+import { PRESETS, addDays, rangeDays, type Preset, type RangeState } from "@/lib/range";
 import { CloseButton, useNativeDialog } from "./Dialog";
 
 /* ---------- Calendar model (pure; dates are 'YYYY-MM-DD' WIB days, months 'YYYY-MM') ---------- */
@@ -24,8 +25,6 @@ export const WEEKDAYS = [
 const DAY_MS = 86_400_000;
 const utc = (d: string) => Date.parse(`${d}T00:00:00Z`);
 const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
-
-export const addDays = (d: string, n: number) => iso(utc(d) + n * DAY_MS);
 
 export function addMonths(month: string, n: number): string {
   const [y, m] = month.split("-").map(Number);
@@ -56,7 +55,7 @@ function sameDayInMonth(d: string, n: number): string {
 }
 
 /**
- * Where a grid key moves focus from `from`, skipping days without an edition. `enabled` is sorted ascending.
+ * Where a grid key moves focus from `from`, skipping days that are not `enabled` (sorted ascending).
  * Arrows: ±1 day / ±1 week · Home/End: first/last enabled day of the week · PageUp/PageDown: the enabled day
  * nearest to the same date a month earlier/later. Null when the key doesn't move (no enabled day that way).
  */
@@ -109,6 +108,8 @@ const KIND_SR: Record<DayKind, string> = {
 /** Below this width the picker is a bottom sheet; above it a popover under the trigger. */
 const SHEET_QUERY = "(max-width: 768px)";
 const POPOVER_W = 344;
+const GRID_KEYS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"];
+const LONG = "EEEE, d MMMM yyyy";
 
 function Marker({ kind, onBrand }: { kind: DayKind; onBrand?: boolean }) {
   return (
@@ -126,17 +127,21 @@ function Marker({ kind, onBrand }: { kind: DayKind; onBrand?: boolean }) {
 export interface DatePickerProps {
   open: boolean;
   onClose: () => void;
-  /** The days that have an edition, with their kind. Every other day is disabled. */
+  /** The days that have an edition, with their kind. Single days can only be these; ranges may span gaps. */
   days: ReadonlyMap<string, DayKind>;
-  value: string;
+  /** The current selection: one edition day or a range (see lib/range). */
+  value: RangeState;
   latest: string;
-  onSelect: (date: string) => void;
+  onChange: (next: RangeState) => void;
   /** The trigger: the desktop popover opens under it. */
   anchorRef: RefObject<HTMLElement | null>;
 }
 
-/** Edition date chooser: popover on desktop, bottom sheet ≤ 768px. Native modal <dialog> (focus trap, Esc). */
-export function DatePicker({ open, onClose, days, value, latest, onSelect, anchorRef }: DatePickerProps) {
+/**
+ * Date chooser: presets (Hari ini · 3/7/30 hari · Rentang) above a calendar. Popover on desktop, bottom sheet
+ * ≤ 768px. Native modal <dialog> (focus trap, Esc).
+ */
+export function DatePicker({ open, onClose, days, value, latest, onChange, anchorRef }: DatePickerProps) {
   const ref = useNativeDialog(open, onClose);
 
   // Runs after useNativeDialog's showModal(): place the popover, slide the sheet, focus the selected day.
@@ -155,7 +160,7 @@ export function DatePicker({ open, onClose, days, value, latest, onSelect, ancho
   return (
     <dialog
       ref={ref}
-      aria-label="Pilih tanggal edisi"
+      aria-label="Pilih tanggal atau rentang"
       onClick={(e) => e.target === e.currentTarget && onClose()}
       className={cn(
         "fixed inset-x-0 top-auto bottom-0 m-0 max-h-[90dvh] w-full max-w-none rounded-t-[var(--radius-lg)] border border-line bg-surface p-0 text-fg shadow-3",
@@ -164,19 +169,27 @@ export function DatePicker({ open, onClose, days, value, latest, onSelect, ancho
         "min-[769px]:backdrop:bg-transparent min-[769px]:open:animate-[rise-in_var(--dur-fast)_var(--ease-out)]",
       )}
     >
-      {open && <Calendar days={days} value={value} latest={latest} onSelect={onSelect} onClose={onClose} />}
+      {open && <Calendar days={days} value={value} latest={latest} onChange={onChange} onClose={onClose} />}
     </dialog>
   );
 }
 
-function Calendar({ days, value, latest, onSelect, onClose }: Omit<DatePickerProps, "open" | "anchorRef">) {
-  const enabled = useMemo(() => [...days.keys()].sort(), [days]);
-  const [view, setView] = useState(value.slice(0, 7));
-  const [focus, setFocus] = useState(value);
+function Calendar({ days, value, latest, onChange, onClose }: Omit<DatePickerProps, "open" | "anchorRef">) {
+  const editionDays = useMemo(() => [...days.keys()].sort(), [days]);
+  const first = editionDays[0];
+  const end = value.mode === "day" ? value.date : value.to;
+  // Range picking: click a start, then an end; any day between the first and latest edition counts.
+  const [picking, setPicking] = useState(value.mode === "range" && !value.preset);
+  const [start, setStart] = useState<string | null>(null);
+  const [hover, setHover] = useState<string | null>(null);
+  const [view, setView] = useState(end.slice(0, 7));
+  const [focus, setFocus] = useState(end);
   const moved = useRef(false);
   const grid = useRef<HTMLTableElement>(null);
   const monthId = useId();
   const today = todayWib();
+  const enabled = useMemo(() => (picking ? rangeDays({ from: first, to: latest }) : editionDays), [picking, first, latest, editionDays]);
+  const selectable = (d: string) => (picking ? d >= first && d <= latest : days.has(d));
 
   useEffect(() => {
     if (!moved.current) return;
@@ -184,19 +197,33 @@ function Calendar({ days, value, latest, onSelect, onClose }: Omit<DatePickerPro
     grid.current?.querySelector<HTMLElement>(`[data-date="${focus}"]`)?.focus();
   }, [focus]);
 
-  const inView = (d: string) => d.startsWith(view);
-  const tabbable = inView(focus) ? focus : inView(value) ? value : enabled.find(inView);
-  const minMonth = enabled[0].slice(0, 7);
-  const maxMonth = enabled[enabled.length - 1].slice(0, 7);
+  // The band drawn on the grid: the range being picked (start → hovered/focused day), else the current range.
+  const preview = start ? (hover ?? focus) : null;
+  const band =
+    start && preview
+      ? start <= preview
+        ? { from: start, to: preview }
+        : { from: preview, to: start }
+      : value.mode === "range"
+        ? value
+        : null;
+
+  const pick = (d: string) => {
+    if (!selectable(d)) return;
+    if (!picking) return onChange({ mode: "day", date: d });
+    if (!start) return setStart(d);
+    onChange(d < start ? { mode: "range", from: d, to: start } : { mode: "range", from: start, to: d });
+  };
+
+  const choosePreset = (p: Preset) => onChange({ mode: "range", from: addDays(end, 1 - PRESETS[p]), to: end, preset: p });
 
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      if (days.has(focus)) onSelect(focus);
+      pick(focus);
       return;
     }
-    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"].includes(e.key))
-      return;
+    if (!GRID_KEYS.includes(e.key)) return;
     e.preventDefault();
     const next = keyTarget(e.key, focus, enabled);
     if (!next) return;
@@ -205,27 +232,63 @@ function Calendar({ days, value, latest, onSelect, onClose }: Omit<DatePickerPro
     setFocus(next);
   };
 
+  const inView = (d: string) => d.startsWith(view);
+  const tabbable = inView(focus) ? focus : inView(end) ? end : enabled.find(inView);
+  const minMonth = first.slice(0, 7);
+  const maxMonth = latest.slice(0, 7);
+
   const navBtn =
     "inline-flex size-10 items-center justify-center rounded-[var(--radius-md)] text-fg-muted transition-colors duration-[var(--dur-fast)] hover:bg-sunken hover:text-fg active:bg-line disabled:pointer-events-none disabled:opacity-50";
+  const segments: { label: string; pressed: boolean; onClick: () => void }[] = [
+    {
+      label: "Hari ini",
+      pressed: !picking && value.mode === "day" && value.date === latest,
+      onClick: () => onChange({ mode: "day", date: latest }),
+    },
+    ...(Object.keys(PRESETS) as Preset[]).map((p) => ({
+      label: `${PRESETS[p]} hari`,
+      pressed: !picking && value.mode === "range" && value.preset === p,
+      onClick: () => choosePreset(p),
+    })),
+    {
+      label: "Rentang",
+      pressed: picking,
+      onClick: () => {
+        setPicking(true);
+        setStart(null);
+      },
+    },
+  ];
 
   return (
     <div className="px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] min-[769px]:pt-4 min-[769px]:pb-4">
-      <div className="mb-1 flex items-center justify-between min-[769px]:hidden">
-        <p className="eyebrow">Pilih edisi</p>
+      <div className="mb-2 flex items-center justify-between min-[769px]:hidden">
+        <p className="eyebrow">Pilih tanggal</p>
         <CloseButton onClick={onClose} />
       </div>
+
+      <div role="group" aria-label="Periode" className="mb-3 grid grid-cols-5 gap-0.5 rounded-[var(--radius-md)] bg-sunken p-1">
+        {segments.map((s) => (
+          <button
+            key={s.label}
+            type="button"
+            aria-pressed={s.pressed}
+            onClick={s.onClick}
+            className={cn(
+              "h-9 rounded-[var(--radius-sm)] px-1 text-sm font-semibold whitespace-nowrap md:h-8",
+              "transition-[color,background-color,box-shadow] duration-[var(--dur-fast)] ease-[var(--ease-out)]",
+              s.pressed ? "bg-surface text-fg shadow-1" : "text-fg-muted hover:bg-surface/60 hover:text-fg active:bg-line",
+            )}
+          >
+            {s.label}
+          </button>
+        ))}
+      </div>
+
       <div className="mb-2 flex items-center gap-1">
         <h2 id={monthId} aria-live="polite" className="mr-auto pl-1 text-md font-bold capitalize">
           {fmtDate(`${view}-01`, "MMMM yyyy")}
         </h2>
-        <button
-          type="button"
-          onClick={() => onSelect(latest)}
-          aria-label={`Edisi terbaru, ${fmtDate(latest, "EEEE, d MMMM yyyy")}`}
-          className="mr-1 inline-flex h-8 items-center rounded-full border border-line-strong px-3 text-xs font-bold text-fg-muted transition-colors duration-[var(--dur-fast)] hover:bg-sunken hover:text-fg active:bg-line"
-        >
-          Terbaru
-        </button>
         <button
           type="button"
           aria-label="Bulan sebelumnya"
@@ -246,6 +309,12 @@ function Calendar({ days, value, latest, onSelect, onClose }: Omit<DatePickerPro
         </button>
       </div>
 
+      {picking && (
+        <p aria-live="polite" className="mb-2 pl-1 text-sm text-fg-muted">
+          {start ? `Mulai ${fmtDate(start, "d MMM yyyy")} · pilih tanggal akhir` : "Pilih tanggal awal rentang"}
+        </p>
+      )}
+
       <table ref={grid} role="grid" aria-labelledby={monthId} className="w-full table-fixed border-collapse">
         <thead>
           <tr>
@@ -256,17 +325,22 @@ function Calendar({ days, value, latest, onSelect, onClose }: Omit<DatePickerPro
             ))}
           </tr>
         </thead>
-        <tbody onKeyDown={onKeyDown}>
+        <tbody onKeyDown={onKeyDown} onMouseLeave={() => setHover(null)}>
           {monthGrid(view).map((week, w) => (
             <tr key={w}>
               {week.map((d, i) => {
                 if (!d) return <td key={i} />;
                 const kind = days.get(d);
-                const selected = d === value;
+                const can = selectable(d);
+                const inBand = !!band && d >= band.from && d <= band.to;
+                const isEnd = !!band && (d === band.from || d === band.to);
+                const solid = band ? isEnd : !picking && value.mode === "day" && d === value.date;
                 const isToday = d === today;
                 const label = [
-                  fmtDate(d, "EEEE, d MMMM yyyy"),
+                  fmtDate(d, LONG),
                   kind ? KIND_SR[kind] : "tidak ada edisi",
+                  band && d === band.from && "awal rentang",
+                  band && d === band.to && "akhir rentang",
                   isToday && "hari ini",
                 ]
                   .filter(Boolean)
@@ -278,26 +352,29 @@ function Calendar({ days, value, latest, onSelect, onClose }: Omit<DatePickerPro
                     data-date={d}
                     tabIndex={d === tabbable ? 0 : -1}
                     aria-label={label}
-                    aria-selected={kind ? selected : undefined}
-                    aria-disabled={kind ? undefined : true}
+                    aria-selected={can ? inBand || solid : undefined}
+                    aria-disabled={can ? undefined : true}
                     aria-current={isToday ? "date" : undefined}
                     onFocus={() => setFocus(d)}
-                    onClick={() => kind && onSelect(d)}
-                    className={cn("group p-0.5 outline-none", kind ? "cursor-pointer" : "cursor-default")}
+                    onMouseEnter={() => picking && setHover(d)}
+                    onClick={() => pick(d)}
+                    className={cn("group p-0.5 outline-none", can ? "cursor-pointer" : "cursor-default")}
                   >
                     <span
                       className={cn(
                         "num mx-auto flex h-11 w-full max-w-11 flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] text-sm",
                         "group-focus-visible:outline-2 group-focus-visible:outline-offset-1 group-focus-visible:outline-ring",
                         "transition-colors duration-[var(--dur-fast)]",
-                        !kind && "text-fg-subtle",
-                        kind && !selected && "bg-sunken font-bold text-fg group-hover:bg-line group-active:bg-line-strong",
-                        selected && "bg-brand font-bold text-on-brand group-hover:bg-brand-hover",
-                        isToday && !selected && "ring-1 ring-line-strong ring-inset",
+                        !can && "text-fg-subtle",
+                        can && !solid && !inBand && kind && "bg-sunken font-bold text-fg group-hover:bg-line group-active:bg-line-strong",
+                        can && !solid && !inBand && !kind && "text-fg group-hover:bg-sunken group-active:bg-line",
+                        inBand && !solid && "bg-brand/15 font-bold text-fg group-hover:bg-brand/25",
+                        solid && "bg-brand font-bold text-on-brand group-hover:bg-brand-hover",
+                        isToday && !solid && "ring-1 ring-line-strong ring-inset",
                       )}
                     >
                       {Number(d.slice(8))}
-                      {kind ? <Marker kind={kind} onBrand={selected} /> : <span aria-hidden className="size-2" />}
+                      {kind ? <Marker kind={kind} onBrand={solid} /> : <span aria-hidden className="size-2" />}
                     </span>
                   </td>
                 );

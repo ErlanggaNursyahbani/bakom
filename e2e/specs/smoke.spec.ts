@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { S } from "../selectors";
-import { APP_ROUTES, resolveRoute, VIEWPORTS } from "../lib/routes";
+import { APP_ROUTES, RANGE_ROUTES, resolveRoute, VIEWPORTS } from "../lib/routes";
 import { useRole } from "../lib/run";
 
 /** Load `url`, collecting console errors + uncaught exceptions, then check for horizontal overflow. */
@@ -36,6 +36,14 @@ for (const viewport of VIEWPORTS) {
           const url = await resolveRoute(route);
           test.skip(!url, `blocked: test DB has no row for ${route}`);
           await renderCheck(page, url!);
+        });
+      }
+      // Range mode (top-bar chooser on "7 hari"): period pages render without errors or overflow too.
+      for (const route of RANGE_ROUTES) {
+        test(`${route}?r=7d`, async ({ page }) => {
+          const url = await resolveRoute(route);
+          test.skip(!url, `blocked: test DB has no row for ${route}`);
+          await renderCheck(page, `${url}?r=7d`);
         });
       }
     });

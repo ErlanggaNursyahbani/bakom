@@ -2,6 +2,7 @@ import Link from "next/link";
 import { EmptyState, LevelChip, PageHeader, PendingSentiment, Table, TierChip, type Column } from "@/components/ui";
 import { FilterBar } from "@/components/issues/FilterBar";
 import { IssueDrawer } from "@/components/issues/IssueDrawer";
+import { IsuPeriod } from "@/components/issues/IsuPeriod";
 import { Delta, IssueName, IssueStackList, Pct } from "@/components/issues/parts";
 import {
   LEVEL_SEVERITY,
@@ -15,10 +16,10 @@ import {
 } from "@/components/issues/model";
 import { auditView } from "@/lib/audit";
 import { requireUser } from "@/lib/auth";
-import { resolveEditionDate } from "@/lib/edition";
 import { fmtDateLong, fmtNumber } from "@/lib/format";
 import { first, type SearchParams } from "@/lib/page";
 import { getIssueDetail, listIssueSnapshots } from "@/lib/queries/issues";
+import { resolvePageRange } from "@/lib/queries/range";
 
 const QUESTION = "Isu mana yang paling viral dan kenapa berubah?";
 
@@ -35,7 +36,9 @@ const OPTIONAL: Record<string, (r: IssueRow) => unknown> = {
 export default async function IsuPage({ searchParams }: { searchParams: SearchParams }) {
   const user = await requireUser();
   const sp = await searchParams;
-  const date = await resolveEditionDate(sp.d);
+  const page = await resolvePageRange(sp);
+  if (page?.state.mode === "range") return <IsuPeriod page={page} sp={sp} question={QUESTION} />;
+  const date = page?.state.mode === "day" ? page.state.date : null;
   if (!date) {
     return (
       <>

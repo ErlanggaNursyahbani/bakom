@@ -6,15 +6,16 @@ import { Chip, EmptyState, FallbackNote, KPI, KPIRow, LevelChip, PageHeader, Pen
 import { ArticleList, ClusterList, RecommendationList, StatementList } from "@/components/issues/IssueEvidence";
 import { ChangeNote, SourceList } from "@/components/issues/parts";
 import { VmTrendChart } from "@/components/issues/VmTrendChart";
+import { IssuePeriod } from "@/components/issues/IssuePeriod";
 import { KIND_LABEL, collectSources, hrefWith, isIssueKey, issueHeadline } from "@/components/issues/model";
 import { auditView } from "@/lib/audit";
 import { requireUser } from "@/lib/auth";
-import { resolveEditionDate } from "@/lib/edition";
 import { fmtDateLong, fmtNumber, fmtPercent } from "@/lib/format";
 import type { Params, SearchParams } from "@/lib/page";
 import { fmtWindow } from "@/lib/live";
 import { getIssueDetail } from "@/lib/queries/issues";
 import { getLiveWindow, listLiveIssueArticles } from "@/lib/queries/live";
+import { resolvePageRange } from "@/lib/queries/range";
 import { getViralConfig } from "@/lib/settings";
 
 const LIVE_LIMIT = 10;
@@ -24,8 +25,10 @@ export default async function IsuKeyPage({ params, searchParams }: { params: Par
   const user = await requireUser();
   const [{ key }, sp] = await Promise.all([params, searchParams]);
   if (!isIssueKey(key)) notFound();
-  const date = await resolveEditionDate(sp.d);
-  if (!date) notFound();
+  const page = await resolvePageRange(sp);
+  if (!page) notFound();
+  if (page.state.mode === "range") return <IssuePeriod page={page} issueKey={key} sp={sp} userId={user.id} />;
+  const date = page.state.date;
 
   const win = await getLiveWindow(date);
   const [detail, cfg, live] = await Promise.all([

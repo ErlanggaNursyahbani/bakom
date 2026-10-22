@@ -14,6 +14,8 @@ import { fmtDate, fmtDateTime, fmtRelative } from "@/lib/format";
 import { first, type Params, type SearchParams } from "@/lib/page";
 import { getBrief, getVersionSections, listApprovals, listVersions, shownVersion } from "@/lib/queries/reports";
 import { diffSections } from "@/lib/reports/diff";
+import { readPeriod } from "@/lib/reports/period";
+import { fmtCoverage } from "@/lib/range";
 import { KIND_LABEL, can, canView } from "@/lib/reports/workflow";
 import { getSetting } from "@/lib/settings";
 
@@ -30,6 +32,7 @@ export default async function LaporanIdPage({ params, searchParams }: { params: 
   if (!brief || !canView(brief, user)) notFound();
   await auditView(user.id, `/laporan/${id}`, { status: brief.status, version: brief.currentVersion });
 
+  const period = readPeriod(brief.provenance);
   const version = shownVersion(brief);
   const sections = await getVersionSections(id, version);
 
@@ -50,7 +53,7 @@ export default async function LaporanIdPage({ params, searchParams }: { params: 
   return (
     <EditorFlushProvider>
       <PageHeader
-        eyebrow={`${KIND_LABEL[brief.kind]} · Edisi ${fmtDate(brief.editionDate)}`}
+        eyebrow={`${KIND_LABEL[brief.kind]} · ${period ? fmtCoverage(period.coverage) : `Edisi ${fmtDate(brief.editionDate)}`}`}
         chips={<BriefStatusChip status={brief.status} />}
         title={brief.title}
         meta={`Versi ${brief.currentVersion} · diubah ${fmtRelative(brief.updatedAt)}${brief.lastEditorName ? ` oleh ${brief.lastEditorName}` : ""}`}

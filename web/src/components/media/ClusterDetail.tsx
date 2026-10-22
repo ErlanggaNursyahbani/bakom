@@ -1,3 +1,4 @@
+import { withParams, type SearchRecord } from "@/components/people/url";
 import { ButtonLink } from "@/components/ui";
 import { NetValue, ProvenanceNote } from "@/components/people/bits";
 import { fmtPercent } from "@/lib/format";
@@ -5,7 +6,7 @@ import { KeyArticles } from "./KeyArticles";
 import type { ArticleRow, ClusterRow } from "./model";
 
 /** Cluster drawer body: share + score -> positive vs critical narrative (tinted panels) -> key articles -> provenance. */
-export function ClusterDetail({ cluster, articles, date }: { cluster: ClusterRow; articles: ArticleRow[]; date: string }) {
+export function ClusterDetail({ cluster, articles, keep }: { cluster: ClusterRow; articles: ArticleRow[]; keep: SearchRecord }) {
   return (
     <div className="space-y-8">
       <dl className="grid grid-cols-2 gap-4">
@@ -46,7 +47,7 @@ export function ClusterDetail({ cluster, articles, date }: { cluster: ClusterRow
       <div className="flex flex-wrap items-center justify-between gap-3">
         <ProvenanceNote provenance={cluster.provenance} />
         {cluster.issueKey && (
-          <ButtonLink href={`/isu/${encodeURIComponent(cluster.issueKey)}?d=${date}`} variant="secondary" size="sm">
+          <ButtonLink href={withParams(`/isu/${encodeURIComponent(cluster.issueKey)}`, keep)} variant="secondary" size="sm">
             Buka isu terkait
           </ButtonLink>
         )}

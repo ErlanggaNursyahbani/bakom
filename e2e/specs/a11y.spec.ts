@@ -14,6 +14,13 @@ const MAIN_ROUTES = [
   "/admin/log",
   "/admin/kesehatan",
   "/admin/pengaturan",
+  // Range mode (top-bar chooser on "7 hari")
+  "/?r=7d",
+  "/isu?r=7d",
+  "/tokoh?r=7d",
+  "/media?r=7d",
+  "/program?r=7d",
+  "/laporan?r=7d",
 ];
 
 /** Fail on serious/critical WCAG 2.x A/AA violations; the message lists rule, impact and first targets. */
