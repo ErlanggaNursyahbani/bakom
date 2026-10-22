@@ -4,26 +4,38 @@ import { cn } from "@/lib/cn";
 export const BRAND_ALT = "Badan Komunikasi Pemerintah Republik Indonesia";
 
 /**
- * Sidebar brand block (CLAUDE.md, docs/reference/sidebar-brand.png): seal + eyebrow + COMINT + subtitle,
- * set on the navy nav surface. Never recolour or crop the seal. `compact` = seal only.
+ * Sidebar brand block (CLAUDE.md, docs/reference/sidebar-brand.png): the eyebrow on its own full-width line,
+ * then the seal centred against COMINT + subtitle, on the navy nav surface.
+ * Never recolour or crop the seal. `compact` = seal only; `textClassName` hides every text part (rail mode).
  */
 export function BrandMark({ compact = false, textClassName }: { compact?: boolean; textClassName?: string }) {
+  const seal = (
+    <Image src="/brand/bakom-seal.png" alt={BRAND_ALT} width={48} height={48} className="size-12 shrink-0" priority />
+  );
+  if (compact) return seal;
   return (
-    <span className="inline-flex items-center gap-3">
-      <Image src="/brand/bakom-seal.png" alt={BRAND_ALT} width={48} height={48} className="size-12 shrink-0" priority />
-      {!compact && (
+    <span className="flex flex-col gap-3">
+      <span
+        className={cn(
+          "block text-xs leading-4 font-bold tracking-[0.1em] whitespace-nowrap text-nav-accent uppercase",
+          textClassName,
+        )}
+      >
+        {"Bakom RI · Kedeputian I"}
+      </span>
+      <span className="inline-flex items-center gap-3">
+        {seal}
         <span className={cn("min-w-0", textClassName)}>
-          <span className="block text-xs leading-4 font-bold tracking-[0.14em] text-nav-accent uppercase">
-            {"Bakom\u00a0RI · Kedeputian\u00a0I"}
-          </span>
-          <span translate="no" className="mt-0.5 block text-2xl leading-7 font-black tracking-[0.04em] text-nav-fg">
+          <span translate="no" className="block text-[1.625rem] leading-7 font-black tracking-[0.04em] text-nav-fg">
             COMINT
           </span>
-          <span className="mt-1 block text-xs leading-4 text-nav-fg-muted">
-            Communication Intelligence Command Center
+          <span className="mt-0.5 block text-xs leading-4 text-nav-fg-muted">
+            Communication Intelligence
+            <br />
+            Command Center
           </span>
         </span>
-      )}
+      </span>
     </span>
   );
 }
