@@ -120,7 +120,8 @@ export default async function TokohPage({ searchParams }: { searchParams: Search
     getViralConfig(),
   ]);
   const counts = countAlignments(statements);
-  const reg = (patch: Record<string, string>) => withParams("/tokoh", { ...keep, tab: "register" }, patch);
+  // KPI links jump down to the filtered register (#tampilan); without the hash the page stays at the top.
+  const reg = (patch: Record<string, string>) => `${withParams("/tokoh", { ...keep, tab: "register" }, patch)}#tampilan`;
   // A range lists several registers, whose printed numbers repeat: there the drawer is keyed by id, prefixed so
   // an id kept in the URL when switching back to a day never opens the statement with that printed number.
   const itemOf = (s: { id: number; no: number }) => (span ? `i${s.id}` : String(s.no));
@@ -184,8 +185,9 @@ export default async function TokohPage({ searchParams }: { searchParams: Search
       {mentionsPanel}
 
       <Tabs
+        id="tampilan"
         label="Tampilan Tokoh & K/L"
-        className="mb-6"
+        className="mb-6 scroll-mt-24"
         tabs={[
           { value: "pejabat", label: "Pejabat" },
           { value: "instansi", label: "Instansi" },

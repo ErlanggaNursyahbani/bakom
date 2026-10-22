@@ -2,12 +2,12 @@ import "server-only";
 import type { AvatarImages } from "@/components/ui/Avatar";
 import { sql as defaultSql, type Sql } from "@/lib/db";
 import { listEditions } from "@/lib/edition";
-import { liveWindow, rankMentions, type LiveWindow } from "@/lib/live";
+import { liveWindow, mentionSentiment, rankMentions, type LiveWindow } from "@/lib/live";
 import type { IssueDrivers } from "@/components/issues/model";
 
 /**
  * Live layer: pipeline (RSS/GDELT) articles in the selected edition's window. Server-only; callers ran requireUser().
- * Article sentiment/stance from the pipeline is a stub until the Jev labels land, so it is never selected here.
+ * Article sentiment is only read by officialNewsSentiment() (interim Claude labels until Jev lands).
  */
 
 /** The selected edition's article window (last 24 h when it is the latest edition). */
@@ -167,4 +167,21 @@ export async function rankOfficialMentions(
       texts.map((t) => t.text),
     ).slice(0, limit),
   };
+}
+
+/** Days of labelled articles behind an official's live news sentiment (the interim labels are sparse per day). */
+export const MENTION_SENTIMENT_DAYS = 7;
+
+/**
+ * An official's net news sentiment from labelled pipeline articles naming them, over the
+ * MENTION_SENTIMENT_DAYS days up to the edition window's end. Labels are the interim one-shot Claude ones.
+ */
+export async function officialNewsSentiment(name: string, date: string, db: Sql = defaultSql) {
+  const w = await getLiveWindow(date);
+  const from = new Date(w.to.getTime() - MENTION_SENTIMENT_DAYS * 24 * 60 * 60 * 1000);
+  const rows = await db<{ text: string; sentiment: string }[]>`
+    select a.title || ' ' || coalesce(a.snippet, '') as text, a.sentiment
+    from articles a
+    where ${inWindow(db, { from, to: w.to })} and a.sentiment is not null`;
+  return mentionSentiment(name, rows);
 }

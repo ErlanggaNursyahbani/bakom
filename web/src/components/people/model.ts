@@ -68,6 +68,7 @@ const SCOPE_LABEL: Record<string, string> = {
   umum: "Umum",
   mbg: "MBG",
   karhutla: "Karhutla",
+  berita_7_hari: "Berita 7 hari terakhir",
 };
 
 export function scopeLabel(scope: string): string {

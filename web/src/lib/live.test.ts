@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fmtWindow, liveWindow, mentionMatcher, nameVariants, rankMentions } from "./live";
+import { fmtWindow, liveWindow, mentionMatcher, mentionSentiment, nameVariants, rankMentions } from "./live";
 
 describe("liveWindow", () => {
   const now = new Date("2026-10-22T07:00:00Z"); // 14.00 WIB
@@ -59,5 +59,19 @@ describe("rankMentions", () => {
 
   it("returns nothing for no texts", () => {
     expect(rankMentions(officials, [])).toEqual([]);
+  });
+});
+
+describe("mentionSentiment", () => {
+  it("nets positif − negatif over the labelled texts that name the official, in %", () => {
+    const rows = [
+      { text: "Nusron Wahid dipanggil KPK", sentiment: "negatif" },
+      { text: "Menteri Nusron Wahid resmikan sertifikat", sentiment: "positif" },
+      { text: "Nusron  Wahid hadiri sidang kabinet", sentiment: "netral" },
+      { text: "Nusron Wahid lagi", sentiment: "negatif" },
+      { text: "Grace Fu soal kabut asap", sentiment: "negatif" },
+    ];
+    expect(mentionSentiment("Nusron Wahid", rows)).toEqual({ net: -25, n: 4 });
+    expect(mentionSentiment("Raja Juli Antoni", rows)).toBeNull();
   });
 });

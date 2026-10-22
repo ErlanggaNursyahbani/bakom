@@ -21,6 +21,8 @@ export interface TabsProps {
   label: string;
   /** "underline" (default) = page-level sections; "segmented" = compact filter inside a card/table header. */
   variant?: "underline" | "segmented";
+  /** Anchor id, so a link elsewhere can jump to the tabs (`#id`). */
+  id?: string;
   className?: string;
 }
 
@@ -28,7 +30,7 @@ export interface TabsProps {
  * URL-synced tabs: each tab is a link that sets `?<param>=<value>` (other params kept).
  * The page reads searchParams[param] on the server and renders the matching panel.
  */
-export function Tabs({ tabs, param = "tab", defaultValue, label, variant = "underline", className }: TabsProps) {
+export function Tabs({ tabs, param = "tab", defaultValue, label, variant = "underline", id, className }: TabsProps) {
   const pathname = usePathname();
   const search = useSearchParams();
   const fallback = defaultValue ?? tabs[0]?.value;
@@ -45,6 +47,7 @@ export function Tabs({ tabs, param = "tab", defaultValue, label, variant = "unde
   const segmented = variant === "segmented";
   return (
     <nav
+      id={id}
       aria-label={label}
       className={cn(segmented ? "inline-flex max-w-full rounded-[var(--radius-md)] bg-sunken p-1" : "border-b border-line", className)}
     >

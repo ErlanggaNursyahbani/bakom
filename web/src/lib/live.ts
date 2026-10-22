@@ -58,6 +58,18 @@ export function rankMentions<T extends { name: string }>(officials: readonly T[]
     .sort((a, b) => b.mentions - a.mentions || a.name.localeCompare(b.name, "id"));
 }
 
+/**
+ * Net news sentiment for one name: (positif − negatif) / labelled texts that mention it, in % (same scale as the
+ * curated net_news). Null when no labelled text mentions it.
+ */
+export function mentionSentiment(name: string, rows: readonly { text: string; sentiment: string }[]): { net: number; n: number } | null {
+  const re = mentionMatcher(name);
+  const hits = rows.filter((r) => re.test(normalize(r.text)));
+  if (hits.length === 0) return null;
+  const count = (s: string) => hits.filter((r) => r.sentiment === s).length;
+  return { net: Math.round(((count("positif") - count("negatif")) / hits.length) * 100), n: hits.length };
+}
+
 /** "21 Okt 14.05 – 22 Okt 14.05 WIB" */
 export function fmtWindow(w: LiveWindow): string {
   return `${fmtDate(w.from, "d MMM HH.mm")} – ${fmtDate(w.to, "d MMM HH.mm")} WIB`;
