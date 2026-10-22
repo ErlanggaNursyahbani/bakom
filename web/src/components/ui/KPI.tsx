@@ -3,7 +3,24 @@ import type { ReactNode } from "react";
 import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { DASH, NO_DATA, fmtNumber, fmtSigned } from "@/lib/format";
+import type { Tier } from "@/lib/viral";
 import { CountUp } from "./Motion";
+
+/** Value colour + tinted surface. "alert" = the one number that needs action today (red). */
+export type KpiTone = "default" | "alert" | "accent" | "gold" | "orange" | "blue" | "positive";
+
+const TONE: Record<KpiTone, { value: string; surface: string }> = {
+  default: { value: "text-fg", surface: "" },
+  alert: { value: "text-negative-fg", surface: "bg-[linear-gradient(160deg,var(--negative-soft),transparent_70%)] border-negative/35" },
+  accent: { value: "text-accent-fg", surface: "bg-[linear-gradient(160deg,var(--accent-soft),transparent_70%)] border-accent-line" },
+  gold: { value: "text-gold-fg", surface: "bg-[linear-gradient(160deg,var(--gold-soft),transparent_70%)] border-gold/35" },
+  orange: { value: "text-orange-fg", surface: "bg-[linear-gradient(160deg,var(--orange-soft),transparent_70%)] border-orange/35" },
+  blue: { value: "text-blue-fg", surface: "bg-[linear-gradient(160deg,var(--blue-soft),transparent_70%)] border-blue/35" },
+  positive: { value: "text-positive-fg", surface: "bg-[linear-gradient(160deg,var(--positive-soft),transparent_70%)] border-positive/35" },
+};
+
+/** VM tier → tone (Rendah plain, Sedang gold, Tinggi red), so a VM KPI reads like the meter. */
+const TIER_TONE: Record<Tier, KpiTone> = { grey: "default", gold: "gold", red: "alert" };
 
 export interface KPIProps {
   label: string;
@@ -22,8 +39,10 @@ export interface KPIProps {
   /** Layer 2: where clicking the KPI goes. */
   href?: string;
   digits?: number;
-  /** "alert" = the one number that needs action today: tinted negative surface (never a side rail). */
-  tone?: "default" | "alert";
+  /** Colours the value and tints the card (never a side rail). "alert" = the one number that needs action. */
+  tone?: KpiTone;
+  /** VM tier of the value; overrides `tone` (Sedang gold, Tinggi red). */
+  tier?: Tier | null;
   /** Count up from 0 on first render (numbers only). Default true. */
   animate?: boolean;
   className?: string;
@@ -35,7 +54,7 @@ const DELTA_TONE = {
   flat: "bg-neutral-soft text-neutral-fg",
 };
 
-/** One headline number. A screen shows at most 4 (DESIGN.md). Inside <KPIRow> it becomes a cell of one band. */
+/** One headline number card (`KpiCard`): label, big mono value coloured by tone/tier, delta chip, hint. */
 export function KPI({
   label,
   value,
@@ -47,12 +66,13 @@ export function KPI({
   href,
   digits,
   tone = "default",
+  tier,
   animate = true,
   className,
 }: KPIProps) {
   const missing = value === null || value === undefined;
   const display = missing ? DASH : typeof value === "number" ? fmtNumber(value, { digits }) : value;
-  const alert = tone === "alert";
+  const t = TONE[tier ? TIER_TONE[tier] : tone];
 
   let deltaTone = DELTA_TONE.flat;
   if (delta !== null && delta !== undefined && delta !== 0 && good !== "none") {
@@ -62,18 +82,15 @@ export function KPI({
 
   const body = (
     <>
-      <p className={cn("text-sm font-semibold", alert ? "text-negative-fg" : "text-fg-muted")}>{label}</p>
-      <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+      <p className="font-display text-sm font-extrabold tracking-[0.02em] text-fg-muted">{label}</p>
+      <div className="mt-2.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <span
-          className={cn(
-            "num text-[32px] leading-none font-medium tracking-[-0.035em] md:text-[40px]",
-            alert ? "text-negative-fg" : "text-fg",
-          )}
+          className={cn("num text-[30px] leading-none font-bold tracking-[-0.03em] md:text-[34px]", t.value)}
           title={missing ? NO_DATA : undefined}
         >
           {typeof value === "number" && animate ? <CountUp value={value} digits={digits} text={display} /> : display}
           {!missing && unit && (
-            <span className="ml-1 text-lg font-medium tracking-normal text-fg-muted md:text-xl">{unit}</span>
+            <span className="ml-1.5 font-sans text-sm font-semibold tracking-normal text-fg-subtle">{unit}</span>
           )}
         </span>
         {adornment}
@@ -98,14 +115,11 @@ export function KPI({
   );
 
   const cls = cn(
-    "group/kpi relative block rounded-[var(--radius-md)] border p-4 md:p-5",
-    "bg-surface",
-    // The tint is layered over the surface so the translucent dark-theme soft colour stays clean.
-    alert
-      ? "border-transparent bg-[linear-gradient(var(--negative-soft),var(--negative-soft))]"
-      : "border-line shadow-1",
+    "group/kpi relative block min-w-0 rounded-[var(--radius-lg)] border bg-surface p-4 shadow-1 md:p-5",
+    // The tint is a gradient layered over the panel colour, so the translucent soft hue stays clean.
+    t.surface || "bg-panel border-line",
     href &&
-      "transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:bg-sunken active:bg-line focus-visible:-outline-offset-2",
+      "transition-[border-color,box-shadow] duration-[var(--dur-fast)] ease-[var(--ease-out)] hover:border-accent-line hover:shadow-[var(--glow)] focus-visible:-outline-offset-2",
     className,
   );
   return href ? (
@@ -122,16 +136,15 @@ export function KPI({
 }
 
 /**
- * KPI band (Northbeam): one surface split by hairlines, not four floating cards.
- * 2 columns on mobile (an odd last cell spans both), one row of equal cells from 1024px.
+ * KPI row (old COMINT `.g4`): separate tinted cards, 2 columns on mobile (an odd last card spans both),
+ * one row of equal cards from 1024px.
  */
 export function KPIRow({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div
       className={cn(
-        "grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-md)] border border-line bg-line shadow-1",
+        "grid grid-cols-2 gap-3 md:gap-4",
         "lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none",
-        "[&>*]:rounded-none [&>*]:border-0 [&>*]:shadow-none",
         "[&>*:last-child:nth-child(odd)]:col-span-2 lg:[&>*:last-child:nth-child(odd)]:col-span-1",
         className,
       )}

@@ -61,14 +61,14 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
       aria-labelledby={titleId}
       onClick={(e) => e.target === e.currentTarget && onClose()}
       className={cn(
-        "m-auto w-[calc(100%-32px)] max-w-lg rounded-[var(--radius-lg)] border border-line bg-surface p-0 text-fg shadow-3",
+        "m-auto w-[calc(100%-32px)] max-w-lg rounded-[var(--radius-lg)] border border-line-strong bg-surface-2 p-0 text-fg shadow-3",
         "open:animate-[rise-in_var(--dur-normal)_var(--ease-out)]",
         className,
       )}
     >
       <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-3 md:px-6 md:pt-6">
         <div>
-          <h2 id={titleId} className="text-lg font-bold">
+          <h2 id={titleId} className="font-display text-lg font-black">
             {title}
           </h2>
           {description && <p className="mt-1 text-sm text-fg-muted text-pretty">{description}</p>}

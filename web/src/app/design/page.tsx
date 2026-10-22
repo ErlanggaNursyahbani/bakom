@@ -8,6 +8,7 @@ import { AppShell } from "@/components/shell/AppShell";
 import {
   AlignmentChip,
   BarList,
+  BlufCard,
   BriefStatusChip,
   Button,
   ButtonLink,
@@ -22,8 +23,12 @@ import {
   Reveal,
   SectionLegend,
   SentimentChip,
+  SectionPanel,
   Skeleton,
+  SourcePending,
   Sparkline,
+  StatusChip,
+  StepTabs,
   Table,
   Tabs,
   TierChip,
@@ -79,7 +84,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-const SWATCHES = ["bg", "surface", "surface-2", "sunken", "brand", "gold", "positive", "negative", "neutral", "nav-bg"];
+const SWATCHES = ["bg", "surface", "surface-2", "sunken", "accent", "brand", "gold", "orange", "blue", "positive", "negative", "neutral-mark", "nav-bg"];
 const SERIES = ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"];
 const SEQ = ["seq-1", "seq-2", "seq-3", "seq-4", "seq-5", "seq-6"];
 
@@ -87,7 +92,7 @@ export default async function DesignPage({ searchParams }: { searchParams: Searc
   if (process.env.NODE_ENV === "production") notFound();
   const sp = await searchParams;
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
-  const user = { id: "gallery", email: "contoh@bakom.test", name: "Contoh Pengguna", role: "admin" as const, mfaEnabled: true, active: true, mustChangePassword: false };
+  const user = { id: "00000000-0000-0000-0000-000000000000", email: "contoh@bakom.test", name: "Contoh Pengguna", role: "admin" as const, mfaEnabled: true, active: true, mustChangePassword: false };
   const editions = [
     { date: "2026-10-20", asOf: null, statusLevel: "siaga" as const },
     { date: "2026-10-19", asOf: null, statusLevel: "waspada" as const },
@@ -116,7 +121,44 @@ export default async function DesignPage({ searchParams }: { searchParams: Searc
       />
 
       <div className="space-y-12">
-        <Section title="KPI band">
+        <Section title="BLUF, langkah, panel (bahan halaman modul)">
+          <BlufCard
+            headingLevel={2}
+            eyebrow="Senin, 20 Okt 2026 · data s.d. 07.00 WIB"
+            title="Contoh kesimpulan: isu A memimpin Viral Meter; tiga isu berstatus Siaga."
+            status={{ label: "Status nasional", value: "Siaga", tone: "orange", chip: <StatusChip tone="negative">L2 · 3 isu</StatusChip> }}
+          >
+            Dua atau tiga kalimat yang menjelaskan kesimpulan di atas. Semua angka di galeri ini contoh.
+          </BlufCard>
+          <StepTabs
+            label="Alur brief"
+            param="step"
+            tabs={[
+              { value: "ringkasan", label: "Ringkasan eksekutif" },
+              { value: "media", label: "Media monitoring" },
+              { value: "peta", label: "Peta isu · Viral Meter" },
+              { value: "sentimen", label: "Sentimen" },
+            ]}
+          />
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+            <SectionPanel title="Contoh panel bagian" description="Judul + deskripsi kiri, meta/aksi kanan" meta="Sumber: contoh" actions={<Button size="sm" variant="secondary">Salin</Button>}>
+              <SourcePending what="Survei persepsi publik" />
+            </SectionPanel>
+            <SectionPanel tone="cream" title="Panel sorotan (tone cream)" headingLevel={3}>
+              <p className="text-sm text-fg-muted">Tint teal + glow untuk kesimpulan atau arahan. Satu per bagian.</p>
+            </SectionPanel>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <StatusChip tone="negative">Siaga · 20 Okt</StatusChip>
+            <StatusChip tone="accent">Data 09.53 WIB</StatusChip>
+            <StatusChip tone="gold">Waspada</StatusChip>
+            <StatusChip tone="orange">Momen</StatusChip>
+            <StatusChip tone="blue">Info</StatusChip>
+            <StatusChip>Netral</StatusChip>
+          </div>
+        </Section>
+
+        <Section title="KPI (KpiCard) · tone dan tier">
           <KPIRow>
             <KPI label="Isu level Siaga" value={3} unit="isu" delta={1} good="down" hint="vs 19 Okt" tone="alert" href="/design" />
             <KPI label="VM tertinggi" value={81} delta={4.2} good="down" hint="Contoh isu A" />
@@ -124,9 +166,9 @@ export default async function DesignPage({ searchParams }: { searchParams: Searc
             <KPI label="Score narasi" value={null} hint="Belum ada data" />
           </KPIRow>
           <KPIRow>
-            <KPI label="Tiga sel (mobile: sel terakhir melebar)" value={18460} delta={0} good="none" />
-            <KPI label="Tanpa animasi" value="—" />
-            <KPI label="String siap format" value="91,9" unit="%" adornment={<Chip tone="positive" dot>Naik</Chip>} />
+            <KPI label="Tiga sel (mobile: sel terakhir melebar)" value={18460} delta={0} good="none" tone="accent" />
+            <KPI label="VM tier Sedang" value={66} tier="gold" />
+            <KPI label="String siap format" value="91,9" unit="%" tone="positive" adornment={<Chip tone="positive" dot>Naik</Chip>} />
           </KPIRow>
         </Section>
 
@@ -166,6 +208,9 @@ export default async function DesignPage({ searchParams }: { searchParams: Searc
             <BriefStatusChip status="in_review" />
             <BriefStatusChip status="published" />
             <Chip tone="brand">Brand</Chip>
+            <Chip tone="accent" dot>Aksen</Chip>
+            <Chip tone="orange" dot>Oranye</Chip>
+            <Chip tone="blue" dot>Biru</Chip>
           </div>
         </Section>
 
@@ -194,7 +239,7 @@ export default async function DesignPage({ searchParams }: { searchParams: Searc
               </div>
             </Card>
             <Card tone="cream" eyebrow="Arahan P1" title="Contoh arahan untuk K/L terkait" headingLevel={3}>
-              <p className="text-sm text-fg-muted">Panel krem untuk kesimpulan dan saran. Satu per bagian.</p>
+              <p className="text-sm text-fg-muted">Panel sorotan untuk kesimpulan dan saran. Satu per bagian.</p>
             </Card>
           </div>
           <Card title="Contoh peringkat media" padded>

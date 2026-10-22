@@ -6,16 +6,16 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md";
 
 const base =
-  "relative inline-flex items-center justify-center gap-2 rounded-[var(--radius-md)] font-semibold whitespace-nowrap select-none " +
+  "relative inline-flex items-center justify-center gap-2 rounded-[var(--radius-md)] font-display font-extrabold whitespace-nowrap select-none " +
   "transition-[background-color,color,border-color,box-shadow,transform] duration-[var(--dur-fast)] ease-[var(--ease-out)] " +
   "active:translate-y-px disabled:opacity-50 disabled:pointer-events-none aria-disabled:opacity-50 aria-disabled:pointer-events-none " +
   "aria-busy:cursor-progress [&_svg]:shrink-0";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-brand text-on-brand shadow-1 hover:bg-brand-hover hover:shadow-2 active:shadow-none",
+  primary: "bg-brand text-on-brand shadow-1 hover:bg-brand-hover hover:shadow-[var(--glow)] active:shadow-none",
   secondary:
-    "bg-surface text-fg border border-line-strong shadow-1 hover:bg-sunken hover:border-fg-subtle/50 active:bg-line active:shadow-none",
-  ghost: "text-fg-muted hover:bg-sunken hover:text-fg active:bg-line",
+    "bg-surface-2 text-fg border border-line-strong shadow-1 hover:bg-sunken hover:border-accent-line active:bg-line active:shadow-none",
+  ghost: "text-fg-muted hover:bg-accent-soft hover:text-fg active:bg-line",
   danger: "bg-negative-strong text-white shadow-1 hover:bg-negative-strong-hover active:shadow-none",
 };
 

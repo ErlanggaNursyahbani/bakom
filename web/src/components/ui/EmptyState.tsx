@@ -21,7 +21,7 @@ export function EmptyState({ title = NO_DATA, description, icon, action, tone = 
     <div
       role={error ? "alert" : "status"}
       className={cn(
-        "flex flex-col items-center justify-center gap-1 rounded-[var(--radius-md)] border border-dashed px-6 py-10 text-center md:py-12",
+        "flex flex-col items-center justify-center gap-1 rounded-[var(--radius-lg)] border border-dashed px-6 py-10 text-center md:py-12",
         error ? "border-negative/30 bg-negative-soft/40" : "border-line-strong bg-sunken/50",
         className,
       )}

@@ -97,7 +97,7 @@ export function Drawer({
       aria-labelledby={titleId}
       onClick={(e) => e.target === e.currentTarget && close()}
       className={cn(
-        "fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-none bg-surface p-0 text-fg shadow-3",
+        "fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-none bg-surface-2 p-0 text-fg shadow-3",
         "md:border-l md:border-line",
         size === "md" ? "md:w-[560px]" : "md:w-[760px]",
       )}
@@ -106,7 +106,7 @@ export function Drawer({
         <header className="flex items-start justify-between gap-4 border-b border-line px-5 pt-5 pb-4 md:px-6">
           <div className="min-w-0">
             {eyebrow && <p className="eyebrow mb-1.5">{eyebrow}</p>}
-            <h2 id={titleId} className="text-lg font-bold text-balance">
+            <h2 id={titleId} className="font-display text-lg font-black text-balance">
               {title}
             </h2>
             {headerExtra && <div className="mt-3 flex flex-wrap items-center gap-2">{headerExtra}</div>}

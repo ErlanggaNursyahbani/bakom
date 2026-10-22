@@ -25,7 +25,7 @@ export function PageHeader({ eyebrow, title, description, meta, chips, actions, 
   return (
     <header
       className={cn(
-        "mb-8 flex flex-col gap-5 border-b border-line pb-6 md:mb-10 md:flex-row md:justify-between md:pb-8",
+        "mb-6 flex flex-col gap-4 border-b border-line pb-5 md:mb-8 md:flex-row md:justify-between md:pb-6",
         figure ? "md:items-start md:gap-10" : "md:items-end",
         className,
       )}

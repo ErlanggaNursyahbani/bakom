@@ -4,24 +4,40 @@ import { cn } from "@/lib/cn";
 import { fmtNumber } from "@/lib/format";
 import { LEVEL_LABEL, TIER_LABEL, type Level, type Tier } from "@/lib/viral";
 
-export type ChipTone = "neutral" | "gold" | "positive" | "negative" | "negative-solid" | "brand";
+export type ChipTone =
+  | "neutral"
+  | "gold"
+  | "positive"
+  | "negative"
+  | "negative-solid"
+  | "brand"
+  | "accent"
+  | "orange"
+  | "blue";
 
+/** Tinted fill + a hairline in the same hue (the old COMINT pill), text in the hue's AA "-fg" shade. */
 const tones: Record<ChipTone, string> = {
-  neutral: "bg-neutral-soft text-neutral-fg",
-  gold: "bg-gold-soft text-gold-fg",
-  positive: "bg-positive-soft text-positive-fg",
-  negative: "bg-negative-soft text-negative-fg",
-  "negative-solid": "bg-negative-strong text-white",
-  brand: "bg-brand text-on-brand",
+  neutral: "bg-neutral-soft text-neutral-fg border-line-strong",
+  gold: "bg-gold-soft text-gold-fg border-gold/45",
+  positive: "bg-positive-soft text-positive-fg border-positive/45",
+  negative: "bg-negative-soft text-negative-fg border-negative/50",
+  "negative-solid": "bg-negative-strong text-white border-transparent",
+  brand: "bg-brand text-on-brand border-transparent",
+  accent: "bg-accent-soft text-accent-fg border-accent-line",
+  orange: "bg-orange-soft text-orange-fg border-orange/45",
+  blue: "bg-blue-soft text-blue-fg border-blue/45",
 };
 
 const dots: Record<ChipTone, string> = {
-  neutral: "bg-neutral-fg",
+  neutral: "bg-neutral-mark",
   gold: "bg-gold",
   positive: "bg-positive",
   negative: "bg-negative",
   "negative-solid": "bg-white",
   brand: "bg-on-brand",
+  accent: "bg-accent",
+  orange: "bg-orange",
+  blue: "bg-blue",
 };
 
 export interface ChipProps {
@@ -40,7 +56,7 @@ export function Chip({ tone = "neutral", dot, icon, children, className, title }
     <span
       title={title}
       className={cn(
-        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs leading-none font-bold whitespace-nowrap",
+        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full border px-2.5 font-display text-xs leading-none font-extrabold tracking-[0.02em] whitespace-nowrap",
         "[&_svg]:size-3.5 [&_svg]:shrink-0",
         tones[tone],
         className,
@@ -50,6 +66,18 @@ export function Chip({ tone = "neutral", dot, icon, children, className, title }
       {icon}
       {children}
     </span>
+  );
+}
+
+/**
+ * Uppercase, letter-spaced status pill for headers and the top bar: "SIAGA · 22 OKT", "DATA S.D. 09.53 WIB".
+ * Always carries a dot, so colour is never the only cue next to the text.
+ */
+export function StatusChip({ tone = "neutral", children, className, title }: Omit<ChipProps, "dot" | "icon">) {
+  return (
+    <Chip tone={tone} dot title={title} className={cn("h-7 px-3 tracking-[0.08em] uppercase", className)}>
+      {children}
+    </Chip>
   );
 }
 

@@ -87,7 +87,7 @@ export function Table<T>({
   const cellPad = dense ? "px-3 py-2" : "px-4 py-3.5";
 
   return (
-    <div className={cn("overflow-auto rounded-[var(--radius-md)] border border-line bg-surface", maxHeightClass, className)}>
+    <div className={cn("overflow-auto rounded-[var(--radius-lg)] border border-line bg-surface", maxHeightClass, className)}>
       <table className={cn("w-full border-collapse", dense ? "text-sm" : "text-base")}>
         <caption className="sr-only">{caption}</caption>
         <thead className="sticky top-0 z-10 bg-surface shadow-[inset_0_-1px_0_var(--line-strong)]">
@@ -101,7 +101,7 @@ export function Table<T>({
                   aria-sort={isActive ? (active!.dir === "asc" ? "ascending" : "descending") : undefined}
                   className={cn(
                     dense ? "px-3 py-2" : "px-4 py-2.5",
-                    "text-xs font-bold tracking-[0.06em] whitespace-nowrap text-fg-subtle uppercase",
+                    "font-display text-xs font-extrabold tracking-[0.12em] whitespace-nowrap text-fg-subtle uppercase",
                     alignCls(c.align),
                     c.className,
                   )}
@@ -130,7 +130,7 @@ export function Table<T>({
                   tone && ROW_TONE[tone],
                   href &&
                     "relative cursor-pointer transition-colors duration-[var(--dur-fast)] ease-[var(--ease-out)] active:bg-line/60",
-                  href && !tone && "hover:bg-sunken/70",
+                  href && !tone && "hover:bg-accent-soft",
                 )}
               >
                 {columns.map((c, i) => (
