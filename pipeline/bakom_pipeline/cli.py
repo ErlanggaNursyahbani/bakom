@@ -1,5 +1,5 @@
 """python -m bakom_pipeline run [--since 24h] [--dry-run] [--steps ingest,label,score] | backfill [--days 7] [--dry-run]
-| rescore [--dry-run] | realtime | search | freeze | retention | status | serve"""
+| rescore [--dry-run] | label-oneshot FILE [--dry-run] | realtime | search | freeze | retention | status | serve"""
 import argparse
 import json
 import logging
@@ -19,7 +19,7 @@ MAX_BACKFILL_DAYS = 30  # raw pulls are kept 30 days (docs/ops/klasifikasi-data.
 RUN_LOCK_KEY = 4_206_943
 SEARCH_LOCK_WAIT_S = 4 * 60   # search pulls first, then waits this long for a realtime run to finish
 FREEZE_LOCK_WAIT_S = 10 * 60
-LOCKED_FLOWS = [*STEPS, "backfill", "search", "freeze", "rescore"]  # every flow that only writes while holding RUN_LOCK_KEY
+LOCKED_FLOWS = [*STEPS, "backfill", "search", "freeze", "rescore", "label-oneshot"]  # every flow that only writes while holding RUN_LOCK_KEY
 log = logging.getLogger("bakom_pipeline")
 
 
@@ -198,6 +198,37 @@ def cmd_rescore(args: argparse.Namespace) -> int:
     return 0 if all(r["status"] == "ok" for r in results) else 1
 
 
+def read_oneshot(path: str) -> list[tuple[int, int, bool]]:
+    """TSV lines `article_id<TAB>level 1-5<TAB>about_government 0|1`."""
+    out = []
+    with open(path, encoding="utf-8") as f:
+        for n, line in enumerate(f, 1):
+            if not line.strip():
+                continue
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) != 3 or parts[2] not in ("0", "1"):
+                raise ValueError(f"baris {n}: format harus id<TAB>level<TAB>0|1")
+            out.append((int(parts[0]), int(parts[1]), parts[2] == "1"))
+    return out
+
+
+def cmd_label_oneshot(args: argparse.Namespace) -> int:
+    """Write interim one-shot labels (Claude Code, until Jev). Run `rescore` afterwards."""
+    labels = read_oneshot(args.file)
+    con = db.connect()
+    writer = None if args.dry_run else con
+    try:
+        if not take_lock(con):
+            log.error("run lain masih berjalan; coba lagi setelah selesai")
+            return 1
+        result = db.track(writer, "label-oneshot", {"dry_run": args.dry_run},
+                          lambda: label.apply_oneshot(con, labels, args.dry_run))
+    finally:
+        con.close()
+    print(json.dumps(result, indent=1, ensure_ascii=False, default=str))
+    return 0 if result["status"] == "ok" else 1
+
+
 def cmd_retention(_args: argparse.Namespace) -> int:
     con = db.connect()
     try:
@@ -264,6 +295,10 @@ def main(argv: list[str] | None = None) -> int:
     rs = sub.add_parser("rescore", help="tag ulang isu (pencocok kata kunci) lalu skor ulang semua edisi pipeline, tanpa notifikasi")
     rs.add_argument("--dry-run", action="store_true", help="hitung perubahan tag saja, tanpa menulis ke DB")
     rs.set_defaults(func=cmd_rescore)
+    lo = sub.add_parser("label-oneshot", help="tulis label sementara satu kali (Claude Code) dari TSV; lalu jalankan rescore")
+    lo.add_argument("file", help="TSV: id_artikel, level 1-5, tentang pemerintah 0|1")
+    lo.add_argument("--dry-run", action="store_true", help="hitung baris yang akan ditulis, tanpa menulis")
+    lo.set_defaults(func=cmd_label_oneshot)
     s = sub.add_parser("status", help="ringkasan run, sumber, artikel")
     s.set_defaults(func=cmd_status)
     sub.add_parser("retention", help="hapus sesi kedaluwarsa, percobaan login > 90 hari, berkas mentah lama").set_defaults(

@@ -195,3 +195,40 @@ def test_search_skips_rows_known_by_url_or_title_outlet(con):
     assert got == [{"outlet": "Tempo"}]
     gdelt = con.execute("select last_error_at, last_ok_at from source_status where source = 'gdelt'").fetchone()
     assert gdelt["last_error_at"] is not None  # GDELT 429 is recorded, the run goes on with Google News
+
+
+def test_oneshot_labels_never_overwrite_jev_and_feed_kontra(con):
+    for key in ISSUES:
+        con.execute("insert into issues (key, name) values (%s, %s) on conflict (key) do nothing", (key, TITLES[key]))
+    as_of = datetime(2026, 10, 21, 23, tzinfo=timezone.utc)
+    ingest.upsert_articles(con, _articles(as_of))
+    label.run(con, ask=None)  # stub labels first, as on bakom_dev
+    ids = {r["url"]: r["id"] for r in con.execute(
+        "select id, url from articles where source = 'pipeline:rss' and url like 'https://test.example/%%'").fetchall()}
+    # A duplicate row (same title + outlet) picks up the label too; a Jev-labelled one is left alone.
+    con.execute("""insert into articles (url, title, outlet, published_at, source, raw_id, issue_key, provenance)
+                   select 'https://test.example/dup', title, outlet, published_at, source, 'dup', issue_key, provenance
+                   from articles where id = %s""", (ids["https://test.example/1"],))
+    con.execute("""update articles set stance = 0.8, sentiment = 'positif',
+                     provenance = jsonb_set(provenance, '{label,model}', '"jev-1.13.0"') where id = %s""",
+                (ids["https://test.example/2"],))
+
+    labels = [(ids[f"https://test.example/{i}"], 1, True) for i in range(1, 160)]
+    out = label.apply_oneshot(con, labels)
+    assert out["skipped_jev"] == 1 and out["missing"] == 0
+    jev = con.execute("select stance::float as stance, provenance->'label'->>'model' as m from articles where id = %s",
+                      (ids["https://test.example/2"],)).fetchone()
+    assert jev == {"stance": 0.8, "m": "jev-1.13.0"}
+    dup = con.execute("""select stance::float as stance, sentiment, provenance->'label'->>'model' as m from articles
+                         where url = 'https://test.example/dup'""").fetchone()
+    assert dup == {"stance": -1, "sentiment": "negatif", "m": label.CLAUDE_MODEL}
+    with pytest.raises(ValueError):
+        label.apply_oneshot(con, [(ids["https://test.example/3"], 6, True)])
+
+    res = score.run(con, as_of=as_of)
+    snaps = con.execute("select kontra_pct, provenance from issue_snapshots where edition_date = '2026-10-22'").fetchall()
+    assert res["rows_out"] >= 5 and all(s["kontra_pct"] is not None for s in snaps)
+    assert all(s["provenance"]["labelled_interim"] > 0 for s in snaps)
+    # A run with a Jev key would relabel one-shot rows, never Jev ones.
+    pending = {r["id"] for r in label.pending(con, real=True, limit=1000)}
+    assert ids["https://test.example/1"] in pending and ids["https://test.example/2"] not in pending

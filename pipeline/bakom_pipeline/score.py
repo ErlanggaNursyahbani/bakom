@@ -26,8 +26,9 @@ base/span/wViral were fitted against the curated client edition 2026-10-20 (pipe
 Calibration). GDELT is not scored (its Indonesian coverage is thin); its 24 h volume is kept in the
 snapshot for reference.
 
-% kontra / % pro come only from Jev labels (never the stub) on articles that are about the
-government, and only once 10 are labelled; otherwise they stay null ("Belum ada data") and so
+% kontra / % pro come only from Jev labels or the interim one-shot Claude labels (never the stub) on
+articles that are about the government, and only once 10 are labelled (`labelled_interim` in the
+snapshot provenance counts the one-shot ones, so the UI can mark the figure as interim); otherwise they stay null ("Belum ada data") and so
 does the level. Tier and level use the `viral_meter` setting, mirroring viral.ts. `vm_prev` comes
 from the previous pipeline edition only: the seeded editions were scored by analysts with another
 method, so a delta against them would show movement that is only a change of method.
@@ -45,12 +46,13 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from .config import WIB, now_utc
+from .label import CLAUDE_MODEL
 
 TRIGGER_BONUS, TRIGGER_RATIO, TRIGGER_MIN = 5.0, 3.0, 10
 MIN_ISSUE_ARTICLES = 3       # an issue gets a snapshot from this many pipeline articles
 MIN_ISSUES = 5               # an edition needs this many issues with a snapshot
 MIN_WINDOW_ARTICLES = 150    # and this many pipeline articles in the 24 h window
-MIN_LABELLED = 10            # % kontra needs this many Jev-labelled government articles
+MIN_LABELLED = 10            # % kontra needs this many labelled (Jev or one-shot) government articles
 STANCE_CUT = 0.25
 MOMENTUM_DAYS = 6            # momentum baseline: mean share over this many previous windows with data
 MIN_BASELINE_DAYS = 3
@@ -178,6 +180,7 @@ def plan(windows: list[dict], gdelt: dict[str, float], prev_vm: dict[str, float]
                            "momentum_basis": "feeds" if mom is not None else "none",
                            "baseline": None if base is None else round(base, 1),
                            "trigger_bonus": TRIGGER_BONUS if spike else 0, "labelled": s["n_lab"],
+                           "labelled_interim": s.get("n_interim", 0),
                            "gdelt_24h": gdelt.get(key), "history_days": len(history),
                            "refs": {k: [round(lo, 4), round(hi, 4)] for k, (lo, hi) in ref.items()}},
         })
@@ -240,15 +243,17 @@ def load_inputs(con: psycopg.Connection, as_of: datetime) -> dict:
             select floor(extract(epoch from (%(as_of)s - published_at)) / 86400)::int as day, issue_key, outlet,
                    count(*) as n, count(*) filter (where {labelled}) as n_lab,
                    count(*) filter (where {labelled} and stance <= %(kontra)s) as n_kontra,
-                   count(*) filter (where {labelled} and stance >= %(pro)s) as n_pro
+                   count(*) filter (where {labelled} and stance >= %(pro)s) as n_pro,
+                   count(*) filter (where {labelled} and provenance->'label'->>'model' = %(oneshot)s) as n_interim
             from a group by 1, 2, 3""",
         {"oldest": as_of - timedelta(days=len(windows)), "as_of": as_of, "kontra": -STANCE_CUT,
-         "pro": STANCE_CUT}).fetchall():
+         "pro": STANCE_CUT, "oneshot": CLAUDE_MODEL}).fetchall():
         w = windows[r["day"]]
-        s = w["issues"].setdefault(r["issue_key"], {"articles": 0, "outlets": 0, "n_lab": 0, "n_kontra": 0, "n_pro": 0})
+        s = w["issues"].setdefault(r["issue_key"], {"articles": 0, "outlets": 0, "n_lab": 0, "n_kontra": 0, "n_pro": 0,
+                                                    "n_interim": 0})
         s["articles"] += r["n"]
         s["outlets"] += r["outlet"] is not None
-        for k in ("n_lab", "n_kontra", "n_pro"):
+        for k in ("n_lab", "n_kontra", "n_pro", "n_interim"):
             s[k] += r[k]
         w["articles"] += r["n"]
         if r["outlet"] is not None:

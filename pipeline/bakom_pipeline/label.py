@@ -13,6 +13,10 @@ printed, logged or stored. With no key the flow falls back to a keyword stub who
 answers are flagged `provenance.label.model = 'stub'`. Stub stances are a pipeline
 smoke test, not a judgement: score.py ignores them for % kontra, the stub never
 writes `sentiment`, and a later run with a key relabels every stub row.
+
+Until Jev is connected, a one-time sample was labelled by Claude Code reading the titles
+(`apply_oneshot`, model `claude-oneshot`). Those labels count for % kontra like Jev's, are marked
+as interim in the UI, never overwrite a Jev label, and a run with a key relabels them too.
 """
 import logging
 import os
@@ -34,6 +38,9 @@ log = logging.getLogger(__name__)
 ENDPOINT = "https://api.typesafe.ai/v1/systemone"
 MODEL = "jev-1.13.0"
 STUB_MODEL = "stub"
+CLAUDE_MODEL = "claude-oneshot"
+REPLACEABLE = (STUB_MODEL, CLAUDE_MODEL)  # a run with a Jev key relabels these
+ONESHOT_CONF = 0.6  # stance_conf for a one-shot label: one reader, titles only
 TEXT_CHARS = 1500
 WORKERS = 6
 ISSUE_MIN_CONF = 0.5
@@ -199,8 +206,8 @@ def parse_answer(res: dict, issue_keys: dict[str, str], gdelt_hint: list[str], t
 
 
 def pending(con: psycopg.Connection, real: bool, limit: int) -> list[dict]:
-    """Pipeline articles with no label yet; with a real key also every stub-labelled one."""
-    stub_clause = "or provenance->'label'->>'model' = 'stub'" if real else ""
+    """Pipeline articles with no label yet; with a real key also every stub or one-shot labelled one."""
+    stub_clause = "or provenance->'label'->>'model' in ('stub', 'claude-oneshot')" if real else ""
     return con.execute(
         f"""select id, title, snippet, outlet, coalesce(provenance->'gdelt_issues', '[]')
                    || coalesce(provenance->'gnews_issues', '[]') as gdelt
@@ -288,7 +295,7 @@ def retag(con: psycopg.Connection, dry_run: bool = False) -> dict:
             continue
         st = state_of(r)
         text = f"{st['title']} {st['snippet']}"
-        hits = match_issues(text, keys) if r["model"] == STUB_MODEL else []
+        hits = match_issues(text, keys) if r["model"] in REPLACEABLE else []
         issue = hits[0] if hits else search_hint(list(r["gdelt"]), text, keys)
         source = "keyword" if hits else "gdelt" if issue else None
         if issue != r["issue_key"] or source != r["issue_from"]:
@@ -302,6 +309,40 @@ def retag(con: psycopg.Connection, dry_run: bool = False) -> dict:
             cur.executemany(
                 """update articles set issue_key = %s, provenance = jsonb_set(provenance, '{label,issue_from}',
                      coalesce(to_jsonb(%s::text), 'null')) where id = %s""", [c[:3] for c in changes])
+    return out
+
+
+def apply_oneshot(con: psycopg.Connection, labels: list[tuple[int, int, bool]], dry_run: bool = False) -> dict:
+    """Write one-shot labels: (article id, level 1-5 from against to with the government, about the
+    government). Each label goes to every pipeline row with the same (title, outlet), like score.py's
+    unique count, but only to rows that are unlabelled, stub or one-shot: a Jev label is never touched.
+    The issue tag is left as it is."""
+    out = {"rows_in": len(labels), "rows_out": 0, "skipped_jev": 0, "missing": 0, "dry_run": dry_run}
+    at = now_utc().isoformat()
+    with con.transaction():
+        for art_id, level, about in labels:
+            if level not in range(1, 6):
+                raise ValueError(f"level {level} di luar 1-5 (artikel {art_id})")
+            stance = (level - 3) / 2
+            sentiment = "positif" if stance >= SENTIMENT_CUT else "negatif" if stance <= -SENTIMENT_CUT else "netral"
+            meta = {"model": CLAUDE_MODEL, "about_government": 0.9 if about else 0.1, "at": at}
+            rows = con.execute(
+                """select a.id, a.provenance->'label'->>'model' as model from articles a join articles r
+                     on r.id = %s and lower(a.title) = lower(r.title)
+                    and lower(coalesce(a.outlet, '')) = lower(coalesce(r.outlet, ''))
+                   where a.source like 'pipeline:%%'""", (art_id,)).fetchall()
+            if not rows:
+                out["missing"] += 1
+                continue
+            ids = [r["id"] for r in rows if r["model"] is None or r["model"] in REPLACEABLE]
+            out["skipped_jev"] += len(rows) - len(ids)
+            if ids and not dry_run:
+                con.execute(
+                    """update articles set stance = %s, stance_conf = %s, sentiment = %s,
+                         provenance = coalesce(provenance, '{}') || jsonb_build_object('label',
+                           coalesce(provenance->'label', '{}') || %s::jsonb)
+                       where id = any(%s)""", (stance, ONESHOT_CONF, sentiment, Jsonb(meta), ids))
+            out["rows_out"] += len(ids)
     return out
 
 
