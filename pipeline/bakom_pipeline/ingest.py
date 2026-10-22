@@ -39,7 +39,7 @@ def site_of(host: str) -> str:
 
 def outlet_by_domain() -> dict[str, str]:
     names = {site_of(urlsplit(url).hostname or ""): outlet for _, outlet, url, _ in rss.FEEDS}
-    return {**EXTRA_OUTLETS, **names}
+    return {**names, **EXTRA_OUTLETS}  # EXTRA wins: antaranews.com is "Antara", not the last feed's "Antara English"
 
 
 def persist_raw(source: str, records: list[dict], fetched_at: datetime, raw_dir: Path = RAW_DIR,

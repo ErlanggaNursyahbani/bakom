@@ -33,6 +33,7 @@ Environment:
 .venv/bin/python -m bakom_pipeline run --dry-run             # pulls + raw files, no DB writes
 .venv/bin/python -m bakom_pipeline run --steps label,score   # subset of steps
 .venv/bin/python -m bakom_pipeline status                    # last runs, sources, article counts
+.venv/bin/python -m bakom_pipeline backfill --days 7         # rebuild the last 7 days (see Backfill)
 ```
 
 `run` prints one JSON result per step and exits 1 when a step failed. A failed step never stops
@@ -47,6 +48,47 @@ Schedule (hourly is enough; each run refreshes today's pipeline edition):
 
 The steps are plain functions (`ingest.run`, `label.run`, `score.run`), so wrapping them in a
 Prefect flow later is a few lines; Prefect is not a dependency.
+
+## Backfill
+
+The RSS feeds only hold their newest items, so `run` cannot fill past days. `backfill --days N
+[--dry-run] [--limit 20000]` (N ≤ 30) rebuilds the N editions before today from sources that can be
+queried by date, as three `pipeline_runs` rows with `flow = 'backfill'` and `meta.step` =
+ingest | label | score. It takes the same DB lock as `run` (the hourly run is skipped meanwhile;
+a backfill started during a run exits 1). About 30 minutes for 7 days, almost all GDELT spacing.
+
+- **ingest**, per WIB day from today−N−1 to today−1 and per active issue:
+  - Google News RSS search, `<issue keywords as an OR query> after:D before:D+1`, `hl=id&gl=ID`.
+    Google's day boundary is not WIB (a query for D returns D and D+1 UTC), and a query returns at
+    most 100 items, so busy issues are capped per day; overlapping pulls dedupe. One request every
+    1,5 s, retries 5/10/20 s on 429/5xx, a 20-minute cap on the whole pull, a persistent 429 stops
+    Google News for the run. `source = 'pipeline:gnews'`. The item link is a Google redirect whose
+    id is encrypted, so `url` is that redirect without `?oc=5` (the publisher URL is not fetched;
+    publisher pages are never crawled); `provenance` keeps `gnews_link` (as given), `source_url`,
+    `source_domain` and `gnews_issues` (the query's issue, used by label as an issue hint like
+    `gdelt_issues`; `issue_from` then reads `gdelt`, meaning "search hint"). The outlet comes from
+    the item's `<source>`, mapped to our outlet names by domain. A Google News row whose
+    (title, outlet) a pipeline article already has is dropped, so RSS/GDELT articles are not
+    counted twice.
+  - GDELT `artlist` with `startdatetime/enddatetime` for the same WIB day, plus `timelinevolraw`
+    per issue back to 7 days before the first day, so momentum has a baseline. The timeline is asked
+    in exact 7-day windows, the span `run` uses, because a longer span comes back in daily buckets
+    that would double-count against the hourly points already in `series`; a non-hourly answer is
+    rejected. Same throttled client as `run`; when GDELT stays rate-limited the rest of its calls
+    are skipped, `source_status.gdelt` records the error and the backfill goes on with Google News.
+  - Raw pulls go to `data/raw/gnews/` and `data/raw/gdelt/` (WIB fetch date, each record carries
+    `day` and `issue`). `source_status` rows `gnews` and `gdelt` are updated.
+- **label**: the normal label step (stub without `TYPESAFE_API_KEY`).
+- **score**: one edition per day D in today−N .. today−1, oldest first: window D−1 07.00 →
+  D 07.00 WIB, `as_of` = D 07.00 WIB (`score.run(as_of=…)`), `vm_prev` from the previous pipeline
+  edition. The gates are the normal ones and count only that window. An edition the pipeline did
+  not create (the curated 2026-10-20) is never touched and is reported as skipped. A rerun replaces
+  that day's pipeline snapshots; articles dedupe on `url`, so reruns add nothing twice. Rescoring
+  a day that already has a pipeline edition (e.g. yesterday's, scored by the hourly run at another
+  time of day) replaces it with the 07.00 window; its old `issue:<key>:vm` point stays in `series`.
+
+The output lists per pull day the rows per source, and per edition the pipeline articles in the
+window, how many have an `issue_key`, and whether the edition was written or why it was skipped.
 
 ## Sources
 
@@ -71,7 +113,7 @@ Files older than 30 days are deleted at the start of each ingest (`docs/ops/klas
 
 ## What gets written
 
-**`articles`**: `source` = `pipeline:rss` | `pipeline:gdelt`, `raw_id` = canonical URL (https, no
+**`articles`**: `source` = `pipeline:rss` | `pipeline:gdelt` | `pipeline:gnews` (backfill), `raw_id` = canonical URL (https, no
 tracking params, no AMP/trailing slash). Dedupe is by canonical URL, within a run and against the
 table (`on conflict (url)`); seed and manual articles are never modified. Titles and snippets are
 stripped of HTML, `@handles`, e-mail addresses and phone numbers before storage. `provenance`:

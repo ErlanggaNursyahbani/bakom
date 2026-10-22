@@ -71,16 +71,19 @@ def article_row(*, url: str | None, title: str | None, outlet: str | None, publi
     }
 
 
+HINT_KEYS = ("gdelt_issues", "gnews_issues")  # issues whose search query found the article
+
+
 def dedupe(rows: list[dict]) -> list[dict]:
-    """Keep the first row per canonical URL; merge GDELT issue hints from later duplicates."""
+    """Keep the first row per canonical URL; merge GDELT / Google News issue hints from later duplicates."""
     seen: dict[str, dict] = {}
     for row in rows:
         first = seen.get(row["url"])
         if first is None:
             seen[row["url"]] = row
             continue
-        hints = row["provenance"].get("gdelt_issues")
-        if hints:
-            merged = sorted(set(first["provenance"].get("gdelt_issues", [])) | set(hints))
-            first["provenance"] = {**first["provenance"], "gdelt_issues": merged}
+        for key in HINT_KEYS:
+            if hints := row["provenance"].get(key):
+                merged = sorted(set(first["provenance"].get(key, [])) | set(hints))
+                first["provenance"] = {**first["provenance"], key: merged}
     return list(seen.values())

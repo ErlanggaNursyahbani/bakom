@@ -106,6 +106,7 @@ def parse(content: bytes) -> list[dict]:
             "published": datetime.fromtimestamp(calendar.timegm(published), timezone.utc).isoformat()
             if published else None,
             "guid": e.get("id"),
+            "source": dict(e["source"]) if e.get("source") else None,  # Google News: {href, title} of the publisher
         })
     return items
 

@@ -194,7 +194,8 @@ def pending(con: psycopg.Connection, real: bool, limit: int) -> list[dict]:
     """Pipeline articles with no label yet; with a real key also every stub-labelled one."""
     stub_clause = "or provenance->'label'->>'model' = 'stub'" if real else ""
     return con.execute(
-        f"""select id, title, snippet, outlet, coalesce(provenance->'gdelt_issues', '[]') as gdelt
+        f"""select id, title, snippet, outlet, coalesce(provenance->'gdelt_issues', '[]')
+                   || coalesce(provenance->'gnews_issues', '[]') as gdelt
             from articles where source like 'pipeline:%%'
               and (provenance->'label' is null {stub_clause})
             order by published_at desc nulls last limit %s""",

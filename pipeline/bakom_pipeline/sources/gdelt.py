@@ -49,23 +49,35 @@ class Client:
         self.blocked = True
         raise RuntimeError(f"GDELT membatasi permintaan (HTTP {r.status_code}): {body[:100]}")
 
-    def artlist(self, query: str, timespan: str) -> list[dict]:
+    def artlist(self, query: str, timespan: str | None = None, window: tuple[datetime, datetime] | None = None) -> list[dict]:
         data = self.get({"query": query, "mode": "artlist", "maxrecords": MAX_RECORDS,
-                         "sort": "datedesc", "timespan": timespan})
+                         "sort": "datedesc", **span(timespan, window)})
         return data.get("articles") or []
 
-    def timeline(self, query: str, timespan: str = "7d") -> list[dict]:
+    def timeline(self, query: str, timespan: str | None = "7d", window: tuple[datetime, datetime] | None = None) -> list[dict]:
         """[{date, value (matching articles), norm (all monitored articles)}] in UTC buckets."""
-        data = self.get({"query": query, "mode": "timelinevolraw", "timespan": timespan})
+        data = self.get({"query": query, "mode": "timelinevolraw", **span(timespan, window)})
         series = data.get("timeline") or []
         return series[0].get("data", []) if series else []
 
 
+def or_terms(keywords: list[str]) -> str:
+    """'a b' OR c: phrases (and hyphenated words) quoted. Also used for the Google News search."""
+    return " OR ".join(f'"{k}"' if " " in k or "-" in k else k for k in keywords)
+
+
 def build_query(keywords: list[str]) -> str:
     """('a b' OR c) restricted to Indonesian sources. GDELT wants phrases quoted and OR inside ()."""
-    terms = [f'"{k}"' if " " in k or "-" in k else k for k in keywords]
-    joined = " OR ".join(terms)
-    return f"({joined}) sourcecountry:indonesia" if len(terms) > 1 else f"{joined} sourcecountry:indonesia"
+    joined = or_terms(keywords)
+    return f"({joined}) sourcecountry:indonesia" if len(keywords) > 1 else f"{joined} sourcecountry:indonesia"
+
+
+def span(timespan: str | None, window: tuple[datetime, datetime] | None) -> dict:
+    """Either a relative `timespan` or an absolute (start, end) window as GDELT's UTC YYYYMMDDHHMMSS."""
+    if window is None:
+        return {"timespan": timespan}
+    start, end = (t.astimezone(timezone.utc).strftime("%Y%m%d%H%M%S") for t in window)
+    return {"startdatetime": start, "enddatetime": end}
 
 
 def timespan(seconds: float) -> str:

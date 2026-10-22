@@ -133,11 +133,11 @@ def edition_writable(date: str, existing: dict | None) -> bool:
     return existing is None or bool((existing.get("provenance") or {}).get("pipeline"))
 
 
-def window_label(start: datetime, end: datetime) -> str:
+def window_label(start: datetime, end: datetime, sources: str = "RSS + GDELT") -> str:
     def f(t: datetime) -> str:
         t = t.astimezone(WIB)
         return f"{t.day} {_MONTHS[t.month - 1]} {t:%H.%M}"
-    return f"{f(start)} – {f(end)} WIB · pipeline RSS + GDELT"
+    return f"{f(start)} – {f(end)} WIB · pipeline {sources}"
 
 
 # ---------------------------------------------------------------------------- DB
@@ -185,8 +185,9 @@ def load_inputs(con: psycopg.Connection, as_of: datetime) -> dict:
     return {"stats": stats, "gdelt": gdelt, "prev": prev, "cfg": cfg, "window_articles": window_articles}
 
 
-def write(con: psycopg.Connection, date: str, as_of: datetime, rows: list[dict], cfg: dict) -> None:
-    window = window_label(as_of - timedelta(hours=24), as_of)
+def write(con: psycopg.Connection, date: str, as_of: datetime, rows: list[dict], cfg: dict,
+          sources: str = "RSS + GDELT") -> None:
+    window = window_label(as_of - timedelta(hours=24), as_of, sources)
     prov = {"pipeline": "score", "as_of": as_of.isoformat(), "viral_meter": cfg}
     with con.transaction():
         con.execute(
@@ -214,7 +215,9 @@ def write(con: psycopg.Connection, date: str, as_of: datetime, rows: list[dict],
                 (f"issue:{r['issue_key']}:vm", as_of, r["vm"]))
 
 
-def run(con: psycopg.Connection, dry_run: bool = False, as_of: datetime | None = None) -> dict:
+def run(con: psycopg.Connection, dry_run: bool = False, as_of: datetime | None = None,
+        sources: str = "RSS + GDELT") -> dict:
+    """Score the 24 h ending at `as_of` (default now) into the edition of as_of's WIB date."""
     as_of = as_of or now_utc()
     date = wib_date(as_of)
     existing = con.execute("select provenance from editions where date = %s", (date,)).fetchone()
@@ -223,11 +226,11 @@ def run(con: psycopg.Connection, dry_run: bool = False, as_of: datetime | None =
     out = {"rows_in": inputs["window_articles"], "rows_out": 0, "edition": date, "issues": len(rows),
            "skipped": reason, "dry_run": dry_run,
            "preview": [{k: r[k] for k in ("issue_key", "vm", "tier", "level", "kontra_pct")} for r in rows]}
-    if reason:
-        return out
     if not edition_writable(date, existing):
         return {**out, "skipped": f"edisi {date} bukan buatan pipeline (seed/manual), tidak ditimpa"}
+    if reason:
+        return out
     if not dry_run:
-        write(con, date, as_of, rows, inputs["cfg"])
+        write(con, date, as_of, rows, inputs["cfg"], sources)
         out["rows_out"] = len(rows)
     return out

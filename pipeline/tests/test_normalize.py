@@ -33,11 +33,11 @@ def test_clean_text_truncates_on_word_boundary():
 def test_dedupe_keeps_first_and_merges_gdelt_hints():
     a = {"url": "u1", "provenance": {"feed": "x"}}
     b = {"url": "u1", "provenance": {"gdelt_issues": ["mbg"]}}
-    c = {"url": "u1", "provenance": {"gdelt_issues": ["karhutla", "mbg"]}}
+    c = {"url": "u1", "provenance": {"gdelt_issues": ["karhutla", "mbg"], "gnews_issues": ["ckg"]}}
     d = {"url": "u2", "provenance": {}}
     out = dedupe([a, b, c, d])
     assert [r["url"] for r in out] == ["u1", "u2"]
-    assert out[0]["provenance"] == {"feed": "x", "gdelt_issues": ["karhutla", "mbg"]}
+    assert out[0]["provenance"] == {"feed": "x", "gdelt_issues": ["karhutla", "mbg"], "gnews_issues": ["ckg"]}
 
 
 @pytest.mark.parametrize("host, want", [
