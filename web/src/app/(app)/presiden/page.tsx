@@ -1,17 +1,163 @@
 import type { Metadata } from "next";
-import { PageHeader } from "@/components/ui";
+import { Avatar, BlufCard, EmptyState, InterimSentimentInfo, Reveal, SectionPanel, SourcePending, StatusChip } from "@/components/ui";
+import { countAlignments, notAligned } from "@/components/people/model";
+import { MentionTrend, type TrendRow, type TrendSeries } from "@/components/presiden/MentionTrend";
+import { compareHeadline, parseView, PERSONS, MIN_LABELLED, personHeadline, type Who } from "@/components/presiden/model";
+import { IssuesPanel, NewsPanel, PersonKpis, StatementsPanel } from "@/components/presiden/PersonPanels";
+import { PersonSwitch } from "@/components/presiden/PersonSwitch";
 import { requireUser } from "@/lib/auth";
+import { fmtDate, fmtNumber, fmtSigned } from "@/lib/format";
+import { fmtWindow } from "@/lib/live";
+import { first, type SearchParams } from "@/lib/page";
+import { getPresidenWatch, type PersonWatch, type PresidenWatch } from "@/lib/queries/presiden";
+import { resolvePageRange } from "@/lib/queries/range";
+import { fmtSpan, rangeLabel, rangeQuery } from "@/lib/range";
 
 export const metadata: Metadata = { title: "President Watch" };
 
-// Owner: revamp module agent (President Watch). Shell + title only until the module is built.
-export default async function PresidenPage() {
-  await requireUser();
+const SERIES: Record<Who, TrendSeries> = {
+  presiden: { key: "presiden", label: "Presiden", color: "var(--chart-1)" },
+  wapres: { key: "wapres", label: "Wapres", color: "var(--chart-2)" },
+};
+
+const PENDING =
+  "Survei persepsi publik, video pendek (TikTok/IG), komentar paling disukai, geo panel jejak isu, agenda & momentum";
+
+function sentimentSentence(p: PersonWatch): string {
+  const s = p.sentiment;
+  if (!s) return `Belum ada berita berlabel sentimen yang menyebut ${p.role}.`;
+  const src = s.source === "kurasi" ? `kurasi edisi ${fmtDate(s.edition, "d MMM")}` : "label sementara";
+  return `Net sentimen berita ${p.role} ${fmtSigned(s.value, { digits: 0 })} (${src}).`;
+}
+
+function statementSentence(p: PersonWatch): string {
+  const n = p.statements.length;
+  if (n === 0) return `Belum ada pernyataan ${p.role} di register untuk rentang ini.`;
+  const off = notAligned(countAlignments(p.statements));
+  return `${fmtNumber(n)} pernyataan ${p.role} terdokumentasi${off ? `, ${fmtNumber(off)} belum sejalan dengan pesan pusat` : ""}.`;
+}
+
+function trendRows(d: PresidenWatch): TrendRow[] {
+  const { presiden: p, wapres: w } = d.persons;
+  return d.trendDays.map((day, i) => ({
+    day,
+    presiden: p.trend[i].mentions,
+    presidenNet: p.trend[i].net,
+    wapres: w.trend[i].mentions,
+    wapresNet: w.trend[i].net,
+  }));
+}
+
+function trendSummary(people: PersonWatch[]): string {
+  return people
+    .map((p) => {
+      const peak = p.trend.reduce((a, b) => (b.mentions > a.mentions ? b : a), p.trend[0]);
+      const total = p.trend.reduce((s, t) => s + t.mentions, 0);
+      return `${p.role}: ${fmtNumber(total)} berita, puncak ${fmtNumber(peak?.mentions ?? 0)} pada ${fmtDate(peak?.day, "d MMM")}.`;
+    })
+    .join(" ");
+}
+
+function TrendPanel({ data, people }: { data: PresidenWatch; people: PersonWatch[] }) {
+  const days = data.trendDays;
   return (
-    <PageHeader
-      eyebrow="Presiden & Wapres"
-      title="President Watch"
-      description="Viral Meter, volume berita, sentimen, topik teratas, dan pernyataan terbaru Presiden dan Wakil Presiden."
-    />
+    <SectionPanel
+      title="Tren sebutan & sentimen berita"
+      description={`${fmtNumber(days.length)} hari · ${fmtSpan(days[0], days[days.length - 1])}. Net hanya pada hari dengan minimal ${MIN_LABELLED} berita berlabel.`}
+      actions={<InterimSentimentInfo align="end" />}
+    >
+      <MentionTrend rows={trendRows(data)} series={people.map((p) => SERIES[p.who])} summary={trendSummary(people)} />
+    </SectionPanel>
+  );
+}
+
+export default async function PresidenPage({ searchParams }: { searchParams: SearchParams }) {
+  await requireUser();
+  const sp = await searchParams;
+  const range = await resolvePageRange(sp);
+  if (!range) return <EmptyState description="Belum ada edisi yang dimuat." />;
+
+  const view = parseView(first(sp.p));
+  const data = await getPresidenWatch(range);
+  const query = rangeQuery(sp);
+  const spanLabel = fmtSpan(range.span.from, range.span.to);
+  const dateline = `${rangeLabel(range.state)} · berita ${fmtWindow(data.window)}`;
+  const { presiden, wapres } = data.persons;
+  const source = `Sumber: berita pipeline (RSS/GDELT) yang menyebut ${PERSONS.presiden.callName} / ${PERSONS.wapres.callName} atau nama lengkapnya`;
+  const pending = <SourcePending what={PENDING} note="Bagian President Watch versi lama ini tampil setelah sumber datanya masuk ke sistem." />;
+
+  if (view === "bandingkan") {
+    const both = [presiden, wapres];
+    return (
+      <div className="space-y-6 md:space-y-8">
+        <PersonSwitch view={view} persons={data.persons} query={query} />
+        <BlufCard eyebrow={dateline} title={compareHeadline(presiden.mentions, wapres.mentions)} meta={source}>
+          {sentimentSentence(presiden)} {sentimentSentence(wapres)} {statementSentence(presiden)} {statementSentence(wapres)}
+        </BlufCard>
+        <div className="grid gap-4 lg:grid-cols-2">
+          {both.map((p) => (
+            <section key={p.who} aria-labelledby={`kpi-${p.who}`} className="min-w-0 space-y-3">
+              <div className="flex items-center gap-3">
+                <Avatar name={p.name} images={p} size={40} />
+                <div className="min-w-0">
+                  <h2 id={`kpi-${p.who}`} className="font-display text-md font-black text-fg">
+                    {p.name}
+                  </h2>
+                  <p className="text-sm text-fg-subtle">{p.position}</p>
+                </div>
+              </div>
+              <PersonKpis p={p} officialArticles={data.officialArticles} spanLabel={spanLabel} compact />
+            </section>
+          ))}
+        </div>
+        <TrendPanel data={data} people={both} />
+        <Reveal className="grid gap-4 lg:grid-cols-2">
+          {both.map((p) => (
+            <IssuesPanel key={p.who} p={p} query={query} />
+          ))}
+          {both.map((p) => (
+            <NewsPanel key={p.who} p={p} />
+          ))}
+          {both.map((p) => (
+            <StatementsPanel key={p.who} p={p} query={query} />
+          ))}
+        </Reveal>
+        {pending}
+      </div>
+    );
+  }
+
+  const p = data.persons[view];
+  return (
+    <div className="space-y-6 md:space-y-8">
+      <PersonSwitch view={view} persons={data.persons} query={query} />
+      <BlufCard
+        eyebrow={dateline}
+        title={personHeadline(p.role, p.mentions, p.prevMentions, p.issues[0]?.label ?? null)}
+        status={{
+          label: "Share of voice",
+          value: p.share === null ? "—" : `${fmtNumber(p.share, { digits: 1 })}%`,
+          tone: "accent",
+          chip: <StatusChip tone="accent">{fmtNumber(data.officialArticles)} berita pejabat</StatusChip>,
+        }}
+        meta={source}
+      >
+        {p.share !== null &&
+          `${fmtNumber(p.share, { digits: 1 })}% dari ${fmtNumber(data.officialArticles)} berita yang menyebut pejabat mana pun menyebut ${p.role}. `}
+        {sentimentSentence(p)} {statementSentence(p)}
+      </BlufCard>
+      <PersonKpis p={p} officialArticles={data.officialArticles} spanLabel={spanLabel} />
+      <Reveal className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start">
+        <div className="min-w-0 space-y-4">
+          <TrendPanel data={data} people={[p]} />
+          <StatementsPanel p={p} query={query} />
+        </div>
+        <div className="min-w-0 space-y-4">
+          <IssuesPanel p={p} query={query} />
+          <NewsPanel p={p} />
+        </div>
+      </Reveal>
+      {pending}
+    </div>
   );
 }
