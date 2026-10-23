@@ -7,7 +7,6 @@ import {
   FallbackNote,
   InterimSentimentNote,
   LevelChip,
-  PendingSentiment,
   SectionPanel,
   SourcePending,
   Table,
@@ -154,7 +153,6 @@ async function MediaStep({ ctx }: { ctx: StepContext }) {
       title="Media monitoring"
       description={`${fmtNumber(volume.total)} berita daring, ${fmtNumber(volume.tagged)} terkait isu terpantau.`}
       meta={`Pipeline · ${fmtWindow(win)}`}
-      actions={<PendingSentiment>Sentimen menunggu label Jev</PendingSentiment>}
     >
       {volume.total === 0 ? (
         <EmptyState className="py-6 md:py-6" description="Belum ada berita pipeline pada jendela edisi ini." />
@@ -254,7 +252,7 @@ async function SentimentStep({ ctx }: { ctx: StepContext }) {
         }
         meta={`Pipeline · ${fmtWindow(ctx.win)}`}
       >
-        <InterimSentimentNote className="mb-4" />
+        {counts.interim > 0 && <InterimSentimentNote className="mb-4" />}
         {shares ? (
           <figure>
             <div

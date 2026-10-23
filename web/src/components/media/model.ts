@@ -248,7 +248,7 @@ export function isArticleSentiment(v: unknown): v is ArticleSentiment {
 
 // ---------------------------------------------------------------- pipeline: sentiment and chronology per issue
 
-/** Interim-labelled pipeline articles of one issue (labels are the one-shot Claude ones until Jev lands). */
+/** Labelled pipeline articles of one issue; `interim` counts labels that are not Jev's. */
 export interface IssueSentimentRow {
   key: string;
   label: string;
@@ -257,6 +257,7 @@ export interface IssueSentimentRow {
   pos: number;
   neu: number;
   neg: number;
+  interim: number;
 }
 
 /** Below this many labelled articles a split is printed but flagged as too small to read. */

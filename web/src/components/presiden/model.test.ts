@@ -22,6 +22,7 @@ const art = (id: number, iso: string, extra: Partial<WatchArticle> = {}): WatchA
   issueKey: null,
   issueLabel: null,
   sentiment: null,
+  jev: false,
   ...extra,
 });
 

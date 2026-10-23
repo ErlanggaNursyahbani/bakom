@@ -104,7 +104,7 @@ export default async function KlProfilePage({ params, searchParams }: { params: 
       <div className={sentiment.length ? "grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" : "grid gap-4"}>
         {sentiment.length > 0 && (
           <SectionPanel as="aside" title="Sentimen per cakupan" className="lg:col-start-2 lg:row-start-1 lg:self-start">
-            {live && <InterimSentimentNote className="mb-3" />}
+            {live?.interim && <InterimSentimentNote className="mb-3" />}
             <SentimentByScope rows={sentiment} />
           </SectionPanel>
         )}

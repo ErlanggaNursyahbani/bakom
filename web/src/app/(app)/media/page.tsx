@@ -156,6 +156,7 @@ export default async function MediaPage({ searchParams }: { searchParams: Search
       volume={volume}
       groups={liveGroups}
       sentiment={sentimentShares(sentiment)}
+      labelsInterim={sentiment.some((r) => r.interim > 0)}
       days={days}
       chronology={chronologyGrid(days, chronology, CHRONO_ISSUES)}
       partialDay={running?.date === date ? date : null}
@@ -396,6 +397,7 @@ async function MediaRange({ page, sp, userId }: { page: PageRange; sp: SearchRec
           volume={art}
           groups={art.issues}
           sentiment={sentimentShares(sentiment)}
+          labelsInterim={sentiment.some((r) => r.interim > 0)}
           days={rangeDays(span)}
           chronology={chronologyGrid(rangeDays(span), chronology, CHRONO_ISSUES)}
           partialDay={partialDay}

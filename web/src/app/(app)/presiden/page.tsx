@@ -26,7 +26,7 @@ const PENDING =
 function sentimentSentence(p: PersonWatch): string {
   const s = p.sentiment;
   if (!s) return `Belum ada berita berlabel sentimen yang menyebut ${p.role}.`;
-  const src = s.source === "kurasi" ? `kurasi edisi ${fmtDate(s.edition, "d MMM")}` : "label sementara";
+  const src = s.source === "kurasi" ? `kurasi edisi ${fmtDate(s.edition, "d MMM")}` : s.source === "jev" ? "label Jev" : "label sementara";
   return `Net sentimen berita ${p.role} ${fmtSigned(s.value, { digits: 0 })} (${src}).`;
 }
 

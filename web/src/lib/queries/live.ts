@@ -179,8 +179,9 @@ export const MENTION_SENTIMENT_DAYS = 7;
 export async function officialNewsSentiment(name: string, date: string, db: Sql = defaultSql) {
   const w = await getLiveWindow(date);
   const from = new Date(w.to.getTime() - MENTION_SENTIMENT_DAYS * 24 * 60 * 60 * 1000);
-  const rows = await db<{ text: string; sentiment: string }[]>`
-    select a.title || ' ' || coalesce(a.snippet, '') as text, a.sentiment
+  const rows = await db<{ text: string; sentiment: string; jev: boolean }[]>`
+    select a.title || ' ' || coalesce(a.snippet, '') as text, a.sentiment,
+           coalesce(a.provenance->'label'->>'model', '') like 'jev%' as jev
     from articles a
     where ${inWindow(db, { from, to: w.to })} and a.sentiment is not null`;
   return mentionSentiment(name, rows);

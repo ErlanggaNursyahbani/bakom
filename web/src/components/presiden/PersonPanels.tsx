@@ -38,7 +38,7 @@ export function PersonKpis({ p, officialArticles, spanLabel, compact }: { p: Per
             ? "Belum ada berita berlabel"
             : s.source === "kurasi"
               ? `Kurasi edisi ${fmtDate(s.edition, "d MMM")}${s.n ? ` · ${fmtNumber(s.n)} berita` : ""}`
-              : `Label sementara · ${fmtNumber(s.n)} berita, ${MENTION_SENTIMENT_DAYS} hari`
+              : `${s.source === "jev" ? "Label Jev" : "Label sementara"} · ${fmtNumber(s.n)} berita, ${MENTION_SENTIMENT_DAYS} hari`
         }
       />
       <KPI

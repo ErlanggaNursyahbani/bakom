@@ -95,7 +95,7 @@ export async function latestMediaEdition(): Promise<string | null> {
 }
 
 /**
- * Pipeline articles per issue in the window with their interim (one-shot Claude) sentiment labels.
+ * Pipeline articles per issue in the window with their sentiment labels (`interim` = not labelled by Jev).
  * Server-only; callers ran requireUser().
  */
 export async function listIssueSentiment(w: LiveWindow): Promise<IssueSentimentRow[]> {
@@ -103,7 +103,8 @@ export async function listIssueSentiment(w: LiveWindow): Promise<IssueSentimentR
     select a.issue_key as key, coalesce(i.short_name, i.name) as label, count(*)::int as total,
            count(*) filter (where a.sentiment = 'positif')::int as pos,
            count(*) filter (where a.sentiment = 'netral')::int as neu,
-           count(*) filter (where a.sentiment = 'negatif')::int as neg
+           count(*) filter (where a.sentiment = 'negatif')::int as neg,
+           count(*) filter (where a.sentiment is not null and coalesce(a.provenance->'label'->>'model', '') not like 'jev%')::int as interim
     from articles a join issues i on i.key = a.issue_key
     where a.source like 'pipeline:%' and a.published_at >= ${w.from} and a.published_at < ${w.to}
     group by 1, 2`;

@@ -33,8 +33,9 @@ const LATEST = 6;
 
 export interface NetSentiment {
   value: number;
-  /** "kurasi" = official_sentiment of a curated edition in the span; "sementara" = interim article labels. */
-  source: "kurasi" | "sementara";
+  /** "kurasi" = official_sentiment of a curated edition in the span; "jev" = Jev article labels only;
+   * "sementara" = article labels of which some are interim. */
+  source: "kurasi" | "jev" | "sementara";
   /** Labelled articles (interim) or the curated row's n. */
   n: number | null;
   /** Curated edition the value comes from. */
@@ -110,7 +111,8 @@ export async function getPresidenWatch(range: PageRange, db: Sql = defaultSql): 
       from officials o left join institutions i on i.abbr = o.institution_abbr`,
     db<WatchArticle[]>`
       select a.id, a.title, a.url, a.outlet, a.published_at, a.title || ' ' || coalesce(a.snippet, '') as text,
-             a.issue_key, coalesce(i.short_name, i.name) as issue_label, a.sentiment
+             a.issue_key, coalesce(i.short_name, i.name) as issue_label, a.sentiment,
+             coalesce(a.provenance->'label'->>'model', '') like 'jev%' as jev
       from articles a left join issues i on i.key = a.issue_key
       where a.source like 'pipeline:%' and a.published_at >= ${fetchFrom} and a.published_at < ${w.to}`,
     listStatementsIn(span),
@@ -135,7 +137,9 @@ export async function getPresidenWatch(range: PageRange, db: Sql = defaultSql): 
     const o = officials.find((x) => x.slug === slug) as OfficialRow;
     const mine = articles.filter((a) => matchers[who](a.text));
     const now = between(mine, w.from, w.to);
-    const interim = netOf(between(mine, sentFrom, w.to));
+    const sentRows = between(mine, sentFrom, w.to);
+    const interim = netOf(sentRows);
+    const jevOnly = sentRows.every((r) => r.sentiment === null || r.jev);
     const curated = await curatedSentiment(slug, span, db);
     const own = statements.filter((s) => s.officialSlug === slug);
     const [last] = own.length
@@ -148,7 +152,7 @@ export async function getPresidenWatch(range: PageRange, db: Sql = defaultSql): 
       mentions: now.length,
       prevMentions: hasPrev ? between(mine, prevFrom, w.from).length : null,
       share: named > 0 ? Math.round((now.length / named) * 1000) / 10 : null,
-      sentiment: curated ?? (interim && { value: interim.net, source: "sementara", n: interim.n, edition: null }),
+      sentiment: curated ?? (interim && { value: interim.net, source: jevOnly ? "jev" : "sementara", n: interim.n, edition: null }),
       trend: perDay(between(mine, trendStart, w.to), trendDays, span.to),
       issues: topIssues(now, ISSUES),
       latest: latestArticles(now, LATEST),

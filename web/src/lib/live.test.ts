@@ -71,7 +71,7 @@ describe("mentionSentiment", () => {
       { text: "Nusron Wahid lagi", sentiment: "negatif" },
       { text: "Grace Fu soal kabut asap", sentiment: "negatif" },
     ];
-    expect(mentionSentiment("Nusron Wahid", rows)).toEqual({ net: -25, n: 4 });
+    expect(mentionSentiment("Nusron Wahid", rows)).toEqual({ net: -25, n: 4, interim: true });
     expect(mentionSentiment("Raja Juli Antoni", rows)).toBeNull();
   });
 });

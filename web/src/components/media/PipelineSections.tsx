@@ -23,6 +23,7 @@ export function PipelineSections({
   chronology,
   partialDay,
   keep,
+  labelsInterim,
 }: {
   win: LiveWindow;
   weekLabel: string;
@@ -33,6 +34,8 @@ export function PipelineSections({
   chronology: ChronologyRow[];
   partialDay: string | null;
   keep: SearchRecord;
+  /** Some sentiment labels in view are not Jev's (interim one-shot or keyword stub). */
+  labelsInterim: boolean;
 }) {
   return (
     <>
@@ -55,8 +58,8 @@ export function PipelineSections({
         <Card
           title="Sentimen berita per isu"
           description={`Positif · netral · negatif, ${weekLabel}`}
-          actions={<InterimSentimentInfo align="end" />}
-          meta="Label sementara (Claude) · menunggu Jev"
+          actions={labelsInterim ? <InterimSentimentInfo align="end" /> : undefined}
+          meta={labelsInterim ? "Label sementara (Claude) · menunggu Jev" : "Label Jev (TypeSafe)"}
           className="min-w-0"
         >
           <SectionLegend

@@ -147,16 +147,19 @@ export interface ArticleSentiment {
   positif: number;
   netral: number;
   negatif: number;
+  /** Labelled articles whose label is not Jev's (interim one-shot or keyword stub). */
+  interim: number;
 }
 
-/** Sentiment label counts of the window's pipeline articles (interim one-shot Claude labels until Jev lands). */
+/** Sentiment label counts of the window's pipeline articles; `interim` = labelled by anything but Jev. */
 export async function articleSentiment(w: LiveWindow, db: Sql = defaultSql): Promise<ArticleSentiment> {
   const [r] = await db<ArticleSentiment[]>`
     select count(*)::int as total,
            count(*) filter (where a.sentiment = 'positif')::int as positif,
            count(*) filter (where a.sentiment = 'netral')::int as netral,
-           count(*) filter (where a.sentiment = 'negatif')::int as negatif
+           count(*) filter (where a.sentiment = 'negatif')::int as negatif,
+           count(*) filter (where a.sentiment is not null and coalesce(a.provenance->'label'->>'model', '') not like 'jev%')::int as interim
     from articles a
     where a.source like 'pipeline:%' and a.published_at >= ${w.from} and a.published_at < ${w.to}`;
-  return r ?? { total: 0, positif: 0, netral: 0, negatif: 0 };
+  return r ?? { total: 0, positif: 0, netral: 0, negatif: 0, interim: 0 };
 }

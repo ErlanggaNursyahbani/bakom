@@ -42,6 +42,8 @@ export interface WatchArticle {
   issueKey: string | null;
   issueLabel: string | null;
   sentiment: "positif" | "netral" | "negatif" | null;
+  /** The sentiment label comes from Jev (TypeSafe), not an interim one. */
+  jev: boolean;
 }
 
 const everywhere = (re: RegExp) => new RegExp(re.source, "giu");

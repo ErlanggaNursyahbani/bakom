@@ -173,15 +173,15 @@ describe("date range", () => {
 describe("sentimentShares", () => {
   it("splits the labelled articles and flags small samples", () => {
     const [a, b] = sentimentShares([
-      { key: "b", label: "B", total: 50, pos: 1, neu: 1, neg: 2 },
-      { key: "a", label: "A", total: 20, pos: 6, neu: 2, neg: 2 },
+      { key: "b", label: "B", total: 50, pos: 1, neu: 1, neg: 2, interim: 0 },
+      { key: "a", label: "A", total: 20, pos: 6, neu: 2, neg: 2, interim: 0 },
     ]);
     expect(a).toMatchObject({ key: "a", labelled: 10, pos: 60, neu: 20, neg: 20, net: 40, small: false });
     expect(b).toMatchObject({ key: "b", labelled: 4, net: -25, small: true });
   });
 
   it("returns nulls, not zeros, when nothing is labelled", () => {
-    expect(sentimentShares([{ key: "x", label: "X", total: 9, pos: 0, neu: 0, neg: 0 }])[0]).toMatchObject({
+    expect(sentimentShares([{ key: "x", label: "X", total: 9, pos: 0, neu: 0, neg: 0, interim: 0 }])[0]).toMatchObject({
       labelled: 0,
       pos: null,
       net: null,
