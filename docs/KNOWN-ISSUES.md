@@ -154,3 +154,14 @@ Same locks, same mocked-HTTP-only testing; no run made. Migration `017_social_po
 - [ ] **A citizen's Threads link is `https://www.threads.net/t/<code>`** (no handle); check it opens on the first real run, like the TikTok embed link.
 - [ ] **YouTube Shorts and streams are off** (`maxResultsShorts` = `maxResultStreams` = 0), so short citizen clips are not read.
 - [ ] **Prices are the actor-page rates seen on 2026-10-23** (Facebook $5 + $2/1k date filter, YouTube $0.004/video, Threads $3/1k, X as above). Re-check the pricing tabs before a budgeted schedule.
+
+## Organisasi Deputi I (`/org`, module 8, 2026-10-23)
+
+Built from COMINT v4.3–v4.5 with our real data; matrix persisted in `org_actions` (migration `019_org_actions.sql`, applied to bakom_dev and bakom_test only).
+
+- [ ] **Neon needs migration 019 in the same deploy as this code**, or `/org` and every Tugaskan button fail (missing tables).
+- [ ] **No actor-risk rows.** v4.5 derived "aktor kontra berisiko" actions from its dummy actor list; we have no actor risk/stance source, so the matrix shows `SourcePending` for it. Add a derivation in `lib/org/rules.ts` once task E's actor database carries a risk score.
+- [ ] **Isu kritis recommendations are stored as the client sends them** (validated: length, unit keys, edition exists, `tugaskan_aksi`). Every other source (Arahan, K/L, program, laporan) is re-derived on the server and ignores the client text.
+- [ ] **K/L rows group statements per institution** (government only for "perlu diselaraskan"; any speaker for "menekan"), so 20 Okt yields 16 K/L rows. v4.5 used a hand-written misalignment list; if analysts want fewer rows, raise the bar in `statementDrafts` (e.g. only new/trigger statements).
+- [ ] **Curated sources fall back to the latest curated edition ≤ the selected date** (as on Overview), so on 21–24 Okt the matrix shows 20 Okt's Arahan/K/L/program actions, mostly "Lewat tenggat". Deadlines are computed from the source edition, not the viewing date, on purpose.
+- [ ] **Overview (task D) still has to place `AssignButton`** on Arahan cards and Isu kritis recommendations; until then actions are assigned from the matrix rows only.
