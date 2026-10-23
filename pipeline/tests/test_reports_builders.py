@@ -126,6 +126,40 @@ def test_write_falls_back_without_cli_or_on_failure(monkeypatch):
     assert writer.write(json.loads(json.dumps(DATA)))["narrative_source"] == "template"
 
 
+def test_clean_and_clip_quotes():
+    assert b.clean("Mereka berusaha🥹 📽️\n\x07#karhutla") == "Mereka berusaha #karhutla"
+    assert b.clip("dua tahun pemerintahan, pada Sidang Kabinet", 30) == "dua tahun pemerintahan, pada…"
+    assert b.clip("pendek", 30) == "pendek"
+
+
+def test_write_uses_sources_and_cuts_overlong_fields(monkeypatch):
+    data = json.loads(json.dumps(DATA))
+    data["_sumber"] = [{"isu": "Karhutla", "berita": [{"judul": "Asap ganggu 5 bandara", "media": "RRI", "cuplikan": ""}]}]
+    long = "Asap mengganggu 5 bandara (RRI). " * 14 + "x" * 100  # limit 480: cut after the 14th sentence
+    answer = {"pages.0.summary": long, "pages.0.temuan_kunci.0.text": "Asap ganggu 5 bandara."}
+    monkeypatch.setattr(writer.shutil, "which", lambda _: "/usr/bin/claude")
+    monkeypatch.setattr(writer.subprocess, "run", lambda cmd, **k: _run(json.dumps({"result": json.dumps(answer)}))())
+    out = writer.write(data)
+    assert "_sumber" not in out and out["pages"][0]["summary"] == long[:462].strip()
+    assert out["pages"][0]["temuan_kunci"][0]["text"] == "Asap ganggu 5 bandara."
+
+
+def test_write_batches_fields_and_keeps_failed_batch_deterministic(monkeypatch):
+    monkeypatch.setattr(writer, "BATCH", 4)  # 6 fields -> 2 calls of 3
+    prompts = []
+
+    def run(cmd, input, **k):
+        prompts.append(input)
+        if len(prompts) == 2:
+            raise subprocess.TimeoutExpired("claude", 1)
+        return _run(json.dumps({"result": json.dumps({"cover.lede": "Karhutla memimpin (83,1)."})}))()
+    monkeypatch.setattr(writer.shutil, "which", lambda _: "/usr/bin/claude")
+    monkeypatch.setattr(writer.subprocess, "run", run)
+    out = writer.write(json.loads(json.dumps(DATA)))
+    assert len(prompts) == 2 and out["cover"]["lede"] == "Karhutla memimpin (83,1)."
+    assert out["pages"][1]["header"]["title"] == "Bukti" and out["narrative_source"] == "llm"
+
+
 # ---------------------------------------------------------------------------- builders on bakom_test
 
 URL = env("TEST_DATABASE_URL")

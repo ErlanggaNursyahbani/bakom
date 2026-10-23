@@ -1,7 +1,7 @@
 """Narrative pass over a built report: deterministic factual sentences first (written by the builders), then an
 optional rewrite by Claude Code headless (`claude -p`, the iMac's Claude Code login; user decision 23 Okt).
 
-One call per report: every narrative field in FIELDS (titles, ledes, cards, temuan, arahan, rekomendasi, DO/DON'T,
+One call per 100 fields (in parallel): every narrative field in FIELDS (titles, ledes, cards, temuan, arahan, rekomendasi, DO/DON'T,
 pesan kunci, kontra-narasi, catatan) with its length limit, grounded on data['_sumber'] (top articles per issue or
 cluster as title, outlet and snippet, plus the most-liked posts; popped here so it is never rendered or stored) and
 the report data. Quotes from posts and article titles are not fields. The number guard drops any rewritten field that
@@ -15,9 +15,11 @@ import os
 import re
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 
 log = logging.getLogger(__name__)
 TIMEOUT_S = 900
+BATCH = 100  # fields per claude call; batches run in parallel (Daily ~180 fields -> 2 calls)
 T = 95  # header.title
 # Per page type: narrative field (dotted path, * = every list item) -> max characters. Applies to daily, media, mbg.
 FIELDS = {
@@ -27,11 +29,11 @@ FIELDS = {
     "klaster_topik": {"header.title": T, "columns.*.cards.*.text": 200, "urgent.issues.*.text": 170},
     "potensi_isu": {"header.title": T, "trend_chart.note": 260, "groups.*.issues.*.text": 190},
     "potensi_isu_lanjutan": {"header.title": T, "groups.*.issues.*.text": 190},
-    "program_prioritas": {"header.title": T, "reading.*.text": 150},
+    "program_prioritas": {"header.title": T, "reading.*.text": 150, "programs.*.topics.*.label": 48},
     "agenda_sorotan": {"header.title": T, "panel.trend": 60},
-    "agenda_strategi": {"header.title": T, "strategi.dos.*.text": 160, "strategi.donts.*.text": 150,
-                        "strategi.pesan_kunci.*": 110, "kontra_narasi.targets.*.claim": 60,
-                        "kontra_narasi.targets.*.bukti": 150, "kontra_narasi.targets.*.respons": 120},
+    "agenda_strategi": {"header.title": T, "strategi.dos.*.text": 150, "strategi.donts.*.text": 120,
+                        "strategi.pesan_kunci.*": 90, "kontra_narasi.targets.*.claim": 60,
+                        "kontra_narasi.targets.*.bukti": 110, "kontra_narasi.targets.*.respons": 100},
     "agenda_bukti": {"header.title": T},
     "agenda_usulan": {"header.title": T, "rows.*.angle": 110, "priority_note": 220},
     "arahan_per_isu": {"header.title": T, "intro": 200, "items.*.tujuan": 140, "items.*.pesan_kunci": 170,
@@ -42,7 +44,7 @@ FIELDS = {
     "analisis_klaster": {"header.title": T, "intro": 220},
     "berita_kunci": {"header.title": T},
     "linimasa_7hari": {"header.title": T, "note": 260},
-    "linimasa_per_klaster": {"header.title": T, "intro": 200},
+    "linimasa_per_klaster": {"header.title": T},
     "konteks_30hari": {"header.title": T, "note": 260},
     "peta_tokoh": {"header.title": T, "intro": 200},
     "tokoh_rincian": {"header.title": T},
@@ -67,6 +69,8 @@ Cara menulis:
   dipakai seperlunya saja, bukan inti kalimat.
 - Arahan, rekomendasi, DO/DON'T, pesan kunci, dan kontra-narasi: konkret, menyebut pesan, pihak (K/L yang ada di
   data), dan kanal; berangkat dari apa yang sedang diberitakan.
+- Label topik ("topics.*.label") adalah frasa topik pendek (bukan judul berita yang dipotong), mis. "Antrean BBM
+  subsidi di Sulteng" atau "Target investasi Danantara"; tanpa "…".
 - Nada unggahan media sosial belum diukur: jangan menyebut unggahan positif/negatif/pro/kontra; boleh menyebut isi
   unggahan, tayangan, dan suka.
 
@@ -222,12 +226,20 @@ def write(data: dict) -> dict:
     todo = fields(data)
     if not todo or shutil.which("claude") is None:
         return data
-    prompt = BRIEF + "\n\n" + json.dumps({"fields": todo, "sumber": sources, "data": _facts(data)}, ensure_ascii=False)
-    try:
-        answer = _claude(prompt)
-    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as err:
-        log.warning("narasi Claude Code gagal, pakai teks deterministik: %s", err)
-        return data
+    facts, paths = _facts(data), list(todo)
+    size = -(-len(paths) // -(-len(paths) // BATCH))
+
+    def ask(chunk: list[str]) -> dict:
+        prompt = BRIEF + "\n\n" + json.dumps({"fields": {p: todo[p] for p in chunk}, "sumber": sources, "data": facts},
+                                              ensure_ascii=False)
+        try:
+            return _claude(prompt)
+        except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as err:
+            log.warning("narasi Claude Code gagal untuk %d field, pakai teks deterministik: %s", len(chunk), err)
+            return {}
+    chunks = [paths[k:k + size] for k in range(0, len(paths), size)]
+    with ThreadPoolExecutor(len(chunks)) as pool:
+        answer = {k: v for part in pool.map(ask, chunks) for k, v in part.items()}
     allowed = allowed_numbers(data) | allowed_numbers(sources)
     applied = dropped = 0
     for path, text in answer.items():

@@ -322,7 +322,7 @@ def _program(ctx: dict) -> dict:
                    f"pro {round(i['pro'] or 0)}% · kontra {round(i['kontra'])}%")
         tone = "neutral" if i["kontra"] is None else "pos" if (i["pro"] or 0) >= i["kontra"] else "neg"
         cards.append({"key": i["key"], "label": i["label"], "medsos": None, "berita": verdict, "tone": tone,
-                      "topics": [{"sentiment": b.sentiment_label(b.counts([a])), "label": b.clip(a["title"], 70)}
+                      "topics": [{"sentiment": b.sentiment_label(b.counts([a])), "label": b.clip(a["title"], 48)}
                                  for a in b.top_articles(i["rows"], 3)],
                       "top": _top_item(i)})
     reading = [{"lead": i["short"], "text": f"pro {round(i['pro'] or 0)}%, kontra {round(i['kontra'])}% di berita."}
@@ -452,7 +452,7 @@ def _kontra(i: dict, neg: list[dict]) -> dict | None:
         t = owners[k % len(owners)]
         targets.append({"target": t, "picture": {"name": t, "kind": "logo", "photo_key": t.lower()},
                         "risk": "tinggi" if i["tier"] == "tinggi" else "sedang", "claim": b.clip(a["title"], 60),
-                        "bukti": f"{a['outlet']}: “{b.clip(a['title'], 120)}”",
+                        "bukti": f"{a['outlet']}: “{b.clip(a['title'], 95)}”",
                         "respons": f"data resmi {t} tentang {i['short']}."})
     return {"title": "ANTISIPASI KONTRA-NARASI: sasaran dan respons", "targets": targets}
 
