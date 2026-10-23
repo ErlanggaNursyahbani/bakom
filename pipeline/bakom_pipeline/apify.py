@@ -20,7 +20,6 @@ Instagram /p/<code>; Facebook has no handle-free form, so a citizen's Facebook l
 """
 import json
 import logging
-import math
 import os
 import re
 import time
@@ -160,8 +159,8 @@ def build_input(platform: str, issue_keys: list[str], max_items: int, since: tim
         return {
             "searchQueries": kws,
             "resultsPerPage": per,
-            # Days back, 1 = today only (actor docs); +1 covers the window's first calendar day.
-            "oldestPostDateUnified": str(math.ceil(since.total_seconds() / 86400) + 1),
+            # The actor validates this as a date (YYYY-MM-DD[THH:MM...]); a day count is rejected with 400.
+            "oldestPostDateUnified": start.date().isoformat(),
             "shouldDownloadVideos": False,
             "shouldDownloadCovers": False,
             "shouldDownloadSlideshowImages": False,

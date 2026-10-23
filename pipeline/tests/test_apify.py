@@ -1,5 +1,6 @@
 """Apify connector: locks, input building, item mapping, pseudonymisation, mocked HTTP. No test reaches Apify."""
 import json
+import re
 from datetime import datetime, timedelta, timezone
 
 import httpx
@@ -92,7 +93,7 @@ def test_dry_run_prints_plan_without_any_http(unlocked, monkeypatch, capsys):
     out = json.loads(capsys.readouterr().out)
     assert out["dry_run"] and out["actor"] == "clockworks~tiktok-scraper" and out["max_items"] == 100
     assert out["input"]["searchQueries"] == ["makan bergizi gratis", "karhutla"]
-    assert out["input"]["oldestPostDateUnified"] == "8" and out["window"]["since"] == "7 days, 0:00:00"
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", out["input"]["oldestPostDateUnified"]) and out["window"]["since"] == "7 days, 0:00:00"
     assert out["estimated_usd"] == 0.405 and out["citizen_hmac_key_ok"] is True
     assert "tok-secret" not in json.dumps(out)
 
@@ -103,7 +104,7 @@ def test_dry_run_prints_plan_without_any_http(unlocked, monkeypatch, capsys):
 def test_inputs_split_max_items_over_active_issues():
     tt = apify.build_input("tiktok", ["mbg", "karhutla", "bukan-isu"], 100, timedelta(hours=24))
     assert tt["searchQueries"] == ["makan bergizi gratis", "karhutla"] and tt["resultsPerPage"] == 50
-    assert tt["oldestPostDateUnified"] == "2" and tt["shouldDownloadVideos"] is False
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", tt["oldestPostDateUnified"]) and tt["shouldDownloadVideos"] is False
     ig = apify.build_input("instagram", ["3-juta-rumah", "mbg"], 9, timedelta(days=7))
     assert ig == {"hashtags": ["3jutarumah", "makanbergizigratis"], "resultsType": "posts", "resultsLimit": 4,
                   "keywordSearch": False}
