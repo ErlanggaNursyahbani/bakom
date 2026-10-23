@@ -25,6 +25,8 @@ Environment:
 | `DATABASE_URL` | process env, else `web/.env.local` | the app's database (`bakom_dev`) |
 | `TEST_DATABASE_URL` | same | only for `tests/test_db.py` (`bakom_test`, rolled back) |
 | `TYPESAFE_API_KEY` | **process env only** | never read from a file, never printed or logged. Unset = stub labels |
+| `APIFY_TOKEN`, `BAKOM_APIFY_ENABLED` | **process env only** | both needed for `apify` (see Apify (terkunci)) |
+| `CITIZEN_HMAC_KEY` | process env, else `web/.env.local` | pseudonym key, ≥ 32 bytes; `apify` refuses without it |
 
 ## Run
 
@@ -275,12 +277,74 @@ its row gets `provenance.pipeline = 'score'` and a `window` label. A date whose 
 did not create (the seeded 2026-10-20, anything manual) is never written. A rerun on the same day
 replaces that day's pipeline snapshots. Each snapshot's `provenance` holds every component.
 
+## Apify (terkunci)
+
+TikTok (`clockworks/tiktok-scraper`) and Instagram (`apify/instagram-hashtag-scraper`) posts into
+`social_posts` (`bakom_pipeline/apify.py`). Every run costs money, so the command is locked:
+
+- it refuses unless `BAKOM_APIFY_ENABLED=1` **and** `APIFY_TOKEN` are set (process env only; the runner
+  reads the token from the Keychain item `bakom-apify`), also for `--dry-run`;
+- `--max-items` is required, 1..500, and is sent to Apify as `maxItems` plus `maxTotalChargeUsd` = the
+  estimate below, so Apify itself stops the run at that cost;
+- `--dry-run` reads the active issues from the DB and prints actor, input, window, estimated cost and
+  whether the pseudonym key is usable. It makes no call to Apify;
+- it is **not** on the Prefect schedule.
+
+One-time setup, the pseudonym key (keep it: a new key breaks the link between old and new pseudonyms):
+
+```bash
+security add-generic-password -s bakom-citizen-hmac -a bakom -w "$(openssl rand -base64 32)"
+```
+
+`run-with-keys.sh` exports it as `CITIZEN_HMAC_KEY`. Without it a real run stops before calling Apify.
+
+One capped pull, from the repo root (dry run first, then the same command without `--dry-run`):
+
+```bash
+BAKOM_APIFY_ENABLED=1 pipeline/run-with-keys.sh apify --platform tiktok --max-items 100 --dry-run
+BAKOM_APIFY_ENABLED=1 pipeline/run-with-keys.sh apify --platform tiktok --max-items 100
+```
+
+`--since` sets the window (default `24h`; `7d` for a 7-day backfill). TikTok gets it as
+`oldestPostDateUnified` (days back, +1 for the first calendar day; a paid filter); the Instagram hashtag
+actor has no date filter. Either way, items published before the window start are dropped when mapping
+(they are still paid for and kept in the raw file).
+
+Estimated cost (Apify Store Free-plan rates on 2026-10-23, the highest tier, so an upper bound; paid
+plans are cheaper). TikTok: $0.005 per run + $0.003 per result + $0.001 per result for the date filter.
+Instagram: $2.60 per 1,000 results.
+
+| `--max-items` | TikTok | Instagram |
+|---|---|---|
+| 100 | $0.41 | $0.26 |
+| 480 (7-day backfill, 30 per active issue) | $1.93 | $1.25 |
+| 500 (ceiling) | $2.01 | $1.30 |
+
+Input: one query per active issue (its first keyword in `issues.py`; for Instagram the keyword without
+spaces as a hashtag), `max-items ÷ issues` results each. Video, cover and subtitle downloads are off.
+Flow: start the run, poll until it ends (30 min cap), read its dataset, write
+`data/raw/apify/<platform>/<WIB date>_<run id>.jsonl` (only the mapped fields, handles pseudonymised,
+pruned after 7 days by `retention`), then upsert `social_posts` (a post seen again gets fresh metrics).
+`pipeline_runs` row `apify` (meta: platform, actor, window, estimate, Apify run id/status);
+`source_status` `apify:tiktok` / `apify:instagram`.
+
+Privacy: `author_hash` = HMAC of the handle for everyone; `author_handle` only for TikTok-verified
+accounts or handles in `apify.PUBLIC_HANDLES` (officials, institutions, media; empty until Bakom
+reviews a list). Captions lose @mentions, e-mails and phone numbers. A citizen's TikTok link is the
+`/embed/v2/<id>` URL, without the handle. `issue_key` comes from the news keyword matcher
+(`issues.match_issues`) over caption + hashtags. Stance labelling (Jev) does not read `social_posts` yet.
+
+To schedule it later: add a flow in `flows.py` that calls
+`_cli("apify", "--platform", "tiktok", "--max-items", "<n>")`, give it a cron in `schedules()`, and set
+`BAKOM_APIFY_ENABLED=1` and `APIFY_TOKEN` on the pipeline service (compose). The runbook plans 04.30 and
+16.30 WIB (`docs/ops/runbook-harian.md`). Decide the daily budget first.
+
 ## Tests
 
 ```bash
 .venv/bin/python -m pytest -q
 ```
 
-No network: feeds, GDELT and Jev are fixtures or `httpx.MockTransport`. `tests/test_db.py` runs
+No network: feeds, GDELT, Jev and Apify are fixtures or `httpx.MockTransport`. `tests/test_db.py` runs
 ingest-upsert → label (stub) → score against `bakom_test` inside one transaction that is always
 rolled back (skipped when `TEST_DATABASE_URL` is unset or unreachable).

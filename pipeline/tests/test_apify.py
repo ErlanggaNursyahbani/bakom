@@ -93,7 +93,7 @@ def test_dry_run_prints_plan_without_any_http(unlocked, monkeypatch, capsys):
     assert out["dry_run"] and out["actor"] == "clockworks~tiktok-scraper" and out["max_items"] == 100
     assert out["input"]["searchQueries"] == ["makan bergizi gratis", "karhutla"]
     assert out["input"]["oldestPostDateUnified"] == "8" and out["window"]["since"] == "7 days, 0:00:00"
-    assert out["estimated_usd"] == 0.405
+    assert out["estimated_usd"] == 0.405 and out["citizen_hmac_key_ok"] is True
     assert "tok-secret" not in json.dumps(out)
 
 

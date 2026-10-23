@@ -125,3 +125,18 @@ Open (ranked):
 - [ ] **Phone layout details:** the 8 StepTabs pills on `/` wrap to about 4 rows; the jenis-instansi tabs on `/kl` and the `/isu` filter chips scroll sideways inside their strip; wide tables (Instansi, Program, Media) scroll inside their panel.
 - [ ] **Rail mode (768–1279px):** the sidebar only scrolls from xl up, so on short tablet screens the lowest admin items can be clipped.
 - [ ] **`QuadrantScatter` lives in `components/media`** but `components/programs/Portfolio.tsx` imports it too; move it to `components/ui` if a third module needs it.
+
+## Apify social connector (2026-10-23, locked)
+
+Built and tested with mocked HTTP only; no Apify run has been made. See `pipeline/README.md` "Apify (terkunci)".
+
+- [ ] **First real run is the user's call.** `apify` refuses without `BAKOM_APIFY_ENABLED=1` + `APIFY_TOKEN`, caps `--max-items` at 500 and sends `maxTotalChargeUsd`. Needs the Keychain item `bakom-citizen-hmac` (`CITIZEN_HMAC_KEY`) first.
+- [ ] **Policy conflict: `docs/ops/klasifikasi-data.md` §3.5 says citizen posts "never enter an app table" and live ≤ 7 days.** `social_posts` now keeps pseudonymised posts (HMAC author, no handle, captions without @mentions/e-mail/phone) with no retention prune. Needs a DPO decision, then either a prune in `retention.py` or an updated §3.5/§4.
+- [ ] **Citizen captions are shown on `/media`** (top 5 posts, mentions removed). CONTRACT forbids citizen names/handles, not their words, but `program_snapshots.top_comment_paraphrase` paraphrases comments; confirm with the DPO.
+- [ ] **`apify.PUBLIC_HANDLES` is empty.** The Instagram hashtag actor has no verified flag, so every Instagram author shows as "Akun warga" until Bakom reviews an allowlist of official, institution and media accounts.
+- [ ] **Prices are the Apify Store Free-plan rates seen on 2026-10-23** (TikTok $0.005/run + $0.003/result + $0.001/result date filter; Instagram $2.60/1k). `maxTotalChargeUsd` = that estimate, so a costlier plan rate ends the run early (fewer items, never more cost). Re-check the actor pricing tabs before a budgeted schedule.
+- [ ] **TikTok date filter on search queries is not documented** (`oldestPostDateUnified` is described for profiles); out-of-window items are dropped at mapping but still paid. The Instagram hashtag actor has no date filter at all.
+- [ ] **A citizen's TikTok link is `https://www.tiktok.com/embed/v2/<id>`** (no handle); check it opens on the first real run.
+- [ ] **Jev does not label `social_posts`** and the Viral Meter does not read them yet; only the keyword issue tag is set.
+- [ ] **Not scheduled** (`flows.py`), and `apify` is not in `cli.LOCKED_FLOWS`, so a killed run leaves its `pipeline_runs` row at `running`.
+- [ ] **The `/media` social panel was not checked visually with real rows** (bakom_dev has none; no sample rows were inserted). Run the Playwright screenshots and a hallmark audit after the first real pull.

@@ -63,6 +63,15 @@ def unlock() -> str:
     return token
 
 
+def hmac_key_ok() -> bool:
+    """Whether CITIZEN_HMAC_KEY is usable (a real run refuses without it, before calling Apify)."""
+    try:
+        check_key(env("CITIZEN_HMAC_KEY"))
+    except RuntimeError:
+        return False
+    return True
+
+
 def check_max_items(n: int) -> None:
     if not 1 <= n <= MAX_ITEMS:
         raise SystemExit(f"--max-items harus 1..{MAX_ITEMS}")

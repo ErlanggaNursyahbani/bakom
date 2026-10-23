@@ -241,7 +241,8 @@ def cmd_apify(args: argparse.Namespace) -> int:
         keys = [r["key"] for r in label.active_issues(con)]
         plan = apify.plan(args.platform, keys, args.max_items, since, now_utc())
         if args.dry_run:
-            print(json.dumps({"dry_run": True, **plan}, indent=1, ensure_ascii=False))
+            print(json.dumps({"dry_run": True, **plan, "citizen_hmac_key_ok": apify.hmac_key_ok()},
+                             indent=1, ensure_ascii=False))
             return 0
         meta = {k: plan[k] for k in ("platform", "actor", "max_items", "window", "estimated_usd")}
         result = db.track(con, "apify", meta,
