@@ -1,6 +1,6 @@
 """python -m bakom_pipeline run [--since 24h] [--dry-run] [--steps ingest,label,score] | backfill [--days 7] [--dry-run]
 | rescore [--dry-run] | label-oneshot FILE [--dry-run] | realtime | search | freeze | retention | status | serve
-| apify --platform tiktok|instagram --max-items N [--since 24h] [--dry-run]  (locked, see apify.py)"""
+| apify --platform tiktok|instagram|x|facebook|youtube|threads --max-items N [--since 24h] [--dry-run]  (locked, see apify.py)"""
 import argparse
 import json
 import logging
@@ -333,7 +333,7 @@ def main(argv: list[str] | None = None) -> int:
         func=cmd_search)
     sub.add_parser("freeze", help="tutup edisi hari ini (07.00 -> 07.00 WIB) setelah tarikan RSS terakhir").set_defaults(
         func=cmd_freeze)
-    af = sub.add_parser("apify", help="TERKUNCI, berbayar: satu tarikan Apify TikTok/Instagram (lihat README)")
+    af = sub.add_parser("apify", help="TERKUNCI, berbayar: satu tarikan Apify TikTok/Instagram/X/Facebook/YouTube/Threads (lihat README)")
     af.add_argument("--platform", required=True, choices=sorted(apify.ACTORS))
     af.add_argument("--max-items", type=int, required=True, help=f"batas item, 1..{apify.MAX_ITEMS}")
     af.add_argument("--since", default="24h", help="jendela unggahan, mis. 24h, 7d (default 24h)")

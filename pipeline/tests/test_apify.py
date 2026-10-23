@@ -260,3 +260,192 @@ def test_run_writes_raw_then_social_posts_and_source_status(monkeypatch, tmp_pat
     finally:
         con.rollback()
         con.close()
+
+
+# ------------------------------------------------------------------------------------------------- X, Facebook, YouTube, Threads
+
+
+def x_item(**over):
+    return {"type": "tweet", "id": "1850001", "url": "https://x.com/wargax/status/1850001",
+            "twitterUrl": "https://twitter.com/wargax/status/1850001",
+            "text": "MBG telat lagi @temanku hub 0812-3456-7890 #MBG #sekolah",
+            "createdAt": "Thu Oct 22 03:00:00 +0000 2026", "likeCount": 40, "replyCount": 6, "retweetCount": 9,
+            "quoteCount": 1, "viewCount": 900, "lang": "in",
+            "author": {"userName": "wargax", "name": "Rina Warga", "isVerified": False, "isBlueVerified": True,
+                       "verifiedType": None, "id": "77", "profilePicture": "https://pbs/x.jpg", "followers": 12},
+            **over}
+
+
+def fb_item(**over):
+    return {"postId": "9901", "url": "https://www.facebook.com/kemenkeuri/posts/9901", "pageName": "kemenkeuri",
+            "facebookUrl": "https://www.facebook.com/kemenkeuri", "text": "Karhutla ditangani #karhutla",
+            "time": "2026-10-22T05:00:00+0000", "timestamp": 1792645200, "likes": 300, "comments": 20, "shares": 7,
+            "user": {"id": "100064", "name": "Kementerian Keuangan", "profilePic": "https://fb/p.jpg"}, **over}
+
+
+def yt_item(**over):
+    return {"id": "abc123XYZ", "title": "Liputan MBG di Bogor", "url": "https://www.youtube.com/watch?v=abc123XYZ",
+            "text": "Warga antre. Kontak warga@mail.com, @tetangga #MBG", "date": "2026-10-21T08:00:00.000Z",
+            "viewCount": 5000, "likes": 210, "commentsCount": 33, "channelName": "Budi Vlog",
+            "channelUrl": "https://www.youtube.com/@budivlog", "numberOfSubscribers": 120,
+            "thumbnailUrl": "https://i.ytimg/x.jpg", "comments": [{"author": "@lain", "text": "x"}], **over}
+
+
+def th_item(**over):
+    return {"type": "post", "postId": "3456", "code": "DAbcXyz", "username": "warga.threads", "fullName": "Andi",
+            "isVerified": False, "text": "Sekolah rakyat dibuka @kawan", "likeCount": 12, "replyCount": 3,
+            "repostCount": 2, "quoteCount": 0, "hashtags": ["SekolahRakyat"], "mentions": ["kawan"],
+            "date": "2026-10-22T01:00:00Z", "url": "https://www.threads.net/@warga.threads/post/DAbcXyz",
+            "sourceUsername": None, "searchQuery": "sekolah rakyat", **over}
+
+
+@pytest.fixture
+def fb_pages(monkeypatch):
+    monkeypatch.setattr(apify, "FACEBOOK_PAGES", ("https://www.facebook.com/kemenkeuri",
+                                                  "https://www.facebook.com/kompascom/"))
+
+
+def test_new_platforms_inputs_carry_their_date_filter(fb_pages):
+    x = apify.build_input("x", ["mbg", "karhutla"], 100, timedelta(days=7), NOW)
+    assert x == {"searchTerms": ['"makan bergizi gratis" since:2026-10-16 until:2026-10-24',
+                                 '"karhutla" since:2026-10-16 until:2026-10-24'],
+                 "sort": "Latest", "maxItems": 100}
+    yt = apify.build_input("youtube", ["mbg", "karhutla"], 100, timedelta(days=7), NOW)
+    assert yt == {"searchQueries": ["makan bergizi gratis", "karhutla"], "maxResults": 50, "maxResultsShorts": 0,
+                  "maxResultStreams": 0, "dateFilter": "week"}
+    assert apify.build_input("youtube", ["mbg"], 10, timedelta(hours=24), NOW)["dateFilter"] == "today"
+    assert apify.build_input("youtube", ["mbg"], 10, timedelta(hours=1), NOW)["dateFilter"] == "hour"
+    assert apify.build_input("youtube", ["mbg"], 10, timedelta(days=30), NOW)["dateFilter"] == "month"
+    th = apify.build_input("threads", ["mbg", "karhutla"], 100, timedelta(days=7), NOW)
+    assert th == {"mode": "search", "searchQueries": ["makan bergizi gratis", "karhutla"], "maxPosts": 50,
+                  "postedAfter": "2026-10-16T05:00:00+00:00"}
+    fb = apify.build_input("facebook", ["mbg"], 100, timedelta(days=7), NOW)
+    assert fb == {"startUrls": [{"url": "https://www.facebook.com/kemenkeuri"},
+                                {"url": "https://www.facebook.com/kompascom/"}],
+                  "resultsLimit": 50, "onlyPostsNewerThan": "2026-10-16", "captionText": False}
+
+
+def test_threads_sends_at_most_20_queries(monkeypatch):
+    keys = list(apify.ISSUES)[:16]
+    assert len(apify.build_input("threads", keys, 500, timedelta(days=1), NOW)["searchQueries"]) == 16
+    many = {f"k{i}": {"keywords": [f"kata{i}"]} for i in range(25)}
+    monkeypatch.setattr(apify, "ISSUES", many)
+    th = apify.build_input("threads", list(many), 500, timedelta(days=1), NOW)
+    assert len(th["searchQueries"]) == 20 and th["maxPosts"] == 25
+
+
+def test_facebook_refuses_without_reviewed_pages(monkeypatch):
+    monkeypatch.setattr(apify, "FACEBOOK_PAGES", ())
+    with pytest.raises(SystemExit, match="FACEBOOK_PAGES"):
+        apify.build_input("facebook", ["mbg"], 10, timedelta(days=1), NOW)
+
+
+def test_new_platform_estimates():
+    assert apify.estimate_usd("youtube", 100) == 0.4 and apify.estimate_usd("youtube", 480) == 1.92
+    assert apify.estimate_usd("threads", 100) == 0.3 and apify.estimate_usd("threads", 480) == 1.44
+    assert apify.estimate_usd("facebook", 100) == 0.7 and apify.estimate_usd("facebook", 480) == 3.36
+    # X: $0.016 per query + a per-tweet price that rises with the queries in the run.
+    assert apify.estimate_usd("x", 100, 16) == 0.376 and apify.estimate_usd("x", 480, 16) == 0.832
+    assert apify.estimate_usd("x", 100, 2) == 0.072 and apify.estimate_usd("x", 100, 8) == 0.208
+
+
+def test_dry_run_x_prices_its_queries(unlocked, monkeypatch, capsys):
+    monkeypatch.setattr(db, "connect", lambda *a: FakeCon())
+    monkeypatch.setattr(httpx.Client, "send", lambda *a, **k: pytest.fail("HTTP dipanggil saat dry run"))
+    assert cli.main(["apify", "--platform", "x", "--max-items", "100", "--since", "7d", "--dry-run"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["actor"] == "apidojo~twitter-scraper-lite" and len(out["input"]["searchTerms"]) == 2
+    assert out["estimated_usd"] == 0.072
+
+
+def test_x_mapping_pseudonymises_and_uses_a_handle_free_url():
+    row = apify.map_item("x", x_item(), KEY, KEYS, START, PROV)
+    assert row["platform"] == "x" and row["external_id"] == "1850001"
+    assert row["author_hash"] == pseudonymise("wargax", KEY) and row["author_handle"] is None
+    assert not row["author_verified"]  # a paid blue check is not a verified institution
+    assert row["url"] == "https://x.com/i/web/status/1850001"
+    assert row["text"] == "MBG telat lagi hub #MBG #sekolah" and row["hashtags"] == ["mbg", "sekolah"]
+    assert (row["likes"], row["comments"], row["shares"], row["views"]) == (40, 6, 9, 900)
+    assert row["published_at"] == datetime(2026, 10, 22, 3, tzinfo=timezone.utc) and row["issue_key"] == "mbg"
+    assert "wargax" not in json.dumps(row, default=str) and "Rina" not in json.dumps(row, default=str)
+    gov = apify.map_item("x", x_item(author={"userName": "KemenkeuRI", "verifiedType": "Government"}),
+                         KEY, KEYS, START, PROV)
+    assert gov["author_handle"] == "KemenkeuRI" and gov["author_verified"]
+    assert gov["url"] == "https://x.com/i/web/status/1850001"
+
+
+def test_facebook_mapping_keeps_reviewed_pages_and_drops_citizen_urls(fb_pages):
+    row = apify.map_item("facebook", fb_item(), KEY, KEYS, START, PROV)
+    assert row["external_id"] == "9901" and row["author_handle"] == "kemenkeuri"
+    assert row["url"] == "https://www.facebook.com/kemenkeuri/posts/9901" and row["issue_key"] == "karhutla"
+    assert row["published_at"] == datetime.fromtimestamp(1792645200, timezone.utc)
+    by_time = apify.map_item("facebook", fb_item(timestamp=None), KEY, KEYS, START, PROV)
+    assert by_time["published_at"] == datetime(2026, 10, 22, 5, tzinfo=timezone.utc)  # "+0000" offset
+    assert (row["likes"], row["comments"], row["shares"]) == (300, 20, 7)
+    other = apify.map_item("facebook", fb_item(pageName="warga.fb", url="https://www.facebook.com/warga.fb/posts/1"),
+                           KEY, KEYS, START, PROV)
+    assert other["author_handle"] is None and other["url"] is None
+    assert other["author_hash"] == pseudonymise("warga.fb", KEY)
+
+
+def test_youtube_mapping():
+    row = apify.map_item("youtube", yt_item(), KEY, KEYS, START, PROV)
+    assert row["external_id"] == "abc123XYZ" and row["url"] == "https://www.youtube.com/watch?v=abc123XYZ"
+    assert row["author_hash"] == pseudonymise("budivlog", KEY) and row["author_handle"] is None
+    assert row["text"] == "Liputan MBG di Bogor Warga antre. Kontak , #MBG"
+    assert row["hashtags"] == ["mbg"] and row["issue_key"] == "mbg"
+    assert (row["likes"], row["comments"], row["shares"], row["views"]) == (210, 33, None, 5000)
+    blob = json.dumps(row, default=str)
+    assert "budivlog" not in blob and "Budi" not in blob and "warga@mail.com" not in blob
+    # A channel without an @handle URL is keyed by its channel id.
+    ch = apify.map_item("youtube", yt_item(channelUrl="https://www.youtube.com/channel/UC123"), KEY, KEYS, START, PROV)
+    assert ch["author_hash"] == pseudonymise("UC123", KEY)
+
+
+def test_threads_mapping():
+    row = apify.map_item("threads", th_item(), KEY, KEYS, START, PROV)
+    assert row["external_id"] == "3456" and row["author_handle"] is None
+    assert row["url"] == "https://www.threads.net/t/DAbcXyz"  # no handle in a citizen's link
+    assert row["text"] == "Sekolah rakyat dibuka" and row["hashtags"] == ["sekolahrakyat"]
+    assert row["issue_key"] is None  # "sekolah-rakyat" is not among the active keys here
+    assert (row["likes"], row["comments"], row["shares"]) == (12, 3, 2)
+    pub = apify.map_item("threads", th_item(username="kemenkeuri", isVerified=True,
+                                            url="https://www.threads.net/@kemenkeuri/post/DAbcXyz"),
+                         KEY, KEYS, START, PROV)
+    assert pub["author_handle"] == "kemenkeuri" and pub["url"] == "https://www.threads.net/@kemenkeuri/post/DAbcXyz"
+
+
+@pytest.mark.parametrize("platform,item", [
+    ("x", x_item(createdAt="Wed Oct 01 00:00:00 +0000 2026")),
+    ("facebook", fb_item(timestamp=None, time="2026-10-01T00:00:00+0000")),
+    ("youtube", yt_item(date="2026-10-01T00:00:00.000Z")),
+    ("threads", th_item(date="2026-10-01T00:00:00Z")),
+])
+def test_new_platforms_drop_items_before_the_window(fb_pages, platform, item):
+    assert apify.map_item(platform, item, KEY, KEYS, START, PROV) is None
+
+
+@pytest.mark.parametrize("platform,item,secrets", [
+    ("x", x_item(), ("wargax", "Rina", "temanku", "profilePicture", "pbs/x.jpg")),
+    ("facebook", fb_item(pageName="warga.fb", url="https://www.facebook.com/warga.fb/posts/1"),
+     ("warga.fb", "Kementerian", "100064", "fb/p.jpg")),
+    ("youtube", yt_item(), ("budivlog", "Budi", "tetangga", '"comments":', "ytimg", "channelUrl")),
+    ("threads", th_item(), ("warga.threads", "Andi", "kawan", "mentions")),
+])
+def test_new_platform_raw_files_are_minimised_and_pseudonymised(tmp_path, fb_pages, platform, item, secrets):
+    line = apify.persist(platform, "r9", [item], NOW, KEY, tmp_path).read_text()
+    assert all(s not in line for s in secrets), [s for s in secrets if s in line]
+    assert json.loads(line)["authorMeta"]["name"].startswith("w_")
+
+
+def test_reviewed_facebook_page_keeps_its_name_in_the_raw_file(tmp_path, fb_pages):
+    rec = json.loads(apify.persist("facebook", "r9", [fb_item()], NOW, KEY, tmp_path).read_text())
+    assert rec["authorMeta"] == {"name": "kemenkeuri", "verified": False}
+
+
+def test_fetch_caps_x_charge_by_its_queries():
+    calls = []
+    payload = {"searchTerms": ["a", "b"], "sort": "Latest", "maxItems": 100}
+    apify.fetch(apify_mock(calls, [x_item()]), "x", payload, 100, "tok-secret")
+    assert calls[0].url.path == "/v2/acts/apidojo~twitter-scraper-lite/runs"
+    assert calls[0].url.params["maxTotalChargeUsd"] == "0.072"

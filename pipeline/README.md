@@ -279,8 +279,27 @@ replaces that day's pipeline snapshots. Each snapshot's `provenance` holds every
 
 ## Apify (terkunci)
 
-TikTok (`clockworks/tiktok-scraper`) and Instagram (`apify/instagram-hashtag-scraper`) posts into
-`social_posts` (`bakom_pipeline/apify.py`). Every run costs money, so the command is locked:
+Public posts from six platforms into `social_posts` (`bakom_pipeline/apify.py`), one platform per run
+(`--platform tiktok|instagram|x|facebook|youtube|threads`):
+
+| Platform | Actor | Searches by | Date filter sent to the actor |
+|---|---|---|---|
+| TikTok | [`clockworks/tiktok-scraper`](https://apify.com/clockworks/tiktok-scraper) | keyword | `oldestPostDateUnified` (days back, paid add-on) |
+| Instagram | [`apify/instagram-hashtag-scraper`](https://apify.com/apify/instagram-hashtag-scraper) | hashtag | none |
+| X | [`apidojo/twitter-scraper-lite`](https://apify.com/apidojo/twitter-scraper-lite) | keyword (exact phrase) | `since:` / `until:` in the query (UTC days) |
+| Facebook | [`apify/facebook-posts-scraper`](https://apify.com/apify/facebook-posts-scraper) | **public Pages in `apify.FACEBOOK_PAGES`**, not keywords | `onlyPostsNewerThan` (paid add-on) |
+| YouTube | [`streamers/youtube-scraper`](https://apify.com/streamers/youtube-scraper) | keyword, regular videos only | `dateFilter` hour/today/week/month/year |
+| Threads | [`webdata_labs/threads-scraper`](https://apify.com/webdata_labs/threads-scraper) | keyword (max 20 per run) | `postedAfter` (ISO time) |
+
+Facebook: no Store actor documents a keyword search over public posts with known output fields
+(`apify/facebook-search-scraper` mentions posts, but its post fields, `searchType` values and date filter
+are undocumented), so Facebook reads the Pages Bakom lists in `apify.FACEBOOK_PAGES` and tags their
+posts with the issue keywords. It refuses until that list is filled. It does not see citizens' posts.
+
+**Scraping X and Facebook breaches their Terms of Service** (and Meta's for Threads and Instagram);
+Bakom must accept that in writing before the first run of those platforms.
+
+Every run costs money, so the command is locked:
 
 - it refuses unless `BAKOM_APIFY_ENABLED=1` **and** `APIFY_TOKEN` are set (process env only; the runner
   reads the token from the Keychain item `bakom-apify`), also for `--dry-run`;
@@ -305,37 +324,58 @@ BAKOM_APIFY_ENABLED=1 pipeline/run-with-keys.sh apify --platform tiktok --max-it
 BAKOM_APIFY_ENABLED=1 pipeline/run-with-keys.sh apify --platform tiktok --max-items 100
 ```
 
-`--since` sets the window (default `24h`; `7d` for a 7-day backfill). TikTok gets it as
-`oldestPostDateUnified` (days back, +1 for the first calendar day; a paid filter); the Instagram hashtag
-actor has no date filter. Either way, items published before the window start are dropped when mapping
-(they are still paid for and kept in the raw file).
+`--since` sets the window (default `24h`; `7d` for a 7-day backfill) and goes to each actor's own date
+filter (table above; TikTok's is days back +1 for the first calendar day, YouTube's the narrowest
+preset that covers the window). Every platform also drops items published before the window start when
+mapping (they are still paid for and kept in the raw file); for Instagram that is the only filter.
 
-Estimated cost (Apify Store Free-plan rates on 2026-10-23, the highest tier, so an upper bound; paid
-plans are cheaper). TikTok: $0.005 per run + $0.003 per result + $0.001 per result for the date filter.
-Instagram: $2.60 per 1,000 results.
+Estimated cost, read on 2026-10-23 from each actor page. Free-plan rates are the highest tier, so for
+those actors the estimate is an upper bound; paid plans are cheaper.
 
-| `--max-items` | TikTok | Instagram |
-|---|---|---|
-| 100 | $0.41 | $0.26 |
-| 480 (7-day backfill, 30 per active issue) | $1.93 | $1.25 |
-| 500 (ceiling) | $2.01 | $1.30 |
+- TikTok (Free): $0.005 per run + $0.003 per result + $0.001 per result for the date filter.
+- Instagram (Free, actor FAQ): $2.60 per 1,000 results.
+- Facebook (README): $5 per 1,000 posts + $2 per 1,000 for the date filter.
+- YouTube (Free, actor FAQ): $0.004 per video.
+- Threads (Free tier, README): $3.00 per 1,000 posts, no start fee.
+- X (README pricing table): $0.016 per query + per tweet $0.0004 (≤ 5 queries in the run), $0.0008
+  (6–10), $0.0012 (11–30), $0.0016 (31–100). These are paid-plan rates: **on the Free plan this actor
+  only runs in demo mode (5 runs a month, 10 items each), so X needs a paid Apify plan.** The table
+  assumes 16 queries (today's 16 issues); fewer active issues cost less.
+
+| `--max-items` | TikTok | Instagram | X (16 queries) | Facebook | YouTube | Threads |
+|---|---|---|---|---|---|---|
+| 100 | $0.41 | $0.26 | $0.38 | $0.70 | $0.40 | $0.30 |
+| 480 (7-day backfill, 30 per active issue) | $1.93 | $1.25 | $0.83 | $3.36 | $1.92 | $1.44 |
+| 500 (ceiling) | $2.01 | $1.30 | $0.86 | $3.50 | $2.00 | $1.50 |
+
+`maxTotalChargeUsd` is the estimate, so a costlier rate than the one above ends the run early (fewer
+items, never more cost).
 
 Input: one query per active issue (its first keyword in `issues.py`; for Instagram the keyword without
-spaces as a hashtag), `max-items ÷ issues` results each. Video, cover and subtitle downloads are off.
+spaces as a hashtag; for X the keyword as an exact phrase), `max-items ÷ issues` results each (X: one
+`maxItems` for the run). Threads takes at most 20 queries and returns about 20 posts per query whatever
+`maxPosts` says. Facebook: `max-items ÷ Pages` posts per Page. Video, cover, subtitle downloads and
+YouTube Shorts/streams are off.
 Flow: start the run, poll until it ends (30 min cap), read its dataset, write
 `data/raw/apify/<platform>/<WIB date>_<run id>.jsonl` (only the mapped fields, handles pseudonymised,
 pruned after 7 days by `retention`), then upsert `social_posts` (a post seen again gets fresh metrics).
 `pipeline_runs` row `apify` (meta: platform, actor, window, estimate, Apify run id/status);
-`source_status` `apify:tiktok` / `apify:instagram`.
+`source_status` `apify:<platform>`.
 
-Privacy: `author_hash` = HMAC of the handle for everyone; `author_handle` only for TikTok-verified
-accounts or handles in `apify.PUBLIC_HANDLES` (officials, institutions, media; empty until Bakom
-reviews a list). Captions lose @mentions, e-mails and phone numbers. A citizen's TikTok link is the
-`/embed/v2/<id>` URL, without the handle. `issue_key` comes from the news keyword matcher
+Privacy: `author_hash` = HMAC of the handle for everyone (YouTube: the channel's `@handle` or channel
+id, never its display name; Facebook: the Page slug). `author_handle` only for verified accounts
+(TikTok and Threads verified flag; X legacy, business or government check, not a bought blue check),
+the Pages in `apify.FACEBOOK_PAGES`, or handles in `apify.PUBLIC_HANDLES` (officials, institutions,
+media; empty until Bakom reviews a list). Captions lose @mentions, e-mails and phone numbers. Raw files
+keep only the mapped fields plus `authorMeta {name, verified}` (pseudonymised), never display names,
+avatars, user ids, mentions lists or comments, and no X/Facebook/Threads post URL (those carry the
+handle). Links stored for a citizen carry no handle: TikTok `/embed/v2/<id>`, X `x.com/i/web/status/<id>`,
+Threads `threads.net/t/<code>`, YouTube `watch?v=<id>`, Instagram `/p/<code>/`; Facebook has no
+handle-free form, so a citizen's Facebook link is dropped (`url` NULL). `issue_key` comes from the news keyword matcher
 (`issues.match_issues`) over caption + hashtags. Stance labelling (Jev) does not read `social_posts` yet.
 
 To schedule it later: add a flow in `flows.py` that calls
-`_cli("apify", "--platform", "tiktok", "--max-items", "<n>")`, give it a cron in `schedules()`, and set
+`_cli("apify", "--platform", "<platform>", "--max-items", "<n>")`, give it a cron in `schedules()`, and set
 `BAKOM_APIFY_ENABLED=1` and `APIFY_TOKEN` on the pipeline service (compose). The runbook plans 04.30 and
 16.30 WIB (`docs/ops/runbook-harian.md`). Decide the daily budget first.
 

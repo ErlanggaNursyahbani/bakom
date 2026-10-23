@@ -1,8 +1,8 @@
 """Citizen privacy at ingest (docs/ops/klasifikasi-data.md §3.5, docs/CONTRACT.md §1).
 
-Raw citizen posts (X, YouTube, TikTok/Instagram via Apify) may only live in the raw staging area, for at most
-7 days, with every handle replaced by a keyed hash (HMAC-SHA256, key CITIZEN_HMAC_KEY) before the record is
-written. Officials, institutions and outlets keep their names: pass their handles as `public_handles`.
+Raw citizen posts (X, YouTube, TikTok, Instagram, Facebook, Threads via Apify) may only live in the raw staging
+area, for at most 7 days, with every handle replaced by a keyed hash (HMAC-SHA256, key CITIZEN_HMAC_KEY) before
+the record is written. Officials, institutions and outlets keep their names: pass their handles as `public_handles`.
 No current source (RSS, GDELT) carries citizen authors; any social source must write through persist_raw,
 which applies this to its records.
 """
@@ -13,7 +13,7 @@ import re
 from .config import env
 
 # data/raw/<source>/ directories that hold citizen posts: 7-day retention, handles pseudonymised.
-CITIZEN_SOURCES = frozenset({"x", "youtube", "tiktok", "instagram"})
+CITIZEN_SOURCES = frozenset({"x", "youtube", "tiktok", "instagram", "facebook", "threads"})
 CITIZEN_RAW_KEEP_DAYS = 7
 # Record fields (at any depth) that can carry a citizen's handle or display name.
 HANDLE_FIELDS = frozenset({

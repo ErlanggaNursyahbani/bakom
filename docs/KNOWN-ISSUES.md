@@ -140,3 +140,17 @@ Built and tested with mocked HTTP only; no Apify run has been made. See `pipelin
 - [ ] **Jev does not label `social_posts`** and the Viral Meter does not read them yet; only the keyword issue tag is set.
 - [ ] **Not scheduled** (`flows.py`), and `apify` is not in `cli.LOCKED_FLOWS`, so a killed run leaves its `pipeline_runs` row at `running`.
 - [ ] **The `/media` social panel was not checked visually with real rows** (bakom_dev has none; no sample rows were inserted). Run the Playwright screenshots and a hallmark audit after the first real pull.
+
+### X, Facebook, YouTube, Threads (2026-10-23, locked)
+
+Same locks, same mocked-HTTP-only testing; no run made. Migration `017_social_posts_platforms.sql` widens the `platform` check (applied to bakom_dev and bakom_test).
+
+- [ ] **Scraping X and Facebook breaches their Terms of Service** (Threads and Instagram fall under Meta's terms too). Bakom must accept that in writing before the first run of those platforms.
+- [ ] **X needs a paid Apify plan.** `apidojo/twitter-scraper-lite` runs only in demo mode on the Free plan (5 runs a month, 10 items each). Its listed rates ($0.016/query + $0.0004–$0.0016/tweet by queries per run) are paid-plan rates.
+- [ ] **Facebook covers Pages, not keyword search.** `apify/facebook-search-scraper` mentions posts but documents neither the post fields nor a date filter, so `apify/facebook-posts-scraper` reads the Pages in `apify.FACEBOOK_PAGES`, which is empty: `--platform facebook` refuses until Bakom reviews a list of public Pages. It never sees citizens' posts.
+- [ ] **Output fields were read from the actor READMEs, not from a real dataset.** Check on the first small run (`--max-items 10`): X `createdAt` format and `verifiedType` values, Facebook `pageName` = URL slug, YouTube `channelUrl` (handle) and whether `hashtags`/`isChannelVerified` exist, Threads `postId`/`code`/`date`.
+- [ ] **YouTube `dateFilter` values (`hour`, `today`, `week`, `month`, `year`) are inferred**: the README names the presets but not the exact strings. A wrong value fails the run at input validation; items outside the window are dropped at mapping anyway.
+- [ ] **Threads keyword search returns about 20 posts per query** and is ranked by Threads, not by date; `postedAfter` filters inside that page. With 16 issues a run yields at most ~320 posts.
+- [ ] **A citizen's Threads link is `https://www.threads.net/t/<code>`** (no handle); check it opens on the first real run, like the TikTok embed link.
+- [ ] **YouTube Shorts and streams are off** (`maxResultsShorts` = `maxResultStreams` = 0), so short citizen clips are not read.
+- [ ] **Prices are the actor-page rates seen on 2026-10-23** (Facebook $5 + $2/1k date filter, YouTube $0.004/video, Threads $3/1k, X as above). Re-check the pricing tabs before a budgeted schedule.
