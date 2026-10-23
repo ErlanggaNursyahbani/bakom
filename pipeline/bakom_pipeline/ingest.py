@@ -69,6 +69,10 @@ def prune_raw(raw_dir: Path = RAW_DIR, keep_days: int = RAW_KEEP_DAYS, today: st
         if path.stem < cutoffs[days]:
             path.unlink()
             removed += 1
+    for path in raw_dir.glob("apify/*/*.jsonl"):  # apify/<platform>/<WIB date>_<run id>.jsonl: citizen posts
+        if path.stem[:10] < cutoffs[CITIZEN_RAW_KEEP_DAYS]:
+            path.unlink()
+            removed += 1
     return removed
 
 

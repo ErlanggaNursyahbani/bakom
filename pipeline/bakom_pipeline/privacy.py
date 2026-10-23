@@ -18,7 +18,7 @@ CITIZEN_RAW_KEEP_DAYS = 7
 # Record fields (at any depth) that can carry a citizen's handle or display name.
 HANDLE_FIELDS = frozenset({
     "handle", "username", "screen_name", "display_name", "name", "author", "author_handle", "author_name",
-    "channel", "channel_title", "owner", "owner_username", "uploader", "user",
+    "channel", "channel_title", "owner", "owner_username", "uploader", "user", "nickName", "ownerUsername", "ownerFullName",
 })
 # @mentions inside free text (same pattern as normalize._HANDLE: not part of an e-mail or a word).
 _MENTION = re.compile(r"(?<![\w.])@([A-Za-z0-9_.]{2,30})")
@@ -29,7 +29,7 @@ def _norm(handle: str) -> str:
     return handle.strip().lstrip("@").lower()
 
 
-def _check_key(key: str) -> None:
+def check_key(key: str) -> None:
     if len(key.encode()) < MIN_KEY_BYTES:
         raise RuntimeError(
             f"CITIZEN_HMAC_KEY kosong atau kurang dari {MIN_KEY_BYTES} byte (buat dengan `openssl rand -base64 32`): "
@@ -38,7 +38,7 @@ def _check_key(key: str) -> None:
 
 def pseudonymise(handle: str, key: str) -> str:
     """Stable, non-reversible id for a handle: the same citizen maps to the same id across pulls."""
-    _check_key(key)
+    check_key(key)
     return "w_" + hmac.new(key.encode(), _norm(handle).encode(), hashlib.sha256).hexdigest()[:32]
 
 
@@ -46,7 +46,7 @@ def scrub_citizen(record: dict, key: str | None = None, public_handles: frozense
     """Copy of `record` with every handle field (nested dicts and lists too) pseudonymised and every @mention in
     free text replaced by its pseudonym, unless it names a public account."""
     key = key if key is not None else env("CITIZEN_HMAC_KEY")
-    _check_key(key)  # also for a record without handles
+    check_key(key)  # also for a record without handles
     public = {_norm(h) for h in public_handles}
 
     def mention(m: re.Match) -> str:

@@ -1,5 +1,6 @@
 """python -m bakom_pipeline run [--since 24h] [--dry-run] [--steps ingest,label,score] | backfill [--days 7] [--dry-run]
-| rescore [--dry-run] | label-oneshot FILE [--dry-run] | realtime | search | freeze | retention | status | serve"""
+| rescore [--dry-run] | label-oneshot FILE [--dry-run] | realtime | search | freeze | retention | status | serve
+| apify --platform tiktok|instagram --max-items N [--since 24h] [--dry-run]  (locked, see apify.py)"""
 import argparse
 import json
 import logging
@@ -8,7 +9,7 @@ import sys
 import time
 from datetime import datetime
 
-from . import backfill, db, ingest, label, realtime, retention, score
+from . import apify, backfill, db, ingest, label, realtime, retention, score
 from .config import WIB, now_utc, parse_since
 from .issues import ISSUES
 
@@ -229,6 +230,28 @@ def cmd_label_oneshot(args: argparse.Namespace) -> int:
     return 0 if result["status"] == "ok" else 1
 
 
+def cmd_apify(args: argparse.Namespace) -> int:
+    """One capped, paid Apify pull. Locked unless BAKOM_APIFY_ENABLED=1 and APIFY_TOKEN are set, also for
+    --dry-run, which only reads the active issues from the DB and calls nothing at Apify."""
+    token = apify.unlock()
+    apify.check_max_items(args.max_items)
+    since = parse_since(args.since)
+    con = db.connect()
+    try:
+        keys = [r["key"] for r in label.active_issues(con)]
+        plan = apify.plan(args.platform, keys, args.max_items, since, now_utc())
+        if args.dry_run:
+            print(json.dumps({"dry_run": True, **plan}, indent=1, ensure_ascii=False))
+            return 0
+        meta = {k: plan[k] for k in ("platform", "actor", "max_items", "window", "estimated_usd")}
+        result = db.track(con, "apify", meta,
+                          lambda: apify.run(con, args.platform, keys, args.max_items, since, token))
+    finally:
+        con.close()
+    print(json.dumps(result, indent=1, ensure_ascii=False, default=str))
+    return 0 if result["status"] == "ok" else 1
+
+
 def cmd_retention(_args: argparse.Namespace) -> int:
     con = db.connect()
     try:
@@ -309,6 +332,12 @@ def main(argv: list[str] | None = None) -> int:
         func=cmd_search)
     sub.add_parser("freeze", help="tutup edisi hari ini (07.00 -> 07.00 WIB) setelah tarikan RSS terakhir").set_defaults(
         func=cmd_freeze)
+    af = sub.add_parser("apify", help="TERKUNCI, berbayar: satu tarikan Apify TikTok/Instagram (lihat README)")
+    af.add_argument("--platform", required=True, choices=sorted(apify.ACTORS))
+    af.add_argument("--max-items", type=int, required=True, help=f"batas item, 1..{apify.MAX_ITEMS}")
+    af.add_argument("--since", default="24h", help="jendela unggahan, mis. 24h, 7d (default 24h)")
+    af.add_argument("--dry-run", action="store_true", help="cetak aktor, input, jendela dan estimasi biaya; tanpa memanggil Apify")
+    af.set_defaults(func=cmd_apify)
     sub.add_parser("serve", help="Prefect 3 runner: realtime, pencarian, freeze 07.00, retensi 02.30 (WIB)").set_defaults(
         func=cmd_serve)
     args = ap.parse_args(argv)
