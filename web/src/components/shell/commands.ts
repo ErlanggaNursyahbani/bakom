@@ -53,12 +53,15 @@ function withRange(path: string, range: string, extra: Record<string, string> = 
 export function buildCommands(opts: {
   q: string;
   isAdmin: boolean;
+  /** Tier may profile actors (profiling_aktor) / draft reports (buat_draf_laporan); otherwise those groups are hidden. */
+  canProfile: boolean;
+  canDraft: boolean;
   editions: EditionOption[];
   pathname: string;
   search: URLSearchParams;
   hits: Hit[];
 }): Command[] {
-  const { isAdmin, editions, pathname, search, hits } = opts;
+  const { isAdmin, canProfile, canDraft, editions, pathname, search, hits } = opts;
   const raw = opts.q.trim();
   const term = raw.toLowerCase();
   const range = rangeQuery(search);
@@ -107,7 +110,7 @@ export function buildCommands(opts: {
       ? { group: "Profiling aktor", label: `Profil aktor: “${raw}”`, href: withRange("/isu", range, { q: raw }) }
       : { group: "Profiling aktor", label: "Telusuri aktor (Profiling)", keywords: "profil aktor tokoh akun", href: withRange("/isu", range) };
   const topic: Command[] =
-    raw.length >= TOPIC_MIN
+    canDraft && raw.length >= TOPIC_MIN
       ? [{ group: "Report topik custom", label: `Buat report topik: “${raw}”`, href: withRange("/laporan", range, { topik: raw }) }]
       : [];
   const account: Command[] = [
@@ -122,10 +125,10 @@ export function buildCommands(opts: {
   return [
     ...modules.filter(match),
     ...found,
-    ...(raw.length >= SEARCH_MIN ? [profiling] : [profiling].filter(match)),
+    ...(!canProfile ? [] : raw.length >= SEARCH_MIN ? [profiling] : [profiling].filter(match)),
     ...topic,
     ...dates.filter(match).slice(0, term ? DATES_MATCHED : DATES_IDLE),
-    ...reports.filter(match),
+    ...(canDraft ? reports.filter(match) : []),
     ...[guide].filter(match),
     ...system.filter(match),
     ...account.filter(match),

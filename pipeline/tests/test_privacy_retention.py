@@ -82,7 +82,7 @@ def test_retention_prunes_expired_sessions_and_old_attempts(tmp_path):
         pytest.skip(f"bakom_test tidak terjangkau: {exc}")
     try:
         uid = con.execute("""insert into users (email, name, role, password_hash)
-                             values ('retensi@bakom.test', 'Retensi', 'user', 'x') returning id""").fetchone()["id"]
+                             values ('retensi@bakom.test', 'Retensi', 'viewer', 'x') returning id""").fetchone()["id"]
         con.execute("""insert into sessions (token_hash, user_id, expires_at) values
                        ('ret-old', %s, now() - interval '1 minute'), ('ret-live', %s, now() + interval '1 hour')""",
                     (uid, uid))

@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import type { SessionUser } from "@/lib/auth";
-import { canOpenSystemArea } from "@/lib/auth/capabilities";
+import { can, canOpenSystemArea } from "@/lib/auth/capabilities";
 import { getRunning } from "@/lib/edition";
 import { listEditionDays } from "@/lib/queries/editions";
 import { unreadCount } from "@/lib/queries/notifications";
@@ -54,7 +54,12 @@ export async function AppShell({
           {children}
         </main>
         <Suspense>
-          <CommandPalette isAdmin={isAdmin} editions={editions} />
+          <CommandPalette
+            isAdmin={isAdmin}
+            canProfile={can(user, "profiling_aktor")}
+            canDraft={can(user, "buat_draf_laporan")}
+            editions={editions}
+          />
         </Suspense>
       </div>
     </ShellDataProvider>

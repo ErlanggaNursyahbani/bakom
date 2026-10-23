@@ -22,7 +22,17 @@ const overlayOpen = () => !!document.querySelector('dialog[open], [role="dialog"
  * Ctrl/Cmd+K palette (toggles) and the 1–8 module hotkeys. Groups: Modul, Tanggal, Report cepat, Panduan,
  * Profiling aktor, Akun, plus "Buat report topik" from 3 characters and the server entity search (/api/search).
  */
-export function CommandPalette({ isAdmin, editions }: { isAdmin: boolean; editions: EditionOption[] }) {
+export function CommandPalette({
+  isAdmin,
+  canProfile,
+  canDraft,
+  editions,
+}: {
+  isAdmin: boolean;
+  canProfile: boolean;
+  canDraft: boolean;
+  editions: EditionOption[];
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const search = useSearchParams();
@@ -87,7 +97,7 @@ export function CommandPalette({ isAdmin, editions }: { isAdmin: boolean; editio
     };
   }, [q]);
 
-  const results = buildCommands({ q, isAdmin, editions, pathname, search, hits });
+  const results = buildCommands({ q, isAdmin, canProfile, canDraft, editions, pathname, search, hits });
 
   const run = (c: Command | undefined) => {
     if (!c) return;

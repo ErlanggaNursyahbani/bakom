@@ -6,7 +6,7 @@ const editions = [
   { date: "2026-10-20", kind: "curated" as const },
   { date: "2026-10-19", kind: "curated" as const },
 ];
-const base = { isAdmin: false, editions, pathname: "/isu", search: new URLSearchParams("d=2026-10-20"), hits: [] };
+const base = { isAdmin: false, canProfile: true, canDraft: true, editions, pathname: "/isu", search: new URLSearchParams("d=2026-10-20"), hits: [] };
 const groups = (q: string, extra = {}) => [...new Set(buildCommands({ ...base, q, ...extra }).map((c) => c.group))];
 
 describe("buildCommands", () => {
@@ -41,5 +41,12 @@ describe("buildCommands", () => {
     expect(groups("ma")).not.toContain("Report topik custom");
     expect(buildCommands({ ...base, q: "log audit" }).some((c) => c.label === "Log Audit")).toBe(false);
     expect(buildCommands({ ...base, q: "log audit", isAdmin: true }).some((c) => c.label === "Log Audit")).toBe(true);
+  });
+
+  it("hides profiling and report generation from a tier without those capabilities (Viewer)", () => {
+    const viewer = buildCommands({ ...base, q: "pangan murah", canProfile: false, canDraft: false }).map((c) => c.group);
+    expect(viewer).not.toContain("Profiling aktor");
+    expect(viewer).not.toContain("Report topik custom");
+    expect(buildCommands({ ...base, q: "", canDraft: false }).some((c) => c.group === "Report cepat")).toBe(false);
   });
 });

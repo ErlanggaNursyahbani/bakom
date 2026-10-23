@@ -95,7 +95,7 @@ export async function getOverview(date: string, db: Sql = defaultSql): Promise<O
     db<(Omit<EditionNotes, "findings"> & { findings: unknown })[]>`
       select date, summary, findings, provenance from editions where date = ${notesDate}`,
     db<{ pipeline: boolean }[]>`
-      select provenance ? 'pipeline' as pipeline from editions
+      select coalesce(provenance ? 'pipeline', false) as pipeline from editions
       where date = ${date} or date = (select max(date) from editions where date < ${date})`,
   ]);
 

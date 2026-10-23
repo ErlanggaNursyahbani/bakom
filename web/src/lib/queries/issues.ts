@@ -34,7 +34,11 @@ export async function listVmHistory(date: string, editions: number, db: Sql = de
 
 function snapshots(db: Sql, date: string, key: string | null) {
   return db<IssueSnapshotRecord[]>`
-    with prev as (select max(date) as d from editions where date < ${date})
+    -- A curated and a pipeline VM use different methods: no Δ from the previous edition across the two kinds.
+    with prev as (
+      select p.date as d from editions p, editions c
+      where c.date = ${date} and p.date = (select max(date) from editions where date < ${date})
+        and coalesce(p.provenance ? 'pipeline', false) = coalesce(c.provenance ? 'pipeline', false))
     select i.key, i.name, i.short_name, i.kind, i.responsible_kl,
            s.vm, s.vm_prev, p.vm as prev_edition_vm, s.tier, s.level,
            s.kontra_pct, s.pro_pct, s.online_share, s.social_share,

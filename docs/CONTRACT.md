@@ -53,6 +53,10 @@ Tests live next to the owner's code (`web/src/**/x.test.ts`) or in `web/test/<ow
 | `/laporan`, `/laporan/[id]` | Brief draft → review → published | reports |
 | `/laporan/[id]/print` (route group `(print)`, no shell) | A4 print view | reports |
 | `/api/laporan/[id]/pdf` | watermarked PDF (playwright-core) | reports |
+| `/api/laporan/[id]/html` | self-contained HTML download; same rules as the PDF (`unduh_pdf`, Viewer: published only), audited `brief.download` meta.format `html` | reports |
+| `/org` Organisasi Deputi I | Siapa mengerjakan aksi apa, sampai kapan? Tugaskan needs `tugaskan_aksi`, status needs `ubah_status_aksi`; audited `org.assign` / `org.status` | org |
+| `/api/isu/profil?q=&format=html\|pdf` | actor profile download; needs `profiling_aktor` (403), 400 bad input, 404 unknown actor; audited `actor.profile_download` / `actor.profile_download_failed` (the page audits `actor.profile`) | overview-issues |
+| `/api/shell?d=` | shell status, ticker and module signals for a date (401/400/404) | foundation |
 | `/admin/pengguna`, `/admin/log`, `/admin/kesehatan`, `/admin/pengaturan` | Sistem (Super Admin + Admin; each page calls `requireCapability()`; Pengaturan is read-only for Admin) | admin-system |
 | `/panduan` Knowledge Management | Level eskalasi, cara hitung Viral Meter, glosarium | (revamp) |
 | `/profil` | account, password, MFA | admin-system |

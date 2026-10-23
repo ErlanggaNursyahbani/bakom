@@ -123,6 +123,8 @@ describe("getOverview", () => {
     await sql`update editions set provenance = ${sql.json({ pipeline: "viral-meter" })} where date = ${D1}`;
     try {
       expect((await getOverview(D2, sql))!.prevComparable).toBe(false);
+      // The issue rows (shell ticker, /isu) drop the cross-method Δ too.
+      expect((await listIssueSnapshots(D2, sql)).every((r) => r.delta === null)).toBe(true);
     } finally {
       await sql`update editions set provenance = null where date = ${D1}`;
     }
