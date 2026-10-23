@@ -342,3 +342,89 @@ export function heatBin(value: number | null, max: number): number {
   if (!value || max <= 0) return 0;
   return Math.min(4, Math.ceil((value / max) * 4));
 }
+
+// ---------------------------------------------------------------- pipeline: social media (Apify, social_posts)
+
+export type SocialPlatform = "tiktok" | "instagram";
+
+const PLATFORM_LABEL: Record<SocialPlatform, string> = { tiktok: "TikTok", instagram: "Instagram" };
+
+export function platformLabel(p: string): string {
+  return PLATFORM_LABEL[p as SocialPlatform] ?? p;
+}
+
+/** A social_posts row as the query returns it. Citizens have no handle (pseudonymised at ingest). */
+export interface SocialPostRow {
+  id: number;
+  platform: string;
+  url: string | null;
+  text: string | null;
+  authorHandle: string | null;
+  authorVerified: boolean;
+  publishedAt: Date | null;
+  likes: number | null;
+  comments: number | null;
+  shares: number | null;
+  views: number | null;
+  issueKey: string | null;
+  issueLabel: string | null;
+}
+
+export interface SocialPost {
+  id: number;
+  platform: string;
+  /** "@handle" for a verified or allowlisted account, otherwise "Akun warga" (UU PDP). */
+  author: string;
+  verified: boolean;
+  url: string | null;
+  text: string | null;
+  publishedAt: Date | null;
+  /** likes + comments + shares; null when the platform reported none of them. */
+  engagement: number | null;
+  views: number | null;
+  issueKey: string | null;
+  issueLabel: string | null;
+}
+
+export const CITIZEN_AUTHOR = "Akun warga";
+
+export function socialPost(r: SocialPostRow): SocialPost {
+  const parts = [r.likes, r.comments, r.shares].filter((n): n is number => n !== null);
+  return {
+    id: r.id,
+    platform: r.platform,
+    author: r.authorHandle ? `@${r.authorHandle}` : CITIZEN_AUTHOR,
+    verified: r.authorVerified,
+    url: safeUrl(r.url),
+    text: r.text,
+    publishedAt: r.publishedAt,
+    engagement: parts.length ? parts.reduce((a, b) => a + b, 0) : null,
+    views: r.views,
+    issueKey: r.issueKey,
+    issueLabel: r.issueKey ? (r.issueLabel ?? r.issueKey) : null,
+  };
+}
+
+export interface SocialPlatformCount {
+  platform: string;
+  posts: number;
+  /** Posts tagged with a tracked issue. */
+  tagged: number;
+}
+
+export interface SocialWatch {
+  total: number;
+  tagged: number;
+  platforms: SocialPlatformCount[];
+  top: SocialPost[];
+}
+
+/** Per-platform counts (busiest first) and the top posts by engagement for the window. */
+export function socialWatch(platforms: readonly SocialPlatformCount[], top: readonly SocialPostRow[]): SocialWatch {
+  return {
+    total: platforms.reduce((a, p) => a + p.posts, 0),
+    tagged: platforms.reduce((a, p) => a + p.tagged, 0),
+    platforms: [...platforms].sort((a, b) => b.posts - a.posts || a.platform.localeCompare(b.platform)),
+    top: top.map(socialPost),
+  };
+}

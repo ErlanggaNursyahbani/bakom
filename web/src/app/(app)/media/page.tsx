@@ -48,6 +48,7 @@ import { latestEditionWith } from "@/lib/queries/editions";
 import { getLiveWindow, getOutletVolume, listLiveByIssue } from "@/lib/queries/live";
 import {
   getSeriesWindow,
+  getSocialWatch,
   latestMediaEdition,
   listClusters,
   listIssueChronology,
@@ -69,6 +70,8 @@ const LIVE_ISSUES = 6;
 const WALL_PER_ISSUE = 2;
 /** Issues in the topic chronology. */
 const CHRONO_ISSUES = 10;
+/** Most engaged social posts listed. */
+const SOCIAL_TOP = 5;
 
 /** Curated media sections of one (fallback) edition, for the selected scope (?cakupan=). */
 async function loadCurated(clusterDate: string | null, outletDate: string | null, sp: SearchRecord) {
@@ -140,13 +143,14 @@ export default async function MediaPage({ searchParams }: { searchParams: Search
     from: new Date(`${addDays(days[0], -1)}T07:00:00+07:00`),
     to: win.to,
   };
-  const [curated, volume, liveGroups, sentiment, chronology, running] = await Promise.all([
+  const [curated, volume, liveGroups, sentiment, chronology, running, social] = await Promise.all([
     loadCurated(clusterDate, outletDate, sp),
     getOutletVolume(win, LIVE_OUTLETS),
     listLiveByIssue(win, WALL_PER_ISSUE),
     listIssueSentiment(weekWin),
     listIssueChronology(weekWin, date),
     getRunning(),
+    getSocialWatch(win, SOCIAL_TOP),
   ]);
   const keep = { d: date };
   const pipeline = (
@@ -161,6 +165,7 @@ export default async function MediaPage({ searchParams }: { searchParams: Search
       chronology={chronologyGrid(days, chronology, CHRONO_ISSUES)}
       partialDay={running?.date === date ? date : null}
       keep={keep}
+      social={social}
     />
   );
   if (!curated) {
@@ -226,8 +231,10 @@ export default async function MediaPage({ searchParams }: { searchParams: Search
           <>
             <span className="num">{fmtNumber(volume.total)}</span> artikel pipeline dalam jendela edisi,{" "}
             <span className="num">{fmtNumber(volume.tagged)}</span> terkait isu terpantau
-            {topIssue ? `; paling ramai: ${topIssue.label}.` : "."} Media sosial belum terhubung, jadi kesimpulan ini hanya dari
-            berita daring.
+            {topIssue ? `; paling ramai: ${topIssue.label}.` : "."}
+            {social.total > 0
+              ? ` Media sosial: ${fmtNumber(social.total)} unggahan TikTok/Instagram dalam jendela yang sama.`
+              : " Media sosial belum terhubung, jadi kesimpulan ini hanya dari berita daring."}
           </>
         ) : (
           "Belum ada berita pipeline pada jendela edisi ini; kesimpulan dari analisis kurasi."
@@ -317,7 +324,7 @@ export default async function MediaPage({ searchParams }: { searchParams: Search
  */
 async function MediaRange({ page, sp, userId }: { page: PageRange; sp: SearchRecord; userId: string }) {
   const { span } = page;
-  const [art, clusterDate, outletDate, sentiment, chronology] = await Promise.all([
+  const [art, clusterDate, outletDate, sentiment, chronology, social] = await Promise.all([
     articleStats(page, {
       outlets: LIVE_OUTLETS,
       issues: LIVE_ISSUES,
@@ -327,6 +334,7 @@ async function MediaRange({ page, sp, userId }: { page: PageRange; sp: SearchRec
     latestEditionWith("outlet_stats", span.to),
     listIssueSentiment(page.window),
     listIssueChronology(page.window, span.to),
+    getSocialWatch(page.window, SOCIAL_TOP),
   ]);
   const curated = await loadCurated(clusterDate, outletDate, sp);
   const keep = rangeParams(page.state, page.latest);
@@ -352,8 +360,10 @@ async function MediaRange({ page, sp, userId }: { page: PageRange; sp: SearchRec
         title={mediaRangeTakeaway(art.perDay, art.outlets)}
         meta={`Pipeline · ${fmtCoverage(covered)}`}
       >
-        <span className="num">{fmtNumber(art.total)}</span> artikel pipeline dalam rentang ini. Media sosial belum terhubung, jadi
-        rangkuman ini hanya dari berita daring.
+        <span className="num">{fmtNumber(art.total)}</span> artikel pipeline dalam rentang ini.
+        {social.total > 0
+          ? ` Media sosial: ${fmtNumber(social.total)} unggahan TikTok/Instagram dalam rentang yang sama.`
+          : " Media sosial belum terhubung, jadi rangkuman ini hanya dari berita daring."}
       </BlufCard>
 
       <KPIRow>
@@ -402,6 +412,7 @@ async function MediaRange({ page, sp, userId }: { page: PageRange; sp: SearchRec
           chronology={chronologyGrid(rangeDays(span), chronology, CHRONO_ISSUES)}
           partialDay={partialDay}
           keep={keep}
+          social={social}
         />
       )}
 

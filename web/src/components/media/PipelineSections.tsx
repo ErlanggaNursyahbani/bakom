@@ -6,12 +6,14 @@ import type { LiveIssueGroup, OutletVolume } from "@/lib/queries/live";
 import { Chronology } from "./Chronology";
 import { EvidenceWall } from "./EvidenceWall";
 import { IssueSentiment, SENTIMENT_NOTE } from "./IssueSentiment";
-import type { ChronologyRow, SentimentShare } from "./model";
+import type { ChronologyRow, SentimentShare, SocialWatch as SocialWatchData } from "./model";
+import { SocialWatch } from "./SocialWatch";
 
 /**
  * The pipeline half of /media (old COMINT Media & Social Watch): evidence wall of the newest articles, news
- * sentiment per issue (interim labels), social media (no source yet), volume per outlet, topic chronology.
- * `win` = the edition (or range) window of the wall and outlet volume; sentiment and chronology cover `weekLabel`.
+ * sentiment per issue (interim labels), social media (Apify posts, or SourcePending while there are none), volume
+ * per outlet, topic chronology.
+ * `win` = the edition (or range) window of the wall, social posts and outlet volume; sentiment and chronology cover `weekLabel`.
  */
 export function PipelineSections({
   win,
@@ -24,6 +26,7 @@ export function PipelineSections({
   partialDay,
   keep,
   labelsInterim,
+  social,
 }: {
   win: LiveWindow;
   weekLabel: string;
@@ -36,6 +39,7 @@ export function PipelineSections({
   keep: SearchRecord;
   /** Some sentiment labels in view are not Jev's (interim one-shot or keyword stub). */
   labelsInterim: boolean;
+  social: SocialWatchData;
 }) {
   return (
     <>
@@ -75,10 +79,14 @@ export function PipelineSections({
         </Card>
 
         <div className="min-w-0 space-y-4">
-          <SourcePending
-            what="Media sosial"
-            note="X, TikTok, akun yang berpotensi menyerang dan unggahan viral tampil setelah sumber media sosial masuk ke sistem."
-          />
+          {social.total > 0 ? (
+            <SocialWatch data={social} win={win} keep={keep} />
+          ) : (
+            <SourcePending
+              what="Media sosial"
+              note="X, TikTok, akun yang berpotensi menyerang dan unggahan viral tampil setelah sumber media sosial masuk ke sistem."
+            />
+          )}
           <Card title="Volume per media" description="Artikel per media dalam jendela edisi" headingLevel={3} className="min-w-0">
             {volume.total ? (
               <BarList

@@ -22,6 +22,7 @@ async function insert(table: string, rows: Record<string, unknown>[]) {
 }
 
 async function cleanup() {
+  await sql`delete from social_posts where external_id like 'zz-pmp-%'`;
   await sql`delete from articles where source = ${SRC}`;
   await sql`delete from series where series_key like 'vm-kl-zzpmp:%' or series_key like ${`${PROG}-%`}`;
   await sql`delete from editions where date = ${D}`;
@@ -286,6 +287,44 @@ describe("media queries (bakom_test)", () => {
       { day: "2002-02-01", value: 10 },
       { day: "2002-02-02", value: 15 },
     ]);
+  });
+});
+
+describe("social media query (bakom_test)", () => {
+  const win = { from: new Date("2002-02-01T00:00:00Z"), to: new Date("2002-02-03T00:00:00Z") };
+  const post = (id: string, platform: string, likes: number | null, issueKey: string | null) => ({
+    platform,
+    externalId: id,
+    text: `teks ${id}`,
+    authorHash: "w_test",
+    publishedAt: "2002-02-02T01:00:00Z",
+    likes,
+    issueKey,
+    provenance: sql.json({ actor: "test" }),
+  });
+
+  it("is empty (no crash) for a window without posts", async () => {
+    expect(await media.getSocialWatch(win, 5)).toEqual({ total: 0, tagged: 0, platforms: [], top: [] });
+  });
+
+  it("counts posts per platform and lists the most engaged first, citizens without a handle", async () => {
+    await insert("social_posts", [
+      post("zz-pmp-1", "tiktok", 10, ISSUE),
+      post("zz-pmp-2", "tiktok", 500, null),
+      post("zz-pmp-3", "instagram", null, ISSUE),
+    ]);
+    const w = await media.getSocialWatch(win, 2);
+    expect(w.total).toBe(3);
+    expect(w.tagged).toBe(2);
+    expect(w.platforms).toEqual([
+      { platform: "tiktok", posts: 2, tagged: 1 },
+      { platform: "instagram", posts: 1, tagged: 1 },
+    ]);
+    expect(w.top.map((p) => [p.engagement, p.author])).toEqual([
+      [500, "Akun warga"],
+      [10, "Akun warga"],
+    ]);
+    expect(w.top[1].issueLabel).toBe("Isu uji");
   });
 });
 

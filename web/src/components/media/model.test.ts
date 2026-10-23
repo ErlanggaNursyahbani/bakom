@@ -15,9 +15,12 @@ import {
   safeUrl,
   sentimentShares,
   seriesKeysFor,
+  socialPost,
+  socialWatch,
   volumePerDay,
   type ClusterRow,
   type OutletRow,
+  type SocialPostRow,
 } from "./model";
 
 function cl(over: Partial<ClusterRow>): ClusterRow {
@@ -222,5 +225,66 @@ describe("chronologyGrid", () => {
 describe("heatBin", () => {
   it("bins against the busiest cell", () => {
     expect([null, 0, 1, 25, 50, 100].map((v) => heatBin(v, 100))).toEqual([0, 0, 1, 1, 2, 4]);
+  });
+});
+
+function sp(over: Partial<SocialPostRow>): SocialPostRow {
+  return {
+    id: 1,
+    platform: "tiktok",
+    url: "https://www.tiktok.com/embed/v2/1",
+    text: "Antre MBG",
+    authorHandle: null,
+    authorVerified: false,
+    publishedAt: new Date("2026-10-22T03:00:00Z"),
+    likes: 120,
+    comments: 8,
+    shares: 5,
+    views: 4000,
+    issueKey: "mbg",
+    issueLabel: "MBG",
+    ...over,
+  };
+}
+
+describe("socialPost", () => {
+  it("shows a citizen as 'Akun warga' and sums engagement", () => {
+    const p = socialPost(sp({}));
+    expect(p.author).toBe("Akun warga");
+    expect(p.engagement).toBe(133);
+    expect(p.views).toBe(4000);
+    expect(p.issueLabel).toBe("MBG");
+  });
+
+  it("keeps the handle of a verified or allowlisted account", () => {
+    expect(socialPost(sp({ authorHandle: "kemenkeuri", authorVerified: true })).author).toBe("@kemenkeuri");
+  });
+
+  it("treats missing metrics as unknown, not zero, and drops unsafe links", () => {
+    const p = socialPost(sp({ likes: null, comments: null, shares: null, url: "javascript:alert(1)", issueKey: null }));
+    expect(p.engagement).toBeNull();
+    expect(p.url).toBeNull();
+    expect(p.issueLabel).toBeNull();
+    expect(socialPost(sp({ likes: null, comments: 2, shares: null })).engagement).toBe(2);
+  });
+});
+
+describe("socialWatch", () => {
+  it("totals per platform, busiest first", () => {
+    const w = socialWatch(
+      [
+        { platform: "instagram", posts: 3, tagged: 1 },
+        { platform: "tiktok", posts: 7, tagged: 4 },
+      ],
+      [sp({})],
+    );
+    expect(w.total).toBe(10);
+    expect(w.tagged).toBe(5);
+    expect(w.platforms.map((p) => p.platform)).toEqual(["tiktok", "instagram"]);
+    expect(w.top).toHaveLength(1);
+  });
+
+  it("is empty for an empty window", () => {
+    expect(socialWatch([], [])).toEqual({ total: 0, tagged: 0, platforms: [], top: [] });
   });
 });

@@ -8,6 +8,10 @@ import {
   type DayValue,
   type IssueSentimentRow,
   type OutletRow,
+  socialWatch,
+  type SocialPlatformCount,
+  type SocialPostRow,
+  type SocialWatch,
 } from "@/components/media/model";
 import type { LiveWindow } from "@/lib/live";
 
@@ -122,4 +126,24 @@ export async function listIssueChronology(w: LiveWindow, lastDay: string): Promi
     from articles a join issues i on i.key = a.issue_key
     where a.source like 'pipeline:%' and a.published_at >= ${w.from} and a.published_at < ${w.to}
     group by 1, 2, 3`;
+}
+
+/** Social posts (Apify: TikTok, Instagram) published in the window: counts per platform and the top posts by
+ * engagement (likes + comments + shares). Empty table or window -> total 0 (the page keeps SourcePending). */
+export async function getSocialWatch(w: LiveWindow, top: number): Promise<SocialWatch> {
+  const [platforms, posts] = await Promise.all([
+    sql<SocialPlatformCount[]>`
+      select platform, count(*)::int as posts, count(issue_key)::int as tagged
+      from social_posts where published_at >= ${w.from} and published_at < ${w.to}
+      group by platform`,
+    sql<SocialPostRow[]>`
+      select p.id::int, p.platform, p.url, p.text, p.author_handle, p.author_verified, p.published_at,
+             p.likes::float8, p.comments::float8, p.shares::float8, p.views::float8, p.issue_key,
+             coalesce(i.short_name, i.name) as issue_label
+      from social_posts p left join issues i on i.key = p.issue_key
+      where p.published_at >= ${w.from} and p.published_at < ${w.to}
+      order by coalesce(p.likes, 0) + coalesce(p.comments, 0) + coalesce(p.shares, 0) desc, p.published_at desc, p.id desc
+      limit ${top}`,
+  ]);
+  return socialWatch(platforms, posts);
 }
