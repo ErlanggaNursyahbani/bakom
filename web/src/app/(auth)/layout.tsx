@@ -1,21 +1,12 @@
 import type { ReactNode } from "react";
 import { Chip } from "@/components/ui/Chip";
-import { BrandLockup } from "@/components/shell/BrandMark";
+import { SealTile } from "@/components/shell/BrandMark";
 
 const FEATURES: [string, string][] = [
   ["Viral Meter", "isu nasional & K/L"],
   ["Brief harian", "& generator laporan"],
   ["Register pernyataan", "pejabat & instansi"],
 ];
-
-/** The official lockup ships on white paper: it always sits on a white tile, in both themes. */
-function LockupTile({ width }: { width: number }) {
-  return (
-    <div className="inline-flex rounded-[var(--radius-lg)] bg-white px-4 py-3 shadow-2">
-      <BrandLockup width={width} />
-    </div>
-  );
-}
 
 /**
  * Unauthenticated screens (login, MFA, MFA setup), after the old COMINT login: brand column on the left
@@ -30,8 +21,8 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
       />
       <div className="relative mx-auto grid min-h-dvh w-full max-w-6xl items-center gap-12 px-4 py-10 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-16">
         <aside className="hidden lg:block">
-          <LockupTile width={220} />
-          <p className="eyebrow mt-8">Badan Komunikasi Pemerintah RI · Kedeputian I</p>
+          <SealTile />
+          <p className="eyebrow mt-6">Badan Komunikasi Pemerintah RI · Kedeputian I</p>
           <p translate="no" className="mt-3 font-display text-[88px] leading-none font-black tracking-[0.04em] text-fg xl:text-[104px]">
             COMINT
           </p>
@@ -53,7 +44,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
 
         <main className="mx-auto w-full max-w-[440px]">
           <div className="mb-6 flex justify-center lg:hidden">
-            <LockupTile width={200} />
+            <SealTile size={76} />
           </div>
           <div className="rounded-[var(--radius-lg)] border border-accent-line bg-surface-2 p-6 shadow-[var(--glow),var(--shadow-3)] md:p-8">
             <p className="mb-3 flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.16em] text-accent-fg uppercase">

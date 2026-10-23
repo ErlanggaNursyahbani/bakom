@@ -59,6 +59,10 @@
   --blue-fg: #8cc0f2;
   --blue-soft: rgb(76 155 232 / 0.12);
 
+  /* Seal tile on the login screen (old COMINT): logo navy + seal-rim gold, the same in both themes. */
+  --seal-tile: #112a4f;
+  --seal-rim: #e4bf75;
+
   /* Navigation surface (sidebar, rail, mobile sheet): deep navy in both themes. */
   --nav-bg: #071322;
   --nav-grad: linear-gradient(180deg, #071322, #050c17);
