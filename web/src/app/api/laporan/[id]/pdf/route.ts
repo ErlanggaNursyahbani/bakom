@@ -9,6 +9,7 @@ import { footerTemplate } from "@/lib/pdf/footer";
 import { PdfBusyError, renderPdf } from "@/lib/pdf/render";
 import { getBrief, shownVersion } from "@/lib/queries/reports";
 import { hasFreshAuth } from "@/lib/reports/fresh-auth";
+import { downloadName } from "@/lib/reports/html";
 import { PRINT_TOKEN_HEADER, signPrintToken } from "@/lib/reports/tokens";
 import { reportLabel } from "@/lib/reports/quick";
 import { canView } from "@/lib/reports/workflow";
@@ -16,17 +17,6 @@ import { canView } from "@/lib/reports/workflow";
 export const dynamic = "force-dynamic";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-function fileName(title: string, version: number): string {
-  const slug = title
-    .normalize("NFKD")
-    .replace(/[–—]/g, "-") // "16–22 Okt" stays readable instead of "1622"
-    .replace(/[^\w\s-]/g, "")
-    .trim()
-    .replace(/\s+/g, "-")
-    .slice(0, 80);
-  return `${slug || "brief"}-v${version}.pdf`;
-}
 
 /**
  * Watermarked PDF of /laporan/[id]/print. Needs authentication within the last 10 minutes
@@ -96,7 +86,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   return new NextResponse(pdf as BodyInit, {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `attachment; filename="${fileName(brief.title, version)}"`,
+      "Content-Disposition": `attachment; filename="${downloadName(brief.title, version, "pdf")}"`,
       "Cache-Control": "private, no-store",
       "X-Download-Id": downloadId,
     },

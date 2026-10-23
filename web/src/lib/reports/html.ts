@@ -117,3 +117,15 @@ ${sections}
 </main></body></html>
 `;
 }
+
+/** Download file name of a brief: "Flash-Report---Demo-20-Oktober-19-Okt-2026-v1.html" (PDF and HTML routes). */
+export function downloadName(title: string, version: number, ext: "pdf" | "html"): string {
+  const slug = title
+    .normalize("NFKD")
+    .replace(/[–—]/g, "-") // "16–22 Okt" stays readable instead of "1622"
+    .replace(/[^\w\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .slice(0, 80);
+  return `${slug || "brief"}-v${version}.${ext}`;
+}

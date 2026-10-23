@@ -8,7 +8,7 @@ import { canDownloadBrief } from "@/lib/auth/capabilities";
 import { fmtDateLong, fmtDateTime } from "@/lib/format";
 import { getBrief, getVersionSections, shownVersion } from "@/lib/queries/reports";
 import { hasFreshAuth } from "@/lib/reports/fresh-auth";
-import { briefHtml } from "@/lib/reports/html";
+import { briefHtml, downloadName } from "@/lib/reports/html";
 import { readPeriod } from "@/lib/reports/period";
 import { reportLabel } from "@/lib/reports/quick";
 import { fmtCoverage } from "@/lib/range";
@@ -29,11 +29,6 @@ function lockup(): Promise<string | null> {
       return null;
     });
   return logo;
-}
-
-function fileName(title: string, version: number): string {
-  const slug = title.normalize("NFKD").replace(/[–—]/g, "-").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-").slice(0, 80);
-  return `${slug || "brief"}-v${version}.html`;
 }
 
 /**
@@ -82,7 +77,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   return new NextResponse(html, {
     headers: {
       "Content-Type": "text/html; charset=utf-8",
-      "Content-Disposition": `attachment; filename="${fileName(brief.title, version)}"`,
+      "Content-Disposition": `attachment; filename="${downloadName(brief.title, version, "html")}"`,
       "Cache-Control": "private, no-store",
       "X-Download-Id": downloadId,
     },

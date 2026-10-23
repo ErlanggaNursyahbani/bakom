@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { briefHtml, escapeHtml, markdownToHtml } from "./html";
+import { briefHtml, downloadName, escapeHtml, markdownToHtml } from "./html";
 
 describe("markdownToHtml", () => {
   it("escapes raw HTML and keeps only allowed link schemes", () => {
@@ -35,5 +35,12 @@ describe("briefHtml", () => {
     expect(html).toContain("DRAF — belum diajukan");
     expect(html).toContain("Diunduh a@b.test · ID 1");
     expect(html).not.toMatch(/<script|<link|src="http/);
+  });
+});
+
+describe("downloadName", () => {
+  it("slugs the title and keeps ranges readable", () => {
+    expect(downloadName("Laporan 7 hari · 16–22 Okt 2026", 2, "pdf")).toBe("Laporan-7-hari-16-22-Okt-2026-v2.pdf");
+    expect(downloadName("«»", 1, "html")).toBe("brief-v1.html");
   });
 });
