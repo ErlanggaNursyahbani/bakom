@@ -84,7 +84,7 @@ describe("laporan harian (bakom_test)", () => {
 
   it("serves a viewer the latest published PDF with an audit entry, never a draft", async () => {
     as(ids.viewer, "viewer");
-    const res = await serveDaily(get("/api/laporan-harian/terbaru/daily"), "daily", null);
+    const res = await serveDaily(get("/api/laporan/harian/pdf?jenis=daily"), "daily", null);
     expect(res.status).toBe(200);
     expect(res.headers.get("content-disposition")).toBe(`attachment; filename="Uji_daily_${tag}.pdf"`);
     expect(res.headers.get("cache-control")).toBe("private, no-store");

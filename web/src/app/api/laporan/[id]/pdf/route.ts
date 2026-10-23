@@ -12,6 +12,7 @@ import { hasFreshAuth } from "@/lib/reports/fresh-auth";
 import { downloadName } from "@/lib/reports/html";
 import { PRINT_TOKEN_HEADER, signPrintToken } from "@/lib/reports/tokens";
 import { reportLabel } from "@/lib/reports/quick";
+import { serveDaily } from "@/lib/reports/daily-route";
 import { canView } from "@/lib/reports/workflow";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +25,13 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id: rawId } = await params;
+  // Stored daily report PDFs share this function (the Hobby plan caps functions per deploy):
+  // /api/laporan/harian/pdf?jenis=daily|media|mbg&tanggal=YYYY-MM-DD|terbaru
+  if (rawId === "harian") {
+    const q = req.nextUrl.searchParams;
+    const tanggal = q.get("tanggal") ?? "terbaru";
+    return serveDaily(req, q.get("jenis") ?? "", tanggal === "terbaru" ? null : tanggal);
+  }
   // Relative Location keeps the host the browser used (req.url may name another host, which loses the cookie).
   const go = (path: string) => new NextResponse(null, { status: 303, headers: { Location: path } });
   if (!UUID.test(rawId)) return NextResponse.json({ error: "Brief tidak ditemukan" }, { status: 404 });

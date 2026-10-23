@@ -61,7 +61,7 @@ export function groupByDate(rows: DailyItem[]): DailyDay[] {
   return [...days.values()].sort((a, b) => b.date.localeCompare(a.date));
 }
 
-export const dailyHref = (kind: DailyKind, date: string) => `/api/laporan-harian/${date}/${kind}`;
+export const dailyHref = (kind: DailyKind, date: string) => `/api/laporan/harian/pdf?jenis=${kind}&tanggal=${date}`;
 
 /** "850 KB" / "1,2 MB" (id-ID). */
 export function fmtSize(bytes: number): string {

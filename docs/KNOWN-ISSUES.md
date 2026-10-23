@@ -201,7 +201,7 @@ Whole change `4663b29..HEAD` checked together: tsc, eslint `src`, vitest, `npm r
 
 ## Laporan harian: simpan, unduh, terbitkan, Lark, iMac (2026-10-23, integration)
 
-`021_generated_reports.sql` (applied to bakom_dev and bakom_test only), `pipeline/bakom_pipeline/reports/{store,deliver}.py`, `/laporan` "Laporan harian", Overview "Unduh Daily Brief", `/api/laporan-harian/{date|terbaru}/[kind]`, `deploy/imac/`.
+`021_generated_reports.sql` (applied to bakom_dev and bakom_test only), `pipeline/bakom_pipeline/reports/{store,deliver}.py`, `/laporan` "Laporan harian", Overview "Unduh Daily Brief", `/api/laporan/harian/pdf?jenis=&tanggal=`, `deploy/imac/`.
 
 - [ ] **Neon needs migration 021 in the same deploy as this code**, or `/laporan` and Overview fail (missing table).
 - [ ] **Auto-publish (user decision 23 Okt)**: `run-daily.sh` sets `BAKOM_REPORTS_AUTO_PUBLISH=1`, so daily reports are stored `published` with `published_by` null and no audit entry (the hash-chained audit log is written by the web only; the pipeline run is in `pipeline_runs`). **Tarik** (`ajukan_laporan`: SA/AD/Analyst) returns one to draft, audited `report.withdraw`; Terbitkan/Tolak a draft stays SA/AD. "Buat ulang" is the runner (`run-daily.sh <date>` on the iMac after Tarik), not a button: the web cannot render PDFs on Vercel.

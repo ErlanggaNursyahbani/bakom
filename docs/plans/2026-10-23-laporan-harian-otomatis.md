@@ -25,7 +25,7 @@ Rujukan (di luar git, jangan disalin ke repo): `~/Documents/ALVA/Project/bakom-r
    Analis menyetujui di dashboard → `published` → semua peran bisa unduh; bila Lark diaktifkan, PDF terbit dikirim
    ke chat yang dikonfigurasi.
 5. **Unduh untuk klien**: tombol utama "Unduh Daily Brief" di Overview dan Laporan, URL tetap
-   `/api/laporan-harian/terbaru/daily` (dan per tanggal), PDF dilayani dari DB (tidak perlu Chrome di Vercel), dicatat
+   `/api/laporan/harian/pdf?jenis=daily` (dan per tanggal), PDF dilayani dari DB (tidak perlu Chrome di Vercel), dicatat
    di log audit. Viewer hanya melihat yang terbit.
 
 ## Kontrak kode

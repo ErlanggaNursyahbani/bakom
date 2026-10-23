@@ -9,7 +9,7 @@ import { attachment, canSeeDaily, isDailyKind } from "./daily";
 const CHUNK = 256 * 1024;
 
 /**
- * GET handler body for /api/laporan-harian/{date|terbaru}/[kind]: the stored PDF (no rendering, so it works on
+ * GET handler body for /api/laporan/harian/pdf?jenis=&tanggal= (served by the brief PDF route): the stored PDF (no rendering, so it works on
  * Vercel), streamed in chunks. unduh_pdf, Viewer published only; every download is audited.
  */
 export async function serveDaily(req: NextRequest, rawKind: string, rawDate: string | null): Promise<NextResponse> {
