@@ -14,6 +14,7 @@ import {
   Tabs,
   type LegendItem,
 } from "@/components/ui";
+import { AnalyzeTopic } from "@/components/media/AnalyzeTopic";
 import { ClusterDetail } from "@/components/media/ClusterDetail";
 import { ClusterCard, MediaEvidence } from "@/components/media/CuratedSections";
 import { OutletMap } from "@/components/media/OutletMap";
@@ -36,13 +37,14 @@ import {
   type ArticleRow,
   type ClusterRow,
 } from "@/components/media/model";
+import { chronoWindow, evidenceFilter, parseTopic } from "@/components/media/topic";
 import { CuratedNote } from "@/components/people/CuratedNote";
 import { EditionEmpty } from "@/components/people/EditionEmpty";
 import { withParams, type SearchRecord } from "@/components/people/url";
 import { auditView } from "@/lib/audit";
 import { requireUser } from "@/lib/auth";
 import { fmtDate, fmtNumber, fmtSigned, fmtTime } from "@/lib/format";
-import { fmtWindow } from "@/lib/live";
+import { fmtWindow, type LiveWindow } from "@/lib/live";
 import { first, type SearchParams } from "@/lib/page";
 import { latestEditionWith } from "@/lib/queries/editions";
 import { getLiveWindow, getOutletVolume, listLiveByIssue } from "@/lib/queries/live";
@@ -57,6 +59,8 @@ import {
   listMediaScopes,
   listOutlets,
 } from "@/lib/queries/media";
+import { analyzeTopic, listEvidence, listHotKeywords } from "@/lib/queries/media-topic";
+import { getViralConfig } from "@/lib/settings";
 import { articleStats, resolvePageRange, type PageRange } from "@/lib/queries/range";
 import { addDays, coverage, fmtCoverage, fmtSpan, rangeDays, rangeLabel, rangeParams } from "@/lib/range";
 import { editionLabel } from "@/lib/running";
@@ -72,6 +76,31 @@ const WALL_PER_ISSUE = 2;
 const CHRONO_ISSUES = 10;
 /** Most engaged social posts listed. */
 const SOCIAL_TOP = 5;
+/** Cards on the evidence wall. */
+const WALL_ITEMS = 12;
+/** Keyword chips under Analyze Topic, read from the window's last 24 hours (a week of headlines costs ~1 s). */
+const HOT_KEYWORDS = 8;
+const HOT_WINDOW_MS = 24 * 3_600_000;
+
+/** News window ending at `to` that covers the `days` news days (07.00 WIB the day before the first one). */
+function newsWindow(days: string[], to: Date): LiveWindow {
+  return { from: new Date(`${addDays(days[0], -1)}T07:00:00+07:00`), to };
+}
+
+/**
+ * Analyze Topic (?analisis=) over window `w`: the validated query, its result, the hottest headline keywords and the VM
+ * thresholds. A submitted analysis is audited (page view with `analisis: true`; the typed text is not stored).
+ */
+async function loadTopic(sp: SearchRecord, w: LiveWindow, date: string, userId: string, view: Record<string, unknown>) {
+  const query = parseTopic(first(sp.analisis));
+  const [result, keywords, cfg] = await Promise.all([
+    query?.ok ? analyzeTopic(w, query.terms, date) : null,
+    listHotKeywords({ from: new Date(Math.max(w.from.getTime(), w.to.getTime() - HOT_WINDOW_MS)), to: w.to }, HOT_KEYWORDS),
+    getViralConfig(),
+  ]);
+  if (query?.ok) await auditView(userId, "/media", { ...view, analisis: true });
+  return { query, result, keywords, cfg };
+}
 
 /** Curated media sections of one (fallback) edition, for the selected scope (?cakupan=). */
 async function loadCurated(clusterDate: string | null, outletDate: string | null, sp: SearchRecord) {
@@ -138,19 +167,19 @@ export default async function MediaPage({ searchParams }: { searchParams: Search
     getLiveWindow(date),
   ]);
   // Sentiment and chronology read the TREND_DAYS news days ending at the edition (the labels are sparse per day).
-  const days = lastNDays(date, TREND_DAYS);
-  const weekWin = {
-    from: new Date(`${addDays(days[0], -1)}T07:00:00+07:00`),
-    to: win.to,
-  };
-  const [curated, volume, liveGroups, sentiment, chronology, running, social] = await Promise.all([
+  const weekWin = newsWindow(lastNDays(date, TREND_DAYS), win.to);
+  const chronoDays = lastNDays(date, chronoWindow(first(sp.kronologi)));
+  const wall = evidenceFilter(first(sp.bukti));
+  const [curated, volume, liveGroups, sentiment, chronology, running, social, evidence, topic] = await Promise.all([
     loadCurated(clusterDate, outletDate, sp),
     getOutletVolume(win, LIVE_OUTLETS),
     listLiveByIssue(win, WALL_PER_ISSUE),
     listIssueSentiment(weekWin),
-    listIssueChronology(weekWin, date),
+    listIssueChronology(newsWindow(chronoDays, win.to), date),
     getRunning(),
     getSocialWatch(win, SOCIAL_TOP),
+    listEvidence(win, wall, WALL_ITEMS),
+    loadTopic(sp, weekWin, date, user.id, { d: date }),
   ]);
   const keep = { d: date };
   const pipeline = (
@@ -158,15 +187,20 @@ export default async function MediaPage({ searchParams }: { searchParams: Search
       win={win}
       weekLabel={`${TREND_DAYS} hari s.d. ${fmtDate(date, "d MMM")}`}
       volume={volume}
-      groups={liveGroups}
+      evidence={evidence}
+      evidenceFilter={wall}
       sentiment={sentimentShares(sentiment)}
       labelsInterim={sentiment.some((r) => r.interim > 0)}
-      days={days}
-      chronology={chronologyGrid(days, chronology, CHRONO_ISSUES)}
+      days={chronoDays}
+      chronology={chronologyGrid(chronoDays, chronology, CHRONO_ISSUES)}
+      chronoLabel={`${chronoDays.length} hari s.d. ${fmtDate(date, "d MMM")}`}
+      chronoWindows
       partialDay={running?.date === date ? date : null}
       keep={keep}
       social={social}
-    />
+    >
+      <AnalyzeTopic {...topic} sp={sp} windowLabel={`${TREND_DAYS} hari s.d. ${fmtDate(date, "d MMM")}`} date={date} />
+    </PipelineSections>
   );
   if (!curated) {
     return (
@@ -324,7 +358,9 @@ export default async function MediaPage({ searchParams }: { searchParams: Search
  */
 async function MediaRange({ page, sp, userId }: { page: PageRange; sp: SearchRecord; userId: string }) {
   const { span } = page;
-  const [art, clusterDate, outletDate, sentiment, chronology, social] = await Promise.all([
+  const keep = rangeParams(page.state, page.latest);
+  const wall = evidenceFilter(first(sp.bukti));
+  const [art, clusterDate, outletDate, sentiment, chronology, social, evidence, topic] = await Promise.all([
     articleStats(page, {
       outlets: LIVE_OUTLETS,
       issues: LIVE_ISSUES,
@@ -335,9 +371,10 @@ async function MediaRange({ page, sp, userId }: { page: PageRange; sp: SearchRec
     listIssueSentiment(page.window),
     listIssueChronology(page.window, span.to),
     getSocialWatch(page.window, SOCIAL_TOP),
+    listEvidence(page.window, wall, WALL_ITEMS),
+    loadTopic(sp, page.window, span.to, userId, keep),
   ]);
   const curated = await loadCurated(clusterDate, outletDate, sp);
-  const keep = rangeParams(page.state, page.latest);
   if (curated?.cluster)
     await auditView(userId, "/media", {
       ...keep,
@@ -405,15 +442,20 @@ async function MediaRange({ page, sp, userId }: { page: PageRange; sp: SearchRec
           win={page.window}
           weekLabel={fmtSpan(span.from, span.to)}
           volume={art}
-          groups={art.issues}
+          evidence={evidence}
+          evidenceFilter={wall}
           sentiment={sentimentShares(sentiment)}
           labelsInterim={sentiment.some((r) => r.interim > 0)}
           days={rangeDays(span)}
           chronology={chronologyGrid(rangeDays(span), chronology, CHRONO_ISSUES)}
+          chronoLabel={fmtSpan(span.from, span.to)}
+          chronoWindows={false}
           partialDay={partialDay}
           keep={keep}
           social={social}
-        />
+        >
+          <AnalyzeTopic {...topic} sp={sp} windowLabel={fmtSpan(span.from, span.to)} date={span.to} />
+        </PipelineSections>
       )}
 
       <section aria-labelledby="kurasi-h">

@@ -1,21 +1,29 @@
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
-import { EmptyState } from "@/components/ui";
+import { Chip, EmptyState, SentimentChip } from "@/components/ui";
 import { withParams, type SearchRecord } from "@/components/people/url";
 import { fmtDate } from "@/lib/format";
-import type { LiveIssueGroup } from "@/lib/queries/live";
+import type { EvidenceItem } from "@/lib/queries/media-topic";
 import { safeUrl } from "./model";
+import { isOfficialPortal } from "./topic";
 
 /**
- * Evidence wall (old COMINT "Evidence wall · unggahan & berita", news part only): the newest pipeline articles of
- * the busiest issues as a grid of cards, newest first. Each card names its outlet, time and issue.
+ * Evidence wall (old COMINT "Evidence wall · unggahan & berita", news part only): the newest issue-tagged pipeline
+ * articles of the chosen filter as a grid of cards, newest first. Each card names its outlet, time, tone and issue.
  */
-export function EvidenceWall({ groups, keep, limit = 12 }: { groups: LiveIssueGroup[]; keep: SearchRecord; limit?: number }) {
-  const items = groups
-    .flatMap((g) => g.articles.map((a) => ({ ...a, issueKey: g.key, issueLabel: g.label })))
-    .sort((a, b) => (b.publishedAt?.getTime() ?? 0) - (a.publishedAt?.getTime() ?? 0) || b.id - a.id)
-    .slice(0, limit);
-  if (items.length === 0) return <EmptyState className="py-6" description="Belum ada berita yang cocok dengan isu terpantau." />;
+export function EvidenceWall({
+  items,
+  keep,
+  empty,
+  portalChip = true,
+}: {
+  items: EvidenceItem[];
+  keep: SearchRecord;
+  empty: string;
+  /** Off when the wall is already filtered to official portals. */
+  portalChip?: boolean;
+}) {
+  if (items.length === 0) return <EmptyState className="py-6" description={empty} />;
   return (
     <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {items.map((a) => {
@@ -42,12 +50,16 @@ export function EvidenceWall({ groups, keep, limit = 12 }: { groups: LiveIssueGr
                 a.title
               )}
             </h3>
-            <Link
-              href={withParams(`/isu/${encodeURIComponent(a.issueKey)}`, keep)}
-              className="mt-auto inline-flex min-h-8 w-fit items-center rounded-full bg-accent-soft px-2.5 text-xs font-extrabold text-accent-fg hover:bg-accent/25"
-            >
-              {a.issueLabel}
-            </Link>
+            <div className="mt-auto flex flex-wrap items-center gap-1.5">
+              <Link
+                href={withParams(`/isu/${encodeURIComponent(a.issueKey)}`, keep)}
+                className="inline-flex min-h-8 w-fit items-center rounded-full bg-accent-soft px-2.5 text-xs font-extrabold text-accent-fg hover:bg-accent/25"
+              >
+                {a.issueLabel}
+              </Link>
+              {a.sentiment && <SentimentChip sentiment={a.sentiment} />}
+              {portalChip && isOfficialPortal(a.outlet) && <Chip tone="blue">Portal resmi</Chip>}
+            </div>
           </li>
         );
       })}
