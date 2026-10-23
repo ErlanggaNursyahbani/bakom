@@ -44,9 +44,7 @@ export function QuickReports({
               )}
             >
               <div className="flex items-start gap-3">
-                <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-[var(--radius-md)] bg-sunken text-accent-fg">
-                  <Icon className="size-[18px]" />
-                </span>
+                <Icon aria-hidden className="mt-0.5 size-[18px] shrink-0 text-accent-fg" />
                 <div className="flex min-w-0 flex-1 flex-wrap items-start gap-x-3 gap-y-2.5">
                   <div className="min-w-0 flex-[1_1_14rem]">
                     <h3 className="font-display text-base font-extrabold text-fg">{q.label}</h3>

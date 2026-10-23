@@ -17,6 +17,11 @@ import {
   topInstitutionFor,
   type SentimentRow,
   type StatementRow,
+  MISALIGNED_ACTION,
+  governors,
+  groupSentiment,
+  institutionRisk,
+  misalignedSeverity,
 } from "./model";
 import { withParams } from "./url";
 
@@ -267,5 +272,46 @@ describe("K/L Watch summaries", () => {
     ];
     expect(institutionVmSummary(rows, 72)).toEqual({ measured: 3, high: 1, top: { abbr: "BNPB", vm: 85.1, topic: "karhutla" } });
     expect(institutionVmSummary([{ abbr: "BGN", vm: null }], 72)).toEqual({ measured: 0, high: 0, top: null });
+  });
+});
+
+describe("K/L Watch v4.5 helpers", () => {
+  it("rates misaligned statements and gives each severity its action", () => {
+    expect(misalignedSeverity({ alignment: "menekan", isTrigger: false })).toBe("tinggi");
+    expect(misalignedSeverity({ alignment: "perlu_diselaraskan", isTrigger: true })).toBe("tinggi");
+    expect(misalignedSeverity({ alignment: "perlu_diselaraskan", isTrigger: false })).toBe("sedang");
+    expect(misalignedSeverity({ alignment: "sejalan", isTrigger: true })).toBeNull();
+    expect(MISALIGNED_ACTION.tinggi).toContain("6 jam");
+  });
+
+  it("derives institution risk from VM tier and statements", () => {
+    const cfg = { tierGoldMin: 55, tierRedMin: 72 };
+    const none = { menekan: 0, perlu_diselaraskan: 0 };
+    expect(institutionRisk({ vm: { vm: 80 }, counts: none }, cfg)).toBe("tinggi");
+    expect(institutionRisk({ vm: null, counts: { ...none, menekan: 1 } }, cfg)).toBe("tinggi");
+    expect(institutionRisk({ vm: { vm: 60 }, counts: none }, cfg)).toBe("sedang");
+    expect(institutionRisk({ vm: { vm: 72 }, counts: none }, cfg)).toBe("sedang");
+    expect(institutionRisk({ vm: null, counts: { ...none, perlu_diselaraskan: 2 } }, cfg)).toBe("sedang");
+    expect(institutionRisk({ vm: { vm: 40 }, counts: none }, cfg)).toBe("rendah");
+  });
+
+  it("averages net per group without blending news and comments", () => {
+    const m = (value: number) => ({ value, scope: "karhutla" });
+    const out = groupSentiment([
+      { group: "eksekutif_pusat", news: null, comments: m(-90) },
+      { group: "eksekutif_pusat", news: m(20), comments: m(-60) },
+      { group: "daerah", news: null, comments: m(29) },
+      { group: "legislatif", news: null, comments: null },
+    ]);
+    expect(out).toEqual([
+      { group: "eksekutif_pusat", label: "Eksekutif pusat", measured: 2, comments: { avg: -75, n: 2 }, news: { avg: 20, n: 1 } },
+      { group: "daerah", label: "Daerah", measured: 1, comments: { avg: 29, n: 1 }, news: null },
+    ]);
+  });
+
+  it("picks governors from ranked mentions", () => {
+    expect(governors([{ position: "Gubernur Sumatera Selatan" }, { position: "Menteri Kesehatan" }, { position: null }])).toEqual([
+      { position: "Gubernur Sumatera Selatan" },
+    ]);
   });
 });

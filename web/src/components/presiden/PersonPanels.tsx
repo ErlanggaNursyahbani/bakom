@@ -7,6 +7,7 @@ import { cn } from "@/lib/cn";
 import { fmtDate, fmtDateTime, fmtNumber, fmtSigned } from "@/lib/format";
 import { MENTION_SENTIMENT_DAYS } from "@/lib/queries/live";
 import type { PersonWatch } from "@/lib/queries/presiden";
+import { MIN_LABELLED } from "./model";
 
 const NET_TONE = { positive: "positive", negative: "alert", neutral: "default" } as const;
 
@@ -61,7 +62,7 @@ export function IssuesPanel({ p, query, headingLevel = 2 }: { p: PersonWatch; qu
   return (
     <SectionPanel
       title={`Isu yang menyebut ${p.role}`}
-      description="Isu yang ditandai pada berita yang menyebut namanya, dalam rentang terpilih"
+      description={`Isu yang ditandai pada berita yang menyebut namanya, dalam rentang terpilih; net sentimen per isu bila minimal ${MIN_LABELLED} berita berlabel`}
       headingLevel={headingLevel}
     >
       {p.issues.length ? (
@@ -71,7 +72,7 @@ export function IssuesPanel({ p, query, headingLevel = 2 }: { p: PersonWatch; qu
             key: i.key,
             label: i.label,
             value: i.articles,
-            display: `${fmtNumber(i.articles)} berita`,
+            display: `${fmtNumber(i.articles)} berita${i.net === null ? "" : ` · net ${fmtSigned(i.net, { digits: 0 })}`}`,
             href: `/isu/${encodeURIComponent(i.key)}${query}`,
           }))}
         />

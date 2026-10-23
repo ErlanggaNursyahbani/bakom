@@ -9,6 +9,9 @@ import {
   personHeadline,
   personMatcher,
   topIssues,
+  cellText,
+  compareRows,
+  type ComparePerson,
   type WatchArticle,
 } from "./model";
 
@@ -119,5 +122,33 @@ describe("headlines", () => {
 
   it("compares both", () => {
     expect(compareHeadline(300, 100)).toBe("Presiden disebut di 300 berita, Wapres di 100: 75% sorotan berita keduanya ke Presiden.");
+  });
+});
+
+describe("compareRows / net per issue", () => {
+  const person = (over: Partial<ComparePerson> = {}): ComparePerson => ({
+    mentions: 15,
+    prevMentions: 4,
+    share: 45.5,
+    sentiment: { value: 27, source: "sementara", n: 30 },
+    issues: [{ key: "2-tahun", label: "2 Tahun", articles: 3, net: -33 }],
+    statements: [{ alignment: "sejalan" }, { alignment: "menekan" }],
+    ...over,
+  });
+
+  it("formats both persons' metrics side by side, with the source of the net value", () => {
+    const rows = Object.fromEntries(compareRows(person(), person({ mentions: 5, prevMentions: null, share: null, sentiment: null, issues: [], statements: [] })).map((r) => [r.key, r]));
+    expect(rows.mentions).toMatchObject({ presiden: { value: "15" }, wapres: { value: "5" } });
+    expect(rows.change).toMatchObject({ presiden: { value: "+275%" }, wapres: { value: "—" } });
+    expect(rows.net).toMatchObject({ presiden: { value: "+27", note: "label sementara" }, wapres: { value: "—" } });
+    expect(rows.issue).toMatchObject({ numeric: false, presiden: { value: "2 Tahun", note: "3 berita" } });
+    expect(rows.off.presiden.value).toBe("1");
+    expect(cellText(rows.net.presiden)).toBe("+27 (label sementara)");
+  });
+
+  it("gives an issue a net only with enough labelled articles", () => {
+    const tagged = (id: number, sentiment: WatchArticle["sentiment"]) => art(id, "2026-10-20T08:00:00Z", { issueKey: "a", issueLabel: "Aksi", sentiment });
+    expect(topIssues([tagged(1, "positif"), tagged(2, "negatif")], 5)[0].net).toBeNull();
+    expect(topIssues([tagged(1, "positif"), tagged(2, "positif"), tagged(3, "negatif"), tagged(4, null)], 5)[0].net).toBe(33);
   });
 });

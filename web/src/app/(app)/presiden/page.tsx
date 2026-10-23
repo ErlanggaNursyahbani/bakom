@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Avatar, BlufCard, EmptyState, InterimSentimentInfo, Reveal, SectionPanel, SourcePending, StatusChip } from "@/components/ui";
+import { Avatar, BlufCard, EmptyState, InterimSentimentInfo, Reveal, SectionPanel, SourcePending, StatusChip, Table, type Column } from "@/components/ui";
 import { countAlignments, notAligned } from "@/components/people/model";
 import { MentionTrend, type TrendRow, type TrendSeries } from "@/components/presiden/MentionTrend";
-import { compareHeadline, parseView, PERSONS, MIN_LABELLED, personHeadline, type Who } from "@/components/presiden/model";
+import { compareHeadline, compareRows, parseView, PERSONS, MIN_LABELLED, personHeadline, type CompareCell, type CompareRow, type Who } from "@/components/presiden/model";
 import { IssuesPanel, NewsPanel, PersonKpis, StatementsPanel } from "@/components/presiden/PersonPanels";
 import { PersonSwitch } from "@/components/presiden/PersonSwitch";
 import { requireUser } from "@/lib/auth";
@@ -71,6 +71,34 @@ function TrendPanel({ data, people }: { data: PresidenWatch; people: PersonWatch
   );
 }
 
+function Cell({ cell, numeric }: { cell: CompareCell; numeric: boolean }) {
+  return (
+    <span className="inline-flex flex-col items-end">
+      <span className={numeric ? "num text-fg" : "text-fg"}>{cell.value}</span>
+      {cell.note && <span className="text-xs text-fg-subtle">{cell.note}</span>}
+    </span>
+  );
+}
+
+const COMPARE_COLUMNS: Column<CompareRow>[] = [
+  { key: "label", header: "Metrik", render: (r) => <span className="font-semibold text-fg">{r.label}</span> },
+  { key: "presiden", header: "Presiden", align: "right", render: (r) => <Cell cell={r.presiden} numeric={r.numeric} /> },
+  { key: "wapres", header: "Wapres", align: "right", render: (r) => <Cell cell={r.wapres} numeric={r.numeric} /> },
+];
+
+/** "Bandingkan" metrics table: the same measures for both persons, side by side. */
+function CompareTable({ rows, spanLabel }: { rows: CompareRow[]; spanLabel: string }) {
+  return (
+    <SectionPanel
+      title="Bandingkan metrik"
+      description={`Rentang ${spanLabel}. Share of voice dari berita yang menyebut pejabat mana pun; net sentimen dari kurasi bila ada, selain itu label sikap berita.`}
+      actions={<InterimSentimentInfo align="end" />}
+    >
+      <Table caption="Metrik Presiden dan Wapres berdampingan" columns={COMPARE_COLUMNS} rows={rows} rowKey={(r) => r.key} dense />
+    </SectionPanel>
+  );
+}
+
 export default async function PresidenPage({ searchParams }: { searchParams: SearchParams }) {
   await requireUser();
   const sp = await searchParams;
@@ -110,6 +138,7 @@ export default async function PresidenPage({ searchParams }: { searchParams: Sea
             </section>
           ))}
         </div>
+        <CompareTable rows={compareRows(presiden, wapres)} spanLabel={spanLabel} />
         <TrendPanel data={data} people={both} />
         <Reveal className="grid gap-4 lg:grid-cols-2">
           {both.map((p) => (

@@ -382,6 +382,11 @@ export function misalignedSeverity(s: Pick<StatementRow, "alignment" | "isTrigge
 }
 
 /** BAKOM's follow-up per severity (old K/L Watch "Aksi"), written out on each misaligned statement. */
+export const MISALIGNED_ACTION_SHORT: Record<Severity, string> = {
+  tinggi: "Klarifikasi bersama < 6 jam",
+  sedang: "Samakan di rapat narasi",
+};
+
 export const MISALIGNED_ACTION: Record<Severity, string> = {
   tinggi: "Hubungi humas instansi dalam 6 jam; siapkan klarifikasi bersama dengan data pusat.",
   sedang: "Samakan data dan pesan di rapat narasi berikutnya.",
@@ -404,4 +409,36 @@ export function institutionRisk(
   if ((v !== null && v > cfg.tierRedMin) || r.counts.menekan > 0) return "tinggi";
   if ((v !== null && v > cfg.tierGoldMin) || r.counts.perlu_diselaraskan > 0) return "sedang";
   return "rendah";
+}
+
+export interface GroupSentiment {
+  group: string | null;
+  label: string;
+  /** Officials in the group with at least one measure. */
+  measured: number;
+  /** Unweighted mean of the officials' net values, per measure (never blended); null when none has it. */
+  comments: { avg: number; n: number } | null;
+  news: { avg: number; n: number } | null;
+}
+
+const mean = (vs: number[]) => (vs.length ? { avg: Math.round((vs.reduce((a, b) => a + b, 0) / vs.length) * 10) / 10, n: vs.length } : null);
+
+/** "Sentimen per kelompok pejabat": officials' net comments and net news averaged per group, most measured first. */
+export function groupSentiment(rows: readonly { group: string | null; news: Measure | null; comments: Measure | null }[]): GroupSentiment[] {
+  const groups = new Map<string | null, typeof rows>();
+  for (const r of rows) if (r.news || r.comments) groups.set(r.group, [...(groups.get(r.group) ?? []), r]);
+  return [...groups]
+    .map(([group, rs]) => ({
+      group,
+      label: groupLabel(group),
+      measured: rs.length,
+      comments: mean(rs.flatMap((r) => (r.comments ? [r.comments.value] : []))),
+      news: mean(rs.flatMap((r) => (r.news ? [r.news.value] : []))),
+    }))
+    .sort((a, b) => b.measured - a.measured || a.label.localeCompare(b.label, "id"));
+}
+
+/** Governors (position "Gubernur …") among ranked mentions, in rank order. */
+export function governors<T extends { position: string | null }>(rows: readonly T[]): T[] {
+  return rows.filter((r) => /^gubernur\b/i.test(r.position?.trim() ?? ""));
 }

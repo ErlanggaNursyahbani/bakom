@@ -18,6 +18,7 @@ import { CuratedNote } from "@/components/people/CuratedNote";
 import { EditionEmpty } from "@/components/people/EditionEmpty";
 import { InstitutionDetailBody } from "@/components/people/InstitutionDetailBody";
 import { InstitutionsPanel } from "@/components/people/InstitutionsPanel";
+import { GovernorsPanel, GroupSentimentPanel } from "@/components/people/KlGroupPanels";
 import { MentionsPanel } from "@/components/people/MentionsPanel";
 import { MisalignedPanel } from "@/components/people/MisalignedPanel";
 import { OfficialsPanel } from "@/components/people/OfficialsPanel";
@@ -27,6 +28,8 @@ import {
   countAlignments,
   countAlignmentsBy,
   emptyCounts,
+  governors,
+  groupSentiment,
   institutionTypeLabel,
   institutionVmSummary,
   misalignedFirst,
@@ -62,6 +65,7 @@ const EMPTY_TITLE = "Belum ada pernyataan pejabat yang terpetakan";
 const TABS = ["instansi", "pejabat", "register"] as const;
 type Tab = (typeof TABS)[number];
 const MENTION_LIMIT = 8;
+const GOVERNOR_LIMIT = 6;
 
 export default async function KlPage({ searchParams }: { searchParams: SearchParams }) {
   const user = await requireUser();
@@ -87,10 +91,11 @@ export default async function KlPage({ searchParams }: { searchParams: SearchPar
   ]);
   const [statements, mentions] = await Promise.all([
     span ? listStatementsIn(span) : stDate ? listStatements(stDate) : Promise.resolve([]),
-    rankOfficialMentions(win, MENTION_LIMIT),
+    // Every named official (governors are picked from the full ranking); the mentions panel shows the top ones.
+    rankOfficialMentions(win, Number.MAX_SAFE_INTEGER),
   ]);
   const mentionsPanel = (
-    <MentionsPanel rows={mentions.officials} scanned={mentions.scanned} win={win} date={date} span={span ?? undefined} keep={keep} />
+    <MentionsPanel rows={mentions.officials.slice(0, MENTION_LIMIT)} scanned={mentions.scanned} win={win} date={date} span={span ?? undefined} keep={keep} />
   );
   const rangeMeta = `${rangeLabel(page.state)} · ${fmtCoverage(page.coverage)}`;
   if (span && statements.length === 0) {
@@ -130,7 +135,8 @@ export default async function KlPage({ searchParams }: { searchParams: SearchPar
   const tab: Tab = TABS.includes(tabParam as Tab) ? (tabParam as Tab) : "instansi";
   // Institutions always: the BLUF counts the K/L at a high Viral Meter (only those with a measured VM).
   const [officials, institutions, cfg] = await Promise.all([
-    tab === "pejabat" ? listOfficials(sentimentDate, statements) : Promise.resolve([]),
+    // Always: the Pejabat tab and "Sentimen per kelompok pejabat".
+    listOfficials(sentimentDate, statements),
     listInstitutions(sentimentDate, statements),
     getViralConfig(),
   ]);
@@ -239,6 +245,11 @@ export default async function KlPage({ searchParams }: { searchParams: SearchPar
           }}
         />
         {mentionsPanel}
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <GroupSentimentPanel rows={groupSentiment(officials)} from={sentDate ? fmtDate(sentDate, "d MMM") : null} />
+        <GovernorsPanel rows={governors(mentions.officials).slice(0, GOVERNOR_LIMIT)} win={win} keep={keep} />
       </div>
 
       <section aria-label="Tampilan K/L" className="space-y-4">

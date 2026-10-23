@@ -165,29 +165,37 @@ export interface ComparePerson {
   statements: readonly { alignment: string }[];
 }
 
+export interface CompareCell {
+  value: string;
+  /** Source or basis shown next to the value ("label sementara", "3 berita"). */
+  note?: string;
+}
+
 export interface CompareRow {
   key: string;
   label: string;
-  presiden: string;
-  wapres: string;
+  /** Numbers are set in mono; words (issue names) are not. */
+  numeric: boolean;
+  presiden: CompareCell;
+  wapres: CompareCell;
 }
 
 const SENTIMENT_SOURCE = { kurasi: "kurasi", jev: "label Jev", sementara: "label sementara" } as const;
 
-function compareCells(p: ComparePerson): Record<string, string> {
+const signed = (v: number, digits = 0) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmtNumber(Math.abs(v), { digits })}`;
+
+function compareCells(p: ComparePerson): Record<string, CompareCell> {
   const change = pctChange(p.mentions, p.prevMentions);
   const top = p.issues[0];
   const off = p.statements.filter((s) => s.alignment === "menekan" || s.alignment === "perlu_diselaraskan").length;
   return {
-    mentions: fmtNumber(p.mentions),
-    change: change === null ? "—" : `${change > 0 ? "+" : change < 0 ? "−" : ""}${fmtNumber(Math.abs(change))}%`,
-    share: p.share === null ? "—" : `${fmtNumber(p.share, { digits: 1 })}%`,
-    net: p.sentiment
-      ? `${p.sentiment.value > 0 ? "+" : p.sentiment.value < 0 ? "−" : ""}${fmtNumber(Math.abs(p.sentiment.value), { digits: 0 })} (${SENTIMENT_SOURCE[p.sentiment.source]})`
-      : "—",
-    issue: top ? `${top.label} (${fmtNumber(top.articles)})` : "—",
-    statements: fmtNumber(p.statements.length),
-    off: fmtNumber(off),
+    mentions: { value: fmtNumber(p.mentions) },
+    change: { value: change === null ? "—" : `${signed(change)}%` },
+    share: { value: p.share === null ? "—" : `${fmtNumber(p.share, { digits: 1 })}%` },
+    net: p.sentiment ? { value: signed(p.sentiment.value), note: SENTIMENT_SOURCE[p.sentiment.source] } : { value: "—" },
+    issue: top ? { value: top.label, note: `${fmtNumber(top.articles)} berita` } : { value: "—" },
+    statements: { value: fmtNumber(p.statements.length) },
+    off: { value: fmtNumber(off) },
   };
 }
 
@@ -196,7 +204,7 @@ const COMPARE_LABELS: readonly [string, string][] = [
   ["change", "Perubahan vs periode sebelumnya"],
   ["share", "Share of voice berita pejabat"],
   ["net", "Net sentimen berita"],
-  ["issue", "Isu terbanyak (berita)"],
+  ["issue", "Isu terbanyak"],
   ["statements", "Pernyataan di register"],
   ["off", "Pernyataan belum sejalan"],
 ];
@@ -205,5 +213,10 @@ const COMPARE_LABELS: readonly [string, string][] = [
 export function compareRows(presiden: ComparePerson, wapres: ComparePerson): CompareRow[] {
   const p = compareCells(presiden);
   const w = compareCells(wapres);
-  return COMPARE_LABELS.map(([key, label]) => ({ key, label, presiden: p[key], wapres: w[key] }));
+  return COMPARE_LABELS.map(([key, label]) => ({ key, label, numeric: key !== "issue", presiden: p[key], wapres: w[key] }));
+}
+
+/** "−10 (label sementara)" for plain text (drafts). */
+export function cellText(c: CompareCell): string {
+  return c.note ? `${c.value} (${c.note})` : c.value;
 }

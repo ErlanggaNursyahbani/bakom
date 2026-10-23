@@ -1,5 +1,5 @@
 import "server-only";
-import { compareHeadline, compareRows } from "@/components/presiden/model";
+import { cellText, compareHeadline, compareRows } from "@/components/presiden/model";
 import { ALIGNMENT_LABEL, MISALIGNED_ACTION, misalignedFirst, misalignedSeverity, scopeLabel, speakerOf } from "@/components/people/model";
 import { sql as defaultSql, type Sql } from "@/lib/db";
 import { rankMentions, type LiveWindow } from "@/lib/live";
@@ -180,7 +180,7 @@ export async function getPresidenDraftData(date: string): Promise<PresidenDraftD
     date,
     headline: compareHeadline(presiden.mentions, wapres.mentions),
     window: data.window,
-    metrics: compareRows(presiden, wapres),
+    metrics: compareRows(presiden, wapres).map((r) => ({ label: r.label, presiden: cellText(r.presiden), wapres: cellText(r.wapres) })),
     persons: [presiden, wapres].map((p) => ({
       role: p.role,
       name: p.name,

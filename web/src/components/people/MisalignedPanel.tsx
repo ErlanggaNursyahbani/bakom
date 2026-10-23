@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { AlignmentChip, Avatar, SectionPanel } from "@/components/ui";
+import { AlignmentChip, Avatar, Chip, SectionPanel } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { fmtDate, fmtNumber } from "@/lib/format";
-import { speakerOf, statementClusterLabel, type StatementRow } from "./model";
+import { MISALIGNED_ACTION, MISALIGNED_ACTION_SHORT, misalignedSeverity, speakerOf, statementClusterLabel, type StatementRow } from "./model";
 import { StatementFlags } from "./RegisterPanel";
 
 const LIMIT = 6;
@@ -28,7 +28,7 @@ export function MisalignedPanel({
   return (
     <SectionPanel
       title="Pernyataan tidak selaras dengan pusat"
-      description="Perlu diselaraskan dan menekan; yang menekan dan memicu respons negatif lebih dulu."
+      description="Perlu diselaraskan dan menekan; yang menekan dan memicu respons negatif lebih dulu, dengan aksi BAKOM per tingkat."
       meta={`${fmtNumber(rows.length)} pernyataan`}
       className={className}
     >
@@ -64,10 +64,17 @@ export function MisalignedPanel({
                     <AlignmentChip alignment={s.alignment} />
                     <StatementFlags s={s} />
                   </span>
+                  <Action s={s} />
                 </Link>
               </li>
             ))}
           </ol>
+          <dl className="mt-4 grid gap-1.5 rounded-[var(--radius-md)] bg-sunken px-3.5 py-3 text-sm sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-3">
+            <dt className="font-semibold text-negative-fg">Tinggi · menekan atau pemicu</dt>
+            <dd className="text-fg-muted">{MISALIGNED_ACTION.tinggi}</dd>
+            <dt className="font-semibold text-gold-fg">Sedang · perlu diselaraskan</dt>
+            <dd className="text-fg-muted">{MISALIGNED_ACTION.sedang}</dd>
+          </dl>
           <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg-muted">
             {rows.length > shown.length && (
               <span>
@@ -96,5 +103,19 @@ export function MisalignedPanel({
         </>
       )}
     </SectionPanel>
+  );
+}
+
+/** Follow-up for the statement's severity (menekan or pemicu = tinggi, perlu diselaraskan = sedang); full text in the footer. */
+function Action({ s }: { s: StatementRow }) {
+  const sev = misalignedSeverity(s);
+  if (!sev) return null;
+  return (
+    <span className="flex flex-wrap items-center gap-2 border-t border-line pt-2.5 text-sm text-fg-muted">
+      <Chip tone={sev === "tinggi" ? "negative" : "gold"}>{sev === "tinggi" ? "Tinggi" : "Sedang"}</Chip>
+      <span>
+        <span className="font-semibold text-fg">Aksi:</span> {MISALIGNED_ACTION_SHORT[sev]}
+      </span>
+    </span>
   );
 }
