@@ -6,7 +6,6 @@ import { canDownloadBrief } from "@/lib/auth/capabilities";
 import { env } from "@/lib/env";
 import { fmtDateTime } from "@/lib/format";
 import { footerTemplate } from "@/lib/pdf/footer";
-import { PdfBusyError, renderPdf } from "@/lib/pdf/render";
 import { getBrief, shownVersion } from "@/lib/queries/reports";
 import { hasFreshAuth } from "@/lib/reports/fresh-auth";
 import { downloadName } from "@/lib/reports/html";
@@ -57,6 +56,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   // Production: the renderer container reaches web at its internal URL (PDF_RENDER_BASE_URL=http://web:3000).
   const base = process.env.PDF_RENDER_BASE_URL || req.nextUrl.origin;
 
+  // Loaded here, not at module top: the daily-report branch above must not pull in playwright-core (absent on Vercel).
+  const { PdfBusyError, renderPdf } = await import("@/lib/pdf/render");
   let pdf: Uint8Array;
   try {
     pdf = await renderPdf({
