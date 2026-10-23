@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CircleAlert, Download, Hourglass, Lock, Printer } from "lucide-react";
+import { CircleAlert, Download, FileCode2, Hourglass, Lock, Printer } from "lucide-react";
 import { BriefEditor } from "@/components/reports/BriefEditor";
 import { DiffView } from "@/components/reports/DiffView";
 import { EditorFlushProvider } from "@/components/reports/EditorContext";
@@ -17,7 +17,8 @@ import { getBrief, getVersionSections, listApprovals, listVersions, shownVersion
 import { diffSections } from "@/lib/reports/diff";
 import { readPeriod } from "@/lib/reports/period";
 import { fmtCoverage } from "@/lib/range";
-import { KIND_LABEL, can, canView } from "@/lib/reports/workflow";
+import { reportLabel } from "@/lib/reports/quick";
+import { can, canView } from "@/lib/reports/workflow";
 import { getSetting } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Brief" };
@@ -56,7 +57,7 @@ export default async function LaporanIdPage({ params, searchParams }: { params: 
   return (
     <EditorFlushProvider>
       <PageHeader
-        eyebrow={`${KIND_LABEL[brief.kind]} · ${period ? fmtCoverage(period.coverage) : `Edisi ${fmtDate(brief.editionDate)}`}`}
+        eyebrow={`${reportLabel(brief.kind, brief.provenance)} · ${period ? fmtCoverage(period.coverage) : `Edisi ${fmtDate(brief.editionDate)}`}`}
         chips={<BriefStatusChip status={brief.status} />}
         title={brief.title}
         meta={`Versi ${brief.currentVersion} · diubah ${fmtRelative(brief.updatedAt)}${brief.lastEditorName ? ` oleh ${brief.lastEditorName}` : ""}`}
@@ -67,10 +68,16 @@ export default async function LaporanIdPage({ params, searchParams }: { params: 
             </ButtonLink>
             {/* A plain link: the PDF route may redirect to MFA re-verification first. */}
             {downloadable ? (
-              <a href={`/api/laporan/${id}/pdf`} className={buttonClass("secondary", "md")}>
-                <Download aria-hidden className="size-4" />
-                Unduh PDF
-              </a>
+              <>
+                <a href={`/api/laporan/${id}/pdf`} className={buttonClass("secondary", "md")}>
+                  <Download aria-hidden className="size-4" />
+                  Unduh PDF
+                </a>
+                <a href={`/api/laporan/${id}/html`} className={buttonClass("ghost", "md")}>
+                  <FileCode2 aria-hidden className="size-4" />
+                  Unduh HTML
+                </a>
+              </>
             ) : (
               <Button variant="secondary" icon={<Download aria-hidden className="size-4" />} disabled title="Viewer hanya mengunduh laporan yang sudah terbit">
                 Unduh PDF (setelah terbit)

@@ -10,7 +10,8 @@ import { PdfBusyError, renderPdf } from "@/lib/pdf/render";
 import { getBrief, shownVersion } from "@/lib/queries/reports";
 import { hasFreshAuth } from "@/lib/reports/fresh-auth";
 import { PRINT_TOKEN_HEADER, signPrintToken } from "@/lib/reports/tokens";
-import { KIND_LABEL, canView } from "@/lib/reports/workflow";
+import { reportLabel } from "@/lib/reports/quick";
+import { canView } from "@/lib/reports/workflow";
 
 export const dynamic = "force-dynamic";
 
@@ -64,7 +65,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       url: `${base}/laporan/${id}/print`,
       headers: { [PRINT_TOKEN_HEADER]: printToken },
       footerHtml: footerTemplate({
-        product: KIND_LABEL[brief.kind],
+        product: reportLabel(brief.kind, brief.provenance),
         dataAsOf: fmtDateTime(brief.asOf ?? brief.editionAsOf),
         email: user.email,
         downloadedAt: fmtDateTime(at),

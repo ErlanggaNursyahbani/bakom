@@ -367,3 +367,41 @@ export function institutionVmSummary(
   const top = measured.reduce<VmLeader | null>((best, r) => (!best || r.vm > best.vm ? r : best), null);
   return { measured: measured.length, high: measured.filter((r) => r.vm > redMin).length, top };
 }
+
+// ---------------------------------------------------------------- K/L Watch: severity, action, risk
+
+export type Severity = "tinggi" | "sedang";
+
+/**
+ * Severity of a statement that is not aligned: menekan, or one that triggered a negative response (pemicu), is
+ * "tinggi"; perlu diselaraskan is "sedang". Aligned or neutral statements have none.
+ */
+export function misalignedSeverity(s: Pick<StatementRow, "alignment" | "isTrigger">): Severity | null {
+  if (s.alignment === "menekan" || (s.isTrigger && s.alignment === "perlu_diselaraskan")) return "tinggi";
+  return s.alignment === "perlu_diselaraskan" ? "sedang" : null;
+}
+
+/** BAKOM's follow-up per severity (old K/L Watch "Aksi"), written out on each misaligned statement. */
+export const MISALIGNED_ACTION: Record<Severity, string> = {
+  tinggi: "Hubungi humas instansi dalam 6 jam; siapkan klarifikasi bersama dengan data pusat.",
+  sedang: "Samakan data dan pesan di rapat narasi berikutnya.",
+};
+
+export type InstitutionRisk = "tinggi" | "sedang" | "rendah";
+
+export const RISK_LABEL: Record<InstitutionRisk, string> = { tinggi: "Tinggi", sedang: "Sedang", rendah: "Rendah" };
+
+/**
+ * Risk of an institution on the selected day, derived from data it has: "tinggi" when its K/L Viral Meter is in the
+ * Tinggi tier (> redMin) or it made a menekan statement; "sedang" when its VM is Sedang (> goldMin) or a statement
+ * needs aligning; "rendah" otherwise (including no VM and no statements). Documented on /panduan.
+ */
+export function institutionRisk(
+  r: { vm: { vm: number } | null; counts: Pick<AlignmentCounts, "menekan" | "perlu_diselaraskan"> },
+  cfg: { tierGoldMin: number; tierRedMin: number },
+): InstitutionRisk {
+  const v = r.vm?.vm ?? null;
+  if ((v !== null && v > cfg.tierRedMin) || r.counts.menekan > 0) return "tinggi";
+  if ((v !== null && v > cfg.tierGoldMin) || r.counts.perlu_diselaraskan > 0) return "sedang";
+  return "rendah";
+}

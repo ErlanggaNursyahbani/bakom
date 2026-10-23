@@ -4,12 +4,13 @@ import { BriefStatusChip, Chip, EmptyState, Reveal } from "@/components/ui";
 import { fmtDate, fmtDateTime, fmtRelative } from "@/lib/format";
 import type { BriefRow } from "@/lib/queries/reports";
 import { readPeriod } from "@/lib/reports/period";
-import { KIND_LABEL, type BriefStatus } from "@/lib/reports/workflow";
+import { reportLabel } from "@/lib/reports/quick";
+import type { BriefStatus } from "@/lib/reports/workflow";
 import { fmtCoverage } from "@/lib/range";
 import { Initials } from "./Rail";
 
 const EMPTY: Record<BriefStatus, string> = {
-  draft: "Tidak ada draf. Buat draf dari edisi terbaru untuk mulai menyusun brief.",
+  draft: "Tidak ada draf. Mulai dari Generate cepat atau Report Topik Custom.",
   in_review: "Tidak ada brief yang menunggu persetujuan.",
   published: "Belum ada brief yang terbit.",
 };
@@ -25,8 +26,21 @@ function activity(b: BriefRow, now: Date): { who: string | null; text: string; t
 }
 
 /** Approva-style inbox: one row per brief, whole row opens the editor. */
-export function BriefInbox({ rows, status, userId, fourEyes }: { rows: BriefRow[]; status: BriefStatus; userId: string; fourEyes: boolean }) {
-  if (rows.length === 0) return <EmptyState description={EMPTY[status]} />;
+export function BriefInbox({
+  rows,
+  status,
+  userId,
+  fourEyes,
+  drafter = true,
+}: {
+  rows: BriefRow[];
+  status: BriefStatus;
+  userId: string;
+  fourEyes: boolean;
+  /** The viewer may draft (buat_draf_laporan); else the empty draft tab does not tell them to make one. */
+  drafter?: boolean;
+}) {
+  if (rows.length === 0) return <EmptyState description={status === "draft" && !drafter ? "Tidak ada draf yang dibagikan kepada Anda." : EMPTY[status]} />;
   const now = new Date();
   return (
     <Reveal as="ul" className="flex flex-col overflow-hidden rounded-[var(--radius-md)] border border-line bg-surface shadow-1">
@@ -44,7 +58,7 @@ export function BriefInbox({ rows, status, userId, fourEyes }: { rows: BriefRow[
               <div className="min-w-0">
                 <p className="font-bold text-balance text-fg">{b.title}</p>
                 <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted">
-                  <span>{KIND_LABEL[b.kind]}</span>
+                  <span>{reportLabel(b.kind, b.provenance)}</span>
                   <span aria-hidden>·</span>
                   <span>{period ? fmtCoverage(period.coverage) : `Edisi ${fmtDate(b.editionDate)}`}</span>
                   <span aria-hidden>·</span>

@@ -92,8 +92,8 @@ describe("topIssues / latestArticles", () => {
       art(4, "2026-10-20T08:00:00Z"),
     ];
     expect(topIssues(rows, 5)).toEqual([
-      { key: "b", label: "Bencana", articles: 2 },
-      { key: "a", label: "Aksi", articles: 1 },
+      { key: "b", label: "Bencana", articles: 2, net: null },
+      { key: "a", label: "Aksi", articles: 1, net: null },
     ]);
   });
 

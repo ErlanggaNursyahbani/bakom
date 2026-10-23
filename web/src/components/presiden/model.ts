@@ -100,16 +100,21 @@ export interface IssueCount {
   key: string;
   label: string;
   articles: number;
+  /** Net % of the issue's labelled articles; null below MIN_LABELLED. */
+  net: number | null;
 }
 
-/** Issues the person's articles were tagged with, most articles first (ties by name). */
+/** Issues the person's articles were tagged with, most articles first (ties by name), with net per issue. */
 export function topIssues(rows: readonly WatchArticle[], limit: number): IssueCount[] {
   const by = Map.groupBy(
     rows.filter((r) => r.issueKey),
     (r) => r.issueKey as string,
   );
   return [...by.entries()]
-    .map(([key, rs]) => ({ key, label: rs[0].issueLabel ?? key, articles: rs.length }))
+    .map(([key, rs]) => {
+      const s = netOf(rs);
+      return { key, label: rs[0].issueLabel ?? key, articles: rs.length, net: s && s.n >= MIN_LABELLED ? s.net : null };
+    })
     .sort((a, b) => b.articles - a.articles || a.label.localeCompare(b.label, "id"))
     .slice(0, limit);
 }
@@ -148,4 +153,57 @@ export function compareHeadline(p: number, w: number): string {
   if (p + w === 0) return "Belum ada berita yang menyebut Presiden atau Wapres dalam rentang ini.";
   const share = Math.round((p / (p + w)) * 100);
   return `Presiden disebut di ${fmtNumber(p)} berita, Wapres di ${fmtNumber(w)}: ${fmtNumber(share)}% sorotan berita keduanya ke Presiden.`;
+}
+
+/** What compareRows reads of one person (PersonWatch in lib/queries/presiden.ts). */
+export interface ComparePerson {
+  mentions: number;
+  prevMentions: number | null;
+  share: number | null;
+  sentiment: { value: number; source: "kurasi" | "jev" | "sementara"; n: number | null } | null;
+  issues: readonly IssueCount[];
+  statements: readonly { alignment: string }[];
+}
+
+export interface CompareRow {
+  key: string;
+  label: string;
+  presiden: string;
+  wapres: string;
+}
+
+const SENTIMENT_SOURCE = { kurasi: "kurasi", jev: "label Jev", sementara: "label sementara" } as const;
+
+function compareCells(p: ComparePerson): Record<string, string> {
+  const change = pctChange(p.mentions, p.prevMentions);
+  const top = p.issues[0];
+  const off = p.statements.filter((s) => s.alignment === "menekan" || s.alignment === "perlu_diselaraskan").length;
+  return {
+    mentions: fmtNumber(p.mentions),
+    change: change === null ? "—" : `${change > 0 ? "+" : change < 0 ? "−" : ""}${fmtNumber(Math.abs(change))}%`,
+    share: p.share === null ? "—" : `${fmtNumber(p.share, { digits: 1 })}%`,
+    net: p.sentiment
+      ? `${p.sentiment.value > 0 ? "+" : p.sentiment.value < 0 ? "−" : ""}${fmtNumber(Math.abs(p.sentiment.value), { digits: 0 })} (${SENTIMENT_SOURCE[p.sentiment.source]})`
+      : "—",
+    issue: top ? `${top.label} (${fmtNumber(top.articles)})` : "—",
+    statements: fmtNumber(p.statements.length),
+    off: fmtNumber(off),
+  };
+}
+
+const COMPARE_LABELS: readonly [string, string][] = [
+  ["mentions", "Sebutan berita"],
+  ["change", "Perubahan vs periode sebelumnya"],
+  ["share", "Share of voice berita pejabat"],
+  ["net", "Net sentimen berita"],
+  ["issue", "Isu terbanyak (berita)"],
+  ["statements", "Pernyataan di register"],
+  ["off", "Pernyataan belum sejalan"],
+];
+
+/** "Bandingkan" metrics table: one row per metric, both persons' values formatted for display. */
+export function compareRows(presiden: ComparePerson, wapres: ComparePerson): CompareRow[] {
+  const p = compareCells(presiden);
+  const w = compareCells(wapres);
+  return COMPARE_LABELS.map(([key, label]) => ({ key, label, presiden: p[key], wapres: w[key] }));
 }

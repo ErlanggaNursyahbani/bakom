@@ -60,6 +60,8 @@ describe("print token", () => {
 describe("stepUpNext", () => {
   it("only allows brief pages and their PDF route", () => {
     expect(stepUpNext(`/api/laporan/${briefId}/pdf`)).toBe(`/api/laporan/${briefId}/pdf`);
+    expect(stepUpNext(`/api/laporan/${briefId}/html`)).toBe(`/api/laporan/${briefId}/html`);
+    expect(stepUpNext(`/api/laporan/${briefId}/csv`)).toBe("/laporan");
     expect(stepUpNext(`/laporan/${briefId}`)).toBe(`/laporan/${briefId}`);
     expect(stepUpNext("https://evil.example/")).toBe("/laporan");
     expect(stepUpNext("//evil.example")).toBe("/laporan");

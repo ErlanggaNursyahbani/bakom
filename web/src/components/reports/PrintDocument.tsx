@@ -3,7 +3,7 @@ import { fmtDateLong, fmtDateTime } from "@/lib/format";
 import type { BriefDetail, StoredSection } from "@/lib/queries/reports";
 import { readPeriod } from "@/lib/reports/period";
 import { fmtCoverage } from "@/lib/range";
-import { KIND_LABEL } from "@/lib/reports/workflow";
+import { reportLabel } from "@/lib/reports/quick";
 import { Markdown } from "./Markdown";
 
 const STATUS_NOTE = { draft: "DRAF — belum diajukan", in_review: "DRAF — menunggu persetujuan" } as const;
@@ -16,7 +16,7 @@ export interface WatermarkInfo {
 
 /** A4 brief in the Bakom report style: lockup + classification, navy band with gold rule, sections. */
 export function PrintDocument({ brief, version, sections, watermark }: { brief: BriefDetail; version: number; sections: StoredSection[]; watermark: WatermarkInfo }) {
-  const product = KIND_LABEL[brief.kind];
+  const product = reportLabel(brief.kind, brief.provenance);
   const dataAsOf = fmtDateTime(brief.asOf ?? brief.editionAsOf);
   const period = readPeriod(brief.provenance);
   const mark = `${watermark.email} · ${fmtDateTime(watermark.at)} · ID ${watermark.id}`;

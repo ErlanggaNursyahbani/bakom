@@ -10,16 +10,20 @@ import { getSession, requireCapability, requireUser } from "@/lib/auth";
 import { checkMfaCode } from "@/lib/auth/mfa";
 import { requestIp, writeAudit } from "@/lib/audit";
 import { getSetting } from "@/lib/settings";
-import { resolveEditionDate } from "@/lib/edition";
 import { notifyBrief } from "@/lib/queries/notifications";
 import { getEditionDraftData, getPeriodDraftData, toSections, type StoredSection } from "@/lib/queries/reports";
+import { getFlashData, getKeywordData, getKlData, getPresidenDraftData, getProgramData, listAllIssues } from "@/lib/queries/quick-reports";
 import { resolvePageRange } from "@/lib/queries/range";
+import { listEditions, resolveEditionDate } from "@/lib/edition";
+import { fmtDate } from "@/lib/format";
 import { buildPeriodDraft, periodTitle } from "./period";
 import { draftDailyBrief } from "./drafter";
 import { setStepUpCookie } from "./fresh-auth";
-import { dailyDraftTitle } from "./template";
+import { buildFlashDraft, buildKeywordDraft, buildKlDraft, buildPresidenDraft, buildProgramDraft, flashTitle, keywordTitle, QUICK_REPORTS, quickTitle } from "./quick";
+import { dailyDraftTitle, type BriefSection } from "./template";
 import { stepUpNext } from "./tokens";
-import { can, canView, type BriefStatus, type WorkflowAction } from "./workflow";
+import { parseTopicRequest, pickEdition, TOPIC_MAX, TOPIC_MIN } from "./topic";
+import { can, canView, type BriefKind, type BriefStatus, type WorkflowAction } from "./workflow";
 
 export type ActionResult = { ok: true; version?: number; unchanged?: boolean } | { ok: false; error: string; conflict?: boolean };
 
@@ -193,30 +197,164 @@ export async function requestChangesAction(briefId: string, comment: string): Pr
   }
 }
 
+interface NewDraft {
+  date: string;
+  kind: BriefKind;
+  title: string;
+  asOf: Date | null;
+  sections: BriefSection[];
+  provenance: Record<string, unknown>;
+  changeNote: string;
+}
+
+/** Insert a brief with its first version and audit it, in one transaction; returns the new id. */
+async function insertDraft(user: Actor, d: NewDraft): Promise<string> {
+  return sql.begin(async (tx) => {
+    const title = await freeTitle(tx, d.date, d.kind, d.title);
+    const [b] = await tx<{ id: string }[]>`
+      insert into briefs (edition_date, kind, title, created_by, as_of, provenance)
+      values (${d.date}, ${d.kind}, ${title}, ${user.id}, ${d.asOf}, ${tx.json(d.provenance as never)})
+      returning id`;
+    await tx`
+      insert into brief_versions (brief_id, version, content, author_id, change_note)
+      values (${b.id}, 1, ${tx.json({ sections: d.sections } as never)}, ${user.id}, ${d.changeNote})`;
+    await writeAudit({ actorId: user.id, action: "brief.create", targetType: "brief", targetId: b.id, meta: { ...d.provenance, kind: d.kind } }, tx);
+    return b.id;
+  });
+}
+
+async function dailyDraft(date: string): Promise<NewDraft | null> {
+  const data = await getEditionDraftData(date);
+  if (!data) return null;
+  const { sections, source } = await draftDailyBrief(data);
+  return {
+    date,
+    kind: "daily",
+    title: dailyDraftTitle(date),
+    asOf: data.asOf,
+    sections,
+    provenance: { generator: source, edition: date },
+    changeNote: source === "llm" ? "Draf awal dari LLM drafter" : "Draf awal dari templat edisi",
+  };
+}
+
 /** "Buat draft dari edisi": template (or LLM hook) daily brief for the chosen edition. */
 export async function createDraftFromEditionAction(form: FormData): Promise<void> {
   const user = await requireCapability("buat_draf_laporan");
   const date = await resolveEditionDate(String(form.get("d") ?? ""));
-  if (!date) redirect("/laporan?galat=edisi");
-  const data = await getEditionDraftData(date);
-  if (!data) redirect("/laporan?galat=edisi");
-  const { sections, source } = await draftDailyBrief(data);
-  const base = dailyDraftTitle(date);
+  const draft = date ? await dailyDraft(date) : null;
+  if (!draft) redirect("/laporan?galat=edisi");
+  redirect(`/laporan/${await insertDraft(user, draft)}`);
+}
 
-  const id = await sql.begin(async (tx) => {
-    const title = await freeTitle(tx, date, "daily", base);
-    const [b] = await tx<{ id: string }[]>`
-      insert into briefs (edition_date, kind, title, created_by, as_of, provenance)
-      values (${date}, 'daily', ${title}, ${user.id}, ${data.asOf}, ${tx.json({ generator: source, edition: date })})
-      returning id`;
-    await tx`
-      insert into brief_versions (brief_id, version, content, author_id, change_note)
-      values (${b.id}, 1, ${tx.json({ sections } as never)}, ${user.id},
-              ${source === "llm" ? "Draf awal dari LLM drafter" : "Draf awal dari templat edisi"})`;
-    await writeAudit({ actorId: user.id, action: "brief.create", targetType: "brief", targetId: b.id, meta: { edition: date, source } }, tx);
-    return b.id;
+const issueKey = z.string().regex(/^[a-z0-9-]{1,64}$/);
+const quickForm = z.object({ jenis: z.enum(["daily", "flash", "presiden", "program", "kl"]), d: z.iso.date(), isu: issueKey.optional() });
+
+/** "Generate cepat": one of the five report drafts from the edition's stored data (lib/reports/quick.ts). */
+export async function createQuickDraftAction(form: FormData): Promise<void> {
+  const user = await requireCapability("buat_draf_laporan");
+  const parsed = quickForm.safeParse({ jenis: form.get("jenis"), d: form.get("d"), isu: form.get("isu") || undefined });
+  if (!parsed.success) redirect("/laporan?galat=input");
+  const { jenis } = parsed.data;
+  const date = await resolveEditionDate(parsed.data.d);
+  if (!date || date !== parsed.data.d) redirect("/laporan?galat=edisi");
+  const back = `/laporan?galat=kosong&cepat=${jenis}`;
+  const template = (sections: BriefSection[], title: string, extra: Record<string, unknown> = {}, asOf: Date | null = null): NewDraft => ({
+    date,
+    kind: QUICK_REPORTS.find((q) => q.id === jenis)!.kind,
+    title,
+    asOf,
+    sections,
+    provenance: { generator: "template", report: jenis, edition: date, ...extra },
+    changeNote: "Draf awal dari Generate cepat",
   });
-  redirect(`/laporan/${id}`);
+
+  let draft: NewDraft | null = null;
+  switch (jenis) {
+    case "daily":
+      draft = await dailyDraft(date);
+      break;
+    case "flash": {
+      if (!parsed.data.isu) redirect(`/laporan?galat=isu&cepat=flash`);
+      const data = await getFlashData(date, parsed.data.isu);
+      if (data) draft = template(buildFlashDraft(data), flashTitle(data.issue.name, date), { issue: data.issue.key }, data.asOf);
+      break;
+    }
+    case "presiden": {
+      const data = await getPresidenDraftData(date);
+      if (data) draft = template(buildPresidenDraft(data), quickTitle("presiden", date), {}, data.window.to);
+      break;
+    }
+    case "program": {
+      const data = await getProgramData(date);
+      if (data) draft = template(buildProgramDraft(data), quickTitle("program", date), { programEdition: data.editionDate });
+      break;
+    }
+    case "kl": {
+      const data = await getKlData(date);
+      if (data.counts.total > 0 || data.vm.length > 0) draft = template(buildKlDraft(data), quickTitle("kl", date), { register: data.registerDate });
+      break;
+    }
+  }
+  if (!draft) redirect(back);
+  redirect(`/laporan/${await insertDraft(user, draft)}`);
+}
+
+const topicForm = z.object({ topik: z.string().trim().min(TOPIC_MIN).max(TOPIC_MAX), d: z.iso.date() });
+
+/**
+ * "Report Topik Custom": parse the request (type, issue, date, keywords) with rules over our own data. A tracked
+ * issue → issue report; else keywords found in the stored articles → keyword report; else back with clarify chips.
+ */
+export async function createTopicDraftAction(form: FormData): Promise<void> {
+  const user = await requireCapability("buat_draf_laporan");
+  const parsed = topicForm.safeParse({ topik: form.get("topik"), d: form.get("d") });
+  if (!parsed.success) redirect("/laporan?galat=topik#topik");
+  const { topik } = parsed.data;
+  const editions = (await listEditions()).map((e) => e.date);
+  const base = await resolveEditionDate(parsed.data.d);
+  if (!base) redirect("/laporan?galat=edisi");
+  const issues = await listAllIssues();
+  const req = parseTopicRequest(topik, issues, base);
+  const picked = pickEdition(req.date, editions, base);
+  const note = picked.exact ? undefined : `Edisi ${fmtDate(req.date)} tidak ada; dipakai edisi ${fmtDate(picked.date)}.`;
+  const prov = { generator: "template", report: "topik", edition: picked.date, request: req.raw, type: req.type };
+  const clarify = `/laporan?${new URLSearchParams({ topik, klarifikasi: "1", d: base })}#topik`;
+
+  let draft: NewDraft | null = null;
+  if (req.issueKey) {
+    const data = await getFlashData(picked.date, req.issueKey);
+    if (data) {
+      draft = {
+        date: picked.date,
+        kind: "topic",
+        title: flashTitle(data.issue.name, picked.date, req.type),
+        asOf: data.asOf,
+        sections: buildFlashDraft(data, req.type, note),
+        provenance: { ...prov, issue: data.issue.key },
+        changeNote: "Draf awal dari Report Topik Custom",
+      };
+    }
+  }
+  // No tracked issue, or the issue has no snapshot that day: search the words (else the issue's short name).
+  const issue = issues.find((i) => i.key === req.issueKey);
+  const terms = req.terms.length > 0 ? req.terms : issue ? (issue.shortName ?? issue.name).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3) : [];
+  if (!draft && terms.length > 0) {
+    const data = await getKeywordData(terms.slice(0, 5), picked.date);
+    if (data.total > 0) {
+      draft = {
+        date: picked.date,
+        kind: "topic",
+        title: keywordTitle(data.terms, picked.date),
+        asOf: data.window.to,
+        sections: buildKeywordDraft(data, note),
+        provenance: { ...prov, terms: data.terms },
+        changeNote: "Draf awal dari Report Topik Custom",
+      };
+    }
+  }
+  if (!draft) redirect(clarify);
+  redirect(`/laporan/${await insertDraft(user, draft)}`);
 }
 
 /** First free title: `base`, `base (2)`, … (titles are unique per edition date and kind). */

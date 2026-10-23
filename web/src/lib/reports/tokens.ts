@@ -82,9 +82,9 @@ export function readPrintToken(secret: string, token: string | null | undefined,
 
 // --- redirects ---------------------------------------------------------------
 
-const BRIEF_PATH = /^\/(api\/)?laporan\/[0-9a-f-]{36}(\/pdf)?$/;
+const BRIEF_PATH = /^\/(api\/)?laporan\/[0-9a-f-]{36}(\/pdf|\/html)?$/;
 
-/** Where to go after a step-up: only brief pages and their PDF route. */
+/** Where to go after a step-up: only brief pages and their PDF / HTML download routes. */
 export function stepUpNext(v: unknown): string {
   return typeof v === "string" && BRIEF_PATH.test(v) ? v : "/laporan";
 }
