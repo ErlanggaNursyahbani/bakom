@@ -10,9 +10,10 @@ export interface EditionSummary {
   statusLevel: "waspada" | "siaga" | "krisis" | null;
 }
 
-/** All editions, newest first (for the top-bar picker). */
+/** Closed editions, newest first (for the top-bar picker). Edition D closes D 07.00 WIB; the still-open rolling one is hidden. */
 export const listEditions = cache(async (): Promise<EditionSummary[]> => {
-  return sql<EditionSummary[]>`select date, as_of, status_level from editions order by date desc limit 120`;
+  return sql<EditionSummary[]>`select date, as_of, status_level from editions
+    where date + time '07:00' <= (now() at time zone 'Asia/Jakarta') order by date desc limit 120`;
 });
 
 /**

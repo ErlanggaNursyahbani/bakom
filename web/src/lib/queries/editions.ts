@@ -42,9 +42,9 @@ export interface EditionDay {
   kind: "curated" | "pipeline";
 }
 
-/** Every edition, newest first. Pipeline-created editions carry a `pipeline` key in their provenance. */
+/** Every closed edition (D closes D 07.00 WIB), newest first. Pipeline-created editions carry a `pipeline` key in their provenance. */
 export async function listEditionDays(db: Sql = defaultSql): Promise<EditionDay[]> {
   return db<EditionDay[]>`
     select date, case when provenance ? 'pipeline' then 'pipeline' else 'curated' end as kind
-    from editions order by date desc`;
+    from editions where date + time '07:00' <= (now() at time zone 'Asia/Jakarta') order by date desc`;
 }
