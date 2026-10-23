@@ -260,12 +260,12 @@ export interface AppInfo {
   node: string;
 }
 
-/** package.json version + git commit (APP_COMMIT env, else read from the repo's .git). */
+/** package.json version + git commit (APP_COMMIT / VERCEL_GIT_COMMIT_SHA env, else read from the repo's .git; not traced into Vercel bundles). */
 export async function appInfo(): Promise<AppInfo> {
   const read = (p: string) => readFile(p, "utf8").catch(() => null);
   const pkg = await read(path.resolve(process.cwd(), "package.json"));
   const version = pkg ? ((JSON.parse(pkg) as { version?: string }).version ?? null) : null;
-  let commit = process.env.APP_COMMIT ?? null;
+  let commit = process.env.APP_COMMIT ?? process.env.VERCEL_GIT_COMMIT_SHA ?? null;
   if (!commit) {
     const git = path.resolve(process.cwd(), "..", ".git");
     const head = (await read(path.join(git, "HEAD")))?.trim() ?? null;
