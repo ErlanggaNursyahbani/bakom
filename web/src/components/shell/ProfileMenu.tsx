@@ -5,15 +5,24 @@ import { useEffect, useRef, useState } from "react";
 import { LogOut, UserRound } from "lucide-react";
 import { logoutAction } from "@/lib/auth/actions";
 
-export function ProfileMenu({ name, email, role }: { name: string; email: string; role: "admin" | "user" }) {
+/** Role names as shown to users; an unknown role shows as stored. */
+const ROLE_LABEL: Record<string, string> = { admin: "Admin", user: "Pengguna" };
+
+/** Avatar button with the account menu: name, email, role, Profil, Logout. Closes on outside click and Esc. */
+export function ProfileMenu({ name, email, role }: { name: string; email: string; role: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
   const initials = (name || email).split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((s) => s[0]!.toUpperCase()).join("");
 
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
     return () => {
@@ -25,6 +34,7 @@ export function ProfileMenu({ name, email, role }: { name: string; email: string
   return (
     <div ref={ref} className="relative">
       <button
+        ref={button}
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
@@ -41,8 +51,9 @@ export function ProfileMenu({ name, email, role }: { name: string; email: string
         >
           <div className="px-3 py-2">
             <p className="truncate text-sm font-bold text-fg">{name || email}</p>
-            <p className="truncate text-xs text-fg-subtle">
-              {email} · {role === "admin" ? "Admin" : "Pengguna"}
+            <p className="truncate text-xs text-fg-subtle">{email}</p>
+            <p className="mt-1.5 inline-flex rounded-full bg-accent-soft px-2 py-0.5 font-display text-xs font-extrabold text-accent-fg">
+              {ROLE_LABEL[role] ?? role}
             </p>
           </div>
           <div className="my-1 h-px bg-line" />
@@ -51,14 +62,14 @@ export function ProfileMenu({ name, email, role }: { name: string; email: string
             onClick={() => setOpen(false)}
             className="flex h-10 items-center gap-2 rounded-[var(--radius-sm)] px-3 text-sm font-semibold text-fg hover:bg-sunken"
           >
-            <UserRound aria-hidden className="size-4" /> Profil &amp; keamanan
+            <UserRound aria-hidden className="size-4" /> Profil
           </Link>
           <form action={logoutAction}>
             <button
-                type="submit"
+              type="submit"
               className="flex h-10 w-full items-center gap-2 rounded-[var(--radius-sm)] px-3 text-sm font-semibold text-negative-fg hover:bg-negative-soft"
             >
-              <LogOut aria-hidden className="size-4" /> Keluar
+              <LogOut aria-hidden className="size-4" /> Logout
             </button>
           </form>
         </div>

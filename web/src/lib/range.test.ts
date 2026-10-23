@@ -3,6 +3,7 @@ import {
   coverage,
   fmtCoverage,
   fmtSpan,
+  selectedEdition,
   hrefWith,
   rangeDays,
   rangeLabel,
@@ -143,5 +144,16 @@ describe("rangeWindow", () => {
   });
   it("ends now when the span ends at the latest edition", () => {
     expect(rangeWindow({ from: "2026-10-20", to: B.latest }, B.latest, now).to).toBe(now);
+  });
+});
+
+describe("selectedEdition", () => {
+  const dates = ["2026-10-22", "2026-10-20", "2026-10-19"];
+  it("follows ?d in day mode and the range end otherwise", () => {
+    expect(selectedEdition(new URLSearchParams(""), dates)).toBe("2026-10-22");
+    expect(selectedEdition(new URLSearchParams("d=2026-10-19"), dates)).toBe("2026-10-19");
+    expect(selectedEdition(new URLSearchParams("from=2026-10-19&to=2026-10-21"), dates)).toBe("2026-10-20");
+    expect(selectedEdition(new URLSearchParams("r=3d&d=2026-10-20"), dates)).toBe("2026-10-20");
+    expect(selectedEdition(new URLSearchParams(""), [])).toBeNull();
   });
 });

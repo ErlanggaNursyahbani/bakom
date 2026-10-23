@@ -66,6 +66,8 @@ export function proxy(request: NextRequest) {
   requestHeaders.set("x-nonce", nonce);
   // Lets (app)/layout 404 non-admins on /admin/* before streaming starts (set here, so never client-controlled).
   requestHeaders.set("x-pathname", pathname);
+  // Lets the shell render the status/ticker of the date in the URL on a full load (layouts get no searchParams).
+  requestHeaders.set("x-search", request.nextUrl.search);
   requestHeaders.set("Content-Security-Policy", csp);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);

@@ -160,3 +160,11 @@ export function rangeWindow(span: { from: string; to: string }, latest: string, 
     to: span.to === latest ? now : new Date(`${span.to}T07:00:00+07:00`),
   };
 }
+
+/** The edition a page shows: `?d` in day mode, else the newest edition on or before the range end. `dates` newest first. */
+export function selectedEdition(params: Params, dates: readonly string[]): string | null {
+  if (dates.length === 0) return null;
+  const s = resolveRange(params, dates, { first: dates[dates.length - 1], latest: dates[0] });
+  const end = s.mode === "day" ? s.date : s.to;
+  return dates.find((d) => d <= end) ?? dates[dates.length - 1];
+}

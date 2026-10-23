@@ -4,8 +4,8 @@ import { SealTile } from "@/components/shell/BrandMark";
 
 const FEATURES: [string, string][] = [
   ["Viral Meter", "isu nasional & K/L"],
-  ["Brief harian", "& generator laporan"],
-  ["Register pernyataan", "pejabat & instansi"],
+  ["Daily Brief Lite", "& report generator"],
+  ["Profiling aktor", "& jaringan SNA"],
 ];
 
 /**
@@ -52,7 +52,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
               Konsol aman
             </p>
             {children}
-            <p className="meta mt-6 text-center">Bakom RI · COMINT · setiap aktivitas dicatat</p>
+            <p className="meta mt-6 text-center">Bakom RI · COMINT</p>
           </div>
           <p className="mt-6 text-center text-xs leading-5 text-fg-subtle lg:hidden">
             Badan Komunikasi Pemerintah RI · Kedeputian I

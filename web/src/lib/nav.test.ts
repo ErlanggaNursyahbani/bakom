@@ -1,20 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { PRODUCT_NAV, pageContext } from "./nav";
+import { PRODUCT_NAV, pageTitle } from "./nav";
 
-describe("pageContext", () => {
-  it("names the module and its section for module pages and their detail routes", () => {
-    expect(pageContext("/")).toEqual({ eyebrow: "Modul · Situasi nasional", title: "Command Overview" });
-    expect(pageContext("/kl/prabowo-subianto")).toEqual({ eyebrow: "Modul · K/L & pejabat", title: "K/L Watch" });
+describe("pageTitle", () => {
+  it("names the module for module pages and their detail routes", () => {
+    expect(pageTitle("/")).toBe("Command Overview");
+    expect(pageTitle("/kl/prabowo-subianto")).toBe("K/L Watch");
+    expect(pageTitle("/org")).toBe("Organisasi Deputi I");
   });
 
   it("labels system, admin and account pages, with a fallback for anything else", () => {
-    expect(pageContext("/panduan").eyebrow).toBe("Sistem · Panduan & referensi");
-    expect(pageContext("/admin/log")).toEqual({ eyebrow: "Sistem · Admin", title: "Log Audit" });
-    expect(pageContext("/profil").title).toBe("Profil & keamanan");
-    expect(pageContext("/design")).toEqual({ eyebrow: "Sistem", title: "COMINT" });
+    expect(pageTitle("/panduan")).toBe("Knowledge Management");
+    expect(pageTitle("/admin/log")).toBe("Log Audit");
+    expect(pageTitle("/profil")).toBe("Profil & keamanan");
+    expect(pageTitle("/design")).toBe("COMINT");
   });
 
-  it("keeps the seven numbered modules in the old COMINT order", () => {
-    expect(PRODUCT_NAV.map((n) => n.href)).toEqual(["/", "/presiden", "/kl", "/media", "/program", "/isu", "/laporan"]);
+  it("keeps the eight numbered modules in the old COMINT order", () => {
+    expect(PRODUCT_NAV.map((n) => n.href)).toEqual(["/", "/presiden", "/kl", "/media", "/program", "/isu", "/laporan", "/org"]);
   });
 });

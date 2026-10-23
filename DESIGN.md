@@ -76,10 +76,11 @@ Elevation: `shadow-1` resting panels · `shadow-2` menus, popovers · `shadow-3`
 
 ## 5. Shell
 
-- **Sidebar** (`shell/Sidebar`, `NavLinks`, `BrandMark`): brand block (seal left; teal eyebrow "BAKOM RI · KEDEPUTIAN I" over two lines, COMINT wordmark, two-line subtitle; links to `/`), then **MODUL UTAMA** 1–7 with a mono number badge on the right, then **SISTEM** (Knowledge Management, plus Pengguna, Log Audit, Kesehatan Sistem, Pengaturan for admins). Active = teal tinted fill + teal hairline + glow + teal icon. ≥ 1280: 256px with labels; 768–1279: 76px icon rail with tips; < 768: left sheet from the top-bar menu button.
+- **Sidebar** (`shell/Sidebar`, `NavLinks`, `BrandMark`): brand block (seal left; teal eyebrow "BAKOM RI · KEDEPUTIAN I" over two lines, COMINT wordmark, two-line subtitle; links to `/`), then **MODUL UTAMA** 1–8 (8 = Organisasi Deputi I) with a mono number badge on the right and a red dot on the icon when the module has a Siaga/Krisis signal on the selected date, then **SISTEM** (Knowledge Management, plus Pengguna, Log Audit, Kesehatan Sistem, Pengaturan for admins). Active = teal tinted fill + teal hairline + glow + teal icon. ≥ 1280: 256px with labels; 768–1279: 76px icon rail with tips; < 768: left sheet from the top-bar menu button.
 - **Menu source of truth:** `web/src/lib/nav.ts` (`PRODUCT_NAV`, `SYSTEM_NAV`, `ADMIN_NAV`, `pageContext(pathname)`). Command palette, sidebar and top bar read it.
-- **Top bar** (`shell/TopBar`, 68px, sticky, translucent canvas + blur): menu (mobile) · eyebrow `MODUL · <section>` + module title (from the path; a `<p>`, the page owns its h1) · Cari perintah ⌘K (pill ≥ 1400px, icon below) · date chooser (`EditionPicker`, teal frame) · status chips (≥ 1280px: national level of the latest edition, e.g. `SIAGA · HARI INI`, and data freshness `DATA 09.53 WIB`) · notifications · theme · avatar.
-- **LIVE ALERT strip** (`shell/AlertStrip`): under the top bar, only when the latest edition has Siaga/Krisis issues. Red label block, then each issue: dot, linked name, `VM 73,4 (−1,3)`, level. Scrolls (GSAP `marquee`) only when it overflows; pauses on hover, focus and with its pause button; static and scrollable under reduced motion.
+- **Top bar** (`shell/TopBar`, 68px, sticky, translucent canvas + blur), v4.3 order: menu (mobile) · module title (`pageTitle(path)`; a `<p>`, the page owns its h1; no eyebrow) · date chooser (`EditionPicker`, teal frame) · Cari (search icon + `⌘ K` kbd from 1024) · **status button** (`shell/StatusMenu`: dot + `SIAGA · 19 OKT` tinted by level, dot-only below 640) opening the popover "Status & info paket" (national level + note, edition/paket, data per, the running edition's freeze moment, live WIB clock with seconds; closes on outside click/Esc) · notifications · theme · avatar menu (name, email, role chip, Profil, Logout). Status, ticker and sidebar dots **follow the selected date** (`?d` or the range end) via `shell/ShellData` (`useShellSnapshot()`, data from `/api/shell?d=`).
+- **Hotkeys**: `1`–`8` open the numbered modules (ignored while typing or with a dialog/popover open); `Ctrl/⌘ K` toggles the palette (groups Modul, Hasil pencarian, Profiling aktor, Report topik custom, Tanggal, Report cepat, Panduan, Sistem, Akun; pure list in `shell/commands.ts`).
+- **LIVE ALERT strip** (`shell/AlertStrip`): under the top bar: the top 8 issues of every level on the selected date (dot by level, name coloured by VM tier, `VM 73,4 (Δ −1,3)`, level), then the edition label. Label block tone follows the most severe issue shown (red Siaga/Krisis, gold Waspada, neutral otherwise). Scrolls (GSAP `marquee`) only when it overflows; pauses on hover, focus and with its pause button; static and scrollable under reduced motion.
 
 ## 6. Components
 
@@ -145,7 +146,7 @@ One authored moment: the brief arriving (KPI count-up). Everything else is feedb
 
 | Width | Navigation | Top bar |
 |---|---|---|
-| ≥ 1280 | sidebar 256px | title + date chooser + status chips; search pill from 1400 |
+| ≥ 1280 | sidebar 256px | title + date chooser + search (⌘K) + status button |
 | 768–1279 | icon rail 76px | title + search icon + date chooser |
 | < 768 | left sheet (menu button) | seal + title, search icon, bell, avatar; date chooser in the sheet below 640 |
 

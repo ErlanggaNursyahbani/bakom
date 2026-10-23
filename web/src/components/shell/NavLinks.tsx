@@ -5,9 +5,10 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { ADMIN_NAV, PRODUCT_NAV, SYSTEM_NAV, isActive, type NavItem } from "@/lib/nav";
 import { rangeQuery } from "@/lib/range";
+import { useShellSnapshot } from "./ShellData";
 
 /**
- * Navigation on the navy nav surface: "Modul utama" (numbered 1–7) and "Sistem" (Knowledge Management, plus the
+ * Navigation on the navy nav surface: "Modul utama" (numbered 1–8, red dot = Siaga/Krisis signal on the selected date) and "Sistem" (Knowledge Management, plus the
  * admin items for admins). Keeps the selected day or range (?d, ?r, ?from&to) across menus.
  * `collapsible`: icon-only rail from 768px, full labels from 1280px (labels stay in the a11y tree).
  */
@@ -22,10 +23,12 @@ export function NavLinks({
 }) {
   const pathname = usePathname();
   const query = rangeQuery(useSearchParams());
+  const signals = useShellSnapshot().snap?.signals ?? [];
   const textOnly = collapsible ? "sr-only xl:not-sr-only" : undefined;
 
   const renderItem = (item: NavItem, n?: number) => {
     const active = isActive(pathname, item.href);
+    const alert = signals.includes(item.href);
     const Icon = item.icon;
     return (
       <li key={item.href}>
@@ -42,8 +45,14 @@ export function NavLinks({
               : "border-transparent text-nav-fg-muted hover:bg-nav-hover hover:text-nav-fg active:bg-nav-line",
           )}
         >
-          <Icon aria-hidden className={cn("size-[18px] shrink-0", active && "text-nav-accent")} strokeWidth={active ? 2.25 : 1.75} />
-          <span className={cn("min-w-0 flex-1", textOnly)}>{item.label}</span>
+          <span className="relative shrink-0">
+            <Icon aria-hidden className={cn("size-[18px]", active && "text-nav-accent")} strokeWidth={active ? 2.25 : 1.75} />
+            {alert && <span aria-hidden className="absolute -top-1 -right-1 size-2 rounded-full bg-negative ring-2 ring-nav" />}
+          </span>
+          <span className={cn("min-w-0 flex-1", textOnly)}>
+            {item.label}
+            {alert && <span className="sr-only">, ada sinyal Siaga atau Krisis</span>}
+          </span>
           {n !== undefined && (
             <span
               aria-hidden

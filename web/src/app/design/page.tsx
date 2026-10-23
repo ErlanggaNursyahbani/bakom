@@ -93,13 +93,9 @@ export default async function DesignPage({ searchParams }: { searchParams: Searc
   const sp = await searchParams;
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   const user = { id: "00000000-0000-0000-0000-000000000000", email: "contoh@bakom.test", name: "Contoh Pengguna", role: "admin" as const, mfaEnabled: true, active: true, mustChangePassword: false };
-  const editions = [
-    { date: "2026-10-20", asOf: null, statusLevel: "siaga" as const },
-    { date: "2026-10-19", asOf: null, statusLevel: "waspada" as const },
-  ];
 
   return (
-    <AppShell user={user} editions={editions} theme={theme}>
+    <AppShell user={user} theme={theme}>
       <PageHeader
         eyebrow="Galeri desain · bukan data"
         chips={<LevelChip level="siaga" />}
