@@ -278,6 +278,9 @@ def run(con: psycopg.Connection, platform: str, issue_keys: list[str], max_items
         mapped = [map_item(platform, i, key, set(issue_keys), now - since, prov) for i in items]
         rows = list({(r["platform"], r["external_id"]): r for r in mapped if r}.values())
         inserted = upsert(con, rows)
+        if apify_run["status"] != "SUCCEEDED":  # its paid items are stored above; the run still counts as failed
+            raise RuntimeError(f"run Apify {apify_run['id']} berakhir {apify_run['status']}; "
+                               f"{inserted} unggahan baru tetap disimpan")
     except Exception as exc:
         db.source_error(con, source, f"{type(exc).__name__}: {exc}")
         raise

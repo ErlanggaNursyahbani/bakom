@@ -250,6 +250,12 @@ def test_run_writes_raw_then_social_posts_and_source_status(monkeypatch, tmp_pat
                           apify_mock([], [tiktok_item(diggCount=999)]), tmp_path)
         assert again["rows_out"] == 0
         assert con.execute("select likes from social_posts where external_id = '7301'").fetchone()["likes"] == 999
+        with pytest.raises(RuntimeError, match="ABORTED"):  # a capped/aborted run keeps its items, fails the step
+            apify.run(con, "tiktok", sorted(KEYS), 10, timedelta(days=7), "tok-secret",
+                      apify_mock([], [tiktok_item(id="7303")], statuses=("ABORTED",)), tmp_path)
+        assert con.execute("select 1 from social_posts where external_id = '7303'").fetchone()
+        err = con.execute("select last_error from source_status where source = 'apify:tiktok'").fetchone()
+        assert "ABORTED" in err["last_error"]
         assert label.active_issues(con)  # the CLI's issue source still answers
     finally:
         con.rollback()
