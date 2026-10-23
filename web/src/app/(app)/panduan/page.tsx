@@ -1,20 +1,39 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { LevelChip, PageHeader, Reveal, SectionPanel, TierChip } from "@/components/ui";
-import { PIPELINE_RULES, formulaText, levelRules, parseVmExample, tierBands, viralIndexText } from "@/components/panduan/model";
+import Link from "next/link";
+import { Chip, LevelChip, PageHeader, Reveal, SectionPanel, TierChip } from "@/components/ui";
+import {
+  OPS_DOCS,
+  PIPELINE_RULES,
+  editionSentence,
+  escalationLevels,
+  formulaText,
+  levelExample,
+  parseVmExample,
+  sourceDoc,
+  tierBands,
+  viralIndexText,
+  type EscalationLevel,
+} from "@/components/panduan/model";
 import { requireUser } from "@/lib/auth";
 import { cn } from "@/lib/cn";
 import { fmtDate, fmtNumber } from "@/lib/format";
 import { getVmExample } from "@/lib/queries/issues";
+import { getLevelExample, listEditionLines, listSourceDocs } from "@/lib/queries/panduan";
 import { getSettingRecord } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Knowledge Management" };
 
-const LEVEL_SURFACE = {
-  waspada: "bg-gold-soft",
-  siaga: "bg-negative-soft",
-  krisis: "bg-negative-soft ring-1 ring-negative/40",
-} as const;
+const LEVEL_SURFACE: Record<EscalationLevel["code"], string> = {
+  L0: "bg-neutral-soft",
+  L1: "bg-gold-soft",
+  L2: "bg-negative-soft",
+  L3: "bg-negative-soft ring-1 ring-negative/40",
+  L4: "bg-negative-soft ring-2 ring-negative/60",
+};
+
+/** Days listed under "Ringkasan 1 kalimat". */
+const EDITION_LINES = 14;
 
 const TIER_FILL = { grey: "bg-neutral-mark", gold: "bg-gold", red: "bg-negative" } as const;
 
@@ -23,14 +42,18 @@ const n = (v: number | null, digits?: number) => fmtNumber(v, digits === undefin
 /** Knowledge Management: escalation levels, how the Viral Meter is computed (live settings), glossary. */
 export default async function PanduanPage() {
   await requireUser();
-  const [meter, calibration, record] = await Promise.all([
+  const [meter, calibration, record, levelRow, lines, sources] = await Promise.all([
     getSettingRecord("viral_meter"),
     getSettingRecord("viral_calibration"),
     getVmExample(),
+    getLevelExample(),
+    listEditionLines(EDITION_LINES),
+    listSourceDocs(),
   ]);
   const cfg = meter.value;
   const cal = calibration.value;
   const example = record ? parseVmExample(record.provenance) : null;
+  const levelEx = levelRow ? levelExample(levelRow, cfg) : null;
   const versionLine = (label: string, r: { version: number; updatedAt: Date | null }) =>
     `${label} versi ${r.version}${r.updatedAt ? ` · ${fmtDate(r.updatedAt)}` : ""}`;
 
@@ -51,22 +74,53 @@ export default async function PanduanPage() {
 
       <Reveal className="space-y-6 md:space-y-8">
         <SectionPanel
-          title="Cara membaca level eskalasi"
-          description="Level tiap isu dihitung dari Viral Meter dan % kontra. Isu tanpa % kontra tidak diberi level."
+          title="Cara membaca level eskalasi L0–L4"
+          description="Level tiap isu dihitung dari Viral Meter dan % kontra; L3 ditetapkan analis, L0 dan L4 berada di luar level yang tersimpan."
         >
-          <ol className="grid gap-3 md:grid-cols-3">
-            {levelRules(cfg).map((r) => (
-              <li key={r.code} className={cn("rounded-[var(--radius-md)] p-4", LEVEL_SURFACE[r.level])}>
-                <p className="flex items-center gap-2">
-                  <span className="num text-lg font-bold text-fg">{r.code}</span>
-                  <LevelChip level={r.level} />
-                </p>
-                <p className="mt-2 text-sm text-fg">{r.when}</p>
+          <ol className="divide-y divide-line">
+            {escalationLevels(cfg).map((l) => (
+              <li key={l.code} className="grid gap-3 py-4 first:pt-0 last:pb-0 lg:grid-cols-[11rem_minmax(0,1.3fr)_minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-5">
+                <div className={cn("flex items-center gap-2 self-start rounded-[var(--radius-md)] px-3 py-2 lg:flex-col lg:items-start", LEVEL_SURFACE[l.code])}>
+                  <span className="num text-lg font-bold text-fg">{l.code}</span>
+                  {l.level ? <LevelChip level={l.level} /> : <Chip tone={l.code === "L4" ? "negative-solid" : "neutral"}>{l.name}</Chip>}
+                </div>
+                <div className="min-w-0 text-sm">
+                  <p className="text-fg">{l.definition}</p>
+                  <p className="mt-2 text-fg-muted">
+                    <span className="font-semibold text-fg">Pemicu:</span> {l.trigger}.
+                  </p>
+                </div>
+                <div className="min-w-0 text-sm">
+                  <p className="label-caps">Usulan aksi BAKOM</p>
+                  <ul className="mt-1.5 list-disc space-y-1 pl-5 text-fg marker:text-fg-subtle">
+                    {l.actions.map((a) => (
+                      <li key={a}>{a}</li>
+                    ))}
+                  </ul>
+                </div>
+                <dl className="min-w-0 space-y-2 text-sm">
+                  <div>
+                    <dt className="label-caps">Penanggung jawab</dt>
+                    <dd className="mt-0.5 text-fg">{l.owner}</dd>
+                  </div>
+                  <div>
+                    <dt className="label-caps">Ritme</dt>
+                    <dd className="mt-0.5 text-fg">{l.rhythm}</dd>
+                  </div>
+                </dl>
               </li>
             ))}
           </ol>
+          {levelRow && levelEx && (
+            <p className="mt-5 rounded-[var(--radius-md)] bg-accent-soft px-4 py-3 text-sm text-fg">
+              <span className="font-semibold">Contoh membaca, dari data:</span> {levelRow.name} edisi {fmtDate(levelRow.date)}, VM{" "}
+              <span className="num">{n(levelRow.vm, 1)}</span> dan kontra <span className="num">{n(levelRow.kontraPct, 1)}%</span>{" "}
+              {levelEx.meets ? <>memenuhi syarat L2 Siaga ({levelEx.rule}).</> : <>tersimpan sebagai Siaga meski {levelEx.rule}: level edisi kurasi ditulis analis.</>} Bila
+              muncul korban atau aksi meluas, analis dapat menetapkan L3 Krisis; L4 hanya ditetapkan Presiden.
+            </p>
+          )}
           <p className="mt-3 text-sm text-fg-muted">
-            <span className="font-semibold text-fg">Tanpa level:</span> % kontra hanya dihitung dari minimal{" "}
+            <span className="font-semibold text-fg">Tanpa level (L0):</span> % kontra hanya dihitung dari minimal{" "}
             <span className="num">{n(PIPELINE_RULES.minLabelled)}</span> artikel tentang pemerintah yang sudah berlabel sikap; di bawah itu
             % kontra dan level kosong.
           </p>
@@ -88,6 +142,7 @@ export default async function PanduanPage() {
           </ul>
         </SectionPanel>
 
+        <div id="vm" className="scroll-mt-28">
         <SectionPanel
           title="Cara menghitung Viral Meter"
           description="Viral Meter (0–100) mengukur seberapa ramai sebuah isu diberitakan dibanding isu lain dan dibanding hari-hari sebelumnya. Bukan ukuran setuju atau tidak setuju."
@@ -164,6 +219,85 @@ export default async function PanduanPage() {
           )}
         </SectionPanel>
 
+        </div>
+
+        <SectionPanel
+          title="Indeks dan skor"
+          description="Definisi angka yang muncul di modul lain, supaya dibaca dengan cara yang sama."
+        >
+          <dl className="grid gap-x-8 gap-y-5 md:grid-cols-3">
+            <IndexCard term="Sentimen pejabat (net)">
+              Porsi positif dikurangi porsi negatif (−100 s.d. +100) untuk satu pejabat atau instansi. Net berita dan net komentar
+              dihitung terpisah dan tidak pernah digabung; keduanya membawa cakupannya (Umum, MBG, Karhutla) dan jumlah n bila
+              tercetak. Di edisi kurasi nilainya dari brief Bakom; di edisi pipeline dari label sikap per berita (minimal{" "}
+              <span className="num">3</span> berita berlabel per hari).
+            </IndexCard>
+            <IndexCard term="Skor peta provinsi">
+              Jumlah berita pipeline di jendela edisi (D−1 07.00 s.d. D 07.00 WIB) yang menyebut nama provinsi di judul atau
+              cuplikan, ditampilkan bersama net sentimen berita yang berlabel. Satu berita bisa menyebut beberapa provinsi. Skor
+              provinsi dari tulisan analis tidak dicampur ke angka ini.
+            </IndexCard>
+            <IndexCard term="Risiko instansi (K/L Watch)">
+              <span className="font-semibold text-fg">Tinggi</span> bila Viral Meter K/L di atas {n(cfg.tierRedMin)} atau ada pernyataan
+              menekan; <span className="font-semibold text-fg">Sedang</span> bila VM di atas {n(cfg.tierGoldMin)} atau ada pernyataan
+              yang perlu diselaraskan; selain itu <span className="font-semibold text-fg">Rendah</span>. Aksi per pernyataan: menekan atau
+              pemicu respons negatif = hubungi humas dalam 6 jam; perlu diselaraskan = samakan data di rapat narasi.
+            </IndexCard>
+          </dl>
+        </SectionPanel>
+
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <SectionPanel
+            title="Ringkasan 1 kalimat · brief per hari"
+            description="Edisi kurasi memakai kalimat sampul brief Bakom; edisi pipeline disusun dari Viral Meter edisi itu."
+            meta={`${n(lines.length)} edisi terakhir`}
+          >
+            <ol className="divide-y divide-line">
+              {lines.map((e) => (
+                <li key={e.date} className="grid gap-1 py-3 first:pt-0 last:pb-0 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-4">
+                  <div className="flex items-center gap-2 sm:flex-col sm:items-start sm:gap-1">
+                    <Link
+                      href={`/?d=${e.date}`}
+                      className="num text-sm font-semibold text-fg underline decoration-line-strong underline-offset-4 hover:decoration-accent"
+                    >
+                      {fmtDate(e.date, "EEE, d MMM")}
+                    </Link>
+                    <Chip tone={e.curated ? "brand" : "neutral"}>{e.curated ? "Kurasi" : "Pipeline"}</Chip>
+                  </div>
+                  <p className="text-sm text-fg">{editionSentence(e)}</p>
+                </li>
+              ))}
+            </ol>
+          </SectionPanel>
+
+          <SectionPanel title="Pustaka referensi" description="Dokumen yang isinya tersimpan di COMINT, dengan jumlah data yang mengutipnya.">
+            <ul className="space-y-4">
+              {sources.map((d) => {
+                const doc = sourceDoc(d.file);
+                return (
+                  <li key={d.file}>
+                    <p className="font-display font-extrabold text-fg">{doc.title}</p>
+                    {doc.description && <p className="mt-0.5 text-sm text-fg-muted">{doc.description}</p>}
+                    <p className="meta mt-1">
+                      {d.file} · {n(d.records)} data · edisi {d.first === d.last ? fmtDate(d.first, "d MMM") : `${fmtDate(d.first, "d MMM")}–${fmtDate(d.last, "d MMM")}`}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+            <h3 className="mt-6 label-caps">Dokumen operasional</h3>
+            <ul className="mt-2 space-y-3">
+              {OPS_DOCS.map((d) => (
+                <li key={d.file}>
+                  <p className="text-sm font-semibold text-fg">{d.title}</p>
+                  <p className="text-sm text-fg-muted">{d.description}</p>
+                  <p className="meta mt-0.5">docs/ops/{d.file}</p>
+                </li>
+              ))}
+            </ul>
+          </SectionPanel>
+        </div>
+
         <SectionPanel title="Glosarium istilah" description="Istilah yang muncul di modul COMINT, dengan arti yang dipakai sistem.">
           <dl className="grid gap-x-8 gap-y-4 md:grid-cols-2">
             {glossary(cfg.tierGoldMin, cfg.tierRedMin).map(([term, def]) => (
@@ -175,6 +309,15 @@ export default async function PanduanPage() {
           </dl>
         </SectionPanel>
       </Reveal>
+    </div>
+  );
+}
+
+function IndexCard({ term, children }: { term: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt className="font-display font-extrabold text-fg">{term}</dt>
+      <dd className="mt-1 text-sm text-fg-muted">{children}</dd>
     </div>
   );
 }

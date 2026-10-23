@@ -19,35 +19,6 @@ export const PIPELINE_RULES = {
 
 const n = (v: number, digits?: number) => fmtNumber(v, digits === undefined ? {} : { digits });
 
-export interface LevelRule {
-  code: string;
-  level: "waspada" | "siaga" | "krisis";
-  when: string;
-}
-
-/** L1–L3 as levelOf() in lib/viral.ts applies them, with the live `viral_meter` thresholds. */
-export function levelRules(cfg: ViralConfig): LevelRule[] {
-  return [
-    {
-      code: "L1",
-      level: "waspada",
-      when: "Viral Meter dan % kontra sudah terukur, tetapi tidak memenuhi aturan Siaga.",
-    },
-    {
-      code: "L2",
-      level: "siaga",
-      when:
-        `VM di atas ${n(cfg.siagaVmHigh)} dengan kontra minimal ${n(cfg.siagaKontraHigh)}%, ` +
-        `atau VM minimal ${n(cfg.siagaVmMid)} dengan kontra minimal ${n(cfg.siagaKontraMid)}%.`,
-    },
-    {
-      code: "L3",
-      level: "krisis",
-      when: "Tidak pernah dihitung otomatis: ditetapkan analis untuk edisi tertentu.",
-    },
-  ];
-}
-
 /** Rendah / Sedang / Tinggi bands as tierOf() applies them. */
 export function tierBands(cfg: Pick<ViralConfig, "tierGoldMin" | "tierRedMin">): { tier: "grey" | "gold" | "red"; range: string }[] {
   return [
@@ -122,3 +93,163 @@ export function parseVmExample(provenance: unknown): VmExample | null {
     calibrationVersion: d.calibration_version,
   };
 }
+
+// ---------------------------------------------------------------- L0–L4 (old COMINT "Cara membaca level eskalasi")
+
+export interface EscalationLevel {
+  code: "L0" | "L1" | "L2" | "L3" | "L4";
+  name: string;
+  /** Stored level for L1–L3; L0 and L4 are not levels in the data. */
+  level: "waspada" | "siaga" | "krisis" | null;
+  definition: string;
+  trigger: string;
+  actions: string[];
+  owner: string;
+  rhythm: string;
+}
+
+/**
+ * L0–L4 with the old site's columns (definisi, pemicu, usulan aksi, penanggung jawab, ritme), written to match the rules
+ * COMINT applies: L1/L2 by levelOf() with the live thresholds, L3 only by an analyst, L0 and L4 outside the stored levels.
+ * Owners are the Deputi I units (Organisasi Deputi I module).
+ */
+export function escalationLevels(cfg: ViralConfig): EscalationLevel[] {
+  const siaga =
+    `VM di atas ${n(cfg.siagaVmHigh)} dengan kontra minimal ${n(cfg.siagaKontraHigh)}%, ` +
+    `atau VM minimal ${n(cfg.siagaVmMid)} dengan kontra minimal ${n(cfg.siagaKontraMid)}%`;
+  return [
+    {
+      code: "L0",
+      name: "Pantau",
+      level: null,
+      definition: `Isu punya Viral Meter tetapi belum diberi level: % kontra belum bisa dihitung karena berita berlabel sikap kurang dari ${n(PIPELINE_RULES.minLabelled)}.`,
+      trigger: "Snapshot isu tanpa level",
+      actions: ["Pantau di edisi harian", "Kumpulkan berita berlabel sampai % kontra terukur", "Perbarui pustaka fakta K/L terkait"],
+      owner: "Insights, Research & Intelligence Lead (analis piket)",
+      rhythm: "Brief harian, edisi beku 07.00 WIB",
+    },
+    {
+      code: "L1",
+      name: "Waspada",
+      level: "waspada",
+      definition: "Viral Meter dan % kontra sudah terukur, tetapi belum memenuhi aturan Siaga.",
+      trigger: `VM dan % kontra terukur, di bawah ambang Siaga (${siaga})`,
+      actions: ["Siapkan holding statement dan tanya-jawab", "Koordinasi dengan humas K/L penanggung jawab isu", "Pantau sebutan pejabat dan media tiap 6 jam"],
+      owner: "Insights, Research & Intelligence Lead + Integration & Coordination Manager",
+      rhythm: "Pembaruan tiap 6 jam",
+    },
+    {
+      code: "L2",
+      name: "Siaga",
+      level: "siaga",
+      definition: "Isu ramai dengan nada kontra tinggi; mulai menekan pejabat atau kebijakan dan berpotensi turun ke lapangan.",
+      trigger: siaga,
+      actions: [
+        "Satu juru bicara dan satu narasi: rapat narasi kurang dari 6 jam",
+        "Rilis fakta dan tindakan nyata; luruskan pernyataan pejabat yang tidak selaras",
+        "Brief pimpinan untuk 24–72 jam ke depan",
+      ],
+      owner: "Deputi I · Head of Strategy + Narrative & Messaging Architect, bersama Kemenko terkait",
+      rhythm: "Pembaruan tiap 3 jam dan brief khusus",
+    },
+    {
+      code: "L3",
+      name: "Krisis",
+      level: "krisis",
+      definition: "Situasi sulit dikendalikan. Tidak pernah dihitung otomatis: ditetapkan analis untuk edisi tertentu.",
+      trigger: "Penilaian analis, mis. aksi massa atau korban, liputan internasional, atau pernyataan pejabat saling bertentangan",
+      actions: [
+        "Aktifkan tim krisis komunikasi 24 jam",
+        "Pernyataan Presiden atau Mensesneg bila perlu; konferensi pers terpadu",
+        "Pernyataan pejabat hanya lewat juru bicara; klarifikasi hoaks secara langsung",
+      ],
+      owner: "Kepala Bakom, Mensesneg dan Menko terkait; Deputi I memimpin ruang krisis",
+      rhythm: "Pembaruan tiap jam",
+    },
+    {
+      code: "L4",
+      name: "Darurat nasional",
+      level: null,
+      definition: "Krisis lintas sektor yang mengancam stabilitas nasional. Di luar COMINT: tidak ada isu yang diberi level ini di data.",
+      trigger: "Ditetapkan Presiden atau rapat terbatas",
+      actions: ["Komando komunikasi terpusat di bawah Presiden", "Siaran nasional dan koordinasi lintas K/L, pemda, TNI-Polri", "Laporan situasi berkala ke Presiden"],
+      owner: "Presiden; Kepala Bakom sebagai koordinator komunikasi",
+      rhythm: "Real-time",
+    },
+  ];
+}
+
+/** "Contoh membaca" from a real snapshot: which Siaga rule it meets, with the live thresholds. */
+export function levelExample(
+  s: { name: string; date: string; vm: number; kontraPct: number },
+  cfg: ViralConfig,
+): { meets: boolean; rule: string } {
+  if (s.vm > cfg.siagaVmHigh && s.kontraPct >= cfg.siagaKontraHigh) {
+    return { meets: true, rule: `VM di atas ${n(cfg.siagaVmHigh)} dengan kontra minimal ${n(cfg.siagaKontraHigh)}%` };
+  }
+  if (s.vm >= cfg.siagaVmMid && s.kontraPct >= cfg.siagaKontraMid) {
+    return { meets: true, rule: `VM minimal ${n(cfg.siagaVmMid)} dengan kontra minimal ${n(cfg.siagaKontraMid)}%` };
+  }
+  return { meets: false, rule: "di bawah kedua ambang Siaga" };
+}
+
+// ---------------------------------------------------------------- one sentence per edition
+
+export interface EditionLine {
+  date: string;
+  curated: boolean;
+  coverSentence: string | null;
+  headline: string | null;
+  topName: string | null;
+  topVm: number | null;
+  tinggi: number;
+  issues: number;
+}
+
+/** One sentence for an edition: the curated brief's own cover sentence, else one built from its snapshots. */
+export function editionSentence(e: EditionLine): string {
+  const own = e.coverSentence?.trim() || e.headline?.trim();
+  if (own) return own;
+  if (!e.topName || e.topVm === null) return "Belum ada isu terukur di edisi ini.";
+  const rest = e.tinggi > 1 ? `; ${n(e.tinggi)} dari ${n(e.issues)} isu di tier Tinggi` : e.tinggi === 1 ? "; satu-satunya isu di tier Tinggi" : "";
+  return `${e.topName} memuncaki Viral Meter (${n(e.topVm, 1)})${rest}.`;
+}
+
+// ---------------------------------------------------------------- reference library
+
+const SOURCE_DOCS: Record<string, { title: string; description: string }> = {
+  "Daily_Brief.pdf": {
+    title: "Daily Brief Bakom",
+    description: "Ringkasan eksekutif, Viral Meter isu, temuan kunci, arahan P1 dan usulan agenda.",
+  },
+  "Media_Summary.pdf": {
+    title: "Media Summary",
+    description: "Klaster pemberitaan, sentimen media, sorotan pejabat dan media terbanyak.",
+  },
+  "Media_Summary_MBG.pdf": {
+    title: "Media Summary MBG/BGN",
+    description: "Narasi Makan Bergizi Gratis: klaster, sentimen berita dan komentar, kasus per provinsi.",
+  },
+  "Peta_Pernyataan.pdf": {
+    title: "Peta Pernyataan Pejabat Karhutla",
+    description: "Register pernyataan pejabat dengan keselarasan, sentimen komentar dan Viral Meter K/L.",
+  },
+  "analysis-pack-19okt.json": {
+    title: "Paket analisis Daily Brief 19 Okt",
+    description: "BLUF, Viral Meter isu dan K/L, sentimen komentar ke pejabat, arahan 24–72 jam dan jaringan K/L.",
+  },
+};
+
+export function sourceDoc(file: string): { title: string; description: string | null } {
+  return SOURCE_DOCS[file] ?? { title: file, description: null };
+}
+
+/** Working documents kept in the repository (docs/ops). Titles and purpose only. */
+export const OPS_DOCS: readonly { file: string; title: string; description: string }[] = [
+  { file: "runbook-harian.md", title: "Runbook operasi harian", description: "Jadwal dan langkah piket harian pipeline dan aplikasi." },
+  { file: "klasifikasi-data.md", title: "Klasifikasi data", description: "Usulan tingkat klasifikasi tiap jenis data COMINT; menunggu pengesahan Walidata." },
+  { file: "respons-insiden.md", title: "Prosedur respons insiden", description: "Langkah dan peran saat terjadi insiden keamanan atau data." },
+  { file: "checklist-keamanan.md", title: "Checklist keamanan go-live", description: "Pemeriksaan keamanan sebelum go-live mengacu Peraturan BSSN." },
+  { file: "dpia-draft.md", title: "Draf DPIA", description: "Penilaian dampak pelindungan data pribadi; draf kerja untuk Bakom." },
+  { file: "keputusan-terbuka.md", title: "Keputusan terbuka", description: "Keputusan yang hanya bisa diambil Bakom, dengan rekomendasi dan dampaknya." },
+];
