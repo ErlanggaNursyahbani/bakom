@@ -1,8 +1,11 @@
 /**
  * Idempotent seed: first admin from env + every data/seed/edition-YYYY-MM-DD/ folder.
- * Missing files are skipped. Edition-scoped lists (recommendations) are replaced; everything else is upserted.
- * Usage: npm run db:seed            (DATABASE_URL)
- *        npm run db:seed -- --test  (TEST_DATABASE_URL)
+ * Missing files are skipped. Edition-scoped lists (recommendations, official_sentiment, kl_topic_edges) are
+ * replaced; everything else is upserted. A curated folder takes over a pipeline edition of the same date: the
+ * pipeline's issue snapshots for that date are dropped and the pipeline leaves the date alone from then on.
+ * Usage: npm run db:seed                          (DATABASE_URL)
+ *        npm run db:seed -- --test                (TEST_DATABASE_URL)
+ *        npm run db:seed -- --only=2026-10-19     (one edition folder; other editions are not touched)
  */
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
@@ -166,9 +169,14 @@ async function seedEdition(sql: Sql, dir: string, date: string, adminId: string 
     programs: arr<Json>(await load("programs.json")),
     series: arr<Json>(await load("series.json")),
     briefs: arr<Json>(await load("briefs.json")),
+    klEdges: arr<Json>(await load("kl_topic_edges.json")),
   };
 
   await sql.begin(async (tx) => {
+    // Loading a curated edition is not news (issue_snapshots notification trigger, migration 015).
+    await tx`set local bakom.suppress_notifications = 'on'`;
+    // A curated edition owns its date: drop snapshots a pipeline run wrote for it before (no-op otherwise).
+    await tx`delete from issue_snapshots where edition_date = ${date} and provenance ? 'pipeline'`;
     const e = files.edition ?? {};
     if (e.date && dateOnly(e.date) !== date) warn(`edition.json date ${String(e.date)} ≠ folder ${date}; folder dipakai`);
     await tx`
@@ -382,6 +390,18 @@ async function seedEdition(sql: Sql, dir: string, date: string, adminId: string 
         on conflict (brief_id, version) do nothing`;
     }
     counts.briefs = files.briefs.length;
+
+    await tx`delete from kl_topic_edges where edition_date = ${date}`;
+    for (const r of files.klEdges) {
+      const kindOf = r.target_kind === "instansi" ? "instansi" : "topik";
+      const target = String(r.target ?? "").trim();
+      if (kindOf === "instansi") await ensureInstitution(tx, target);
+      await tx`
+        insert into kl_topic_edges (edition_date, scope, source_abbr, target_kind, target, weight, is_new, provenance)
+        values (${date}, ${str(r.scope) ?? "umum"}, ${await ensureInstitution(tx, String(r.source_abbr))}, ${kindOf}, ${target},
+                ${num(r.weight) ?? 0}, ${bool(r.is_new)}, ${prov(tx, r)})`;
+    }
+    counts.kl_topic_edges = files.klEdges.length;
   });
   return counts;
 }
@@ -424,12 +444,15 @@ async function main() {
   const sql = createSql(url, { max: 1 });
   try {
     const adminId = await seedAdmin(sql);
+    const only = process.argv.find((a) => a.startsWith("--only="))?.slice("--only=".length);
+    if (only !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(only)) throw new Error(`--only harus YYYY-MM-DD, bukan '${only}'`);
     let folders: string[] = [];
     try {
-      folders = (await readdir(SEED_DIR)).filter((f) => /^edition-\d{4}-\d{2}-\d{2}$/.test(f)).sort();
+      folders = (await readdir(SEED_DIR)).filter((f) => /^edition-\d{4}-\d{2}-\d{2}$/.test(f) && (!only || f === `edition-${only}`)).sort();
     } catch {
       warn(`folder ${SEED_DIR} tidak ada — tidak ada data edisi`);
     }
+    if (only && folders.length === 0) throw new Error(`folder edition-${only} tidak ada di ${SEED_DIR}`);
     for (const folder of folders) {
       const dir = path.join(SEED_DIR, folder);
       const jsonFiles = (await readdir(dir)).filter((f) => f.endsWith(".json"));

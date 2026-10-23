@@ -1,0 +1,158 @@
+[
+  {
+    "official_slug": "prabowo-subianto",
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -65.8,
+    "n": 348,
+    "note": "18 Okt: net −74,6 dari 276 komentar",
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sentimen_pejabat"
+    }
+  },
+  {
+    "official_slug": null,
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -44.5,
+    "n": 209,
+    "note": "Pemerintah (umum), tidak dipetakan ke K/L; 18 Okt: net −42,9 dari 191 komentar",
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sentimen_pejabat"
+    }
+  },
+  {
+    "official_slug": "budi-gunadi-sadikin",
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -93.8,
+    "n": 193,
+    "note": "18 Okt: net −88,7 dari 62 komentar",
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sentimen_pejabat"
+    }
+  },
+  {
+    "official_slug": "syahganda-nainggolan",
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -91,
+    "n": 156,
+    "note": "18 Okt: net −89,2 dari 93 komentar",
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sentimen_pejabat"
+    }
+  },
+  {
+    "official_slug": "raja-juli-antoni",
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -75.2,
+    "n": 125,
+    "note": "18 Okt: net −77,8 dari 99 komentar",
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sentimen_pejabat"
+    }
+  },
+  {
+    "official_slug": null,
+    "institution_abbr": "BNPB",
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -90.8,
+    "n": 65,
+    "note": "Akun @bnpb_indonesia (institusional); 18 Okt: net −88,9 dari 27 komentar",
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sentimen_pejabat"
+    }
+  },
+  {
+    "official_slug": "jumhur-hidayat",
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -83.3,
+    "n": 48,
+    "note": "18 Okt: net −83,3 dari 48 komentar",
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sentimen_pejabat"
+    }
+  },
+  {
+    "official_slug": null,
+    "institution_abbr": "Polri",
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -67.4,
+    "n": 46,
+    "note": "Polri (Bareskrim, Kapolri); 18 Okt: net −67,4 dari 46 komentar",
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sentimen_pejabat"
+    }
+  },
+  {
+    "official_slug": "lawrence-wong",
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": 26.2,
+    "n": 42,
+    "note": "18 Okt: net +26,2 dari 42 komentar",
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sentimen_pejabat"
+    }
+  },
+  {
+    "official_slug": "kristomei-sianturi",
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": 16,
+    "n": 25,
+    "note": "18 Okt: net +20,8 dari 24 komentar",
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sentimen_pejabat"
+    }
+  },
+  {
+    "official_slug": "pramono-anung",
+    "institution_abbr": null,
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": 29.2,
+    "n": 24,
+    "note": "18 Okt: net +29,2 dari 24 komentar",
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sentimen_pejabat"
+    }
+  },
+  {
+    "official_slug": null,
+    "institution_abbr": "Bakom",
+    "scope": "karhutla",
+    "net_news": null,
+    "net_comments": -4.2,
+    "n": 24,
+    "note": "Akun @bakom.ri (institusional); 18 Okt: net +29,4 dari 17 komentar",
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sentimen_pejabat"
+    }
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "date": "2026-10-19",
+  "as_of": "2026-10-19T08:00:00+07:00",
+  "window": "18 Okt 18.00 – 19 Okt 08.00 WIB (berita); media sosial 24–48 jam",
+  "headline": "Sehari jelang 2 tahun: Demo 20 Oktober memuncaki Viral Meter",
+  "summary": "Sehari jelang 2 tahun pemerintahan (20 Okt), Demo 20 Oktober puncak Viral Meter; asap karhutla, IHSG/MSCI, dan gaji ASN via Kopdes menekan narasi capaian.",
+  "cover_sentence": "Sehari jelang 2 tahun pemerintahan (20 Okt), Demo 20 Oktober puncak Viral Meter; asap karhutla, IHSG/MSCI, dan gaji ASN via Kopdes menekan narasi capaian.",
+  "status_level": "Siaga",
+  "status_note": "Level tertinggi edisi ini Siaga (L2): Demo 20 Oktober (VM 83,3, porsi negatif 76,9%). Tidak ada isu berlabel Krisis (L3).",
+  "findings": [
+    {
+      "title": "Viral Meter isu",
+      "body": "Demo 20 Oktober tertinggi (83,3), disusul 2 Tahun Pemerintahan (76,4), Karhutla/Kabut Asap (75,6) dan IHSG/MSCI (72,6)."
+    },
+    {
+      "title": "Viral Meter K/L (karhutla)",
+      "body": "BNPB naik paling tajam ke 84,4 (+4,4 dari 18 Okt); Singapura (97,5) dan Presiden (93,9) tetap tertinggi."
+    },
+    {
+      "title": "Sentimen komentar ke pejabat (karhutla)",
+      "body": "Menkes paling negatif (net −93,8 dari 193 komentar, 18 Okt 62 komentar); akun @bakom.ri turun dari +29,4 ke −4,2."
+    }
+  ],
+  "source": {
+    "pdf": "analysis-pack-19okt.json",
+    "section": "as_of, bluf"
+  }
+}

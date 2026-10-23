@@ -1,0 +1,482 @@
+[
+  {
+    "scope": "karhutla",
+    "source_abbr": "Polri",
+    "target_kind": "topik",
+    "target": "Gambut & pencegahan",
+    "weight": 19.9,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Polri",
+    "target_kind": "topik",
+    "target": "Pemadaman OMC/dry ice",
+    "weight": 14.3,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Polri",
+    "target_kind": "topik",
+    "target": "Hukum & korporasi",
+    "weight": 11.6,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Polri",
+    "target_kind": "instansi",
+    "target": "Presiden",
+    "weight": 135,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Polri",
+    "target_kind": "instansi",
+    "target": "TNI",
+    "weight": 200,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Polri",
+    "target_kind": "instansi",
+    "target": "Kemenhut",
+    "weight": 44,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Polri",
+    "target_kind": "instansi",
+    "target": "Pemda",
+    "weight": 51,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Polri",
+    "target_kind": "instansi",
+    "target": "DPR",
+    "weight": 26,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Pemda",
+    "target_kind": "topik",
+    "target": "Pemadaman OMC/dry ice",
+    "weight": 9.6,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Pemda",
+    "target_kind": "topik",
+    "target": "Kesehatan & ISPA",
+    "weight": 5.2,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Pemda",
+    "target_kind": "topik",
+    "target": "Sekolah, PJJ, MBG",
+    "weight": 4.7,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Pemda",
+    "target_kind": "instansi",
+    "target": "Presiden",
+    "weight": 28,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Pemda",
+    "target_kind": "instansi",
+    "target": "Kemenhut",
+    "weight": 43,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Pemda",
+    "target_kind": "instansi",
+    "target": "TNI",
+    "weight": 63,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Pemda",
+    "target_kind": "instansi",
+    "target": "Singapura",
+    "weight": 37,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Pemda",
+    "target_kind": "instansi",
+    "target": "Kemendagri",
+    "weight": 33,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Presiden",
+    "target_kind": "topik",
+    "target": "Hukum & korporasi",
+    "weight": 15.0,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Presiden",
+    "target_kind": "topik",
+    "target": "Pemadaman OMC/dry ice",
+    "weight": 10.2,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Presiden",
+    "target_kind": "topik",
+    "target": "Gambut & pencegahan",
+    "weight": 7.7,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Presiden",
+    "target_kind": "topik",
+    "target": "Pesta ultah Presiden",
+    "weight": 0.6,
+    "is_new": true,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Presiden",
+    "target_kind": "instansi",
+    "target": "TNI",
+    "weight": 168,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Presiden",
+    "target_kind": "instansi",
+    "target": "DPR",
+    "weight": 45,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Presiden",
+    "target_kind": "instansi",
+    "target": "Kemensetneg",
+    "weight": 32,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Presiden",
+    "target_kind": "instansi",
+    "target": "Kemenhut",
+    "weight": 81,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Presiden",
+    "target_kind": "instansi",
+    "target": "BNPB",
+    "weight": 59,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Presiden",
+    "target_kind": "instansi",
+    "target": "Malaysia",
+    "weight": 99,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Presiden",
+    "target_kind": "instansi",
+    "target": "Bakom",
+    "weight": 46,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Presiden",
+    "target_kind": "instansi",
+    "target": "Kemenko Polkam",
+    "weight": 32,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Presiden",
+    "target_kind": "instansi",
+    "target": "Kemlu",
+    "weight": 38,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "BNPB",
+    "target_kind": "topik",
+    "target": "Pemadaman OMC/dry ice",
+    "weight": 27.4,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "BNPB",
+    "target_kind": "topik",
+    "target": "Titik panas & luas",
+    "weight": 20.1,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "BNPB",
+    "target_kind": "topik",
+    "target": "Korupsi dana bencana",
+    "weight": 10.8,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "BNPB",
+    "target_kind": "instansi",
+    "target": "Kemenhut",
+    "weight": 44,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "BNPB",
+    "target_kind": "instansi",
+    "target": "KPK",
+    "weight": 147,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Kemenhut",
+    "target_kind": "topik",
+    "target": "Hukum & korporasi",
+    "weight": 18.6,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Kemenhut",
+    "target_kind": "topik",
+    "target": "Pemadaman OMC/dry ice",
+    "weight": 15.3,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Kemenhut",
+    "target_kind": "topik",
+    "target": "Titik panas & luas",
+    "weight": 14.4,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "Kemenhut",
+    "target_kind": "instansi",
+    "target": "DPR",
+    "weight": 33,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "TNI",
+    "target_kind": "topik",
+    "target": "Pemadaman OMC/dry ice",
+    "weight": 21.4,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  },
+  {
+    "scope": "karhutla",
+    "source_abbr": "TNI",
+    "target_kind": "topik",
+    "target": "Gambut & pencegahan",
+    "weight": 13.7,
+    "is_new": false,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "sna_edges"
+    }
+  }
+]

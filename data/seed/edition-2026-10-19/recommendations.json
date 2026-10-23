@@ -1,0 +1,119 @@
+[
+  {
+    "issue_key": "demo-20-oktober",
+    "priority": 1,
+    "priority_label": null,
+    "timing": "19 Okt pagi",
+    "action": "Undang BEM/HMI dialog; amankan Demo 20 Okt secara humanis",
+    "actors": [
+      "Mensesneg",
+      "Menko Polkam",
+      "Polri"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "daily",
+    "kind": "arahan_ringkas",
+    "cluster_key": null,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "aksi_bakom_24_72jam"
+    }
+  },
+  {
+    "issue_key": "ihsg-msci-danantara",
+    "priority": 2,
+    "priority_label": null,
+    "timing": "Sebelum 09.00",
+    "action": "Pesan seragam stabilitas pasar",
+    "actors": [
+      "Menko Perekonomian",
+      "OJK",
+      "BEI"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "daily",
+    "kind": "arahan_ringkas",
+    "cluster_key": null,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "aksi_bakom_24_72jam"
+    }
+  },
+  {
+    "issue_key": "karhutla",
+    "priority": 3,
+    "priority_label": null,
+    "timing": "10.00",
+    "action": "Update harian karhutla — pemadaman, masker, apresiasi PM Anwar",
+    "actors": [
+      "BNPB",
+      "Kemenhut",
+      "Kemenkes",
+      "Kemlu"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "daily",
+    "kind": "arahan_ringkas",
+    "cluster_key": null,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "aksi_bakom_24_72jam"
+    }
+  },
+  {
+    "issue_key": "2-tahun-pemerintahan",
+    "priority": 4,
+    "priority_label": null,
+    "timing": "Sore–20 Okt",
+    "action": "Konten puncak 2 Tahun — cerita penerima manfaat + data capaian",
+    "actors": [
+      "Kepala Bakom",
+      "Mensesneg"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "daily",
+    "kind": "arahan_ringkas",
+    "cluster_key": null,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "aksi_bakom_24_72jam"
+    }
+  },
+  {
+    "issue_key": "kopdes-gaji-asn",
+    "priority": 5,
+    "priority_label": null,
+    "timing": null,
+    "action": "Klarifikasi gaji ASN + stok BBM Bali/Malang",
+    "actors": [
+      "Menkop",
+      "MenPANRB",
+      "Kemenkeu",
+      "ESDM",
+      "Pertamina"
+    ],
+    "kpi": null,
+    "goal": null,
+    "channel": null,
+    "risk": null,
+    "product": "daily",
+    "kind": "arahan_ringkas",
+    "cluster_key": null,
+    "source": {
+      "pdf": "analysis-pack-19okt.json",
+      "section": "aksi_bakom_24_72jam"
+    }
+  }
+]

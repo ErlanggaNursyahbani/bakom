@@ -17,7 +17,7 @@ Every agent reads this before writing code. Design rules live in `/DESIGN.md`. I
 | Command | What |
 |---|---|
 | `npm run db:migrate` | apply migrations to `DATABASE_URL` (bakom_dev) |
-| `npm run db:seed` | create first admin from env + load `data/seed/edition-*/` (idempotent) |
+| `npm run db:seed` | create first admin from env + load `data/seed/edition-*/` (idempotent; `-- --only=YYYY-MM-DD` loads one folder, `-- --test` targets bakom_test) |
 | `npm test` | unit tests (vitest, no DB) |
 | `npm run test:int` | migrate + integration tests against `TEST_DATABASE_URL` (bakom_test) |
 | `npm run typecheck` | `next typegen && tsc --noEmit` (plain `npx tsc --noEmit -p web` works too once `.next/types` exists) |
@@ -86,6 +86,7 @@ Enum-like columns are lowercase text with CHECKs:
 | `clusters` | `(edition_date, key)` | `scope, issue_key, "window", name, share_pct, score, positive_narrative, critical_narrative` (MBG sub-clusters: key prefix `mbg-`) |
 | `articles` | `id`, unique `url`, unique `(source, raw_id)` | `title, outlet, published_at, snippet, lang, is_key, bullets jsonb, category, sentiment, stance (−1..1), stance_conf, topic_key, issue_key, cluster_key, source ('seed' \| 'pipeline:<x>' \| 'manual'), raw_id` |
 | `programs` | `key` | `name, issue_key` |
+| `kl_topic_edges` | `(edition_date, scope, source_abbr, target_kind, target)` | K/L network of a curated edition (020): `source_abbr` → institutions; `target_kind` topik (`target` = topic label, `weight` = share %) \| instansi (`target` = institutions.abbr, `weight` = articles naming both); `is_new`. First source: 19 Okt pack (scope karhutla) |
 | `program_snapshots` | `(edition_date, program_key)` | `social_pro, social_kontra, social_note, news_verdict, news_sentiment jsonb {positive_pct, neutral_pct, negative_pct, score, window}, subtopics jsonb, top_comment_paraphrase, vm, level` |
 | `series` | `(series_key, ts)` | `value`. Seed keys: `ms-score-narasi-harian`, `mbg-score-narasi-harian`, `mbg-score-narasi-mingguan-30h`, `mbg-volume-medsos-harian`, `karhutla-porsi-judul:<topik>`, `vm-kl-karhutla:<k-l>` (see `data/seed/edition-2026-10-20/README.md`). New pipeline keys: `'<domain>:<id>:<metric>'`, e.g. `issue:mbg:vm` |
 | `series_meta` | `series_key` | `label, unit, note, provenance` |
