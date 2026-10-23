@@ -128,7 +128,7 @@ export async function listIssueChronology(w: LiveWindow, lastDay: string): Promi
     group by 1, 2, 3`;
 }
 
-/** Social posts (Apify: TikTok, Instagram) published in the window: counts per platform and the top posts by
+/** Social posts (Apify: X, Facebook, YouTube, Threads, TikTok, Instagram) published in the window: counts per platform and the top posts by
  * engagement (likes + comments + shares). Empty table or window -> total 0 (the page keeps SourcePending). */
 export async function getSocialWatch(w: LiveWindow, top: number): Promise<SocialWatch> {
   const [platforms, posts] = await Promise.all([

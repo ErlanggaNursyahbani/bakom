@@ -345,9 +345,16 @@ export function heatBin(value: number | null, max: number): number {
 
 // ---------------------------------------------------------------- pipeline: social media (Apify, social_posts)
 
-export type SocialPlatform = "tiktok" | "instagram";
+export type SocialPlatform = "x" | "facebook" | "youtube" | "threads" | "tiktok" | "instagram";
 
-const PLATFORM_LABEL: Record<SocialPlatform, string> = { tiktok: "TikTok", instagram: "Instagram" };
+const PLATFORM_LABEL: Record<SocialPlatform, string> = {
+  x: "X",
+  facebook: "Facebook",
+  youtube: "YouTube",
+  threads: "Threads",
+  tiktok: "TikTok",
+  instagram: "Instagram",
+};
 
 export function platformLabel(p: string): string {
   return PLATFORM_LABEL[p as SocialPlatform] ?? p;

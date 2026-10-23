@@ -8,13 +8,13 @@ import { platformLabel, type SocialWatch as SocialWatchData } from "./model";
 
 /**
  * Social media part of /media (old COMINT "Media sosial"): posts per platform and the most engaged posts of the
- * window from the Apify connector (TikTok, Instagram). Citizens show as "Akun warga": handles are never stored.
+ * window from the Apify connector (X, Facebook Pages, YouTube, Threads, TikTok, Instagram). Citizens show as "Akun warga": handles are never stored.
  */
 export function SocialWatch({ data, win, keep }: { data: SocialWatchData; win: LiveWindow; keep: SearchRecord }) {
   return (
     <Card
       title="Media sosial"
-      description="Unggahan publik TikTok dan Instagram dalam jendela edisi"
+      description="Unggahan publik X, Facebook, YouTube, Threads, TikTok dan Instagram dalam jendela edisi"
       meta={`Apify · ${fmtWindow(win)}`}
       headingLevel={3}
       className="min-w-0"

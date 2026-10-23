@@ -326,6 +326,23 @@ describe("social media query (bakom_test)", () => {
     ]);
     expect(w.top[1].issueLabel).toBe("Isu uji");
   });
+
+  it("accepts the X, Facebook, YouTube and Threads rows (migration 017)", async () => {
+    await insert("social_posts", [
+      post("zz-pmp-4", "x", 3, null),
+      post("zz-pmp-5", "facebook", 4, ISSUE),
+      post("zz-pmp-6", "youtube", 5, null),
+      post("zz-pmp-7", "threads", 6, null),
+    ]);
+    const { platforms } = await media.getSocialWatch(win, 10);
+    const added = platforms.filter((p) => ["x", "facebook", "youtube", "threads"].includes(p.platform));
+    expect(added.map((p) => [p.platform, p.posts]).sort()).toEqual([
+      ["facebook", 1],
+      ["threads", 1],
+      ["x", 1],
+      ["youtube", 1],
+    ]);
+  });
 });
 
 describe("program queries (bakom_test)", () => {

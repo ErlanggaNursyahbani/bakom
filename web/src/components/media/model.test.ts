@@ -11,6 +11,7 @@ import {
   mediaRangeTakeaway,
   mediaTakeaway,
   orderScopes,
+  platformLabel,
   rankClusters,
   safeUrl,
   sentimentShares,
@@ -269,18 +270,45 @@ describe("socialPost", () => {
   });
 });
 
+describe("platformLabel", () => {
+  it("names every platform the Apify connector writes", () => {
+    expect(["x", "facebook", "youtube", "threads", "tiktok", "instagram"].map(platformLabel)).toEqual([
+      "X",
+      "Facebook",
+      "YouTube",
+      "Threads",
+      "TikTok",
+      "Instagram",
+    ]);
+    expect(platformLabel("mastodon")).toBe("mastodon");
+  });
+});
+
+describe("socialPost on the new platforms", () => {
+  it("keeps handle-free links and treats a missing share count as unknown", () => {
+    const x = socialPost(sp({ platform: "x", url: "https://x.com/i/web/status/1850001" }));
+    expect(x.url).toBe("https://x.com/i/web/status/1850001");
+    expect(x.author).toBe("Akun warga");
+    const yt = socialPost(sp({ platform: "youtube", shares: null, likes: 210, comments: 33 }));
+    expect(yt.engagement).toBe(243);
+    expect(socialPost(sp({ platform: "facebook", url: null })).url).toBeNull();
+  });
+});
+
 describe("socialWatch", () => {
   it("totals per platform, busiest first", () => {
     const w = socialWatch(
       [
         { platform: "instagram", posts: 3, tagged: 1 },
         { platform: "tiktok", posts: 7, tagged: 4 },
+        { platform: "x", posts: 7, tagged: 2 },
+        { platform: "threads", posts: 1, tagged: 0 },
       ],
       [sp({})],
     );
-    expect(w.total).toBe(10);
-    expect(w.tagged).toBe(5);
-    expect(w.platforms.map((p) => p.platform)).toEqual(["tiktok", "instagram"]);
+    expect(w.total).toBe(18);
+    expect(w.tagged).toBe(7);
+    expect(w.platforms.map((p) => p.platform)).toEqual(["tiktok", "x", "instagram", "threads"]);
     expect(w.top).toHaveLength(1);
   });
 
