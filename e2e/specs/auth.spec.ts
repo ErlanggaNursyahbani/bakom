@@ -97,7 +97,7 @@ test.describe("login", () => {
 test.describe("non-admin", () => {
   useRole("editor");
   for (const path of ADMIN_ROUTES) {
-    test(`${path} is a 404 for role user`, async ({ page }) => {
+    test(`${path} is a 404 for an Analyst`, async ({ page }) => {
       const res = await page.goto(path);
       expect(res?.status()).toBe(404);
       await expect(page.getByRole("heading", { name: S.notFound })).toBeVisible();

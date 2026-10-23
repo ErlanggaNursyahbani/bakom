@@ -1,13 +1,24 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { requireEnv } from "../../scripts/env";
+import type { Capability, Role } from "@/lib/auth/capabilities";
 
 // Server actions use the app pool (DATABASE_URL): point it at bakom_test before importing them.
 process.env.DATABASE_URL = requireEnv("TEST_DATABASE_URL");
 
-const current = { user: { id: "", email: "", name: "", role: "user" as const, mfaEnabled: true, active: true } };
+const current = { user: { id: "", email: "", name: "", role: "admin" as Role, mfaEnabled: true, active: true } };
 const fourEyes = { enabled: true };
-vi.mock("@/lib/auth", () => ({ requireUser: async () => current.user, getSession: async () => null }));
+vi.mock("@/lib/auth", async () => {
+  const { can } = await import("@/lib/auth/capabilities");
+  return {
+    requireUser: async () => current.user,
+    requireCapability: async (cap: Capability) => {
+      if (!can(current.user, cap)) throw new Error("NEXT_NOT_FOUND");
+      return current.user;
+    },
+    getSession: async () => null,
+  };
+});
 vi.mock("@/lib/settings", () => ({ getSetting: async () => fourEyes }));
 
 const { saveBriefAction, submitBriefAction, approveBriefAction, requestChangesAction, createPeriodDraftAction } = await import(
@@ -19,12 +30,12 @@ const { listBriefs } = await import("@/lib/queries/reports");
 const tag = randomUUID().slice(0, 8);
 const ids = { a: "", b: "", c: "", brief: "", second: "" };
 const sections = (body: string) => [{ key: "ringkasan", heading: "Ringkasan", body_md: body }];
-const as = (id: string) => (current.user = { ...current.user, id, email: `${id}@bakom.test` });
+const as = (id: string, role: Role = "admin") => (current.user = { ...current.user, id, role, email: `${id}@bakom.test` });
 
 beforeAll(async () => {
   for (const k of ["a", "b", "c"] as const) {
     const [u] = await sql<{ id: string }[]>`
-      insert into users (email, name, role, password_hash) values (${`rpt-${k}-${tag}@bakom.test`}, ${`Uji ${k}`}, 'user', 'x')
+      insert into users (email, name, role, password_hash) values (${`rpt-${k}-${tag}@bakom.test`}, ${`Uji ${k}`}, 'admin', 'x')
       returning id`;
     ids[k] = u.id;
   }
@@ -88,21 +99,23 @@ describe("brief workflow actions (bakom_test)", () => {
   });
 
   it("hides a draft from users who never worked on it", async () => {
-    as(ids.c);
+    as(ids.c, "operator");
     expect(await saveBriefAction({ briefId: ids.second, baseVersion: 1, sections: sections("x"), autosave: false })).toMatchObject({
       ok: false,
       error: expect.stringMatching(/tidak ditemukan/),
     });
-    const seen = async (role: "user" | "admin") => (await listBriefs("draft", { id: ids.c, role })).some((b) => b.id === ids.second);
-    expect(await seen("user")).toBe(false);
+    const seen = async (role: Role) => (await listBriefs("draft", { id: ids.c, role })).some((b) => b.id === ids.second);
+    expect(await seen("operator")).toBe(false);
+    expect(await seen("viewer")).toBe(false);
+    expect(await seen("analyst")).toBe(true);
     expect(await seen("admin")).toBe(true);
-    expect((await listBriefs("draft", { id: ids.a, role: "user" })).some((b) => b.id === ids.second)).toBe(true);
+    expect((await listBriefs("draft", { id: ids.a, role: "operator" })).some((b) => b.id === ids.second)).toBe(true);
   });
 
   it("4-eyes keeps every author and the submitter from approving", async () => {
     as(ids.a);
     expect(await submitBriefAction(ids.second)).toMatchObject({ ok: true });
-    as(ids.b); // in review: every user may review it
+    as(ids.b); // in review: any Admin/Super Admin may review it
     expect(await requestChangesAction(ids.second, "tambah data")).toMatchObject({ ok: true });
     expect(await saveBriefAction({ briefId: ids.second, baseVersion: 1, sections: sections("salah ketik"), autosave: false })).toMatchObject({
       ok: true,

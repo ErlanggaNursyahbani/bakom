@@ -18,7 +18,7 @@ let userId = "";
 beforeAll(async () => {
   const [u] = await sql<{ id: string }[]>`
     insert into users (email, name, role, password_hash, totp_secret, mfa_enabled)
-    values (${`race-${tag}@bakom.test`}, 'Uji Balapan', 'user', 'x', ${encryptSecret(secret)}, true) returning id`;
+    values (${`race-${tag}@bakom.test`}, 'Uji Balapan', 'viewer', 'x', ${encryptSecret(secret)}, true) returning id`;
   userId = u.id;
 });
 

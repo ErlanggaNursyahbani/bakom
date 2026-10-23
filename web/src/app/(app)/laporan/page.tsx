@@ -4,7 +4,7 @@ import { BriefInbox } from "@/components/reports/BriefInbox";
 import { PeriodPanel } from "@/components/reports/PeriodPanel";
 import { SubmitButton } from "@/components/reports/SubmitButton";
 import { PageHeader, SectionPanel, Tabs } from "@/components/ui";
-import { requireUser } from "@/lib/auth";
+import { can, requireUser } from "@/lib/auth";
 import { fmtDate } from "@/lib/format";
 import { first, type SearchParams } from "@/lib/page";
 import { editionsIn, resolvePageRange } from "@/lib/queries/range";
@@ -42,6 +42,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
   const edition = page?.state.mode === "day" ? page.state.date : null;
   const editions = page?.state.mode === "range" ? await editionsIn(page.span) : [];
   const galat = first(sp.galat);
+  const drafter = can(user, "buat_draf_laporan");
 
   return (
     <>
@@ -63,7 +64,14 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
         <div className="space-y-4">
-          {edition && (
+          {!drafter && (
+            <SectionPanel title="Akses baca">
+              <p className="text-sm text-fg-muted">
+                Peran Anda membaca laporan dan mengunduh yang sudah terbit. Draf disusun Operator, Analyst atau Admin.
+              </p>
+            </SectionPanel>
+          )}
+          {drafter && edition && (
             <SectionPanel
               title="Generate cepat: Daily Brief"
               description={`Draf brief harian dari edisi ${fmtDate(edition, "d MMM yyyy")}; langsung terbuka di editor untuk dilengkapi.`}
@@ -76,7 +84,7 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
               </form>
             </SectionPanel>
           )}
-          {page && <PeriodPanel page={page} editions={editions} sp={sp} />}
+          {drafter && page && <PeriodPanel page={page} editions={editions} sp={sp} />}
         </div>
 
         <section aria-label={STATUS_TABS.find((t) => t.value === tab)?.label} className="min-w-0">

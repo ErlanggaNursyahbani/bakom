@@ -1,5 +1,6 @@
 import "server-only";
 import { sql, type TxSql } from "@/lib/db";
+import { ROLES, can, type Role } from "@/lib/auth/capabilities";
 import { safeLink, type NotificationFeed, type NotificationItem, type NotificationType } from "@/lib/notifications";
 
 /* ---------- Reads (always scoped to the signed-in user) ---------- */
@@ -76,6 +77,9 @@ async function insertFor(tx: TxSql, userIds: string[], n: Note) {
 
 const clip = (s: string, n = 280) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
+/** Tiers with setujui_terbitkan_laporan (lib/auth/capabilities.ts): the only ones asked to review. */
+const APPROVER_ROLES: Role[] = ROLES.filter((role) => can({ role }, "setujui_terbitkan_laporan"));
+
 /** Brief workflow: "submitted" → every other active user who may approve; "approved"/"returned" → its authors. */
 export async function notifyBrief(
   tx: TxSql,
@@ -96,7 +100,8 @@ export async function notifyBrief(
   if (event === "submitted") {
     // Its own writers never approve it (4-eyes), so they aren't asked to.
     const others = await tx<{ id: string }[]>`
-      select id from users where active and id <> all(${[...b.authorIds, actor.id]}::uuid[])`;
+      select id from users
+      where active and role = any(${APPROVER_ROLES}) and id <> all(${[...b.authorIds, actor.id]}::uuid[])`;
     await insertFor(
       tx,
       others.map((u) => u.id),

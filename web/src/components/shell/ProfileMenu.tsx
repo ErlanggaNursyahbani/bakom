@@ -4,9 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { LogOut, UserRound } from "lucide-react";
 import { logoutAction } from "@/lib/auth/actions";
-
-/** Role names as shown to users; an unknown role shows as stored. */
-const ROLE_LABEL: Record<string, string> = { admin: "Admin", user: "Pengguna" };
+import { ROLE_LABEL, isRole } from "@/lib/auth/capabilities";
 
 /** Avatar button with the account menu: name, email, role, Profil, Logout. Closes on outside click and Esc. */
 export function ProfileMenu({ name, email, role }: { name: string; email: string; role: string }) {
@@ -53,7 +51,7 @@ export function ProfileMenu({ name, email, role }: { name: string; email: string
             <p className="truncate text-sm font-bold text-fg">{name || email}</p>
             <p className="truncate text-xs text-fg-subtle">{email}</p>
             <p className="mt-1.5 inline-flex rounded-full bg-accent-soft px-2 py-0.5 font-display text-xs font-extrabold text-accent-fg">
-              {ROLE_LABEL[role] ?? role}
+              {isRole(role) ? ROLE_LABEL[role] : role}
             </p>
           </div>
           <div className="my-1 h-px bg-line" />

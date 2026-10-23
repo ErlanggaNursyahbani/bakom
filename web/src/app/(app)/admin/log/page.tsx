@@ -6,7 +6,7 @@ import { ButtonLink, Chip, Drawer, EmptyState, PageHeader, Table, buttonClass, t
 import { inputCls } from "@/components/admin/Form";
 import { VerifyChainButton } from "@/components/admin/VerifyChainButton";
 import { auditView } from "@/lib/audit";
-import { requireAdmin } from "@/lib/auth";
+import { can, requireCapability } from "@/lib/auth";
 import {
   AUDIT_EXPORT_MAX,
   SYSTEM_ACTOR,
@@ -71,7 +71,7 @@ function ChainChip({ check }: { check: ChainCheck | null }) {
 }
 
 export default async function AdminLogPage({ searchParams }: { searchParams: SearchParams }) {
-  const admin = await requireAdmin();
+  const admin = await requireCapability("lihat_log_audit");
   const sp = await searchParams;
   const filter = parseAuditFilter(sp);
   const itemId = Number.parseInt(first(sp.item) ?? "", 10);
@@ -140,6 +140,7 @@ export default async function AdminLogPage({ searchParams }: { searchParams: Sea
         actions={
           <>
             <VerifyChainButton />
+            {can(admin, "ekspor_csv") && (
             <ButtonLink
               href={`/admin/log/export${filterQuery(filter, { page: 1 })}`}
               prefetch={false}
@@ -149,6 +150,7 @@ export default async function AdminLogPage({ searchParams }: { searchParams: Sea
             >
               Unduh CSV
             </ButtonLink>
+            )}
           </>
         }
       />

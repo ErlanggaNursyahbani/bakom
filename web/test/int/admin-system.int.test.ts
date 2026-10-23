@@ -15,7 +15,7 @@ let userId = "";
 
 beforeAll(async () => {
   const [u] = await sql<{ id: string }[]>`
-    insert into users (email, name, role, password_hash) values (${`admin-int-${tag}@bakom.test`}, 'Uji Admin', 'user', 'x')
+    insert into users (email, name, role, password_hash) values (${`admin-int-${tag}@bakom.test`}, 'Uji Admin', 'viewer', 'x')
     returning id`;
   userId = u.id;
   await appendAudit(sql, { actorId: null, action: "user.create", targetType: "user", targetId: userId, meta: { tag } });

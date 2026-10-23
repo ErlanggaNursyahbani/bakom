@@ -122,14 +122,14 @@ async function seedAdmin(sql: Sql): Promise<string | null> {
   if (problem) throw new Error(`BAKOM_ADMIN_PASSWORD ditolak: ${problem}`);
   const [created] = await sql<{ id: string }[]>`
     insert into users (email, name, role, password_hash)
-    values (${email}, 'Administrator', 'admin', ${await hashPassword(password)})
+    values (${email}, 'Administrator', 'super_admin', ${await hashPassword(password)})
     returning id`;
   await appendAudit(sql, {
     actorId: null,
     action: "user.create",
     targetType: "user",
     targetId: created.id,
-    meta: { email, role: "admin", via: "seed" },
+    meta: { email, role: "super_admin", via: "seed" },
   });
   console.log(`admin dibuat: ${email} (wajib aktivasi MFA saat login pertama)`);
   return created.id;

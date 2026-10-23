@@ -4,9 +4,11 @@ import { useActionState, useState } from "react";
 import { UserPlus } from "lucide-react";
 import { Button, Dialog } from "@/components/ui";
 import { createUserAction } from "@/lib/admin/actions";
+import { ROLE_LABEL, type Role } from "@/lib/auth/capabilities";
 import { Field, FormError, SecretReveal, SubmitButton, inputCls, useResultToast } from "./Form";
 
-export function CreateUserDialog() {
+/** `roles`: the tiers the signed-in user may create (manageableRoles); the server re-checks. */
+export function CreateUserDialog({ roles }: { roles: readonly Role[] }) {
   const [open, setOpen] = useState(false);
   const [formKey, setFormKey] = useState(0);
   return (
@@ -23,13 +25,13 @@ export function CreateUserDialog() {
         title="Tambah pengguna"
         description="Akun baru mendapat kata sandi sementara dan wajib mendaftarkan MFA saat masuk pertama."
       >
-        <CreateUserForm key={formKey} />
+        <CreateUserForm key={formKey} roles={roles} />
       </Dialog>
     </>
   );
 }
 
-function CreateUserForm() {
+function CreateUserForm({ roles }: { roles: readonly Role[] }) {
   const [state, action] = useActionState(createUserAction, {});
   useResultToast(state);
   if (state.ok && state.secret) return <SecretReveal secret={state.secret} label="Kata sandi sementara" />;
@@ -41,10 +43,14 @@ function CreateUserForm() {
         <label htmlFor="role" className="block text-sm font-semibold text-fg">
           Peran
         </label>
-        <select id="role" name="role" defaultValue="user" className={inputCls}>
-          <option value="user">Pengguna — semua fitur produk</option>
-          <option value="admin">Admin — ditambah area Sistem</option>
+        <select id="role" name="role" defaultValue="viewer" className={inputCls}>
+          {roles.map((r) => (
+            <option key={r} value={r}>
+              {ROLE_LABEL[r]}
+            </option>
+          ))}
         </select>
+        <p className="text-xs text-fg-subtle">Izin tiap tier ada di matriks di bawah daftar pengguna.</p>
       </div>
       <FormError state={state} />
       <div className="flex justify-end">

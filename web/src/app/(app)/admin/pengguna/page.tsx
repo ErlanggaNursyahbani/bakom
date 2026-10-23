@@ -4,14 +4,18 @@ import { Search } from "lucide-react";
 import { Chip, Drawer, EmptyState, PageHeader, Table, Tabs, type Column } from "@/components/ui";
 import { CreateUserDialog } from "@/components/admin/CreateUserDialog";
 import { inputCls } from "@/components/admin/Form";
+import { PermissionMatrix, RoleChip, TierCards, TierRules } from "@/components/admin/TierPanels";
 import { UserActions } from "@/components/admin/UserActions";
 import { auditView } from "@/lib/audit";
-import { requireAdmin } from "@/lib/auth";
+import { requireCapability } from "@/lib/auth";
+import { ROLES, manageableRoles, type Role } from "@/lib/auth/capabilities";
 import { actionLabel } from "@/lib/admin/audit-filter";
-import { ROLE_LABEL, usersHeadline } from "@/lib/admin/rules";
+import { tierRules, usersHeadline } from "@/lib/admin/rules";
+import { getSetting } from "@/lib/settings";
 import { fmtDateTime, fmtNumber, fmtRelative } from "@/lib/format";
 import { first, type SearchParams } from "@/lib/page";
-import { listUsers, userActivity, type AdminUserRow } from "@/lib/queries/admin";
+import { getSessionSetting, listUsers, userActivity } from "@/lib/queries/admin";
+import type { AdminUserRow } from "@/lib/queries/admin";
 
 export const metadata: Metadata = { title: "Pengguna" };
 
@@ -40,20 +44,17 @@ function MfaChip({ on }: { on: boolean }) {
   );
 }
 
-function RoleChip({ role }: { role: AdminUserRow["role"] }) {
-  return <Chip tone={role === "admin" ? "brand" : "neutral"}>{ROLE_LABEL[role]}</Chip>;
-}
-
 export default async function AdminPenggunaPage({ searchParams }: { searchParams: SearchParams }) {
-  const admin = await requireAdmin();
+  const admin = await requireCapability("kelola_pengguna");
   const sp = await searchParams;
   const statusParam = first(sp.status);
   const status: Status = statusParam === "nonaktif" || statusParam === "semua" ? statusParam : "aktif";
   const q = (first(sp.q) ?? "").trim().toLowerCase().slice(0, 100);
   const itemId = first(sp.item);
 
-  const users = await listUsers();
+  const [users, session, fourEyes] = await Promise.all([listUsers(), getSessionSetting(), getSetting("four_eyes")]);
   const active = users.filter((u) => u.active);
+  const counts = Object.fromEntries(ROLES.map((r) => [r, active.filter((u) => u.role === r).length])) as Record<Role, number>;
   const rows = users
     .filter((u) => (status === "semua" ? true : status === "aktif" ? u.active : !u.active))
     .filter((u) => !q || u.email.toLowerCase().includes(q) || u.name.toLowerCase().includes(q));
@@ -73,7 +74,7 @@ export default async function AdminPenggunaPage({ searchParams }: { searchParams
         </span>
       ),
     },
-    { key: "role", header: "Peran", sortValue: (u) => u.role, render: (u) => <RoleChip role={u.role} /> },
+    { key: "role", header: "Peran", sortValue: (u) => ROLES.indexOf(u.role), render: (u) => <RoleChip role={u.role} /> },
     {
       key: "mfa",
       header: "MFA",
@@ -122,8 +123,15 @@ export default async function AdminPenggunaPage({ searchParams }: { searchParams
         eyebrow="Siapa punya akses?"
         title={usersHeadline({ active: active.length, withoutMfa, inactive })}
         description="Setiap perubahan peran, status, kata sandi dan MFA mengakhiri sesi pengguna itu dan tercatat di log audit."
-        actions={<CreateUserDialog />}
+        actions={<CreateUserDialog roles={manageableRoles(admin.role)} />}
       />
+
+      <section aria-labelledby="tier-h" className="mb-8">
+        <h2 id="tier-h" className="sr-only">
+          Tier akun
+        </h2>
+        <TierCards counts={counts} mine={admin.role} />
+      </section>
 
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <Tabs
@@ -169,6 +177,11 @@ export default async function AdminPenggunaPage({ searchParams }: { searchParams
         }
       />
 
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <PermissionMatrix />
+        <TierRules rules={tierRules({ ...session.value, fourEyes: fourEyes.enabled })} />
+      </div>
+
       {selected && (
         <Drawer
           closeHref={closeHref}
@@ -210,6 +223,7 @@ export default async function AdminPenggunaPage({ searchParams }: { searchParams
               mfaEnabled: selected.mfaEnabled,
             }}
             isSelf={selected.id === admin.id}
+            roles={manageableRoles(admin.role)}
           />
 
           <section aria-labelledby="activity-h" className="mt-8">

@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import type { SessionUser } from "@/lib/auth";
+import { canOpenSystemArea } from "@/lib/auth/capabilities";
 import { getRunning } from "@/lib/edition";
 import { listEditionDays } from "@/lib/queries/editions";
 import { unreadCount } from "@/lib/queries/notifications";
@@ -28,7 +29,7 @@ export async function AppShell({
   const dates = editions.map((e) => e.date);
   const selected = selectedEdition(new URLSearchParams(search), dates);
   const initial = selected ? await shellSnapshot(selected) : null;
-  const isAdmin = user.role === "admin";
+  const isAdmin = canOpenSystemArea(user);
   return (
     <ShellDataProvider initial={initial} dates={dates}>
       <div className="min-h-dvh md:pl-[var(--rail-w)] xl:pl-[var(--sidebar-w)]">

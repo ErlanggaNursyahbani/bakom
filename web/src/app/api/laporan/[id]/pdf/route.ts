@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { writeAudit } from "@/lib/audit";
 import { getApiUser, getSession } from "@/lib/auth";
+import { canDownloadBrief } from "@/lib/auth/capabilities";
 import { env } from "@/lib/env";
 import { fmtDateTime } from "@/lib/format";
 import { footerTemplate } from "@/lib/pdf/footer";
@@ -41,10 +42,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   // navigation): don't let that start a render or write a download entry.
   if (req.headers.get("sec-fetch-site") === "cross-site") return go(`/laporan/${id}`);
 
-  const [user, session] = await Promise.all([getApiUser(), getSession()]);
+  const [user, session] = await Promise.all([getApiUser({ capability: "unduh_pdf" }), getSession()]);
   if (!user || !session) return go(`/login?next=${encodeURIComponent(`/laporan/${id}`)}`);
   const brief = await getBrief(id);
   if (!brief || !canView(brief, user)) return NextResponse.json({ error: "Brief tidak ditemukan" }, { status: 404 });
+  if (!canDownloadBrief(user, brief.status)) {
+    return NextResponse.json({ error: "Peran Anda hanya dapat mengunduh laporan yang sudah terbit" }, { status: 403 });
+  }
   if (!(await hasFreshAuth(session))) return go(`/laporan/verifikasi?next=${encodeURIComponent(`/api/laporan/${id}/pdf`)}`);
 
   const version = shownVersion(brief);

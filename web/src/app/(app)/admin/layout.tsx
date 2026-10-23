@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
-import { requireAdmin } from "@/lib/auth";
+import { notFound } from "next/navigation";
+import { requireUser } from "@/lib/auth";
+import { canOpenSystemArea } from "@/lib/auth/capabilities";
 
-/** "Sistem" area: admins only (non-admins get 404). Pages/actions must still call requireAdmin() themselves. */
+/** "Sistem" area: Super Admin and Admin (others get 404). Pages/actions still call requireCapability() themselves. */
 export default async function AdminLayout({ children }: { children: ReactNode }) {
-  await requireAdmin();
+  if (!canOpenSystemArea(await requireUser())) notFound();
   return children;
 }

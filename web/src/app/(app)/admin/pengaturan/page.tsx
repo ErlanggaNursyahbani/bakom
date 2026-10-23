@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { Lock } from "lucide-react";
 import { Card, EmptyState, PageHeader } from "@/components/ui";
 import { FourEyesForm, SessionForm, ViralForm } from "@/components/admin/SettingsForms";
 import { auditView } from "@/lib/audit";
-import { requireAdmin } from "@/lib/auth";
+import { notFound } from "next/navigation";
+import { can, requireUser } from "@/lib/auth";
+import { canOpenSystemArea } from "@/lib/auth/capabilities";
 import { fmtDateTime, fmtNumber, fmtRelative } from "@/lib/format";
 import { getSessionSetting, settingsHistory } from "@/lib/queries/admin";
 import { getSettingRecord } from "@/lib/settings";
@@ -26,7 +29,10 @@ function Version({ version, at }: { version: number; at: Date | null }) {
 }
 
 export default async function AdminPengaturanPage() {
-  const admin = await requireAdmin();
+  const admin = await requireUser();
+  if (!canOpenSystemArea(admin)) notFound();
+  // Admin reads the settings; only Super Admin changes them (the actions check ubah_pengaturan too).
+  const readOnly = !can(admin, "ubah_pengaturan");
   const [viral, calibration, fourEyes, session, history] = await Promise.all([
     getSettingRecord("viral_meter"),
     getSettingRecord("viral_calibration"),
@@ -49,6 +55,14 @@ export default async function AdminPengaturanPage() {
         description="Setiap perubahan disimpan sebagai versi baru dan tercatat di log audit. Nilai yang sudah tersimpan di edisi lama tidak dihitung ulang."
       />
 
+      {readOnly && (
+        <p role="note" className="mb-6 flex items-center gap-2 rounded-[var(--radius-md)] bg-surface-2 px-4 py-3 text-sm text-fg">
+          <Lock aria-hidden className="size-4 shrink-0 text-fg-muted" />
+          Hanya Super Admin yang dapat mengubah pengaturan ini. Anda melihatnya dalam mode baca.
+        </p>
+      )}
+
+      <fieldset disabled={readOnly} className="contents">
       <div className="grid gap-8 lg:grid-cols-[1.5fr_1fr]">
         <Card title="Viral Meter" actions={<Version version={viral.version} at={viral.updatedAt} />}>
           <ViralForm value={v} version={viral.version} />
@@ -79,6 +93,7 @@ export default async function AdminPengaturanPage() {
           </Card>
         </div>
       </div>
+      </fieldset>
 
       <Card title="Riwayat perubahan" className="mt-8">
         {history.length ? (

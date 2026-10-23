@@ -1,14 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { writeAudit } from "@/lib/audit";
-import { getApiUser } from "@/lib/auth";
+import { can, getApiUser } from "@/lib/auth";
 import { fmtDateTime, todayWib } from "@/lib/format";
 import { AUDIT_CSV_HEADER, AUDIT_EXPORT_MAX, csvRow, parseAuditFilter } from "@/lib/admin/audit-filter";
 import { auditExportRows } from "@/lib/queries/admin";
 
-/** GET /admin/log/export?<same filters as /admin/log> -> CSV (admin only, audited). */
+/** GET /admin/log/export?<same filters as /admin/log> -> CSV (lihat_log_audit + ekspor_csv, audited). */
 export async function GET(request: NextRequest) {
-  const user = await getApiUser({ admin: true });
-  if (!user) return new NextResponse("Tidak ditemukan", { status: 404 });
+  const user = await getApiUser({ capability: "lihat_log_audit" });
+  if (!user || !can(user, "ekspor_csv")) return new NextResponse("Tidak ditemukan", { status: 404 });
 
   const filter = parseAuditFilter(Object.fromEntries(request.nextUrl.searchParams));
   const rows = await auditExportRows(filter);

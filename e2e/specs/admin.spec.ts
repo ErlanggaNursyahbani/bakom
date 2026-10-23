@@ -80,23 +80,23 @@ test("admin cannot deactivate themself", async ({ page }) => {
   expect((await userState(users.admin.id)).active).toBe(true);
 });
 
-test("the last active admin cannot be demoted", async ({ page }) => {
+test("the last active Super Admin cannot be demoted", async ({ page }) => {
   const { users } = requireReadyRun();
   await openUsers(page);
-  // Make the e2e admin the only active admin for this test; restore the others afterwards.
+  // Make the e2e Super Admin the only active one for this test; restore the others afterwards.
   const others = await sql<{ id: string }[]>`
-    update users set active = false where role = 'admin' and active and id <> ${users.admin.id} returning id`;
+    update users set active = false where role = 'super_admin' and active and id <> ${users.admin.id} returning id`;
   try {
     await page.reload();
     const scope = await openUserDrawer(page, users.admin.email);
     const role = scope.getByLabel(S.admin.role);
     if ((await role.count()) > 0 && (await role.first().isEnabled())) {
-      await role.first().selectOption("user");
+      await role.first().selectOption("viewer");
       const save = scope.getByRole("button", { name: S.admin.saveUser });
       if ((await save.count()) > 0) await clickAndConfirm(page, save.last(), () => page.getByRole("alert").first().isVisible());
       await expect(page.getByRole("alert").first()).toBeVisible();
     }
-    expect((await userState(users.admin.id)).role).toBe("admin");
+    expect((await userState(users.admin.id)).role).toBe("super_admin");
   } finally {
     if (others.length) await sql`update users set active = true where id in ${sql(others.map((o) => o.id))}`;
   }

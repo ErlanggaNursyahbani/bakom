@@ -1,5 +1,5 @@
 /**
- * Demo login accounts (demo mode, lib/auth/demo.ts): admin@test.com (admin) and user@test.com (user), both with
+ * Demo login accounts (demo mode, lib/auth/demo.ts): admin@test.com (Super Admin) and user@test.com (Viewer), both with
  * BAKOM_DEMO_PASSWORD. Idempotent. Skips the password policy on purpose: throwaway test logins, asked for in chat.
  * Usage: npm run db:demo-accounts   (DATABASE_URL)
  */
@@ -9,8 +9,8 @@ import { appendAudit } from "../src/lib/audit-core";
 import { hashPassword } from "../src/lib/auth/password";
 
 const ACCOUNTS = [
-  { email: "admin@test.com", name: "Admin Demo", role: "admin" },
-  { email: "user@test.com", name: "User Demo", role: "user" },
+  { email: "admin@test.com", name: "Admin Demo", role: "super_admin" },
+  { email: "user@test.com", name: "User Demo", role: "viewer" },
 ] as const;
 
 async function main() {

@@ -18,7 +18,7 @@ import {
   runState,
   sourceState,
 } from "@/lib/admin/health";
-import { checkCredentialReset, checkRoleChange, checkSetActive, generateTempPassword, usersHeadline } from "@/lib/admin/rules";
+import { checkCreate, checkCredentialReset, checkRoleChange, checkSetActive, generateTempPassword, tierRules, usersHeadline } from "@/lib/admin/rules";
 import { describeUserAgent, sessionRef } from "@/lib/admin/sessions";
 import { parseFormNumber, sessionSchema, viralFromForm, viralProblem } from "@/lib/admin/settings-form";
 import { DEFAULT_VIRAL_CONFIG } from "@/lib/viral";
@@ -27,29 +27,61 @@ const A = "11111111-1111-4111-8111-111111111111";
 const B = "22222222-2222-4222-8222-222222222222";
 
 describe("user rules", () => {
-  const otherAdmin = { id: B, role: "admin" as const, active: true };
+  const sa = { id: A, role: "super_admin" as const };
+  const ad = { id: A, role: "admin" as const };
+  const otherSuper = { id: B, role: "super_admin" as const, active: true };
+  const analyst = { id: B, role: "analyst" as const, active: true };
 
-  it("never demotes the last active admin", () => {
-    expect(checkRoleChange(A, otherAdmin, "user", 1).ok).toBe(false);
-    expect(checkRoleChange(A, otherAdmin, "user", 2).ok).toBe(true);
+  it("never demotes or deactivates the last active Super Admin", () => {
+    expect(checkRoleChange(sa, otherSuper, "admin", 1).ok).toBe(false);
+    expect(checkRoleChange(sa, otherSuper, "admin", 2).ok).toBe(true);
+    expect(checkSetActive(sa, otherSuper, false, 1).ok).toBe(false);
+    expect(checkSetActive(sa, otherSuper, false, 2).ok).toBe(true);
+  });
+
+  it("keeps at most two active Super Admins", () => {
+    expect(checkRoleChange(sa, analyst, "super_admin", 2).ok).toBe(false);
+    expect(checkRoleChange(sa, analyst, "super_admin", 1).ok).toBe(true);
+    expect(checkSetActive(sa, { ...otherSuper, active: false }, true, 2).ok).toBe(false);
+    expect(checkCreate(sa, "super_admin", 2).ok).toBe(false);
+    expect(checkCreate(sa, "super_admin", 1).ok).toBe(true);
+  });
+
+  it("lets Admin manage only Analyst, Operator and Viewer", () => {
+    expect(checkRoleChange(ad, otherSuper, "viewer", 2)).toMatchObject({ ok: false, error: expect.stringMatching(/Super Admin/) });
+    expect(checkRoleChange(ad, { ...analyst, role: "admin" }, "viewer", 2).ok).toBe(false);
+    expect(checkRoleChange(ad, analyst, "admin", 1).ok).toBe(false);
+    expect(checkRoleChange(ad, analyst, "operator", 1).ok).toBe(true);
+    expect(checkSetActive(ad, otherSuper, false, 2).ok).toBe(false);
+    expect(checkCredentialReset(ad, otherSuper).ok).toBe(false);
+    expect(checkCredentialReset(ad, analyst).ok).toBe(true);
+    expect(checkCreate(ad, "admin", 1).ok).toBe(false);
+    expect(checkCreate(ad, "viewer", 1).ok).toBe(true);
+    expect(checkCreate({ id: A, role: "analyst" }, "viewer", 1).ok).toBe(false);
   });
 
   it("blocks changing your own role and no-op changes", () => {
-    expect(checkRoleChange(A, { ...otherAdmin, id: A }, "user", 3).ok).toBe(false);
-    expect(checkRoleChange(A, otherAdmin, "admin", 3).ok).toBe(false);
+    expect(checkRoleChange(sa, { ...otherSuper, id: A }, "admin", 2).ok).toBe(false);
+    expect(checkRoleChange(sa, otherSuper, "super_admin", 2).ok).toBe(false);
   });
 
-  it("blocks deactivating yourself and the last admin", () => {
-    expect(checkSetActive(A, { id: A, role: "user", active: true }, false, 2).ok).toBe(false);
-    expect(checkSetActive(A, otherAdmin, false, 1).ok).toBe(false);
-    expect(checkSetActive(A, otherAdmin, false, 2).ok).toBe(true);
-    expect(checkSetActive(A, { id: B, role: "user", active: false }, true, 1).ok).toBe(true);
-    expect(checkSetActive(A, { id: B, role: "user", active: true }, true, 1).ok).toBe(false);
+  it("blocks deactivating yourself and no-op status changes", () => {
+    expect(checkSetActive(sa, { id: A, role: "viewer", active: true }, false, 2).ok).toBe(false);
+    expect(checkSetActive(sa, { id: B, role: "viewer", active: false }, true, 1).ok).toBe(true);
+    expect(checkSetActive(sa, { id: B, role: "viewer", active: true }, true, 1).ok).toBe(false);
   });
 
   it("sends self credential resets to /profil", () => {
-    expect(checkCredentialReset(A, { id: A, role: "admin", active: true }).ok).toBe(false);
-    expect(checkCredentialReset(A, otherAdmin).ok).toBe(true);
+    expect(checkCredentialReset(sa, { id: A, role: "super_admin", active: true }).ok).toBe(false);
+    expect(checkCredentialReset(sa, otherSuper).ok).toBe(true);
+  });
+
+  it("states the enforced tier rules with the live session settings", () => {
+    const rules = tierRules({ idleMinutes: 30, absoluteHours: 12, fourEyes: true });
+    expect(rules.join(" ")).toMatch(/30 menit tanpa aktivitas \(Super Admin 15 menit\)/);
+    expect(rules.join(" ")).toMatch(/12 jam, atau 30 hari dengan "Ingat saya"/);
+    expect(rules.join(" ")).toMatch(/empat mata aktif/);
+    expect(tierRules({ idleMinutes: 10, absoluteHours: 8, fourEyes: false }).join(" ")).toMatch(/Super Admin 10 menit[\s\S]*sedang dimatikan/);
   });
 
   it("generates temporary passwords that pass the password policy and differ", () => {

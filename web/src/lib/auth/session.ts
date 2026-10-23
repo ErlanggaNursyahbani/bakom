@@ -3,13 +3,20 @@ import { cookies } from "next/headers";
 import { sql } from "../db";
 import { SESSION_DEFAULTS, sessionSchema } from "../admin/settings-form";
 import { env } from "../env";
+import { REMEMBER_DAYS, SUPER_ADMIN_IDLE_MINUTES, type Role } from "./capabilities";
 import { hashSessionToken, newSessionToken } from "./crypto";
 
-/** Idle and absolute limits from the "session" setting (/admin/pengaturan); defaults when unset or invalid. */
-export function sessionLimits(setting: unknown): { idleMs: number; absoluteMs: number } {
+/**
+ * Idle and absolute limits from the "session" setting (/admin/pengaturan; defaults when unset or invalid),
+ * tightened per tier: Super Admin idles out after 15 min and never gets "Ingat saya" (30-day absolute limit).
+ */
+export function sessionLimits(setting: unknown, role?: Role, remember = false): { idleMs: number; absoluteMs: number } {
   const parsed = sessionSchema.safeParse(setting);
   const v = parsed.success ? parsed.data : SESSION_DEFAULTS;
-  return { idleMs: v.idleMinutes * 60_000, absoluteMs: v.absoluteHours * 3_600_000 };
+  const superAdmin = role === "super_admin";
+  const idleMinutes = superAdmin ? Math.min(v.idleMinutes, SUPER_ADMIN_IDLE_MINUTES) : v.idleMinutes;
+  const absoluteMs = remember && !superAdmin ? REMEMBER_DAYS * 86_400_000 : v.absoluteHours * 3_600_000;
+  return { idleMs: idleMinutes * 60_000, absoluteMs };
 }
 
 /** A session that passed the password step but not MFA yet. */
@@ -31,7 +38,7 @@ function cookieName(): string {
   return cookieSecure() ? SESSION_COOKIE_SECURE : SESSION_COOKIE_DEV;
 }
 
-export type Role = "admin" | "user";
+export type { Role } from "./capabilities";
 
 export interface SessionUser {
   id: string;
@@ -49,6 +56,8 @@ export interface Session {
   mfaVerified: boolean;
   createdAt: Date;
   expiresAt: Date;
+  /** "Ingat saya" was ticked at login. */
+  remember: boolean;
   user: SessionUser;
 }
 
@@ -58,15 +67,16 @@ interface Meta {
 }
 
 /** Create a session row and set the cookie. Only callable from server actions / route handlers. */
-export async function createSession(userId: string, mfaVerified: boolean, meta: Meta = {}): Promise<void> {
+export async function createSession(userId: string, mfaVerified: boolean, meta: Meta = {}, remember = false): Promise<void> {
   const token = newSessionToken();
-  const [setting] = await sql<{ value: unknown }[]>`select value from settings where key = 'session'`;
-  const ttl = mfaVerified ? sessionLimits(setting?.value).absoluteMs : PENDING_TIMEOUT_MS;
+  const [row] = await sql<{ setting: unknown; role: Role | null }[]>`
+    select (select value from settings where key = 'session') as setting, (select role from users where id = ${userId}) as role`;
+  const ttl = mfaVerified ? sessionLimits(row?.setting, row?.role ?? undefined, remember).absoluteMs : PENDING_TIMEOUT_MS;
   const expiresAt = new Date(Date.now() + ttl);
   await sql`
-    insert into sessions (token_hash, user_id, mfa_verified, expires_at, ip, user_agent)
+    insert into sessions (token_hash, user_id, mfa_verified, expires_at, ip, user_agent, remember)
     values (${hashSessionToken(token)}, ${userId}, ${mfaVerified}, ${expiresAt}, ${meta.ip ?? null},
-            ${meta.userAgent?.slice(0, 400) ?? null})`;
+            ${meta.userAgent?.slice(0, 400) ?? null}, ${remember})`;
   const jar = await cookies();
   jar.set(cookieName(), token, {
     httpOnly: true,
@@ -90,6 +100,7 @@ export async function validateSession(): Promise<Session | null> {
   const [row] = await sql<
     {
       mfaVerified: boolean;
+      remember: boolean;
       createdAt: Date;
       lastSeenAt: Date;
       expiresAt: Date;
@@ -103,7 +114,7 @@ export async function validateSession(): Promise<Session | null> {
       sessionSetting: unknown;
     }[]
   >`
-    select s.mfa_verified, s.created_at, s.last_seen_at, s.expires_at,
+    select s.mfa_verified, s.remember, s.created_at, s.last_seen_at, s.expires_at,
            u.id as user_id, u.email, u.name, u.role, u.mfa_enabled, u.active, u.must_change_password,
            (select value from settings where key = 'session') as session_setting
     from sessions s join users u on u.id = s.user_id
@@ -111,7 +122,7 @@ export async function validateSession(): Promise<Session | null> {
   if (!row) return null;
   const now = Date.now();
   // Limits are re-read on every request, so lowering them in /admin/pengaturan applies to open sessions too.
-  const { idleMs, absoluteMs } = sessionLimits(row.sessionSetting);
+  const { idleMs, absoluteMs } = sessionLimits(row.sessionSetting, row.role, row.remember);
   const expired =
     row.expiresAt.getTime() <= now ||
     (row.mfaVerified && now - row.createdAt.getTime() > absoluteMs) ||
@@ -129,6 +140,7 @@ export async function validateSession(): Promise<Session | null> {
     mfaVerified: row.mfaVerified,
     createdAt: row.createdAt,
     expiresAt: row.expiresAt,
+    remember: row.remember,
     user: {
       id: row.userId,
       email: row.email,
@@ -147,7 +159,7 @@ export async function validateSession(): Promise<Session | null> {
  */
 export async function rotateSession(current: Session, mfaVerified: boolean, meta: Meta = {}): Promise<void> {
   await sql`delete from sessions where token_hash = ${current.tokenHash}`;
-  await createSession(current.user.id, mfaVerified, meta);
+  await createSession(current.user.id, mfaVerified, meta, current.remember);
 }
 
 /** Revoke the current session and clear the cookie. Server actions / route handlers only. */

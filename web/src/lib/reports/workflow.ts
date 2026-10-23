@@ -1,5 +1,9 @@
+import { can as allowed, type Capability, type Role } from "@/lib/auth/capabilities";
+
 /**
- * Brief workflow rules (pure): draft → in_review → published.
+ * Brief workflow rules (pure): draft → in_review → published. Each step also needs the tier capability
+ * (lib/auth/capabilities.ts): edit = buat_draf_laporan, submit = ajukan_laporan, approve and
+ * request_changes = setujui_terbitkan_laporan.
  * Published briefs are locked. With 4-eyes on, nobody who wrote any version of the brief or submitted
  * it for review may approve it.
  */
@@ -45,7 +49,23 @@ export type Check = { ok: true } | { ok: false; reason: string };
 
 const OK: Check = { ok: true };
 
-export function can(action: WorkflowAction, state: WorkflowState, userId: string): Check {
+const ACTION_CAPABILITY: Record<WorkflowAction, Capability> = {
+  edit: "buat_draf_laporan",
+  submit: "ajukan_laporan",
+  approve: "setujui_terbitkan_laporan",
+  request_changes: "setujui_terbitkan_laporan",
+};
+
+const ACTION_DENIED: Record<WorkflowAction, string> = {
+  edit: "Peran Anda tidak dapat mengubah laporan.",
+  submit: "Peran Anda tidak dapat mengajukan laporan. Minta Analyst atau Admin mengajukannya.",
+  approve: "Hanya Admin atau Super Admin yang dapat menyetujui dan menerbitkan.",
+  request_changes: "Hanya Admin atau Super Admin yang dapat mengembalikan laporan ke draf.",
+};
+
+export function can(action: WorkflowAction, state: WorkflowState, user: { id: string; role: Role }): Check {
+  if (!allowed(user, ACTION_CAPABILITY[action])) return { ok: false, reason: ACTION_DENIED[action] };
+  const userId = user.id;
   switch (action) {
     case "edit":
     case "submit":
@@ -71,9 +91,9 @@ export interface BriefAccess {
 
 /**
  * Who may open a brief (docs/ops/klasifikasi-data.md §3.4: drafts are for their makers and
- * reviewers). Drafts: admins and participants. In review and published: every user, since any
- * user other than the brief's own writers may review it.
+ * reviewers). Drafts: participants and the tiers that submit drafts (ajukan_laporan), so an Analyst can
+ * pick up an Operator's draft. In review and published: every user.
  */
-export function canView(brief: BriefAccess, user: { id: string; role: string }): boolean {
-  return brief.status !== "draft" || user.role === "admin" || brief.participantIds.includes(user.id);
+export function canView(brief: BriefAccess, user: { id: string; role: Role }): boolean {
+  return brief.status !== "draft" || allowed(user, "ajukan_laporan") || brief.participantIds.includes(user.id);
 }

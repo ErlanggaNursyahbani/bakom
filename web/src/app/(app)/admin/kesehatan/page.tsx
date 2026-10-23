@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Card, Chip, EmptyState, KPI, KPIRow, PageHeader, Table, type ChipTone, type Column } from "@/components/ui";
 import { auditView } from "@/lib/audit";
-import { requireAdmin } from "@/lib/auth";
+import { requireCapability } from "@/lib/auth";
 import {
   editionFreshness,
   fmtDuration,
@@ -51,7 +51,7 @@ function Ago({ at, empty = "—" }: { at: Date | null; empty?: string }) {
 }
 
 export default async function AdminKesehatanPage() {
-  const admin = await requireAdmin();
+  const admin = await requireCapability("lihat_log_audit");
   const now = new Date();
   const db = await dbHealth();
   // The (app) layout already queried the DB, so it is reachable here; dbHealth only reports details.

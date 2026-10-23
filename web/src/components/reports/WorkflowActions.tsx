@@ -12,12 +12,15 @@ interface Props {
   briefId: string;
   status: BriefStatus;
   approve: Check;
+  /** Tier checks (workflow.can): without them the buttons are disabled or hidden, with the reason shown. */
+  submit: Check;
+  review: Check;
 }
 
 type Open = null | "submit" | "approve" | "changes";
 
 /** Approva-style action block: Ajukan → Setujui & terbitkan / Minta perubahan. */
-export function WorkflowActions({ briefId, status, approve }: Props) {
+export function WorkflowActions({ briefId, status, approve, submit: submitCheck, review }: Props) {
   const router = useRouter();
   const { toast } = useToast();
   const flush = useEditorFlush();
@@ -86,11 +89,14 @@ export function WorkflowActions({ briefId, status, approve }: Props) {
           variant={dirty ? "secondary" : "primary"}
           icon={<Send aria-hidden className="size-4" />}
           onClick={() => setOpen("submit")}
+          disabled={!submitCheck.ok}
         >
           Ajukan persetujuan
         </Button>
       )}
-      {status === "in_review" && (
+      {status === "draft" && !submitCheck.ok && <p className="text-xs text-fg-muted">{submitCheck.reason}</p>}
+      {status === "in_review" && !review.ok && <p className="text-sm text-fg-muted">{review.reason}</p>}
+      {status === "in_review" && review.ok && (
         <>
           <Button icon={<BadgeCheck aria-hidden className="size-4" />} onClick={() => setOpen("approve")} disabled={!approve.ok}>
             Setujui &amp; terbitkan

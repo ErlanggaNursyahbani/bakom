@@ -7,9 +7,10 @@ import { EditorFlushProvider } from "@/components/reports/EditorContext";
 import { Markdown } from "@/components/reports/Markdown";
 import { ApprovalChain, VersionHistory } from "@/components/reports/Rail";
 import { WorkflowActions } from "@/components/reports/WorkflowActions";
-import { BriefStatusChip, ButtonLink, Card, Drawer, PageHeader, buttonClass } from "@/components/ui";
+import { BriefStatusChip, Button, ButtonLink, Card, Drawer, PageHeader, buttonClass } from "@/components/ui";
 import { auditView } from "@/lib/audit";
 import { requireUser } from "@/lib/auth";
+import { canDownloadBrief } from "@/lib/auth/capabilities";
 import { fmtDate, fmtDateTime, fmtRelative } from "@/lib/format";
 import { first, type Params, type SearchParams } from "@/lib/page";
 import { getBrief, getVersionSections, listApprovals, listVersions, shownVersion } from "@/lib/queries/reports";
@@ -48,7 +49,9 @@ export default async function LaporanIdPage({ params, searchParams }: { params: 
   };
 
   const state = { status: brief.status, contributorIds: brief.contributorIds, fourEyes: fourEyes.enabled };
-  const editable = can("edit", state, user.id).ok;
+  const editable = can("edit", state, user).ok;
+  const checks = { approve: can("approve", state, user), submit: can("submit", state, user), review: can("request_changes", state, user) };
+  const downloadable = canDownloadBrief(user, brief.status);
 
   return (
     <EditorFlushProvider>
@@ -63,10 +66,16 @@ export default async function LaporanIdPage({ params, searchParams }: { params: 
               Pratinjau cetak
             </ButtonLink>
             {/* A plain link: the PDF route may redirect to MFA re-verification first. */}
-            <a href={`/api/laporan/${id}/pdf`} className={buttonClass("secondary", "md")}>
-              <Download aria-hidden className="size-4" />
-              Unduh PDF
-            </a>
+            {downloadable ? (
+              <a href={`/api/laporan/${id}/pdf`} className={buttonClass("secondary", "md")}>
+                <Download aria-hidden className="size-4" />
+                Unduh PDF
+              </a>
+            ) : (
+              <Button variant="secondary" icon={<Download aria-hidden className="size-4" />} disabled title="Viewer hanya mengunduh laporan yang sudah terbit">
+                Unduh PDF (setelah terbit)
+              </Button>
+            )}
           </>
         }
       />
@@ -119,7 +128,7 @@ export default async function LaporanIdPage({ params, searchParams }: { params: 
             </dl>
             {brief.status === "in_review" && (
               <div className="mt-4">
-                <WorkflowActions briefId={id} status={brief.status} approve={can("approve", state, user.id)} />
+                <WorkflowActions briefId={id} status={brief.status} {...checks} />
               </div>
             )}
           </Card>
@@ -137,7 +146,7 @@ export default async function LaporanIdPage({ params, searchParams }: { params: 
               briefId={id}
               version={brief.currentVersion}
               initialSections={sections}
-              actions={<WorkflowActions briefId={id} status={brief.status} approve={can("approve", state, user.id)} />}
+              actions={<WorkflowActions briefId={id} status={brief.status} {...checks} />}
             />
           ) : (
             <div className="flex flex-col gap-4">

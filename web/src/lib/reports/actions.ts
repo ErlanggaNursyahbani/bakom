@@ -1,11 +1,12 @@
 "use server";
 
-// Every export is a public server action: each one calls requireUser() and validates its input.
+// Every export is a public server action: each one calls requireUser()/requireCapability() and validates its input.
+// Workflow steps check the tier capability inside lockBrief (workflow.can).
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { sql, type TxSql } from "@/lib/db";
-import { getSession, requireUser } from "@/lib/auth";
+import { getSession, requireCapability, requireUser } from "@/lib/auth";
 import { checkMfaCode } from "@/lib/auth/mfa";
 import { requestIp, writeAudit } from "@/lib/audit";
 import { getSetting } from "@/lib/settings";
@@ -80,7 +81,7 @@ async function lockBrief(tx: TxSql, briefId: string, action: WorkflowAction, use
     for update of b`;
   if (!b || !canView(b, user)) throw new ActionError("Brief tidak ditemukan.");
   const fourEyes = action === "approve" ? (await getSetting("four_eyes")).enabled : false;
-  const check = can(action, { ...b, fourEyes }, user.id);
+  const check = can(action, { ...b, fourEyes }, user);
   if (!check.ok) throw new ActionError(check.reason);
   return b;
 }
@@ -194,7 +195,7 @@ export async function requestChangesAction(briefId: string, comment: string): Pr
 
 /** "Buat draft dari edisi": template (or LLM hook) daily brief for the chosen edition. */
 export async function createDraftFromEditionAction(form: FormData): Promise<void> {
-  const user = await requireUser();
+  const user = await requireCapability("buat_draf_laporan");
   const date = await resolveEditionDate(String(form.get("d") ?? ""));
   if (!date) redirect("/laporan?galat=edisi");
   const data = await getEditionDraftData(date);
@@ -237,7 +238,7 @@ const rangeForm = z.object({
 
 /** "Buat laporan periode": template period report over the chooser's range (?r / ?from&to, as in the URL). */
 export async function createPeriodDraftAction(form: FormData): Promise<void> {
-  const user = await requireUser();
+  const user = await requireCapability("buat_draf_laporan");
   const parsed = rangeForm.safeParse(Object.fromEntries(["r", "d", "from", "to"].flatMap((k) => (form.get(k) ? [[k, String(form.get(k))]] : []))));
   const page = parsed.success ? await resolvePageRange(parsed.data) : null;
   if (!page || page.state.mode !== "range") redirect("/laporan?galat=periode");
@@ -274,7 +275,7 @@ export interface StepUpState {
 
 /** Re-enter the TOTP code to unlock downloads for 10 minutes (same budget/replay rules as login MFA). */
 export async function stepUpAction(_prev: StepUpState, form: FormData): Promise<StepUpState> {
-  const user = await requireUser();
+  const user = await requireCapability("unduh_pdf");
   const session = await getSession();
   if (!session) redirect("/login");
   const next = stepUpNext(form.get("next"));

@@ -5,24 +5,34 @@ import { KeyRound, ShieldOff, UserCheck, UserCog, UserX } from "lucide-react";
 import { Button, Dialog } from "@/components/ui";
 import type { ButtonVariant } from "@/components/ui/Button";
 import { updateUserAction } from "@/lib/admin/actions";
-import { ROLE_LABEL, type Role } from "@/lib/admin/rules";
+import { ROLE_LABEL, type Role } from "@/lib/auth/capabilities";
 import { FormError, SecretReveal, SubmitButton, inputCls, useResultToast } from "./Form";
 
 export interface UserActionsProps {
   user: { id: string; name: string; email: string; role: Role; active: boolean; mfaEnabled: boolean };
   isSelf: boolean;
+  /** Roles the signed-in user may manage (manageableRoles); the server re-checks. */
+  roles: readonly Role[];
 }
 
 /** Layer-2 actions for one user. Every action confirms in a Dialog; the server re-checks all rules. */
-export function UserActions({ user, isSelf }: UserActionsProps) {
+export function UserActions({ user, isSelf, roles }: UserActionsProps) {
   const [role, setRole] = useState<Role>(user.role);
   const who = user.name || user.email;
 
   if (isSelf) {
     return (
       <p className="rounded-[var(--radius-md)] bg-sunken px-4 py-3 text-sm text-fg-muted">
-        Ini akun Anda. Ubah kata sandi dan MFA lewat halaman Profil; peran dan status akun Anda hanya bisa diubah admin
-        lain.
+        Ini akun Anda. Ubah kata sandi dan MFA lewat halaman Profil; peran dan status akun Anda hanya bisa diubah Super
+        Admin lain.
+      </p>
+    );
+  }
+
+  if (!roles.includes(user.role)) {
+    return (
+      <p className="rounded-[var(--radius-md)] bg-sunken px-4 py-3 text-sm text-fg-muted">
+        Akun {ROLE_LABEL[user.role]} hanya bisa diubah Super Admin (peran, status, kata sandi dan MFA).
       </p>
     );
   }
@@ -40,8 +50,11 @@ export function UserActions({ user, isSelf }: UserActionsProps) {
             onChange={(e) => setRole(e.target.value as Role)}
             className={`${inputCls} w-auto min-w-48 flex-1`}
           >
-            <option value="user">{ROLE_LABEL.user}</option>
-            <option value="admin">{ROLE_LABEL.admin}</option>
+            {roles.map((r) => (
+              <option key={r} value={r}>
+                {ROLE_LABEL[r]}
+              </option>
+            ))}
           </select>
           <ConfirmAction
             userId={user.id}

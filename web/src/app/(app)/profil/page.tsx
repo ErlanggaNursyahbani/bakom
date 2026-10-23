@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Card, Chip, PageHeader } from "@/components/ui";
 import { ChangePasswordForm, LogoutAllButton, RestartMfaForm, RevokeSessionButton } from "@/components/admin/ProfileForms";
 import { getSession, requireUser } from "@/lib/auth";
-import { ROLE_LABEL } from "@/lib/admin/rules";
+import { RoleChip } from "@/components/admin/TierPanels";
 import { describeUserAgent, sessionRef } from "@/lib/admin/sessions";
 import { fmtDateTime, fmtNumber, fmtRelative } from "@/lib/format";
 import { myAccount, mySessions } from "@/lib/queries/admin";
@@ -28,7 +28,7 @@ export default async function ProfilPage() {
       <PageHeader
         eyebrow="Akun, kata sandi, dan MFA"
         title={title}
-        chips={<Chip tone={user.role === "admin" ? "brand" : "neutral"}>{ROLE_LABEL[user.role]}</Chip>}
+        chips={<RoleChip role={user.role} />}
         description={`${user.name ? `${user.name} · ` : ""}${user.email}`}
       />
 

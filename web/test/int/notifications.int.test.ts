@@ -31,7 +31,7 @@ beforeAll(async () => {
   [{ id: adminId }] = await sql<{ id: string }[]>`
     insert into users (email, name, role, password_hash) values (${`notif-admin-${tag}@bakom.test`}, 'Admin Uji', 'admin', 'x') returning id`;
   [{ id: userId }] = await sql<{ id: string }[]>`
-    insert into users (email, name, role, password_hash) values (${`notif-user-${tag}@bakom.test`}, 'Pengguna Uji', 'user', 'x') returning id`;
+    insert into users (email, name, role, password_hash) values (${`notif-user-${tag}@bakom.test`}, 'Pengguna Uji', 'viewer', 'x') returning id`;
 });
 
 afterAll(async () => {

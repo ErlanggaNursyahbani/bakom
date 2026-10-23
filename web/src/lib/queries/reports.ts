@@ -2,6 +2,7 @@ import "server-only";
 import { sql } from "@/lib/db";
 import type { Level } from "@/lib/viral";
 import type { SessionUser } from "@/lib/auth/session";
+import { can } from "@/lib/auth/capabilities";
 import type { BriefKind, BriefStatus } from "@/lib/reports/workflow";
 import { TOP_ISSUES, type BriefSection, type EditionDraftData } from "@/lib/reports/template";
 import type { ArahanItem, PeriodDraftData } from "@/lib/reports/period";
@@ -29,9 +30,9 @@ export interface BriefRow {
 
 type Viewer = Pick<SessionUser, "id" | "role">;
 
-/** SQL twin of `canView` (lib/reports/workflow.ts) for lists: drafts only for admins and participants. */
+/** SQL twin of `canView` (lib/reports/workflow.ts) for lists: drafts only for ajukan_laporan tiers and participants. */
 function visibleTo(u: Viewer) {
-  return sql`(b.status <> 'draft' or ${u.role === "admin"} or b.created_by = ${u.id}
+  return sql`(b.status <> 'draft' or ${can(u, "ajukan_laporan")} or b.created_by = ${u.id}
     or exists (select 1 from brief_versions x where x.brief_id = b.id and x.author_id = ${u.id})
     or exists (select 1 from brief_approvals x where x.brief_id = b.id and x.actor_id = ${u.id}))`;
 }

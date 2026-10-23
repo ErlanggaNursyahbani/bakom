@@ -127,6 +127,13 @@ export function LoginForm({ next, initialError }: { next?: string; initialError?
           </button>
         </div>
       </Field>
+      <label className="flex min-h-10 cursor-pointer items-center gap-2.5 text-sm text-fg-muted">
+        <input type="checkbox" name="remember" className="size-4 shrink-0 cursor-pointer accent-[var(--brand)]" />
+        <span>
+          <span className="font-semibold text-fg">Ingat saya</span> · sesi bertahan 30 hari di perangkat ini, tetap
+          berakhir setelah lama tidak aktif
+        </span>
+      </label>
       <ErrorText id={errorId} error={state.error} />
       <Submit>Masuk</Submit>
     </form>

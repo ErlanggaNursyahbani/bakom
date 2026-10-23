@@ -4,11 +4,11 @@ import { E2E_DIR } from "./env";
 
 /** Users the setup project creates fresh for every run. `enrolled` users get MFA + a saved session in setup. */
 export const ROLES = {
-  admin: { role: "admin", enrolled: true },
-  editor: { role: "user", enrolled: true }, // "user A": drafts, edits, submits
-  reviewer: { role: "user", enrolled: true }, // "user B": approves (4-eyes)
-  session: { role: "user", enrolled: true }, // login/logout/cookie checks (own sessions, no interference)
-  fresh: { role: "user", enrolled: false }, // first-login MFA enrollment
+  admin: { role: "super_admin", enrolled: true },
+  editor: { role: "analyst", enrolled: true }, // "user A": drafts, edits, submits
+  reviewer: { role: "admin", enrolled: true }, // "user B": approves (4-eyes)
+  session: { role: "viewer", enrolled: true }, // login/logout/cookie checks (own sessions, no interference)
+  fresh: { role: "viewer", enrolled: false }, // first-login MFA enrollment
 } as const;
 export type RoleKey = keyof typeof ROLES;
 
@@ -16,7 +16,7 @@ export interface RunUser {
   id: string;
   email: string;
   password: string;
-  role: "admin" | "user";
+  role: (typeof ROLES)[RoleKey]["role"];
   /** Base32 TOTP secret, captured from /setup-mfa during enrollment. */
   secret?: string;
 }

@@ -53,7 +53,7 @@ Tests live next to the owner's code (`web/src/**/x.test.ts`) or in `web/test/<ow
 | `/laporan`, `/laporan/[id]` | Brief draft → review → published | reports |
 | `/laporan/[id]/print` (route group `(print)`, no shell) | A4 print view | reports |
 | `/api/laporan/[id]/pdf` | watermarked PDF (playwright-core) | reports |
-| `/admin/pengguna`, `/admin/log`, `/admin/kesehatan`, `/admin/pengaturan` | Sistem (admin only; `admin/layout.tsx` already calls `requireAdmin()`) | admin-system |
+| `/admin/pengguna`, `/admin/log`, `/admin/kesehatan`, `/admin/pengaturan` | Sistem (Super Admin + Admin; each page calls `requireCapability()`; Pengaturan is read-only for Admin) | admin-system |
 | `/panduan` Knowledge Management | Level eskalasi, cara hitung Viral Meter, glosarium | (revamp) |
 | `/profil` | account, password, MFA | admin-system |
 | `/login`, `/login/mfa`, `/setup-mfa` | auth | foundation |
@@ -68,8 +68,8 @@ Enum-like columns are lowercase text with CHECKs:
 
 | Table | Key | Notes |
 |---|---|---|
-| `users` | `id uuid` | `email citext unique`, `name`, `role` admin\|user, `password_hash` (argon2id), `totp_secret` (AES-GCM ciphertext), `totp_last_step`, `mfa_enabled`, `active`, `created_at`, `updated_at`, `last_login_at`, `password_changed_at` |
-| `sessions` | `token_hash` | HMAC of cookie token; `user_id`, `mfa_verified`, `created_at`, `last_seen_at`, `expires_at`, `ip`, `user_agent` |
+| `users` | `id uuid` | `email citext unique`, `name`, `role` super_admin\|admin\|analyst\|operator\|viewer (018), `password_hash` (argon2id), `totp_secret` (AES-GCM ciphertext), `totp_last_step`, `mfa_enabled`, `active`, `created_at`, `updated_at`, `last_login_at`, `password_changed_at` |
+| `sessions` | `token_hash` | HMAC of cookie token; `user_id`, `mfa_verified`, `remember`, `created_at`, `last_seen_at`, `expires_at`, `ip`, `user_agent` |
 | `login_attempts` | `id` | throttling (`key` = `email:…` / `ip:…` / `mfa:<userId>`) |
 | `audit_log` | `id bigserial` | `ts, actor_id, action, target_type, target_id, meta jsonb, ip, prev_hash, hash` — **append-only** (UPDATE/DELETE/TRUNCATE raise) |
 | `settings` / `settings_history` | `key` / `(key, version)` | `viral_meter`, `four_eyes` (see §6) |
@@ -129,17 +129,20 @@ await sql.begin(async (tx) => { await tx`...`; await tx`...`; });
 ## 6. Auth, roles, audit, settings
 
 ```ts
-import { requireUser, requireAdmin, getApiUser, getSession } from "@/lib/auth";
+import { requireUser, requireCapability, can, getApiUser, getSession } from "@/lib/auth";
 ```
 
 | Helper | Use in | Behaviour |
 |---|---|---|
 | `requireUser()` | every page, **every server action**, every layout that reads data | returns `SessionUser {id, email, name, role, mfaEnabled, active, mustChangePassword}`; redirects to `/login`, `/setup-mfa`, `/login/mfa`, or `/profil?wajib=sandi` for a temporary password (only /profil passes `{ allowTemporaryPassword: true }`) |
-| `requireAdmin()` | admin pages + admin server actions | as above + `notFound()` for non-admins |
-| `getApiUser({ admin? })` | route handlers (`app/api/**`) | user or `null` → respond 401/403 yourself |
+| `requireCapability(cap)` | pages + server actions that need more than reading | `requireUser()` + `notFound()` when the user's tier lacks `cap` |
+| `can(user, cap)` | UI: hide or disable controls (pure, also client-safe from `@/lib/auth/capabilities`) | `true` when the tier has the capability (a limited grant counts; its limit has its own rule) |
+| `getApiUser({ capability? })` | route handlers (`app/api/**`) | user or `null` (default capability `lihat_modul`) → respond 401/403/404 yourself |
 | `getSession()` | rarely | raw session incl. pre-MFA state (memoized per request) |
 
-The proxy only checks that a session cookie exists (optimistic). **Server actions are public endpoints**: each one must call `requireUser()`/`requireAdmin()` itself and validate input with zod.
+The proxy only checks that a session cookie exists (optimistic). **Server actions are public endpoints**: each one must call `requireUser()`/`requireCapability()` itself and validate input with zod.
+
+**Roles (5 tiers, migration 018):** `super_admin`, `admin`, `analyst`, `operator`, `viewer`. The single source of truth for who may do what is `web/src/lib/auth/capabilities.ts` (`CAPABILITY_DEFS`, rendered as the matrix on /admin/pengguna). Capabilities: `lihat_modul` (all) · `unduh_pdf` (all; Viewer only published briefs, `canDownloadBrief`) · `ekspor_csv` (SA, AD, AN, OP) · `buat_draf_laporan` (SA, AD, AN, OP) · `ajukan_laporan` (SA, AD, AN) · `setujui_terbitkan_laporan` (SA, AD; 4-eyes still applies) · `tugaskan_aksi` (SA, AD, AN) · `ubah_status_aksi` (SA, AD, AN, OP) · `profiling_aktor` (SA, AD, AN) · `kelola_pengguna` (SA; AD only Analyst/Operator/Viewer, `manageableRoles`) · `ubah_pengaturan` (SA) · `lihat_log_audit` incl. Kesehatan (SA, AD). User-management rules live in `lib/admin/rules.ts` (max 2 / min 1 active Super Admin, only Super Admin touches SA/AD accounts). Session: idle from the setting (Super Admin ≤ 15 min), absolute from the setting or 30 days with "Ingat saya" (`sessions.remember`; not for Super Admin).
 
 Session internals (`@/lib/auth/session`): `createSession`, `rotateSession`, `revokeCurrentSession`, `revokeUserSessions(userId, exceptTokenHash?)` (call after role change, deactivation, password or MFA reset). Expired rows are deleted daily by the pipeline's retention flow (`bakom-pipeline retention`). Idle timeout 30 min, absolute 12 h, pre-MFA session 10 min. Cookie `__Host-bakom_session` (prod; `bakom_session` on plain-http dev), httpOnly, Secure, SameSite=Lax.
 Passwords (`@/lib/auth/password`): `hashPassword`, `verifyPassword`, `passwordProblem(pw)` (≥ 12 chars, 3 of 4 classes; returns an Indonesian message or null).
@@ -156,7 +159,7 @@ await sql.begin(async (tx) => { /* … */ await writeAudit({ /* … */ }, tx); }
 await auditView(user.id, "/kl/prabowo", { d: date }); // sensitive page reads
 ```
 
-Write an entry for every login (done), sensitive read (`view.page`), edit, submit, approve, reject, publish, download, user/role change, settings change. Known actions: `auth.*`, `view.page`, `brief.{create,edit,submit,approve,reject,publish,download}`, `user.{create,update,role_change,deactivate,mfa_reset}`, `settings.update`. `meta` must not contain secrets or private citizens' data. The chain is verified with `verifyAuditChain()` → `{ ok, brokenAt, checked }` (show it on `/admin/kesehatan`). Scripts/pipeline use `appendAudit(sql, entry)` from `@/lib/audit-core`.
+Write an entry for every login (done), sensitive read (`view.page`), edit, submit, approve, reject, publish, download, user/role change, settings change. Known actions: `auth.*` (`auth.login` meta `remember: true` when "Ingat saya" was ticked), `view.page`, `brief.{create,edit,submit,approve,reject,publish,download}`, `user.{create,update,role_change,deactivate,mfa_reset}`, `settings.update`. `meta` must not contain secrets or private citizens' data. The chain is verified with `verifyAuditChain()` → `{ ok, brokenAt, checked }` (show it on `/admin/kesehatan`). Scripts/pipeline use `appendAudit(sql, entry)` from `@/lib/audit-core`.
 
 ### Settings
 

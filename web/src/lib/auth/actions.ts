@@ -32,14 +32,20 @@ async function clientMeta() {
 const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(254),
   password: z.string().min(1).max(256),
+  remember: z.literal("on").optional(),
 });
 
 export async function loginAction(_prev: FormState, form: FormData): Promise<FormState> {
-  const parsed = loginSchema.safeParse({ email: form.get("email"), password: form.get("password") });
+  const parsed = loginSchema.safeParse({
+    email: form.get("email"),
+    password: form.get("password"),
+    remember: form.get("remember") ?? undefined,
+  });
   if (!parsed.success) {
     return { error: "Masukkan email dan kata sandi yang valid.", email: String(form.get("email") ?? "").slice(0, 254) };
   }
   const { email, password } = parsed.data;
+  const remember = parsed.data.remember === "on";
   const meta = await clientMeta();
   const ip = ipKey(meta.ip);
   const attempt = await reserveAttempt({ [emailKey(email)]: MAX_FAILS_PER_EMAIL, ...(ip ? { [ip]: MAX_FAILS_PER_IP } : {}) });
@@ -68,8 +74,14 @@ export async function loginAction(_prev: FormState, form: FormData): Promise<For
   await settleAttempt(attempt, true);
   // Demo mode (lib/auth/demo.ts): the password alone signs in, no MFA step.
   const demo = demoNoLogin();
-  await createSession(user.id, demo, meta);
-  await writeAudit({ actorId: user.id, action: "auth.login", meta: { stage: "password", ...(demo && { demo }) }, ip: meta.ip });
+  // "Ingat saya": the session (carried through the MFA step) gets the 30-day absolute limit; idle timeout stays.
+  await createSession(user.id, demo, meta, remember);
+  await writeAudit({
+    actorId: user.id,
+    action: "auth.login",
+    meta: { stage: "password", ...(demo && { demo }), ...(remember && { remember }) },
+    ip: meta.ip,
+  });
   const next = safeNext(form.get("next"));
   if (demo) redirect(next);
   const q = next === "/" ? "" : `?next=${encodeURIComponent(next)}`;
