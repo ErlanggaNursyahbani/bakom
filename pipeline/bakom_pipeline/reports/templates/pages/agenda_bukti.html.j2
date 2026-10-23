@@ -1,0 +1,38 @@
+{#- Agenda setting, part 3: screenshots, top comments and optional counter-narratives (Daily p10, 14, 17). -#}
+{% import "pages/_agenda.html.j2" as a %}
+{{ a.head(page, data) }}
+{#- Image height per row as in the reference: two rows share the page, one row is taller (shorter beside kontra-narasi).
+    News screenshots are phone pages (0.43 wide per height), social posts 0.61. A missing image keeps the box. -#}
+{% set two = page.screenshots|length > 1 %}
+{% for g in page.screenshots %}
+<div class="ag-title ag-shots-title">{{ g.title }}</div>
+<div class="ag-shots">{% for it in g['items'] %}
+  {% if it.kind == "post_card" %}
+  <div><div class="ag-ccard ag-post">
+      <div class="ag-chead"><span class="ag-chip">{{ it.platform }}</span><span><b>{{ it.handle }}</b>  <em>{{ it.time }}</em></span></div>
+      <p>“{{ it.text }}”</p>
+      <div class="ag-meta">{{ it.stats }}  ·  {{ a.link(it.url, "buka tautan") }}</div></div>
+    <div class="ag-postcap">{{ it.caption }}</div></div>
+  {% else %}
+  {% set h = (197.8 if it.kind == "social" else 104.3) if two else (165.4 if page.kontra_narasi else 187.0) %}
+  <div>
+    {% if it.image %}<img class="ag-shot" src="{{ it.image }}" style="height: {{ h }}pt" alt="">
+    {% else %}<div class="ag-shot ag-ph" style="height: {{ h }}pt; width: {{ h * (0.61 if it.kind == 'social' else 0.43) }}pt"><span>{{ it.source or "Tangkapan layar" }}</span></div>{% endif %}
+    <div class="ag-cap">{% if it.source %}{{ it.source }}, {% endif %}{{ it.time }}: {{ it.caption }}{% if it.stats %} · {{ it.stats }}{% endif %}{% if it.stance %} ({{ it.stance }}){% endif %} {{ a.link(it.url, "› tautan") }}</div>
+  </div>
+  {% endif %}
+{% endfor %}</div>
+{% endfor %}
+<div class="ag-comments">{% for side in (page.comments.pro, page.comments.kontra) %}
+  <div>
+    <div class="ag-title" style="color: {{ 'var(--green)' if loop.first else 'var(--red)' }}">{{ side.title }}</div>
+    {% for it in side['items'] %}
+    <div class="ag-ccard" style="--bar: {{ {'pos': 'var(--green)', 'neg': 'var(--red)'}.get(side.tone, '#6B7685') }}">
+      <div class="ag-chead"><span class="ag-chip">{{ it.platform }}</span><span><b>{{ it.handle }}</b>  <em>{{ it.time }}</em></span></div>
+      <p>“{{ it.text }}”</p>
+      <div class="ag-meta">{{ a.thousands(it.likes) }} suka  ·  {{ a.link(it.url, "buka tautan") }}</div>
+    </div>
+    {% endfor %}
+  </div>
+{% endfor %}</div>
+{% if page.kontra_narasi %}<div class="ag-kn">{{ a.kontra(page.kontra_narasi) }}</div>{% endif %}

@@ -1,0 +1,48 @@
+{#- Daily Brief p5: Viral Meter per isu, laju unggahan per jam, grup tinggi, cara membaca (docs/reports/daily-page-types.md). -#}
+{% import "_components.html.j2" as c %}
+{% from "pages/_vm_groups.html.j2" import groups %}
+{% set h = page.header %}
+{{ c.section_header(h.eyebrow, h.title, {"bulb": "lightbulb", "chart": "pie", "doc": "document"}.get(h.icon, h.icon)) }}
+<style>
+.pi-top { display: grid; grid-template-columns: 237.4pt 1fr; height: 281pt; margin-top: 1pt; }
+.pi-title { font-size: 8pt; font-weight: 700; color: var(--navy); }
+.pi-vm svg { display: block; width: 206.8pt; height: auto; margin: 20.4pt 0 0 8pt; }
+.pi-trend svg { display: block; width: 259.2pt; height: auto; margin: 4.2pt 0 0 9.9pt; }
+.pi-trend p { margin-top: 25pt; font-size: 7.55pt; line-height: 1.2; }
+.pi-explain { position: relative; display: grid; grid-template-columns: 79.2pt 1fr; margin-top: 9.3pt; padding: 5.4pt 10pt 11.4pt 0;
+  background: var(--mist); font-size: 7.55pt; line-height: 1.2; }
+.pi-explain::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4.28pt; background: var(--gold); }
+.pi-explain .gauge { margin: 5pt 0 0 13pt; }
+.pi-explain .gauge svg { width: 59pt; height: auto; }
+.pi-explain .gauge text { display: none; }
+.pi-explain h4 { font-size: 7.55pt; color: var(--gold-dark); text-transform: uppercase; }
+.pi-explain h4 + p { margin-top: 5.2pt; }
+.pi-explain p + p { margin-top: 2.9pt; }
+.pi-explain b { color: var(--navy); }
+.pi-explain span + span { margin-left: 8pt; }
+</style>
+{% set vm = page.vm_chart %}{% set tr = page.trend_chart %}
+<div class="pi-top">
+  <div class="pi-vm">
+    <div class="pi-title">{{ vm.title }}</div>
+    {% set rows = [] %}{% for it in vm["items"] %}{% set _ = rows.append({"label": it.label, "value": it.vm}) %}{% endfor %}
+    {{ chart.hbar_tiers(rows, width=311.6)|safe }}
+  </div>
+  <div class="pi-trend">
+    <div class="pi-title">{{ tr.title }}</div>
+    {% set series = [] %}{% for s in tr.series %}{% set _ = series.append({"name": s.label, "color": [chart.NAVY, chart.RED, chart.GOLD, chart.TEAL][loop.index0 % 4], "values": s["values"]}) %}{% endfor %}
+    {% set ticks = [] %}{% for x in tr.x_ticks %}{% set _ = ticks.append((tr.t.index(x.t), x.label.replace(" ", "\n"))) %}{% endfor %}
+    {{ chart.line_multi(series, ticks, width=299, height=229.5, baseline=tr.baseline, y_title=tr.y_label)|safe }}
+    <p>{{ tr.note }}</p>
+  </div>
+</div>
+{{ groups(page.groups) }}
+{% set ex = page.explainer %}
+<div class="pi-explain">
+  {{ c.gauge(79, "tinggi", size=79) }}
+  <div>
+    <h4>{{ ex.title }}</h4>
+    <p><b>{{ ex.intro.lead }}</b> {{ ex.intro.text }}</p>
+    <p>{% for l in ex.legend %}<span><b style="color: {{ {'tinggi': 'var(--red-hi)', 'sedang': 'var(--gold-dark)', 'rendah': 'var(--grey)'}[l.tier] }}">{{ l.lead }}</b> {{ l.text }}</span>{% endfor %}</p>
+  </div>
+</div>

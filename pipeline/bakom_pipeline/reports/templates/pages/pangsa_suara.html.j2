@@ -1,0 +1,8 @@
+{#- MBG p20: pangsa suara K/L + catatan + usulan analisis. -#}
+{% import "_components.html.j2" as c %}
+{% import "pages/_media_blocks.html.j2" as mb %}
+{{ mb.styles() }}
+{{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
+{{ mb.pangsa_suara(page.pangsa_suara) }}
+<div style="margin-top: 24pt">{{ c.note(page.note) }}</div>
+<div style="margin-top: 22pt">{{ mb.usulan(page.usulan) }}</div>

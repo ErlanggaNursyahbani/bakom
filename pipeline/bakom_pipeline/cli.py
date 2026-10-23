@@ -1,6 +1,7 @@
 """python -m bakom_pipeline run [--since 24h] [--dry-run] [--steps ingest,label,score] | backfill [--days 7] [--dry-run]
 | rescore [--dry-run] | label-oneshot FILE [--dry-run] | realtime | search | freeze | retention | status | serve
-| apify --platform tiktok|instagram|x|facebook|youtube|threads --max-items N [--since 24h] [--dry-run]  (locked, see apify.py)"""
+| apify --platform tiktok|instagram|x|facebook|youtube|threads --max-items N [--since 24h] [--dry-run]  (locked, see apify.py)
+| report --kind daily|media|mbg [--date YYYY-MM-DD] [--fixture PATH] [--out DIR] [--store] [--html-only]"""
 import argparse
 import json
 import logging
@@ -263,6 +264,58 @@ def cmd_retention(_args: argparse.Namespace) -> int:
     return 0 if result["status"] == "ok" else 1
 
 
+def cmd_deliver(args: argparse.Namespace) -> int:
+    """DM newly published reports to Erlangga on Lark (fixed recipient in reports/deliver.py)."""
+    from .reports import deliver
+
+    with db.connect() as con:
+        print(json.dumps(deliver.run(con), indent=1, ensure_ascii=False, default=str))
+    return 0
+
+
+def cmd_report(args: argparse.Namespace) -> int:
+    """Render one report to <out>/<filename>.pdf (or .html). --fixture renders that JSON as is; otherwise the
+    data is built from the DB (reports/build_daily.py, build_media.py) and --store saves the PDF as a draft."""
+    import importlib
+
+    from .reports import render
+
+    if args.store and (args.fixture or args.html_only):
+        raise SystemExit("--store hanya untuk laporan yang dibangun dari DB (tanpa --fixture dan --html-only)")
+    day = args.date or datetime.now(WIB).date().isoformat()
+    con = None
+    if args.fixture:
+        with open(args.fixture, encoding="utf-8") as f:
+            data = json.load(f)
+    else:
+        module = importlib.import_module(f".reports.build_{'daily' if args.kind == 'daily' else 'media'}", __package__)
+        con = db.connect()
+    try:
+        if con is not None:
+            data = getattr(module, f"build_{args.kind}")(con, day)
+        html = render.render_html(args.kind, data)
+        os.makedirs(args.out, exist_ok=True)
+        name = render.filename(args.kind, data.get("date", day))
+        if args.html_only:
+            path = os.path.join(args.out, name.removesuffix(".pdf") + ".html")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(html)
+        else:
+            path = str(render.html_to_pdf(html, os.path.join(args.out, name)))
+        out = {"kind": args.kind, "date": data.get("date", day), "path": path}
+        if args.store:
+            from .reports import store
+
+            with open(path, "rb") as f:
+                out["stored_id"] = store.save(con, args.kind, out["date"], name, f.read(), data,
+                                              data.get("narrative_source", "template"))
+    finally:
+        if con is not None:
+            con.close()
+    print(json.dumps(out, indent=1, ensure_ascii=False))
+    return 0
+
+
 def cmd_serve(_args: argparse.Namespace) -> int:
     from .flows import serve_all  # Prefect is only needed here
 
@@ -339,6 +392,16 @@ def main(argv: list[str] | None = None) -> int:
     af.add_argument("--since", default="24h", help="jendela unggahan, mis. 24h, 7d (default 24h)")
     af.add_argument("--dry-run", action="store_true", help="cetak aktor, input, jendela dan estimasi biaya; tanpa memanggil Apify")
     af.set_defaults(func=cmd_apify)
+    rp = sub.add_parser("report", help="render laporan PDF (Daily Brief, Media Summary, Media Summary MBG/BGN)")
+    rp.add_argument("--kind", required=True, choices=["daily", "media", "mbg"])
+    rp.add_argument("--date", help="tanggal edisi YYYY-MM-DD (default hari ini WIB)")
+    rp.add_argument("--fixture", help="render JSON ini apa adanya, tanpa DB")
+    rp.add_argument("--out", default=".", help="folder keluaran (default folder kerja)")
+    rp.add_argument("--store", action="store_true", help="simpan PDF sebagai draft di generated_reports (tanpa --fixture)")
+    rp.add_argument("--html-only", action="store_true", help="tulis HTML saja, tanpa Chrome")
+    rp.set_defaults(func=cmd_report)
+    sub.add_parser("deliver", help="kirim laporan terbit yang belum terkirim ke DM Lark Erlangga").set_defaults(
+        func=cmd_deliver)
     sub.add_parser("serve", help="Prefect 3 runner: realtime, pencarian, freeze 07.00, retensi 02.30 (WIB)").set_defaults(
         func=cmd_serve)
     args = ap.parse_args(argv)

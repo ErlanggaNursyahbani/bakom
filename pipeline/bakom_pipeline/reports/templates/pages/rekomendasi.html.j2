@@ -1,0 +1,28 @@
+{#- Media p17-18 / MBG p21-22: rekomendasi komunikasi per klaster (intro null on the continuation page). -#}
+{% import "_components.html.j2" as c %}
+<style>
+.rk .intro { min-height: 19.7pt; margin: -4.4pt 0 11.3pt; font-size: 8.2pt; }
+.rk .card { padding: 4.4pt 7pt 6pt 11.5pt; }
+.rk .card + .card { margin-top: 7pt; }
+.rk .card-head { align-items: flex-start; }
+.rk .card-head h4 { font-size: 9.4pt; }
+.rk .card-head .chip { margin-top: 1.2pt; }
+.rk .card-body { margin-top: 4.6pt; font-size: 7.9pt; line-height: 1.2; }
+.rk .card-body p + p { margin-top: 2.7pt; }
+.rk .card-body b { color: var(--navy); }
+.rk .card-body .kpi b { color: var(--gold-dark); }
+</style>
+<div class="rk">
+{{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
+{% if page.intro %}{{ c.intro(page.intro) }}{% endif %}
+{% for k in page.cards %}
+{% call c.card(k.cluster, chip_label=k.priority, chip_width=82.5, big=true) %}
+<p><b>Tujuan:</b> {{ k.tujuan }}</p>
+<p><b>Pesan kunci:</b> {{ k.pesan_kunci }}</p>
+<p><b>Kanal/media:</b> {{ k.kanal }}</p>
+<p><b>Juru bicara:</b> {{ k.juru_bicara }}</p>
+<p><b>Waktu (WIB):</b> {{ k.waktu }}</p>
+<p class="kpi"><b>KPI:</b> {{ k.kpi }}</p>
+{% endcall %}
+{% endfor %}
+</div>

@@ -1,0 +1,39 @@
+{
+  "kind": "daily",
+  "date": "2026-10-20",
+  "date_label": "Selasa, 20 Oktober 2026",
+  "data_as_of": "20 Okt 2026, 07.30 WIB",
+  "classification": "DOKUMEN INTERNAL",
+  "title": "Daily Brief",
+  "cover": {
+    "lede": "Hari ini genap 2 tahun pemerintahan. Capaian dan survei ramai diberitakan, tetapi aksi mahasiswa hari ini, IHSG yang mencatat penurunan terbesar sejak 1998, rupiah yang menyentuh Rp18 ribu, dan asap karhutla lintas negara ikut membentuk persepsi publik.",
+    "period_note": "Periode data: 19 Okt 07.00 – 20 Okt 07.30 WIB (berita); media sosial 24–48 jam. Waktu dalam WIB."
+  },
+  "pages": [
+    {
+      "type": "_demo",
+      "part": 1,
+      "eyebrow": "RINGKASAN EKSEKUTIF",
+      "title": "Hari-H 2 tahun: capaian memimpin berita, IHSG dan aksi mahasiswa memimpin kekhawatiran",
+      "callout": "Intinya: hari ini (20 Okt) genap 2 tahun pemerintahan. 2 Tahun Pemerintahan memiliki Viral Meter tertinggi (91,9), disusul IHSG/MSCI (89,0, Siaga), Demo 20 Oktober (80,8, Siaga), dan Survei Kepuasan (77,4). Media daring paling banyak memberitakan IHSG/MSCI, capaian 2 tahun, BBM, dan Kopdes. Di media sosial, karhutla, survei, dan IHSG paling ramai; percakapan survei dan 2 tahun melonjak berlipat dibanding sehari sebelumnya.",
+      "temuan": [
+        {"label": "Perubahan vs 19 Okt", "text": "IHSG/MSCI naik ke posisi kedua (89,0, Siaga) setelah IHSG mencatat penurunan terbesar sejak krisis 1998 dan rupiah menyentuh Rp18 ribu. 2 Tahun tetap teratas (91,9). Demo 20 Oktober tetap Siaga (80,8). Karhutla turun ke sedang (72,0) karena percakapan 6 jam terakhir melambat, tetapi tekanan lintas negara bertambah (Singapura, Malaysia)."},
+        {"label": "Media Monitoring", "text": "Media daring didominasi IHSG/MSCI, capaian 2 tahun, BBM (antrean Bali dan Jatim), dan Kopdes (gaji ASN). Di media sosial, karhutla paling ramai, disusul survei kepuasan, IHSG/MSCI, MBG, dan 2 tahun. Video soal IHSG anjlok ditonton lebih dari 330 ribu kali."},
+        {"label": "Potensi Isu 24 jam", "text": "Empat isu di level tinggi: 2 Tahun Pemerintahan (hari-H), IHSG/MSCI (bursa dibuka hari ini, 80 saham HSC dikeluarkan dari IHSG), Demo 20 Oktober (aksi BEM UI dkk pukul 09.00 WIB di dua titik Jakarta), dan Survei Kepuasan (Poltracking, PPI vs SMRC)."},
+        {"label": "Program Prioritas", "text": "MBG cenderung didukung di kolom komentar (manfaat bagi anak), tetapi berita keracunan dan penutupan SPPG bermasalah tetap muncul. Kopdes masih tertekan wacana gaji ASN (PDIP, Sri Sultan, Deddy Sitorus). Swasembada, Sekolah Rakyat, CKG, dan Hilirisasi cenderung positif di berita."},
+        {"label": "Agenda & Tantangan", "text": "2 Tahun: komentar warganet bernada kontra (ekonomi, korupsi, seruan lengser), sementara media memberitakan investasi Rp3.923 T dan survei Poltracking. Tantangan: IHSG/rupiah (kekhawatiran ekonomi) dan karhutla (Singapura ancam bekukan pendanaan perusahaan terkait karhutla)."}
+      ],
+      "arahan_title": "ARAHAN TINDAKAN BAKOM · 24–72 JAM",
+      "arahan_note": "rincian per isu di halaman Arahan",
+      "arahan": [
+        {"lead": "Selasa 20 Okt, sebelum 09.00 WIB", "text": "Pesan Presiden hari-H 2 tahun yang membuka ruang dialog dengan mahasiswa; info titik aksi dan pengamanan humanis.", "tail": "Mensesneg · Kepala Bakom · Polri"},
+        {"lead": "20 Okt, saat bursa dibuka", "text": "Pesan seragam stabilitas pasar dan rupiah: langkah BEI (80 saham HSC), OJK, BI, dan Danantara.", "tail": "Menkeu · BI · OJK · BEI · Danantara"},
+        {"lead": "20 Okt, 10.00 WIB, harian", "text": "Update karhutla dan respons Singapura/Malaysia: arahan Presiden, penegakan hukum korporasi, posko ISPA.", "tail": "Menko Polkam · Kemenhut · KLH · Kemlu · BNPB"},
+        {"lead": "20 Okt sepanjang hari", "text": "Konten 2 tahun berbasis kisah penerima manfaat (MBG, Sekolah Rakyat, CKG, rumah); survei hanya data pendukung.", "tail": "Kepala Bakom · menteri teknis"},
+        {"lead": "20–21 Okt", "text": "Kepastian distribusi BBM Bali–Jatim dan status wacana gaji ASN lewat Kopdes.", "tail": "ESDM · Pertamina · Menkop · MenPANRB"}
+      ],
+      "footnote": "Sumber: berita daring 19 Okt 07.00 – 20 Okt 07.30 WIB dan media sosial (volume unggahan per jam, video dan komentar teratas); data per 20 Okt 2026 07.30 WIB. Viral Meter dijelaskan di halaman Potensi Isu."
+    },
+    {"type": "_demo", "part": 2, "footnote": "Sumber: halaman demo komponen."}
+  ]
+}

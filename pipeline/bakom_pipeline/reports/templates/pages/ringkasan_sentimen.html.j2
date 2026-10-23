@@ -1,0 +1,45 @@
+{#- MBG p3: sentiment table (national / English-language / total), overall donut, top issues. -#}
+{% import "_components.html.j2" as c %}
+{% import "pages/_sentimen.html.j2" as s %}
+{{ s.styles() }}
+<style>
+.rs-tbl { width: 100%; border-collapse: collapse; margin-top: 10.3pt; font-size: 8.15pt; line-height: 1.4; }
+.rs-tbl th { background: var(--teal); color: #fff; padding: 2.4pt 4.4pt 6.2pt; }
+.rs-tbl td { padding: 2.4pt 4.4pt 7.4pt; text-align: center; border-bottom: 0.5pt solid var(--line); }
+.rs-tbl td:first-child { text-align: left; font-weight: 700; color: var(--navy); }
+.rs-tbl tr.total td { background: var(--red-hi); color: #fff; font-weight: 700; border-bottom: 0; }
+.rs-note { margin-top: 8.6pt; font-size: 7.55pt; line-height: 1.21; color: var(--muted); }
+.page-ringkasan_sentimen .sn-ov { margin-top: 13.5pt; }
+.rs-top { margin-top: 43.3pt; }
+.rs-top .grid { display: grid; grid-template-columns: 254.5pt 254.5pt; margin-top: 8.6pt; }
+.rs-top .grid > b { height: 20pt; padding-top: 2.4pt; text-align: center; font-size: 8.2pt; color: #fff; }
+.rs-top .grid > div { padding: 2.6pt 4.4pt 10pt; border-bottom: 0.5pt solid var(--line); font-size: 8.15pt; line-height: 1.37; }
+.rs-top .grid > div b { color: var(--navy); }
+.rs-top small { display: block; font-size: 7pt; color: var(--muted); }
+</style>
+{{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
+<h3 class="sn-title">{{ page.table.title }}</h3>
+<table class="rs-tbl">
+  <colgroup><col style="width: 158.2pt"><col style="width: 86.6pt"><col style="width: 86.3pt"><col style="width: 86pt"><col></colgroup>
+  <thead><tr>{% for h in page.table.columns %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for r in page.table.rows %}
+    <tr{% if r.is_total %} class="total"{% endif %}><td>{{ r.label }}</td><td>{{ chart.pct(r.pos) }}</td><td>{{ chart.pct(r.neg) }}</td>
+      <td>{{ chart.pct(r.neu) }}</td><td>{{ chart.signed(r.score) }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="rs-note">{{ page.table_note }}</p>
+{{ s.overall(page.overall) }}
+{% set ti = page.top_isu %}
+<div class="rs-top">
+  <h3 class="sn-title">{{ ti.title }}</h3>
+  <div class="grid">
+    <b style="background: var(--green)">Positif</b><b style="background: var(--red)">Negatif</b>
+    {% for i in range([ti.positif|length, ti.negatif|length]|max) %}
+    {% for it in [ti.positif[i] if i < ti.positif|length, ti.negatif[i] if i < ti.negatif|length] %}
+    <div>{% if it %}<b>{{ i + 1 }}. {{ it.title }}</b><small>{{ it.sources }}</small>{% endif %}</div>
+    {% endfor %}
+    {% endfor %}
+  </div>
+</div>

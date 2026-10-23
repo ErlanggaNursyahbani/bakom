@@ -1,15 +1,18 @@
 import type { Metadata } from "next";
 import { CircleAlert } from "lucide-react";
 import { BriefInbox } from "@/components/reports/BriefInbox";
+import { DailyReports } from "@/components/reports/DailyReports";
 import { PeriodPanel } from "@/components/reports/PeriodPanel";
 import { QuickReports } from "@/components/reports/QuickReports";
 import { TopicReport } from "@/components/reports/TopicReport";
 import { PageHeader, SectionPanel, Tabs } from "@/components/ui";
 import { can, requireUser } from "@/lib/auth";
 import { first, type SearchParams } from "@/lib/page";
+import { listDailyReports } from "@/lib/queries/daily-reports";
 import { listIssuesOn } from "@/lib/queries/quick-reports";
 import { editionsIn, resolvePageRange } from "@/lib/queries/range";
 import { countBriefs, listBriefs } from "@/lib/queries/reports";
+import { canReviewDaily, canWithdrawDaily, groupByDate } from "@/lib/reports/daily";
 import { isQuickId } from "@/lib/reports/quick";
 import { TOPIC_MAX } from "@/lib/reports/topic";
 import { STATUS_TABS, parseStatusTab } from "@/lib/reports/workflow";
@@ -38,11 +41,12 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
   const user = await requireUser();
   const sp = await searchParams;
   const tab = parseStatusTab(first(sp.tab));
-  const [counts, rows, page, fourEyes] = await Promise.all([
+  const [counts, rows, page, fourEyes, daily] = await Promise.all([
     countBriefs(user),
     listBriefs(tab, user),
     resolvePageRange(sp),
     getSetting("four_eyes"),
+    listDailyReports(user),
   ]);
   // Generate cepat and Report Topik use the selected day, or the range's last day.
   const edition = page?.span.to ?? null;
@@ -72,6 +76,14 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
           <CircleAlert aria-hidden className="size-4 shrink-0" /> {GALAT[galat as keyof typeof GALAT]}
         </p>
       )}
+
+      <DailyReports
+        days={groupByDate(daily)}
+        date={edition}
+        reviewer={canReviewDaily(user)}
+        withdrawer={canWithdrawDaily(user)}
+        viewer={!can(user, "buat_draf_laporan")}
+      />
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
         <div className="space-y-4">

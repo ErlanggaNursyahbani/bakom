@@ -1,0 +1,48 @@
+{#- Daily Brief p7: pro vs kontra per program + kartu top komentar (docs/reports/daily-page-types.md). -#}
+{% import "_components.html.j2" as c %}
+{% set h = page.header %}
+{{ c.section_header(h.eyebrow, h.title, {"bulb": "lightbulb", "chart": "pie", "doc": "document"}.get(h.icon, h.icon)) }}
+<style>
+.pp-top { display: grid; grid-template-columns: 266.2pt 1fr; height: 193.4pt; margin-top: -2.2pt; }
+.pp-h { font-size: 8pt; font-weight: 700; line-height: 1.2; color: var(--navy); }
+.pp-top svg { display: block; width: 235.6pt; height: auto; margin-top: 14pt; }
+.pp-top .bullets { margin-top: 6.6pt; font-size: 7.7pt; line-height: 1.2; }
+.pp-top .bullets li + li { margin-top: 7.5pt; }
+.pp-title { font-size: 8pt; font-weight: 700; line-height: 1.2; color: var(--gold-dark); }
+.pp-cards { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 95.1pt; gap: 5.4pt 10.5pt; margin-top: 7.2pt; }
+.pp-card { position: relative; border: 0.74pt solid var(--line); border-left: 0; padding: 5pt 5.8pt 0 10.1pt; }
+.pp-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4.28pt; background: var(--bar); }
+.pp-card h4 { font-size: 8.4pt; line-height: 1.2; color: var(--navy); }
+.pp-meta { margin-top: 4.9pt; font-size: 6.8pt; line-height: 1.2; color: var(--muted); }
+.pp-meta span { margin-left: 6pt; }
+.pp-topics { margin-top: 8.6pt; list-style: none; font-size: 7.33pt; }
+.pp-topics li { display: flex; align-items: center; gap: 4.7pt; height: 11.2pt; }
+.pp-topics li + li { margin-top: 0.95pt; }
+.pp-topics .chip { width: 35.6pt; height: 11.2pt; padding: 0; border-radius: 3.4pt; font-size: 5.8pt; }
+.pp-top-item { margin: 2pt 4.7pt 0 0; font-size: 6.8pt; line-height: 1.13; color: var(--muted); }
+.pp-top-item b { color: var(--navy); }
+.pp-top-item a { font-weight: 700; color: #00F; text-decoration: underline; }
+</style>
+{% set pk = page.pro_kontra %}
+<div class="pp-top">
+  <div>
+    <div class="pp-h">{{ pk.title }}</div>
+    {{ chart.diverging_bar(pk["items"], width=292, empty_text=pk.empty_label)|safe }}
+  </div>
+  <div>
+    <div class="pp-h">Cara membaca</div>
+    {{ c.bullets(page.reading) }}
+  </div>
+</div>
+<div class="pp-title">{{ page.programs_title }}</div>
+<div class="pp-cards">
+{% for p in page.programs %}
+  <div class="pp-card" style="--bar: {{ {'pos': 'var(--green)', 'neg': 'var(--red)'}.get(p.tone, '#6B7685') }}">
+    <h4>{{ p.label }}</h4>
+    <div class="pp-meta">Medsos: {% if p.medsos %}pro {{ p.medsos.pro }}% · kontra {{ p.medsos.kontra }}%{% else %}percakapan sangat sedikit{% endif %}<span>Berita: {{ p.berita }}</span></div>
+    <ul class="pp-topics">{% for t in p.topics %}<li>{{ c.chip(t.sentiment) }}{{ t.label }}</li>{% endfor %}</ul>
+    {% set top = p.top %}
+    <p class="pp-top-item"><b>Top {{ top.kind }}:</b> <i>“{{ top.text }}”</i> ({{ top.author }}{% if top.likes is not none %}, {{ "{:,}".format(top.likes).replace(",", ".") }} suka{% endif %}){% if top.kind != "berita" %} <a{% if top.url %} href="{{ top.url }}"{% endif %}>› tautan</a>{% endif %}</p>
+  </div>
+{% endfor %}
+</div>

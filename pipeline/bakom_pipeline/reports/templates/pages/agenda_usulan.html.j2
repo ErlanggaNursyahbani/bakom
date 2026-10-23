@@ -1,0 +1,11 @@
+{#- Usulan agenda setting: table of proposed agendas + priority note (Daily p18). -#}
+{% import "pages/_agenda.html.j2" as a %}
+{{ a.head(page, data) }}
+<table class="ag-usulan">
+  <thead><tr><th>Tema</th><th>Momentum / data</th><th>Sentimen</th><th>Angle pesan</th><th>Kanal</th><th>Jubir / K/L</th><th>Waktu</th></tr></thead>
+  <tbody>{% for r in page.rows %}
+  <tr><td class="tema">{{ r.tema }}</td><td>{{ r.momentum }}</td>
+    <td class="sent {{ r.sentimen.tone }}">{{ r.sentimen.label }}</td><td>{{ r.angle }}</td><td>{{ r.kanal }}</td><td>{{ r.jubir }}</td><td>{{ r.waktu }}</td></tr>
+  {% endfor %}</tbody>
+</table>
+<p class="ag-note">{{ page.priority_note }}</p>

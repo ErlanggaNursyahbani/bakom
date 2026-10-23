@@ -1,0 +1,247 @@
+"""Narrative pass over a built report: deterministic factual sentences first (written by the builders), then an
+optional rewrite by Claude Code headless (`claude -p`, the iMac's Claude Code login; user decision 23 Okt).
+
+One call per report: every narrative field in FIELDS (titles, ledes, cards, temuan, arahan, rekomendasi, DO/DON'T,
+pesan kunci, kontra-narasi, catatan) with its length limit, grounded on data['_sumber'] (top articles per issue or
+cluster as title, outlet and snippet, plus the most-liked posts; popped here so it is never rendered or stored) and
+the report data. Quotes from posts and article titles are not fields. The number guard drops any rewritten field that
+contains a number absent from the data and the sources; an over-long field is cut at its last full sentence or
+dropped. Without the `claude` CLI, or when it fails, the report keeps the deterministic text (narrative_source
+'template'). narrative_source is 'llm' or 'template', the values allowed by generated_reports (migration 021).
+"""
+import json
+import logging
+import os
+import re
+import shutil
+import subprocess
+
+log = logging.getLogger(__name__)
+TIMEOUT_S = 900
+T = 95  # header.title
+# Per page type: narrative field (dotted path, * = every list item) -> max characters. Applies to daily, media, mbg.
+FIELDS = {
+    "_cover": {"cover.lede": 300},
+    "ringkasan": {"header.title": T, "summary": 480, "temuan_kunci.*.text": 290, "arahan.items.*.text": 190},
+    "media_monitoring": {"header.title": T, "intro": 260, "bullets.*.text": 250},
+    "klaster_topik": {"header.title": T, "columns.*.cards.*.text": 200, "urgent.issues.*.text": 170},
+    "potensi_isu": {"header.title": T, "trend_chart.note": 260, "groups.*.issues.*.text": 190},
+    "potensi_isu_lanjutan": {"header.title": T, "groups.*.issues.*.text": 190},
+    "program_prioritas": {"header.title": T, "reading.*.text": 150},
+    "agenda_sorotan": {"header.title": T, "panel.trend": 60},
+    "agenda_strategi": {"header.title": T, "strategi.dos.*.text": 160, "strategi.donts.*.text": 150,
+                        "strategi.pesan_kunci.*": 110, "kontra_narasi.targets.*.claim": 60,
+                        "kontra_narasi.targets.*.bukti": 150, "kontra_narasi.targets.*.respons": 120},
+    "agenda_bukti": {"header.title": T},
+    "agenda_usulan": {"header.title": T, "rows.*.angle": 110, "priority_note": 220},
+    "arahan_per_isu": {"header.title": T, "intro": 200, "items.*.tujuan": 140, "items.*.pesan_kunci": 170,
+                       "items.*.kpi": 130, "items.*.risiko": 150},
+    "ringkasan_eksekutif": {"header.title": T, "lede": 480, "temuan_kunci.*.text": 290, "arahan.items.*.text": 190},
+    "ringkasan_sentimen": {"header.title": T, "overall.bullets.*": 200},
+    "peta_sentimen": {"header.title": T, "intro": 200, "overall.bullets.*": 200, "bullets.*": 200},
+    "analisis_klaster": {"header.title": T, "intro": 220},
+    "berita_kunci": {"header.title": T},
+    "linimasa_7hari": {"header.title": T, "note": 260},
+    "linimasa_per_klaster": {"header.title": T, "intro": 200},
+    "konteks_30hari": {"header.title": T, "note": 260},
+    "peta_tokoh": {"header.title": T, "intro": 200},
+    "tokoh_rincian": {"header.title": T},
+    "peta_kanal_media": {"header.title": T, "callouts.*.text": 200},
+    "kanal_media_rincian": {"header.title": T, "jenis.note": 200, "perhatian.bullets.*": 170},
+    "percakapan_medsos": {"header.title": T, "lede": 320, "notes.bullets.*": 200},
+    "analisis_tambahan": {"header.title": T, "kata_pembingkai.note": 200, "pangsa_suara.bullets.*": 160},
+    "sebaran_daerah": {"header.title": T, "bullets.*": 170, "note": 240},
+    "pangsa_suara": {"header.title": T, "pangsa_suara.bullets.*": 160, "note": 240},
+    "rekomendasi": {"header.title": T, "intro": 200, "cards.*.tujuan": 140, "cards.*.pesan_kunci": 170,
+                    "cards.*.kpi": 130},
+}
+BRIEF = """Kamu penulis laporan Kedeputian I Badan Komunikasi Pemerintah RI (Bakom) untuk pimpinan. Tulis ulang setiap
+teks di "fields" (kunci = path, "asli" = teks deterministik, "tentang" = isu/klaster/kartu yang dimaksud, "maks" =
+batas karakter) dalam bahasa Indonesia baku: ringkas, analitis, kalimat aktif, tanpa emoji, tanpa tanda seru.
+
+Cara menulis:
+- Judul halaman ("header.title") adalah kesimpulan analitis halaman itu, bukan nama bagian: sebut isu dan apa yang
+  terjadi. Satu kalimat tanpa titik di akhir; boleh dua klausa dipisah titik koma.
+- Kartu, temuan, dan arahan merangkum APA YANG DIBERITAKAN: siapa, berbuat apa, angka yang disebut berita, media
+  mana. Ambil dari "sumber" (judul, cuplikan, media per isu/klaster). Statistik pipeline (jumlah berita, persen)
+  dipakai seperlunya saja, bukan inti kalimat.
+- Arahan, rekomendasi, DO/DON'T, pesan kunci, dan kontra-narasi: konkret, menyebut pesan, pihak (K/L yang ada di
+  data), dan kanal; berangkat dari apa yang sedang diberitakan.
+- Nada unggahan media sosial belum diukur: jangan menyebut unggahan positif/negatif/pro/kontra; boleh menyebut isi
+  unggahan, tayangan, dan suka.
+
+Contoh gaya (diparafrasekan dari laporan rujukan; faktanya JANGAN dipakai):
+- Judul: "Media menyorot pasar saham dan capaian program; warganet ramai soal asap dan survei"
+- Kartu isu: "Indeks saham mencatat penurunan terdalam sejak 1998 dan rupiah melemah (Detik). Bursa mengeluarkan
+  sejumlah saham dari indeks; Menkeu, BI, dan OJK memaparkan kondisi pasar."
+- Temuan: "Isu pasar naik ke posisi kedua setelah penurunan indeks; karhutla turun ke level sedang karena percakapan
+  melambat, tetapi tekanan negara tetangga bertambah."
+- Arahan: "Pesan seragam soal stabilitas pasar dan rupiah: langkah BEI, OJK, BI, dan Danantara."
+
+Aturan keras:
+1. Hanya fakta dari "sumber" dan "data". Jangan menambah peristiwa, nama, atau angka.
+2. Setiap angka yang kamu tulis harus persis ada di "sumber" atau "data" (format Indonesia boleh: 91,9 untuk 91.9;
+   4.406 untuk 4406). Jangan menghitung angka baru (selisih, kelipatan, pembulatan).
+3. Jangan mengubah kutipan judul atau unggahan bila mengutip; kutipan ditulis dalam tanda kutip “…”.
+4. Jangan melebihi "maks" karakter. Bila teks berisi "Sumber belum terhubung", pertahankan frasa itu.
+Keluaran: HANYA satu objek JSON {"<path>": "<teks baru>"} untuk path di "fields"."""
+# Data keys that are drawing detail, not facts for the narrative (left out of the prompt to keep it small).
+NOT_FACTS = {"image", "url", "t", "series", "nodes", "edges", "points", "x_ticks", "y_ticks", "icon", "eyebrow"}
+_NUM = re.compile(r"\d+(?:[.,]\d+)*")
+
+
+def _get(obj, path: list[str]):
+    for k in path:
+        obj = obj[int(k)] if isinstance(obj, list) else obj[k]
+    return obj
+
+
+def _expand(obj, parts: list[str], prefix: list[str]):
+    """Concrete paths for a pattern with '*', only where the value is a non-empty string."""
+    if not parts:
+        if isinstance(obj, str) and obj:
+            yield prefix
+        return
+    head, rest = parts[0], parts[1:]
+    if head == "*":
+        if isinstance(obj, list):
+            for i, v in enumerate(obj):
+                yield from _expand(v, rest, prefix + [str(i)])
+    elif isinstance(obj, dict) and head in obj:
+        yield from _expand(obj[head], rest, prefix + [head])
+    elif isinstance(obj, list) and head.isdigit() and int(head) < len(obj):
+        yield from _expand(obj[int(head)], rest, prefix + [head])
+
+
+def _about(obj, path: list[str]) -> str | None:
+    """Label of the nearest card/issue/cluster around a field (what the field is about)."""
+    best = None
+    for k in path[:-1]:
+        obj = obj[int(k)] if isinstance(obj, list) else obj[k]
+        if isinstance(obj, dict):
+            best = next((obj[x] for x in ("label", "title", "cluster", "tema", "target") if isinstance(obj.get(x), str)), best)
+    return best
+
+
+def fields(data: dict) -> dict[str, dict]:
+    """{'pages.0.summary': {asli, maks, tentang}, ...}: the narrative fields of the report."""
+    out = {}
+
+    def add(root, pat, limit, prefix):
+        for p in _expand(root, pat.split("."), []):
+            out[".".join(prefix + p)] = {"asli": _get(root, p), "maks": limit, "tentang": _about(root, p)}
+    for pat, limit in FIELDS["_cover"].items():
+        add(data, pat, limit, [])
+    for n, page in enumerate(data["pages"]):
+        for pat, limit in FIELDS.get(page["type"], {}).items():
+            add(page, pat, limit, ["pages", str(n)])
+    return out
+
+
+def _values(tok: str) -> set[float]:
+    """A number as written: Indonesian (4.406 / 91,9) and English (4,406 / 91.9) readings."""
+    out = set()
+    for thousands, decimal in ((".", ","), (",", ".")):
+        t = tok.replace(thousands, "").replace(decimal, ".")
+        try:
+            out.add(round(float(t), 2))
+        except ValueError:
+            pass
+    return out
+
+
+def allowed_numbers(obj) -> set[float]:
+    """Every number in the data (as a value or inside a string), plus its 0/1-decimal roundings."""
+    out: set[float] = set()
+
+    def walk(v):
+        if isinstance(v, bool) or v is None:
+            return
+        if isinstance(v, (int, float)):
+            out.update({round(float(v), 2), float(round(v)), round(float(v), 1), abs(round(float(v), 2))})
+        elif isinstance(v, str):
+            for tok in _NUM.findall(v):
+                out.update(_values(tok))
+        elif isinstance(v, dict):
+            for x in v.values():
+                walk(x)
+        elif isinstance(v, list):
+            for x in v:
+                walk(x)
+    walk(obj)
+    return out
+
+
+def numbers_ok(text: str, allowed: set[float]) -> bool:
+    return all(_values(tok) & allowed for tok in _NUM.findall(text))
+
+
+def _facts(v):
+    if isinstance(v, dict):
+        return {k: _facts(x) for k, x in v.items() if k not in NOT_FACTS and x is not None}
+    if isinstance(v, list):
+        return [_facts(x) for x in v]
+    return v
+
+
+def _fit(text: str, limit: int) -> str | None:
+    """text within limit, else cut after its last full sentence that fits (None when that leaves under half)."""
+    text = text.strip()
+    if len(text) <= limit:
+        return text
+    cut = max((m.end() for m in re.finditer(r"[.;](?=\s)", text[:limit + 1])), default=0)
+    return text[:cut].rstrip(";").rstrip() if cut >= limit // 2 else None
+
+
+def _claude(prompt: str) -> dict:
+    """Run Claude Code headless and parse its answer as {path: text}. Raises on any failure."""
+    model = os.environ.get("BAKOM_REPORT_MODEL") or "sonnet"
+    proc = subprocess.run(["claude", "-p", "--output-format", "json", "--model", model, "--tools", ""], input=prompt,
+                          capture_output=True, text=True, timeout=TIMEOUT_S, check=True)
+    result = json.loads(proc.stdout)["result"]
+    result = re.sub(r"^```(?:json)?\s*|\s*```$", "", result.strip())
+    out = json.loads(result)
+    if not isinstance(out, dict):
+        raise ValueError("jawaban bukan objek JSON")
+    return out
+
+
+def _set(data: dict, path: str, value: str) -> None:
+    parts = path.split(".")
+    parent = _get(data, parts[:-1])
+    if isinstance(parent, list):
+        parent[int(parts[-1])] = value
+    else:
+        parent[parts[-1]] = value
+
+
+def write(data: dict) -> dict:
+    """Rewrite the narrative fields with Claude Code when available; mark data['narrative_source']."""
+    sources = data.pop("_sumber", None) or []
+    data["narrative_source"] = "template"
+    todo = fields(data)
+    if not todo or shutil.which("claude") is None:
+        return data
+    prompt = BRIEF + "\n\n" + json.dumps({"fields": todo, "sumber": sources, "data": _facts(data)}, ensure_ascii=False)
+    try:
+        answer = _claude(prompt)
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as err:
+        log.warning("narasi Claude Code gagal, pakai teks deterministik: %s", err)
+        return data
+    allowed = allowed_numbers(data) | allowed_numbers(sources)
+    applied = dropped = 0
+    for path, text in answer.items():
+        if path not in todo or not isinstance(text, str) or not text.strip():
+            continue
+        fitted = _fit(text, todo[path]["maks"])
+        if fitted is None or not numbers_ok(fitted, allowed):
+            dropped += 1
+            log.warning("%s tetap deterministik (%s): %r", path, "terlalu panjang" if fitted is None else
+                        "angka tidak ada di data", text[:120])
+            continue
+        _set(data, path, fitted.rstrip(".") if path.endswith("header.title") else fitted)
+        applied += 1
+    log.info("narasi Claude Code: %d dari %d field ditulis ulang, %d dibuang penjaga", applied, len(todo), dropped)
+    if applied:
+        data["narrative_source"] = "llm"
+    return data

@@ -1,0 +1,44 @@
+{#- Media p5–8, MBG p6–10: berita kunci per klaster (docs/reports/page-types.md). -#}
+{% import "_components.html.j2" as c %}
+{% set h = page.header %}
+{{ c.section_header(h.eyebrow, h.title, h.icon) }}
+<style>
+.bk { padding-top: 1.3pt; }
+.bk-group { height: 23pt; margin: -1.3pt 0 8.5pt; padding: 2pt 8.7pt 0; background: var(--teal); color: #fff;
+  font-size: 9pt; font-weight: 700; line-height: 12.3pt; }
+.bk-head { position: relative; padding: 0 0 6.3pt 8.7pt; font-size: 8pt; font-weight: 700; line-height: 8.1pt;
+  color: var(--gold-dark); }
+.bk-head::before { content: ""; position: absolute; left: 0; top: 1.4pt; bottom: 0; width: 4pt; background: var(--gold); }
+.bk-art + .bk-head { margin-top: 12.3pt; }
+.bk-art + .bk-group { margin-top: 10.4pt; }
+.bk-head + .bk-art { margin-top: 5pt; }
+.bk-art { position: relative; padding: 0 9pt 0.6pt 10.9pt; }
+.bk-art + .bk-art { margin-top: 10pt; }
+.bk-art::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3.5pt; background: var(--bar); }
+.bk-art h4 { font-size: 8.8pt; line-height: 12pt; color: var(--navy); }
+.bk-art ul { list-style: none; margin: 2.8pt 0 0 3.5pt; font-size: 7.8pt; line-height: 9.4pt; }
+.bk-art li + li { margin-top: 2.4pt; }
+.bk-art li::before { content: "•"; display: inline-block; width: 8.3pt; color: var(--gold); }
+/* the reference wraps a bullet whose last line ends near the edge onto an extra empty line */
+.bk-art li::after { content: ""; display: inline-block; width: 16pt; }
+.bk-meta { margin-top: 2.6pt; font-size: 6.7pt; line-height: 9.1pt; color: var(--muted); }
+.bk-meta b { color: var(--bar); }
+.kind-mbg .bk-art ul { margin-top: 2.1pt; }
+.kind-mbg .bk-art li + li { margin-top: 0.65pt; }
+.kind-mbg .bk-meta { margin-top: 1.0pt; }
+.kind-mbg .bk-art + .bk-art { margin-top: 9.2pt; }
+</style>
+<div class="bk">
+{% for s in page.sections %}
+  {% if s.group %}<div class="bk-group">{{ s.group }}</div>{% endif %}
+  <div class="bk-head">{{ s.heading }}</div>
+  {% for a in s.articles %}
+  <article class="bk-art" style="--bar: {{ c.tone(a.sentiment) }}">
+    <h4>{{ a.title }}</h4>
+    <ul>{% for b in a.bullets %}<li>{{ b }}</li>{% endfor %}</ul>
+    <p class="bk-meta">Tanggal: {{ a.date[8:10] }}.{{ a.date[5:7] }}.{{ a.date[:4] }} | <b>Sentimen: {{ a.sentiment }}</b> | Sumber: {{ a.source }}
+      {%- if a.author %} | Penulis: {{ a.author }}{% endif %}{% if a.editor %} | Editor: {{ a.editor }}{% endif %} | {{ page.category_label }}: {{ a.category }}</p>
+  </article>
+  {% endfor %}
+{% endfor %}
+</div>

@@ -1,0 +1,18 @@
+{#- Media p20 / MBG p24: credits for tokoh photos, media logos and data. -#}
+{% import "_components.html.j2" as c %}
+<style>
+.sk { font-size: 6.6pt; line-height: 1.2; }
+.sk .eyebrow + * { margin-top: 9.5pt; }
+.sk-photos p + p { margin-top: 2.6pt; }
+.sk section + section { margin-top: 15.5pt; }
+.sk .para { font-size: 7pt; }
+</style>
+{{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
+<div class="sk">
+  <section>{{ c.eyebrow(page.photos.title) }}
+    <div class="sk-photos">{% for p in page.photos["items"] %}<p>{{ p.name }} — {{ p.file }} · {{ p.license }}{% if p.author %} · {{ p.author }}{% endif %} — {{ p.url }}</p>{% endfor %}</div>
+  </section>
+  {% for b in (page.logos, page.data) %}
+  <section>{{ c.eyebrow(b.title) }}<p class="para">{{ b.text }}</p></section>
+  {% endfor %}
+</div>

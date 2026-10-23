@@ -1,0 +1,748 @@
+"""SVG charts for the PDF reports (Daily Brief, Media Summary, Media Summary MBG/BGN).
+
+Pure functions: plain dicts in, an `<svg>` string out. No JS, no randomness, so the same data renders
+the same bytes. Colours were sampled from the 20 Okt 2026 reference PDFs; text uses the Nunito family
+that base.html.j2 embeds. Sizes are CSS px on an A4 page (794 px wide); the SVG carries a viewBox, so a
+template may scale it with `width:100%`. Empty input renders a "Belum ada data" box, never an error.
+
+Sentiment rows use the keys pos / neu / neg (counts or percentages, normalised per row where a
+chart is 100%). A tone is "pos" | "neu" | "neg" (| "navy" for neutral emphasis on end labels).
+"""
+import hashlib
+import math
+from xml.sax.saxutils import escape
+
+NAVY, POS, NEG, NEU = "#112A4F", "#1E7A6D", "#C7231A", "#C3CAD4"
+GOLD, RED, BRICK, TEAL = "#B8912F", "#EF2B20", "#A9432F", "#2E8B84"
+NEU_MARK, TIER_LOW = "#8B93A6", "#99A5B3"   # neutral node/border; Viral Meter "Rendah"
+INK, MUTED, GRID, AXIS, RIM_GOLD = "#24292D", "#6B7079", "#E6E7EB", "#D1D6DA", "#E4BF75"
+SENT = {"pos": POS, "neu": NEU, "neg": NEG}
+TONE_TEXT = {"pos": POS, "neg": NEG, "neu": "#8A93A0", "navy": NAVY}
+TONE_MARK = {"pos": POS, "neg": NEG, "neu": NEU_MARK}
+SENT_NAME = {"pos": "Positif", "neu": "Netral", "neg": "Negatif"}
+TIER_COLOR = {"tinggi": RED, "sedang": GOLD, "rendah": TIER_LOW}
+TIER_TEXT = {"tinggi": RED, "sedang": GOLD, "rendah": "#8A93A0"}
+# Issue palette of the Daily Brief donuts, in legend order (last = "Isu lain").
+CATEGORY = ("#112A4F", "#2E8B84", "#B8912F", "#EF2B20", "#6E8BB0",
+            "#8FC9C3", "#D9C08A", "#8A94A6", "#3E5C86", "#B9C4D2")
+
+
+# ---------- formatting (id-ID) ----------
+
+def num(v, d=1):
+    return f"{v:.{d}f}".replace(".", ",")
+
+
+def pct(v, d=1):
+    return num(v, d) + "%"
+
+
+def signed(v):
+    v = round(v)
+    return f"+{v}" if v > 0 else (f"−{-v}" if v < 0 else "0")
+
+
+def tone(score):
+    """Colour of a Score Narasi Positif, as in the reference (+20 and -10 stay grey)."""
+    return "pos" if score > 20 else ("neg" if score < -10 else "neu")
+
+
+def tier_of(value):
+    return "tinggi" if value > 72 else ("sedang" if value >= 55 else "rendah")
+
+
+# ---------- svg primitives ----------
+
+def _f(v):
+    return f"{v:.1f}".rstrip("0").rstrip(".")
+
+
+def _attr(s):
+    return escape(str(s), {'"': "&quot;"})
+
+
+def _svg(w, h, body, label=""):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {_f(w)} {_f(h)}" width="{_f(w)}" '
+            f'height="{_f(h)}" font-family="Nunito, sans-serif" role="img" aria-label="{_attr(label)}">'
+            f'{"".join(body)}</svg>')
+
+
+def _t(x, y, s, size=8, fill=INK, anchor="start", weight=400, italic=False, halo=False, lh=1.2):
+    """Text centred vertically on y; "\\n" splits lines around that centre."""
+    lines = str(s).split("\n")
+    y0 = y - (len(lines) - 1) * size * lh / 2
+    style = ' font-style="italic"' if italic else ""
+    if halo:
+        style += ' stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"'
+    spans = "".join(f'<tspan x="{_f(x)}" y="{_f(y0 + i * size * lh)}">{escape(ln)}</tspan>'
+                    for i, ln in enumerate(lines))
+    return (f'<text font-size="{_f(size)}" fill="{fill}" text-anchor="{anchor}" font-weight="{weight}" '
+            f'dominant-baseline="central"{style}>{spans}</text>')
+
+
+def _r(x, y, w, h, fill, rx=0, extra=""):
+    return f'<rect x="{_f(x)}" y="{_f(y)}" width="{_f(max(w, 0))}" height="{_f(h)}" rx="{rx}" fill="{fill}"{extra}/>'
+
+
+def _l(x1, y1, x2, y2, stroke, w=1, extra=""):
+    return (f'<line x1="{_f(x1)}" y1="{_f(y1)}" x2="{_f(x2)}" y2="{_f(y2)}" stroke="{stroke}" '
+            f'stroke-width="{_f(w)}"{extra}/>')
+
+
+def tw(s, size, bold=False):
+    """Approximate rendered width of Nunito text (widest line)."""
+    def one(line):
+        w = 0.0
+        for c in line:
+            if c in "il.,:;|!'1 ()":
+                w += 0.3
+            elif c in "MWmw":
+                w += 0.85
+            elif c.isupper() or c in "%&":
+                w += 0.66
+            elif c.isdigit():
+                w += 0.56
+            else:
+                w += 0.52
+        return w * size * (1.06 if bold else 1)
+    return max(one(ln) for ln in str(s).split("\n"))
+
+
+def _lum(hex_color):
+    r, g, b = (int(hex_color[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def _on(fill):
+    return "#3A4556" if _lum(fill) > 0.6 else "#fff"
+
+
+def _empty(w, h, label=""):
+    return _svg(w, h, [_r(0.5, 0.5, w - 1, h - 1, "#F6F7F9", 6, f' stroke="{GRID}"'),
+                       _t(w / 2, h / 2, "Belum ada data", 9, MUTED, "middle", italic=True)], label)
+
+
+def _ticks(hi, n=5):
+    if hi <= 0:
+        return [0, 1]
+    raw = hi / n
+    mag = 10 ** math.floor(math.log10(raw))
+    step = next(m * mag for m in (1, 2, 2.5, 5, 10) if m * mag >= raw - 1e-9)
+    return [i * step for i in range(math.ceil(hi / step - 1e-9) + 1)]
+
+
+def _tick(v):
+    return str(int(v)) if float(v).is_integer() else num(v)
+
+
+def _legend(x, y, items, size=7.5, gap=14, vertical=False):
+    """items = [(label, colour)]; square swatches."""
+    out = []
+    for label, color in items:
+        out += [_r(x, y - 3.5, 7, 7, color), _t(x + 11, y, label, size, INK)]
+        if vertical:
+            y += gap
+        else:
+            x += 11 + tw(label, size) + gap
+    return out
+
+
+def _legend_w(items, size=7.5, gap=14):
+    return sum(11 + tw(lb, size) + gap for lb, _ in items) - gap
+
+
+def _total(row, keys=("pos", "neu", "neg")):
+    return sum(row.get(k) or 0 for k in keys)
+
+
+# ---------- donut ----------
+
+def donut(segments, center_label="", center_sub="", size=150, ring=0.3, center_color=NAVY, center_size=None):
+    """segments = [{value, color, label_color?}], drawn clockwise from 12 o'clock with "%" on the ring."""
+    c, R = size / 2, size / 2 - 2
+    r, mid = R * (1 - ring), R * (1 - ring / 2)
+    total = sum(s["value"] for s in segments)
+    body = []
+    if total <= 0:  # grey ring keeps the page layout; the centre says why it is empty
+        center_sub = "Belum ada data"
+        body.append(f'<circle cx="{_f(c)}" cy="{_f(c)}" r="{_f(mid)}" fill="none" stroke="{GRID}" stroke-width="{_f(R - r)}"/>')
+    a0 = -math.pi / 2
+    for s in segments if total > 0 else []:
+        share = s["value"] / total
+        a1 = a0 + share * 2 * math.pi
+        if share >= 0.9999:
+            body.append(f'<circle cx="{_f(c)}" cy="{_f(c)}" r="{_f(mid)}" fill="none" stroke="{s["color"]}" stroke-width="{_f(R - r)}"/>')
+        elif share > 0:
+            big = 1 if share > 0.5 else 0
+            p = lambda rad, a: f"{_f(c + rad * math.cos(a))} {_f(c + rad * math.sin(a))}"
+            body.append(f'<path d="M{p(R, a0)} A{_f(R)} {_f(R)} 0 {big} 1 {p(R, a1)} L{p(r, a1)} '
+                        f'A{_f(r)} {_f(r)} 0 {big} 0 {p(r, a0)} Z" fill="{s["color"]}" stroke="#fff" stroke-width="1.5"/>')
+        if share >= 0.03:
+            am = (a0 + a1) / 2
+            body.append(_t(c + mid * math.cos(am), c + mid * math.sin(am), f"{round(share * 100)}%",
+                           max(5.5, size * 0.045), s.get("label_color", "#fff"), "middle", 800))
+        a0 = a1
+    cs = center_size or size * 0.09
+    if center_label:
+        body.append(_t(c, c - (cs * 0.35 if center_sub else 0), center_label, cs, center_color, "middle", 800))
+    if center_sub:
+        body.append(_t(c, c + cs * 0.55, center_sub, max(6, size * 0.045), MUTED, "middle"))
+    return _svg(size, size, body, center_label)
+
+
+# ---------- horizontal bars ----------
+
+def hbar_stacked_sentiment(rows, columns=(), mode="share", width=560):
+    """mode "share": 100% bars neg|neu|pos with "%" inside, plus right columns (Media p3, MBG p4).
+    rows = [{label, pos, neu, neg, cols: [str | {text, tone}]}], columns = header strings ("\\n" ok).
+    mode "count": Daily p3 porsi & sentimen; rows also carry `end` ("19,3%"), see hbar_count_sentiment."""
+    if mode == "count":
+        return hbar_count_sentiment(rows, order=("pos", "neu", "neg"), width=width, axis=False, label_size=7)
+    if not rows:
+        return _empty(width, 120, "Sentimen per klaster")
+    size, pitch, bh, col_w = 8.5, 24, 15, 50
+    label_w = min(width * 0.38, max(tw(r["label"], size) for r in rows) + 12)
+    head_h = 8 + 10 * max((h.count("\n") + 1 for h in columns), default=0)
+    x0, x1 = label_w, width - len(columns) * col_w - 6
+    body = [_t(x1 + 10 + i * col_w, head_h / 2, h, 6.5, MUTED, lh=1.35) for i, h in enumerate(columns)]
+    y = head_h + 4
+    for row in rows:
+        cy = y + pitch / 2
+        body.append(_t(x0 - 8, cy, row["label"], size, INK, "end"))
+        total, x = _total(row), x0
+        for k in ("neg", "neu", "pos"):
+            w = (row.get(k) or 0) / total * (x1 - x0) if total else 0
+            body.append(_r(x, cy - bh / 2, w, bh, SENT[k]))
+            if w >= 20:
+                body.append(_t(x + w / 2, cy, f"{round((row.get(k) or 0) / total * 100)}%", 7, _on(SENT[k]), "middle", 700))
+            x += w
+        for i, cell in enumerate(row.get("cols", ())):
+            cell = cell if isinstance(cell, dict) else {"text": cell}
+            colored = cell.get("tone") in ("pos", "neg")
+            body.append(_t(x1 + 10 + i * col_w, cy, cell["text"], 8, TONE_TEXT[cell["tone"]] if colored else MUTED,
+                           weight=800 if colored else 400))
+        y += pitch
+    items = [("Negatif/kontra", NEG), ("Netral", NEU), ("Positif/pro", POS)]
+    body += _legend((x0 + x1) / 2 - _legend_w(items) / 2, y + 18, items)
+    return _svg(width, y + 30, body, "Sentimen per klaster")
+
+
+def hbar_count_sentiment(rows, order=("neg", "neu", "pos"), width=360, axis=True, axis_title="",
+                         legend=True, label_size=8, bar_h=11, pitch=19):
+    """Stacked count bars with a label at the end (Daily p3, Media p14 & p16 pangsa suara, MBG p19/p20).
+    rows = [{label, pos, neu, neg, end?: str, end_tone?: pos|neu|neg|navy (default navy)}].
+    Segments follow `order` from the left; the legend sits in the lower right corner."""
+    if not rows:
+        return _empty(width, 120, "Jumlah berita per sentimen")
+    label_w = min(width * 0.4, max(tw(r["label"], label_size) for r in rows) + 10)
+    end_size = label_size - 0.5
+    end_w = max((tw(r.get("end", ""), end_size, True) for r in rows), default=0) + 8
+    ticks = _ticks(max(_total(r) for r in rows))
+    x0, x1, top = label_w, width - end_w, 4
+    sx = lambda v: x0 + v / ticks[-1] * (x1 - x0)
+    plot_b = top + len(rows) * pitch
+    body = []
+    if axis:
+        for t in ticks:
+            body += [_l(sx(t), top, sx(t), plot_b, GRID, 0.8), _t(sx(t), plot_b + 9, _tick(t), 7, MUTED, "middle")]
+        if axis_title:
+            body.append(_t((x0 + x1) / 2, plot_b + 22, axis_title, 7, MUTED, "middle"))
+    for i, row in enumerate(rows):
+        cy = top + i * pitch + pitch / 2
+        body.append(_t(x0 - 6, cy, row["label"], label_size, INK, "end"))
+        x = x0
+        for k in order:
+            w = sx(row.get(k) or 0) - x0
+            body.append(_r(x, cy - bar_h / 2, w, bar_h, SENT[k]))
+            x += w
+        if row.get("end"):
+            body.append(_t(x + 4, cy, row["end"], end_size, TONE_TEXT[row.get("end_tone", "navy")], weight=800))
+    h = plot_b + (30 if axis_title else 18 if axis else 6)
+    if legend:
+        items = [(SENT_NAME[k], SENT[k]) for k in order]
+        lx = x1 - max(tw(lb, 7) for lb, _ in items) - 14
+        body += _legend(lx, plot_b - 2 - 13 * (len(items) - 1), items, 7, 13, vertical=True)
+    return _svg(width, h, body, "Jumlah berita per sentimen")
+
+
+def diverging_bar(rows, width=300, empty_text="percakapan sangat sedikit"):
+    """Kontra (left, red) vs pro (right, teal) in % (Daily p7). rows = [{label, pro, kontra}];
+    pro None renders the placeholder text on the axis."""
+    if not rows:
+        return _empty(width, 120, "Pro vs kontra")
+    size, pitch, bh, top = 8, 22, 13, 16
+    label_w = min(width * 0.42, max(tw(r["label"], size) for r in rows) + 12)
+    cx = label_w + (width - label_w) / 2
+    half = (width - label_w) / 2 - 26
+    body = [_t(cx - 14, 6, "Kontra", 7.5, NEG, "end", 800), _t(cx + 14, 6, "Pro", 7.5, POS, weight=800)]
+    for i, row in enumerate(rows):
+        cy = top + i * pitch + pitch / 2
+        body.append(_t(label_w - 10, cy, row["label"], size, INK, "end"))
+        if row.get("pro") is None:
+            body.append(_t(cx, cy, empty_text, 6.5, "#8A8F98", "middle", italic=True))
+            continue
+        k, p = row.get("kontra") or 0, row["pro"]
+        body += [_r(cx - k / 100 * half, cy - bh / 2, k / 100 * half, bh, NEG), _r(cx, cy - bh / 2, p / 100 * half, bh, POS),
+                 _t(cx - k / 100 * half - 3, cy, f"{round(k)}%", 7.5, NEG, "end", 800),
+                 _t(cx + p / 100 * half + 3, cy, f"{round(p)}%", 7.5, POS, weight=800)]
+    bottom = top + len(rows) * pitch
+    body.append(_l(cx, top + 2, cx, bottom - 2, "#464A53", 1.2))
+    return _svg(width, bottom + 4, body, "Pro vs kontra")
+
+
+def hbar_tiers(rows, width=300):
+    """Viral Meter per issue (Daily p5): rows = [{label, value 0-100}], bars coloured by tier,
+    dotted lines at the tier thresholds, legend below."""
+    if not rows:
+        return _empty(width, 120, "Viral Meter")
+    size, pitch, bh, top = 6.5, 15.5, 9, 4
+    x0 = min(width * 0.4, max(tw(r["label"], size) for r in rows) + 8)
+    x1 = width - 26  # values sit in a right-hand column, as in the reference
+    sx = lambda v: x0 + max(0, min(v, 100)) / 100 * (x1 - 8 - x0)
+    body = []
+    for i, row in enumerate(rows):
+        cy = top + i * pitch + pitch / 2
+        body += [_t(x0 - 4, cy, row["label"], size, INK, "end"),
+                 _r(x0, cy - bh / 2, sx(row["value"]) - x0, bh, TIER_COLOR[tier_of(row["value"])]),
+                 _t(x1 + 4, cy, num(row["value"]), 6.5, NAVY, weight=800)]
+    bottom = top + len(rows) * pitch
+    for t in (55, 72):  # the tier_of() thresholds
+        body.append(_l(sx(t), top, sx(t), bottom, "#C08472", 0.8, ' stroke-dasharray="1.5 2"'))
+    items = [("Tinggi (>72)", RED), ("Sedang (55–72)", GOLD), ("Rendah (<55)", TIER_LOW)]
+    body += _legend(x0, bottom + 14, items, 6, 10)
+    return _svg(width, bottom + 22, body, "Viral Meter per isu")
+
+
+def frame_bars(rows, color=POS, width=260, title=""):
+    """Kata pembingkai judul (Media p16): rows = [{label, value %, counter %}]; the thin grey bar is the
+    share of the opposite side's headlines."""
+    if not rows:
+        return _empty(width, 120, title or "Kata pembingkai")
+    size, pitch, bh = 8, 13.5, 9
+    top = 18 if title else 4
+    x0 = max(tw(r["label"], size) for r in rows) + 8
+    ticks = _ticks(max(max(r["value"], r.get("counter") or 0) for r in rows), 4)
+    x1 = width - 30
+    sx = lambda v: x0 + v / ticks[-1] * (x1 - x0)
+    bottom = top + len(rows) * pitch
+    body = [_t(x0, 6, title, 8.5, color, weight=800)] if title else []
+    for t in ticks:
+        body += [_l(sx(t), top, sx(t), bottom, GRID, 0.8), _t(sx(t), bottom + 9, _tick(t), 7, MUTED, "middle")]
+    for i, row in enumerate(rows):
+        cy = top + i * pitch + pitch / 2
+        body += [_t(x0 - 5, cy, row["label"], size, INK, "end"), _r(x0, cy - bh / 2, sx(row["value"]) - x0, bh, color)]
+        if row.get("counter"):
+            body.append(_r(x0, cy - 1.5, sx(row["counter"]) - x0, 3, "#9AA3AE"))
+        body.append(_t(sx(row["value"]) + 3, cy, pct(row["value"]), 7.5, color, weight=800))
+    return _svg(width, bottom + 16, body, title or "Kata pembingkai")
+
+
+# ---------- gauge ----------
+
+def gauge(value, tier=None, size=80, caption=""):
+    """Viral Meter speedometer (Daily p4-p6, p8, p19): grey 0-55, gold 55-72, red 72-100, navy needle,
+    value below in the tier colour. `size` is the width in px."""
+    t = (tier or tier_of(value)).lower()
+    R = size * 0.42
+    sw = R * 0.27
+    rm, cx, cy = R - sw / 2, size / 2, R + 2
+    ang = lambda v: math.pi * (1 - max(0, min(v, 100)) / 100)
+    pt = lambda v, rad: (cx + rad * math.cos(ang(v)), cy - rad * math.sin(ang(v)))
+    body = []
+    for a, b, color in ((0, 55, NEU), (55, 72, GOLD), (72, 100, RED)):
+        (xa, ya), (xb, yb) = pt(a, rm), pt(b, rm)
+        body.append(f'<path d="M{_f(xa)} {_f(ya)} A{_f(rm)} {_f(rm)} 0 0 1 {_f(xb)} {_f(yb)}" fill="none" '
+                    f'stroke="{color}" stroke-width="{_f(sw)}"/>')
+    nx, ny = pt(value, R - sw * 0.9)
+    body += [_l(cx, cy, nx, ny, NAVY, max(1.5, size * 0.035), ' stroke-linecap="round"'),
+             f'<circle cx="{_f(cx)}" cy="{_f(cy)}" r="{_f(size * 0.05)}" fill="{NAVY}"/>',
+             _t(cx, cy + size * 0.2, num(value), size * 0.2, TIER_TEXT.get(t, NAVY), "middle", 800)]
+    h = cy + size * 0.32
+    if caption:
+        body.append(_t(cx, h + size * 0.04, caption, size * 0.1, MUTED, "middle", 700))
+        h += size * 0.13
+    return _svg(size, h, body, f"Viral Meter {num(value)}")
+
+
+# ---------- lines and vertical bars ----------
+
+def line_multi(series, x_ticks, width=330, height=230, baseline=100, y_title=""):
+    """Hourly index lines (Daily p5). series = [{name, color, values: [float | None]}],
+    x_ticks = [(index, "18/10\\n12.00")]. Dotted line at `baseline`, legend on top."""
+    vals = [v for s in series for v in s["values"] if v is not None]
+    if not vals:
+        return _empty(width, height, "Laju unggahan")
+    n = max(len(s["values"]) for s in series)
+    x0, x1, y0, y1 = 44, width - 8, 34, height - 30
+    ticks = _ticks(max(vals + [baseline or 0]))
+    sx = lambda i: x0 + 6 + i / max(n - 1, 1) * (x1 - x0 - 12)
+    sy = lambda v: y1 - v / ticks[-1] * (y1 - y0)
+    items = [(s["name"], s["color"]) for s in series]
+    lx = (width - sum(20 + tw(nm, 7.5) + 12 for nm, _ in items)) / 2
+    body = []
+    for nm, color in items:
+        body += [_l(lx, 10, lx + 13, 10, color, 2.2), _t(lx + 17, 10, nm, 7.5, INK)]
+        lx += 20 + tw(nm, 7.5) + 12
+    for t in ticks:
+        body += [_l(x0, sy(t), x1, sy(t), GRID, 0.8), _t(x0 - 6, sy(t), _tick(t), 7.5, MUTED, "end")]
+    body.append(_l(x0, y1 + 4, x1, y1 + 4, AXIS, 1))
+    if baseline is not None:
+        body.append(_l(x0, sy(baseline), x1, sy(baseline), "#555B63", 0.8, ' stroke-dasharray="1 1.6"'))
+    for i, label in x_ticks:
+        body.append(_t(sx(i), y1 + 18, label, 7.5, MUTED, "middle"))
+    if y_title:
+        body.append(f'<g transform="translate(9 {_f((y0 + y1) / 2)}) rotate(-90)">{_t(0, 0, y_title, 6.5, MUTED, "middle")}</g>')
+    for s in series:
+        d, pen = "", "M"
+        for i, v in enumerate(s["values"]):
+            if v is None:
+                pen = "M"
+                continue
+            d += f"{pen}{_f(sx(i))} {_f(sy(v))} "
+            pen = "L"
+        body.append(f'<path d="{d.strip()}" fill="none" stroke="{s["color"]}" stroke-width="2" stroke-linejoin="round"/>')
+    return _svg(width, height, body, "Laju unggahan per jam")
+
+
+def _stack_bar(x, w, row, sy, base):
+    out, y = [], base
+    for k in ("pos", "neu", "neg"):
+        h = base - sy(row.get(k) or 0)
+        out.append(_r(x, y - h, w, h, SENT[k]))
+        y -= h
+    return out, y
+
+
+def bars_with_line(days, width=560, height=270, line_title="Score Narasi Positif harian"):
+    """Daily stacked pos/neu/neg bars with the daily score as a gold line above (Media p9, MBG p11).
+    days = [{label, pos, neu, neg, score: int | None}]."""
+    if not days:
+        return _empty(width, height, "Linimasa 7 hari")
+    x0, x1, sep = 40, width - 8, 74
+    y0, y1 = sep + 12, height - 22
+    ticks = _ticks(max(_total(d) for d in days), 7)
+    sy = lambda v: y1 - v / ticks[-1] * (y1 - y0)
+    band = (x1 - x0) / len(days)
+    cx = lambda i: x0 + band * (i + 0.5)
+    body = [_t(x0 - 30, 8, line_title, 7.5, GOLD, weight=800)]
+    for t in ticks:
+        body += [_l(x0, sy(t), x1, sy(t), GRID, 0.8), _t(x0 - 8, sy(t), _tick(t), 7.5, MUTED, "end")]
+    body.append(_l(x0, sep, x1, sep, AXIS, 1))
+    for i, d in enumerate(days):
+        bars, _ = _stack_bar(cx(i) - band * 0.31, band * 0.62, d, sy, y1)
+        body += bars + [_t(cx(i), y1 + 11, d["label"], 7.5, MUTED, "middle")]
+    body.append(_l(x0, y1, x1, y1, AXIS, 1))
+    body += _legend(x0 + 8, y0 + 4, [("Positif", POS), ("Netral", NEU), ("Negatif", NEG)], 7, 13, vertical=True)
+    pts = [(cx(i), d["score"]) for i, d in enumerate(days) if d.get("score") is not None]
+    if pts:
+        lo, hi = min(p[1] for p in pts), max(p[1] for p in pts)
+        ly = lambda v: 60 - (v - lo) / ((hi - lo) or 1) * 34
+        body.append(f'<polyline points="{" ".join(f"{_f(x)},{_f(ly(v))}" for x, v in pts)}" fill="none" '
+                    f'stroke="{GOLD}" stroke-width="2" stroke-linejoin="round"/>')
+        for x, v in pts:
+            body += [f'<circle cx="{_f(x)}" cy="{_f(ly(v))}" r="3.2" fill="{GOLD}"/>',
+                     _t(x, ly(v) - 9, signed(v), 7.5, GOLD, "middle", 800)]
+    return _svg(width, height, body, "Linimasa 7 hari")
+
+
+def small_multiple(panel, width=210, height=170):
+    """One panel of 'Linimasa per klaster' (Media p10, MBG p12). panel = {title, score, days: [{label,
+    pos, neu, neg}], annotations: [{day, text, dx?, dy?}], ymax?}. Annotations are navy text with a gold
+    leader to the bar top; later ones move up when they would overlap an earlier one."""
+    days = panel.get("days") or []
+    title = panel.get("title", "")
+    if not days:
+        return _empty(width, height, title)
+    x0, x1, y0, y1 = 24, width - 4, 36, height - 16
+    ticks = _ticks(panel.get("ymax") or max(_total(d) for d in days) * 1.15, 5)
+    sy = lambda v: y1 - v / ticks[-1] * (y1 - y0)
+    band = (x1 - x0) / len(days)
+    cx = lambda i: x0 + band * (i + 0.5)
+    score = panel.get("score")
+    body = [_t(2, 7, title, 8.5, NAVY, weight=800)]
+    if score is not None:
+        body.append(_t(x1, 23, f"Score Narasi Positif 7 hari {signed(score)}", 6.5, TONE_TEXT[tone(score)], "end", 800))
+    for t in ticks:
+        body += [_l(x0, sy(t), x1, sy(t), GRID, 0.7), _t(x0 - 5, sy(t), _tick(t), 6, MUTED, "end")]
+    tops = []
+    for i, d in enumerate(days):
+        bars, top = _stack_bar(cx(i) - band * 0.3, band * 0.6, d, sy, y1)
+        tops.append(top)
+        body += bars + [_t(cx(i), y1 + 8, d["label"], 6.5, MUTED, "middle")]
+    body.append(_l(x0, y1, x1, y1, AXIS, 1))
+    placed = []
+    for a in panel.get("annotations", ()):
+        i = a["day"]
+        lines = a["text"].count("\n") + 1
+        w, h = tw(a["text"], 6.5) + 4, lines * 7.8
+        x = min(max(cx(i) + a.get("dx", 0), x0 + w / 2), x1 - w / 2)
+        bottom = min(tops[i] - 12 + a.get("dy", 0), y1 - 14)
+        for px, pb, pw, ph in placed:
+            if abs(px - x) < (pw + w) / 2 and bottom > pb - ph and bottom - h < pb:
+                bottom = pb - ph - 2
+        bottom = max(bottom, y0 + h - 6)
+        placed.append((x, bottom, w, h))
+        body += [_l(x, bottom + 2, cx(i), tops[i] - 2, GOLD, 0.9),
+                 _t(x, bottom - h / 2, a["text"], 6.5, NAVY, "middle", halo=True)]
+    return _svg(width, height, body, title)
+
+
+def line_weekly(points, width=250, height=190, title="Score Narasi Positif per minggu"):
+    """Weekly score line (MBG p13). points = [{label, value}]; labels above (>=0) or below (<0) the point."""
+    if not points:
+        return _empty(width, height, title)
+    vals = [p["value"] for p in points]
+    step = 20
+    lo = min(math.floor(min(vals + [0]) / step) * step, -step)
+    hi = max(math.ceil(max(vals + [0]) / step) * step, step)
+    x0, x1, y0, y1 = 34, width - 12, 30, height - 34
+    sy = lambda v: y1 - (v - lo) / (hi - lo) * (y1 - y0)
+    sx = lambda i: x0 + 10 + i / max(len(points) - 1, 1) * (x1 - x0 - 20)
+    body = [_t(4, 8, title, 8, NAVY, weight=800)] if title else []
+    for t in range(lo, hi + 1, step):
+        body += [_l(x0, sy(t), x1, sy(t), AXIS if t == 0 else GRID, 1 if t == 0 else 0.7),
+                 _t(x0 - 6, sy(t), signed(t), 7, MUTED, "end")]
+    body.append(f'<polyline points="{" ".join(f"{_f(sx(i))},{_f(sy(v))}" for i, v in enumerate(vals))}" '
+                f'fill="none" stroke="{GOLD}" stroke-width="2.2" stroke-linejoin="round"/>')
+    for i, p in enumerate(points):
+        v = p["value"]
+        body += [f'<circle cx="{_f(sx(i))}" cy="{_f(sy(v))}" r="3.4" fill="{GOLD}"/>',
+                 _t(sx(i), sy(v) + (11 if v < 0 else -11), signed(v), 8, TONE_TEXT[tone(v)], "middle", 800),
+                 _t(sx(i), y1 + 17, p["label"], 6.5, MUTED, "middle")]
+    return _svg(width, height, body, title)
+
+
+def stacked_100_rows(rows, categories, width=300, title="Porsi klaster per minggu"):
+    """100% rows by category (MBG p13). categories = [{name, color}], rows = [{label, values: [...]}]
+    in category order; legend below in three columns."""
+    if not rows or not categories:
+        return _empty(width, 160, title)
+    top, pitch, bh = (22 if title else 4), 36, 22
+    x0 = max(tw(r["label"], 7.5) for r in rows) + 10
+    body = [_t(x0, 8, title, 8, NAVY, weight=800)] if title else []
+    for i, row in enumerate(rows):
+        cy = top + i * pitch + pitch / 2
+        body.append(_t(x0 - 6, cy, row["label"], 7.5, INK, "end"))
+        total, x = sum(row["values"]) or 1, x0
+        for v, cat in zip(row["values"], categories):
+            w = v / total * (width - x0 - 4)
+            body.append(_r(x, cy - bh / 2, w, bh, cat["color"]))
+            if v / total >= 0.09:
+                body.append(_t(x + w / 2, cy, f"{round(v / total * 100)}%", 7, _on(cat["color"]), "middle", 700))
+            x += w
+    y = top + len(rows) * pitch + 14
+    col = max(tw(cat["name"], 6.5) for cat in categories) + 20
+    ncol = max(1, min(3, int((width - 8) // col)))
+    for i, cat in enumerate(categories):
+        body += _legend(8 + (i % ncol) * col, y + (i // ncol) * 13, [(cat["name"], cat["color"])], 6.5)
+    return _svg(width, y + -(-len(categories) // ncol) * 13 + 2, body, title)
+
+
+def vbars(bars, stack=None, width=300, height=240, title=""):
+    """Simple vertical bars with a value text on top (MBG p18), plus an optional 100% column
+    stack = {label, pos, neu, neg}. bars = [{label, value, text?, highlight?: bool}]."""
+    if not bars:
+        return _empty(width, height, title or "Volume")
+    x0, x1, y0, y1 = 8, width - (70 if stack else 8), (30 if title else 14), height - (44 if stack else 24)
+    top = max(b["value"] for b in bars) or 1
+    sy = lambda v: y1 - v / top * (y1 - y0 - 10)
+    band = (x1 - x0) / len(bars)
+    body = [_t(x0, 8, title, 7.5, NAVY, weight=800)] if title else []
+    for i, b in enumerate(bars):
+        cx = x0 + band * (i + 0.5)
+        body += [_r(cx - band * 0.3, sy(b["value"]), band * 0.6, y1 - sy(b["value"]), POS if b.get("highlight") else NAVY),
+                 _t(cx, sy(b["value"]) - 6, b.get("text", _tick(b["value"])), 7, NAVY, "middle", 800),
+                 _t(cx, y1 + 9, b["label"], 6.5, MUTED, "middle")]
+    body.append(_l(x0, y1, width - 4, y1, AXIS, 1))
+    if stack:
+        total, y, cx = _total(stack) or 1, y1, x1 + 36
+        for k in ("pos", "neu", "neg"):
+            h = (stack.get(k) or 0) / total * (y1 - y0 + 6)
+            body.append(_r(cx - 24, y - h, 48, h, SENT[k]))
+            if h >= 12:
+                body.append(_t(cx, y - h / 2, f"{round((stack.get(k) or 0) / total * 100)}%", 7, _on(SENT[k]), "middle", 800))
+            y -= h
+        body.append(_t(cx, y1 + 13, stack["label"], 6, MUTED, "middle"))
+        items = [("Positif", POS), ("Netral", NEU), ("Negatif", NEG)]
+        body += _legend(width / 2 - _legend_w(items, 6.5) / 2, height - 8, items, 6.5)
+    return _svg(width, height, body, title or "Volume")
+
+
+# ---------- network ----------
+
+def initials(name):
+    """Fallback for a tokoh without a photo: "Syahganda Nainggolan" -> "SN"."""
+    return "".join(w[0] for w in name.split() if w[:1].isalpha())[:2].upper()
+
+
+def network(nodes, edges, width=600, height=540):
+    """Tokoh/lembaga x klaster network (Media p11, MBG p14).
+    nodes = [{id, kind: center|cluster|tokoh|institution, label, sub?, value? (text in a cluster circle),
+              weight? (cluster size), tone: pos|neu|neg, photo?: data URI}]
+    edges = [{source, target, weight, tone}]
+    Layout is deterministic: the center node in the middle, clusters on an inner ring from 12 o'clock in
+    the given order, tokoh and institutions on an outer ellipse near the clusters they link to."""
+    if not nodes:
+        return _empty(width, height, "Peta tokoh")
+    uid = "n" + hashlib.md5(repr([(n["id"], n.get("label")) for n in nodes]).encode()).hexdigest()[:6]
+    cx, cy = width / 2, height / 2
+    pos = {}
+    center = [n for n in nodes if n["kind"] == "center"]
+    clusters = [n for n in nodes if n["kind"] == "cluster"]
+    outer = [n for n in nodes if n["kind"] in ("tokoh", "institution")]
+    for n in center:
+        pos[n["id"]] = (cx, cy)
+    r1 = min(width, height) * 0.27
+    angle = {}
+    for i, n in enumerate(clusters):
+        a = -math.pi / 2 + i * 2 * math.pi / max(len(clusters), 1)
+        angle[n["id"]] = a
+        pos[n["id"]] = (cx + r1 * 1.12 * math.cos(a), cy + r1 * math.sin(a))
+    want = []
+    for i, n in enumerate(outer):
+        vx = vy = 0.0
+        for e in edges:
+            other = e["target"] if e["source"] == n["id"] else e["source"] if e["target"] == n["id"] else None
+            if other in angle:
+                vx += e.get("weight", 1) * math.cos(angle[other])
+                vy += e.get("weight", 1) * math.sin(angle[other])
+        fallback = -math.pi / 2 + (i + 0.5) * 2 * math.pi / len(outer)
+        want.append(math.atan2(vy, vx) if math.hypot(vx, vy) > 1e-6 else fallback)
+    order = sorted(range(len(outer)), key=lambda i: (want[i] % (2 * math.pi), i))
+    ang = [want[i] % (2 * math.pi) for i in order]
+    gap = 2 * math.pi / max(len(outer), 1) * 0.9
+    for _ in range(5000):  # spread neighbours on the ring until each pair is `gap` apart
+        moved = False
+        for j in range(len(ang) if len(ang) > 1 else 0):
+            k = (j + 1) % len(ang)
+            d = ang[k] - ang[j] + (2 * math.pi if k == 0 else 0)  # signed, so a crossed pair still counts
+            if d < gap - 1e-4:
+                ang[j] -= (gap - d) / 2
+                ang[k] += (gap - d) / 2
+                moved = True
+        if not moved:
+            break
+    for i, a in zip(order, ang):
+        pos[outer[i]["id"]] = (cx + width * 0.4 * math.cos(a), cy + height * 0.4 * math.sin(a))
+    max_cw = max((n.get("weight") or 1 for n in clusters), default=1)
+    max_ew = max((e.get("weight", 1) for e in edges), default=1)
+    body, defs = [], []
+    for e in sorted(edges, key=lambda e: e.get("weight", 1)):
+        if e["source"] in pos and e["target"] in pos:
+            (ax, ay), (bx, by) = pos[e["source"]], pos[e["target"]]
+            w = 0.8 + 4.2 * e.get("weight", 1) / max_ew
+            body.append(_l(ax, ay, bx, by, TONE_MARK.get(e.get("tone"), NEU_MARK), w, ' stroke-opacity="0.55"'))
+    for i, n in enumerate(center + clusters + outer):
+        x, y = pos[n["id"]]
+        ring = TONE_MARK.get(n.get("tone"), NEU_MARK)
+        if n["kind"] == "cluster":
+            r = 15 + 13 * math.sqrt((n.get("weight") or 1) / max_cw)
+            body += [f'<circle cx="{_f(x)}" cy="{_f(y)}" r="{_f(r)}" fill="{ring}"/>',
+                     _t(x, y, n.get("value", ""), 9, "#fff", "middle", 800),
+                     _t(x, y + r + 9 + 4.5 * n["label"].count("\n"), n["label"], 7.5, NAVY, "middle", 800, halo=True)]
+            continue
+        if n["kind"] == "institution":
+            w = tw(n["label"], 7.5, True) + 20
+            body += [_r(x - w / 2, y - 11, w, 22, "#fff", 6, f' stroke="{ring}" stroke-width="2"'),
+                     _t(x, y, n["label"], 7.5, NAVY, "middle", 800)]
+            if n.get("sub"):
+                body.append(_t(x, y + 18, n["sub"], 6, MUTED, "middle"))
+            continue
+        r = 30 if n["kind"] == "center" else 17
+        if n.get("photo"):
+            defs.append(f'<clipPath id="{uid}c{i}"><circle cx="{_f(x)}" cy="{_f(y)}" r="{_f(r)}"/></clipPath>')
+            body.append(f'<circle cx="{_f(x)}" cy="{_f(y)}" r="{_f(r)}" fill="#fff"/>'
+                        f'<image href="{_attr(n["photo"])}" x="{_f(x - r)}" y="{_f(y - r)}" width="{_f(2 * r)}" '
+                        f'height="{_f(2 * r)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#{uid}c{i})"/>')
+        else:
+            body += [f'<circle cx="{_f(x)}" cy="{_f(y)}" r="{_f(r)}" fill="{NAVY}"/>',
+                     _t(x, y, initials(n["label"]), r * 0.62, RIM_GOLD, "middle", 800)]
+        body += [f'<circle cx="{_f(x)}" cy="{_f(y)}" r="{_f(r + 1.6)}" fill="none" stroke="{ring}" stroke-width="3.2"/>',
+                 _t(x, y + r + 10, n["label"], 7.5, NAVY, "middle", 800, halo=True)]
+        if n.get("sub"):
+            body.append(_t(x, y + r + 20, n["sub"], 6.5, MUTED, "middle", halo=True))
+    return _svg(width, height, [f"<defs>{''.join(defs)}</defs>"] + body, "Peta tokoh dan klaster")
+
+
+# ---------- scatter with logos ----------
+
+def scatter_logos(points, width=560, height=440, x_label="Jumlah berita (skala log)",
+                  y_label="Score Narasi Positif (positif − negatif, % berita)",
+                  quadrants=("Volume kecil · cenderung positif", "Volume besar · cenderung positif",
+                             "Volume kecil · cenderung kritis", "Volume besar · cenderung kritis")):
+    """Media map (Media p13, MBG p16): log-x volume vs score. points = [{name, x, y, logo?: data URI,
+    badge?: text for outlets without a usable icon, tone}]. Tiles overlapping each other are pushed
+    apart; a moved tile keeps a small dot at its true position and a leader line to it."""
+    pts = [p for p in points if p.get("x", 0) > 0]
+    if not pts:
+        return _empty(width, height, "Peta kanal media")
+    x0, x1, y0, y1 = 44, width - 8, 10, height - 34
+    lx_lo, lx_hi = math.log10(min(p["x"] for p in pts) / 1.25), math.log10(max(p["x"] for p in pts) * 1.25)
+    if lx_hi - lx_lo < 0.3:
+        lx_lo, lx_hi = lx_lo - 0.15, lx_hi + 0.15
+    ys = [p["y"] for p in pts]
+    span = max(ys + [0]) - min(ys + [0])
+    step = 20 if span <= 180 else 50
+    lo = math.floor((min(ys + [0]) - 5) / step) * step
+    hi = math.ceil((max(ys + [0]) + 5) / step) * step
+    sx = lambda v: x0 + (math.log10(v) - lx_lo) / (lx_hi - lx_lo) * (x1 - x0)
+    sy = lambda v: y1 - (v - lo) / (hi - lo) * (y1 - y0)
+    body = [f'<g transform="translate(10 {_f((y0 + y1) / 2)}) rotate(-90)">{_t(0, 0, y_label, 7, MUTED, "middle")}</g>',
+            _t((x0 + x1) / 2, height - 6, x_label, 7.5, MUTED, "middle")]
+    for t in range(lo, hi + 1, step):
+        body += [_l(x0, sy(t), x1, sy(t), AXIS if t == 0 else GRID, 1.2 if t == 0 else 0.7),
+                 _t(x0 - 6, sy(t), signed(t).lstrip("+"), 7.5, MUTED, "end")]
+    for t in (1, 2, 3, 4, 5, 7, 10, 15, 20, 30, 40, 50, 70, 100, 150, 200, 300, 500, 700, 1000):
+        if lx_lo <= math.log10(t) <= lx_hi:
+            body += [_l(sx(t), y0, sx(t), y1, GRID, 0.7), _t(sx(t), y1 + 10, str(t), 7.5, MUTED, "middle")]
+    xs = sorted(p["x"] for p in pts)
+    med = (xs[(len(xs) - 1) // 2] + xs[len(xs) // 2]) / 2
+    body.append(_l(sx(med), y0, sx(med), y1, "#9AA3AE", 1, ' stroke-dasharray="4 3"'))
+    for (txt, anchor, qx, qy, color) in zip(quadrants, ("start", "end", "start", "end"),
+                                           (x0 + 6, x1 - 6, x0 + 6, x1 - 6), (y0 + 6, y0 + 6, y1 - 6, y1 - 6),
+                                           (POS, POS, NEG, NEG)):
+        body.append(_t(qx, qy, txt, 7.5, color, anchor, 800, halo=True))
+    items = []  # [x, y, w, h, true_x, true_y, point]; (x, y) = tile centre, name label below the tile
+    for p in sorted(pts, key=lambda p: (-p["x"], p["name"])):
+        w, h = ((24, 24) if p.get("logo") else (tw(p.get("badge") or p["name"], 6.5, True) + 10, 14))
+        items.append([sx(p["x"]), sy(p["y"]), w, h, sx(p["x"]), sy(p["y"]), p])
+    box = lambda it: (max(it[2], tw(it[6]["name"], 6) + 2) / 2, it[3] / 2 + 10)  # half-extents incl. label
+    for _ in range(120):
+        moved = False
+        for a in range(len(items)):
+            for b in range(a + 1, len(items)):
+                A, B = items[a], items[b]
+                (aw, ah), (bw, bh) = box(A), box(B)
+                ox = aw + bw + 2 - abs(A[0] - B[0])
+                oy = ah + bh + 2 - abs((A[1] + 5) - (B[1] + 5))
+                if ox > 0 and oy > 0:
+                    moved = True
+                    if oy < ox:
+                        d = (oy / 2 + 0.5) * (1 if B[1] >= A[1] else -1)
+                        A[1] -= d
+                        B[1] += d
+                    else:
+                        d = (ox / 2 + 0.5) * (1 if B[0] >= A[0] else -1)
+                        A[0] -= d
+                        B[0] += d
+        for it in items:
+            hw, hh = box(it)
+            it[0] = min(max(it[0], x0 + hw), x1 - hw)
+            it[1] = min(max(it[1], y0 + it[3] / 2 + 2), y1 - it[3] / 2 - 14)
+        if not moved:
+            break
+    for x, y, w, h, tx, ty, p in items:
+        color = TONE_MARK.get(p.get("tone"), NEU_MARK)
+        if math.hypot(x - tx, y - ty) > 6:
+            body += [_l(tx, ty, x, y, color, 0.8, ' stroke-opacity="0.7"'),
+                     f'<circle cx="{_f(tx)}" cy="{_f(ty)}" r="2.6" fill="{color}"/>']
+    for x, y, w, h, tx, ty, p in items:
+        color = TONE_MARK.get(p.get("tone"), NEU_MARK)
+        body.append(_r(x - w / 2, y - h / 2, w, h, "#fff", 3, f' stroke="{color}" stroke-width="1.3"'))
+        if p.get("logo"):
+            body.append(f'<image href="{_attr(p["logo"])}" x="{_f(x - w / 2 + 2.5)}" y="{_f(y - h / 2 + 2.5)}" '
+                        f'width="{_f(w - 5)}" height="{_f(h - 5)}" preserveAspectRatio="xMidYMid meet"/>')
+        else:
+            body.append(_t(x, y, p.get("badge") or p["name"], 6.5, NAVY, "middle", 800))
+        body.append(_t(x, y + h / 2 + 6.5, p["name"], 6, INK, "middle", halo=True))
+    return _svg(width, height, body, "Peta kanal media")

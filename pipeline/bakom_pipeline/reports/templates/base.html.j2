@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>{{ data.title }} · {{ data.date_label }}</title>
+<style>
+{% for w, name in [(400, "Regular"), (600, "SemiBold"), (700, "Bold"), (800, "ExtraBold")] %}
+@font-face { font-family: Nunito; src: url("{{ asset('fonts/Nunito-' ~ name ~ '.ttf') }}") format("truetype"); font-weight: {{ w }}; }
+{% endfor %}
+@page { size: A4; margin: 0; }
+:root {
+  --navy: #112A4F; --ink: #1E2A3A; --muted: #5B6676; --line: #D5DCE5; --mist: #EEF2F7; --zebra: #F4F6F9;
+  --gold: #B8912F; --gold-dark: #9A6F12; --gold-hi: #E2C77A; --beige: #F7F1E3;
+  --teal: #2E8B84; --teal-hi: #9FD3CC; --green: #1F7A6E; --mint: #E3F0EE;
+  --red: #C8231A; --red-hi: #EF2B20; --brick: #A7442B; --grey: #8A94A6; --pink: #FCE4E4; --rose: #FBE9E7;
+  --class-ink: #B4231B; --cover-ink: #C9D3E0;
+}
+.accent-gold { --accent: var(--gold); --accent-hi: var(--gold-hi); }
+.accent-teal { --accent: var(--teal); --accent-hi: var(--teal-hi); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #fff; }
+body { font-family: Nunito, sans-serif; font-weight: 400; color: var(--ink); font-size: 9pt; line-height: 1.2;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; font-kerning: normal; }
+b, strong, h1, h2, h3, h4 { font-weight: 700; }
+.page { position: relative; width: 210mm; height: 297mm; overflow: hidden; break-after: page; background: #fff; }
+.page:last-child { break-after: auto; }
+.seal { background: url("{{ asset('seal/bakom-seal.png') }}") center / contain no-repeat; }
+
+/* cover */
+.cover { background: #0C1F3D url("{{ asset('cover/circuit.svg') }}") center / cover no-repeat; color: #fff; }
+.cover .seal { position: absolute; left: 39.55pt; top: 54.15pt; width: 83.2pt; height: 83.2pt; }
+.cover-org { position: absolute; left: 133.05pt; top: 70.85pt; line-height: 1; font-size: 10pt; }
+.cover-org b { display: block; color: var(--gold-hi); }
+.cover-org span { display: block; margin-top: 9.43pt; color: var(--cover-ink); }
+.cover-main { position: absolute; left: 39.53pt; top: 231pt; width: 480pt; }
+.cover-rule { width: 64.7pt; height: 5pt; background: var(--accent); }
+.cover-eyebrow { margin-top: 10.1pt; font-size: 20pt; font-weight: 700; line-height: 1.2; color: var(--accent-hi); }
+.cover-title { margin-top: 18.25pt; font-size: 44pt; font-weight: 700; line-height: 1.1; }
+.cover-eyebrow + .cover-title { margin-top: 19.9pt; font-size: 48pt; }
+.cover-date { margin-top: 15.95pt; font-size: 18pt; font-weight: 700; line-height: 1.2; color: var(--gold-hi); }
+.cover-eyebrow ~ .cover-date { margin-top: 14.67pt; }
+.cover-lede { margin-top: 33.06pt; max-width: 471pt; font-size: 12.5pt; line-height: 1.3786; color: #E8EDF4; }
+.cover-class { position: absolute; left: 39.53pt; top: 737.52pt; width: 165.42pt; height: 35.94pt; }
+.cover-period { position: absolute; left: 226.56pt; top: 743.15pt; width: 328.7pt; font-size: 8pt; line-height: 1.1985;
+  color: var(--cover-ink); }
+.classbox { background: var(--pink); color: var(--class-ink); text-align: center; line-height: 1; padding-top: 5.17pt; }
+.classbox b { display: block; font-size: 9pt; }
+.classbox span { display: block; margin-top: 1.56pt; font-size: 7.5pt; }
+
+/* inner page frame */
+.head { position: absolute; left: 0; top: 0; width: 100%; height: 66pt; background: var(--navy);
+  border-bottom: 4pt solid var(--accent); }
+.head .seal { position: absolute; left: 39.56pt; top: 9.55pt; width: 43.4pt; height: 43.4pt; }
+.head-title { position: absolute; left: 91.33pt; top: 14.06pt; font-size: 18pt; font-weight: 700; line-height: 1;
+  color: #fff; white-space: nowrap; }
+.head-date { position: absolute; left: 91.33pt; top: 37.9pt; font-size: 9.5pt; font-weight: 700; line-height: 1;
+  color: var(--accent-hi); }
+.head .classbox { position: absolute; left: 407.87pt; top: 14.63pt; width: 147.43pt; height: 34.49pt; padding-top: 5.04pt; }
+.head .classbox b { font-size: 8.5pt; }
+.head .classbox span { margin-top: 1.53pt; }
+.content { position: absolute; left: 39.53pt; top: 76.9pt; width: 515.77pt; bottom: 68pt; overflow: hidden; }
+.footnote { position: absolute; left: 39.53pt; width: 515.77pt; bottom: 45.8pt; font-size: 6.6pt; line-height: 1.2017;
+  color: var(--muted); }
+.foot { position: absolute; left: 39.53pt; width: 515.77pt; top: 801pt; border-top: 0.74pt solid var(--line);
+  padding-top: 5.8pt; display: flex; justify-content: space-between; font-size: 7.5pt; line-height: 1; color: var(--muted); }
+{% include "_components.css" %}
+</style>
+</head>
+<body class="kind-{{ kind }} accent-{{ accent }}">
+{% set cover = data.cover %}
+<section class="page cover">
+  <div class="seal" role="img" aria-label="Badan Komunikasi Pemerintah Republik Indonesia"></div>
+  <div class="cover-org"><b>BADAN KOMUNIKASI PEMERINTAH RI</b><span>Kedeputian I — Monitoring &amp; Narasi</span></div>
+  <div class="cover-main">
+    <div class="cover-rule"></div>
+    {% if cover.eyebrow is defined and cover.eyebrow %}<div class="cover-eyebrow">{{ cover.eyebrow }}</div>{% endif %}
+    <h1 class="cover-title">{{ cover.title if cover.title is defined else data.title }}</h1>
+    <div class="cover-date">{{ data.date_label }}</div>
+    <p class="cover-lede">{{ cover.lede }}</p>
+  </div>
+  <div class="cover-class classbox"><b>{{ data.classification }}</b><span>Tidak untuk disebarluaskan</span></div>
+  {% if cover.period_note is defined %}<p class="cover-period">{{ cover.period_note }}</p>{% endif %}
+</section>
+{% for page in data.pages %}
+<section class="page page-{{ page.type }}">
+  <header class="head">
+    <div class="seal" role="img" aria-label="Badan Komunikasi Pemerintah Republik Indonesia"></div>
+    <div class="head-title">{{ data.title }}</div>
+    <div class="head-date">{{ data.date_label }}</div>
+    <div class="classbox"><b>{{ data.classification }}</b><span>Tidak untuk disebarluaskan</span></div>
+  </header>
+  <main class="content">{% include "pages/" ~ page.type ~ ".html.j2" %}</main>
+  {% if page.footnote is defined and page.footnote %}<p class="footnote">{{ page.footnote }}</p>{% endif %}
+  <footer class="foot"><span>{{ footer.format(n=loop.index + 1, total=total) }}</span><span>Data per {{ data.data_as_of }}</span></footer>
+</section>
+{% endfor %}
+</body>
+</html>

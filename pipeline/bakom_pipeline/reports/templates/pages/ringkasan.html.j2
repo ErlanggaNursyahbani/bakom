@@ -1,0 +1,9 @@
+{#- Daily Brief p2: ringkasan eksekutif (docs/reports/daily-page-types.md). -#}
+{% import "_components.html.j2" as c %}
+{% set h = page.header %}
+{{ c.section_header(h.eyebrow, h.title, {"bulb": "lightbulb", "chart": "pie", "doc": "document"}.get(h.icon, h.icon)) }}
+{{ c.callout(page.summary) }}
+<div style="margin-top: 19.3pt">{{ c.temuan_kunci(page.temuan_kunci) }}</div>
+<div style="margin-top: 16.3pt">
+{%- set items = [] %}{% for it in page.arahan["items"] %}{% set _ = items.append({"lead": it.when, "text": it.text, "tail": it.owners|join(" · ")}) %}{% endfor %}
+{{ c.arahan_box(page.arahan.title, items, note=page.arahan.note) }}</div>

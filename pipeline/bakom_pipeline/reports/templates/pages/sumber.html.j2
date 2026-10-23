@@ -1,0 +1,9 @@
+{#- Sumber & tautan utama: two columns of link groups (Daily p21). -#}
+{% import "pages/_agenda.html.j2" as a %}
+{{ a.head(page, data) }}
+<div class="ag-sumber">{% for col in page.columns %}
+  <div>{% for g in col %}
+    <div class="ag-label">{{ g.title }}</div>
+    <ul>{% for l in g.links %}<li>{% if l.url %}<a href="{{ l.url }}">{{ l.label }}</a>{% else %}<span>{{ l.label }}</span>{% endif %}</li>{% endfor %}</ul>
+  {% endfor %}</div>
+{% endfor %}</div>

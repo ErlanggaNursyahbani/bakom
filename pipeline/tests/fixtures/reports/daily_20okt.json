@@ -1,0 +1,3065 @@
+{
+  "kind": "daily",
+  "date": "2026-10-20",
+  "date_label": "Selasa, 20 Oktober 2026",
+  "data_as_of": "20 Okt 2026, 07.30 WIB",
+  "classification": {
+    "title": "DOKUMEN INTERNAL",
+    "sub": "Tidak untuk disebarluaskan"
+  },
+  "title": "Daily Brief",
+  "footer": {
+    "left": "BAKOM RI - Kedeputian I - Daily Brief",
+    "page_label": "Halaman",
+    "right": "Data per 20 Okt 2026, 07.30 WIB"
+  },
+  "cover": {
+    "org": "BADAN KOMUNIKASI PEMERINTAH RI",
+    "unit": "Kedeputian I — Monitoring & Narasi",
+    "lede": "Hari ini genap 2 tahun pemerintahan. Capaian dan survei ramai diberitakan, tetapi aksi mahasiswa hari ini, IHSG yang mencatat penurunan terbesar sejak 1998, rupiah yang menyentuh Rp18 ribu, dan asap karhutla lintas negara ikut membentuk persepsi publik.",
+    "period_note": "Periode data: 19 Okt 07.00 – 20 Okt 07.30 WIB (berita); media sosial 24–48 jam. Waktu dalam WIB."
+  },
+  "pages": [
+    {
+      "type": "ringkasan",
+      "header": {
+        "eyebrow": "RINGKASAN EKSEKUTIF",
+        "title": "Hari-H 2 tahun: capaian memimpin berita, IHSG dan aksi mahasiswa memimpin kekhawatiran",
+        "icon": "bulb"
+      },
+      "summary": "Intinya: hari ini (20 Okt) genap 2 tahun pemerintahan. 2 Tahun Pemerintahan memiliki Viral Meter tertinggi (91,9), disusul IHSG/MSCI (89,0, Siaga), Demo 20 Oktober (80,8, Siaga), dan Survei Kepuasan (77,4). Media daring paling banyak memberitakan IHSG/MSCI, capaian 2 tahun, BBM, dan Kopdes. Di media sosial, karhutla, survei, dan IHSG paling ramai; percakapan survei dan 2 tahun melonjak berlipat dibanding sehari sebelumnya.",
+      "temuan_kunci": [
+        {
+          "label": "Perubahan vs 19 Okt",
+          "text": "IHSG/MSCI naik ke posisi kedua (89,0, Siaga) setelah IHSG mencatat penurunan terbesar sejak krisis 1998 dan rupiah menyentuh Rp18 ribu. 2 Tahun tetap teratas (91,9). Demo 20 Oktober tetap Siaga (80,8). Karhutla turun ke sedang (72,0) karena percakapan 6 jam terakhir melambat, tetapi tekanan lintas negara bertambah (Singapura, Malaysia)."
+        },
+        {
+          "label": "Media Monitoring",
+          "text": "Media daring didominasi IHSG/MSCI, capaian 2 tahun, BBM (antrean Bali dan Jatim), dan Kopdes (gaji ASN). Di media sosial, karhutla paling ramai, disusul survei kepuasan, IHSG/MSCI, MBG, dan 2 tahun. Video soal IHSG anjlok ditonton lebih dari 330 ribu kali."
+        },
+        {
+          "label": "Potensi Isu 24 jam",
+          "text": "Empat isu di level tinggi: 2 Tahun Pemerintahan (hari-H), IHSG/MSCI (bursa dibuka hari ini, 80 saham HSC dikeluarkan dari IHSG), Demo 20 Oktober (aksi BEM UI dkk pukul 09.00 WIB di dua titik Jakarta), dan Survei Kepuasan (Poltracking, PPI vs SMRC)."
+        },
+        {
+          "label": "Program Prioritas",
+          "text": "MBG cenderung didukung di kolom komentar (manfaat bagi anak), tetapi berita keracunan dan penutupan SPPG bermasalah tetap muncul. Kopdes masih tertekan wacana gaji ASN (PDIP, Sri Sultan, Deddy Sitorus). Swasembada, Sekolah Rakyat, CKG, dan Hilirisasi cenderung positif di berita."
+        },
+        {
+          "label": "Agenda & Tantangan",
+          "text": "2 Tahun: komentar warganet bernada kontra (ekonomi, korupsi, seruan lengser), sementara media memberitakan investasi Rp3.923 T dan survei Poltracking. Tantangan: IHSG/rupiah (kekhawatiran ekonomi) dan karhutla (Singapura ancam bekukan pendanaan perusahaan terkait karhutla)."
+        }
+      ],
+      "arahan": {
+        "title": "ARAHAN TINDAKAN BAKOM · 24–72 JAM",
+        "note": "rincian per isu di halaman Arahan",
+        "items": [
+          {
+            "when": "Selasa 20 Okt, sebelum 09.00 WIB",
+            "text": "Pesan Presiden hari-H 2 tahun yang membuka ruang dialog dengan mahasiswa; info titik aksi dan pengamanan humanis.",
+            "owners": [
+              "Mensesneg",
+              "Kepala Bakom",
+              "Polri"
+            ]
+          },
+          {
+            "when": "20 Okt, saat bursa dibuka",
+            "text": "Pesan seragam stabilitas pasar dan rupiah: langkah BEI (80 saham HSC), OJK, BI, dan Danantara.",
+            "owners": [
+              "Menkeu",
+              "BI",
+              "OJK",
+              "BEI",
+              "Danantara"
+            ]
+          },
+          {
+            "when": "20 Okt, 10.00 WIB, harian",
+            "text": "Update karhutla dan respons Singapura/Malaysia: arahan Presiden, penegakan hukum korporasi, posko ISPA.",
+            "owners": [
+              "Menko Polkam",
+              "Kemenhut",
+              "KLH",
+              "Kemlu",
+              "BNPB"
+            ]
+          },
+          {
+            "when": "20 Okt sepanjang hari",
+            "text": "Konten 2 tahun berbasis kisah penerima manfaat (MBG, Sekolah Rakyat, CKG, rumah); survei hanya data pendukung.",
+            "owners": [
+              "Kepala Bakom",
+              "menteri teknis"
+            ]
+          },
+          {
+            "when": "20–21 Okt",
+            "text": "Kepastian distribusi BBM Bali–Jatim dan status wacana gaji ASN lewat Kopdes.",
+            "owners": [
+              "ESDM",
+              "Pertamina",
+              "Menkop",
+              "MenPANRB"
+            ]
+          }
+        ]
+      },
+      "footnote": "Sumber: berita daring 19 Okt 07.00 – 20 Okt 07.30 WIB dan media sosial (volume unggahan per jam, video dan komentar teratas); data per 20 Okt 2026 07.30 WIB. Viral Meter dijelaskan di halaman Potensi Isu.",
+      "ref_page": 2
+    },
+    {
+      "type": "media_monitoring",
+      "header": {
+        "eyebrow": "MEDIA MONITORING",
+        "title": "Media menyorot IHSG dan capaian 2 tahun; warganet ramai soal asap, survei, dan pasar",
+        "icon": "chart"
+      },
+      "intro": "Media daring membawa tekanan pasar (IHSG, rupiah) dan capaian 2 tahun, ditambah antrean BBM dan wacana gaji ASN lewat Kopdes. Media sosial didominasi asap karhutla, perdebatan survei kepuasan, dan IHSG.",
+      "donuts": [
+        {
+          "channel": "online",
+          "title": "Media Online · 19–20 Okt",
+          "center_label": "Online",
+          "center_sub": "19–20 Okt",
+          "items": [
+            {
+              "key": "ihsg",
+              "label": "IHSG/MSCI & Danantara",
+              "pct": 19.3
+            },
+            {
+              "key": "2tahun",
+              "label": "2 Tahun Pemerintahan",
+              "pct": 12.4
+            },
+            {
+              "key": "hilirisasi_bbm",
+              "label": "Hilirisasi & BBM",
+              "pct": 9.8
+            },
+            {
+              "key": "kopdes",
+              "label": "Kopdes & Gaji ASN",
+              "pct": 9.4
+            },
+            {
+              "key": "karhutla",
+              "label": "Karhutla",
+              "pct": 9.0
+            },
+            {
+              "key": "mbg",
+              "label": "MBG",
+              "pct": 8.0
+            },
+            {
+              "key": "survei",
+              "label": "Survei Kepuasan",
+              "pct": 6.4
+            },
+            {
+              "key": "demo",
+              "label": "Demo 20 Oktober",
+              "pct": 5.5
+            },
+            {
+              "key": "sekolah_rakyat",
+              "label": "Sekolah Rakyat",
+              "pct": 4.4
+            },
+            {
+              "key": "lain",
+              "label": "Isu lain",
+              "pct": 15.8
+            }
+          ]
+        },
+        {
+          "channel": "sosial",
+          "title": "Media Sosial",
+          "center_label": "Media",
+          "center_sub": "Sosial",
+          "items": [
+            {
+              "key": "karhutla",
+              "label": "Karhutla",
+              "pct": 19.7
+            },
+            {
+              "key": "survei",
+              "label": "Survei Kepuasan",
+              "pct": 17.4
+            },
+            {
+              "key": "ihsg",
+              "label": "IHSG/MSCI & Danantara",
+              "pct": 17.2
+            },
+            {
+              "key": "mbg",
+              "label": "MBG",
+              "pct": 12.9
+            },
+            {
+              "key": "2tahun",
+              "label": "2 Tahun Pemerintahan",
+              "pct": 11.4
+            },
+            {
+              "key": "saudi",
+              "label": "Serangan Saudi",
+              "pct": 5.5
+            },
+            {
+              "key": "kopdes",
+              "label": "Kopdes & Gaji ASN",
+              "pct": 5.5
+            },
+            {
+              "key": "swasembada",
+              "label": "Swasembada & Pangan",
+              "pct": 2.4
+            },
+            {
+              "key": "hilirisasi_bbm",
+              "label": "Hilirisasi & BBM",
+              "pct": 2.0
+            },
+            {
+              "key": "lain",
+              "label": "Isu lain",
+              "pct": 6.0
+            }
+          ]
+        }
+      ],
+      "donut_caption": "Diagram perbandingan isu utama nasional di Media Online & Media Sosial (19–20 Oktober 2026)",
+      "sentiment_bars": [
+        {
+          "channel": "online",
+          "title": "Porsi & sentimen topik di media daring",
+          "items": [
+            {
+              "key": "ihsg",
+              "label": "IHSG/MSCI & Danantara",
+              "pct": 19.3,
+              "pos": 9,
+              "neu": 74,
+              "neg": 17
+            },
+            {
+              "key": "2tahun",
+              "label": "2 Tahun Pemerintahan",
+              "pct": 12.4,
+              "pos": 29,
+              "neu": 56,
+              "neg": 15
+            },
+            {
+              "key": "hilirisasi_bbm",
+              "label": "Hilirisasi & BBM",
+              "pct": 9.8,
+              "pos": 23,
+              "neu": 50,
+              "neg": 27
+            },
+            {
+              "key": "kopdes",
+              "label": "Kopdes & Gaji ASN",
+              "pct": 9.4,
+              "pos": 17,
+              "neu": 66,
+              "neg": 17
+            },
+            {
+              "key": "karhutla",
+              "label": "Karhutla",
+              "pct": 9.0,
+              "pos": 3,
+              "neu": 64,
+              "neg": 33
+            },
+            {
+              "key": "mbg",
+              "label": "MBG",
+              "pct": 8.0,
+              "pos": 21,
+              "neu": 56,
+              "neg": 23
+            },
+            {
+              "key": "survei",
+              "label": "Survei Kepuasan",
+              "pct": 6.4,
+              "pos": 70,
+              "neu": 24,
+              "neg": 6
+            },
+            {
+              "key": "demo",
+              "label": "Demo 20 Oktober",
+              "pct": 5.5,
+              "pos": 0,
+              "neu": 86,
+              "neg": 14
+            },
+            {
+              "key": "sekolah_rakyat",
+              "label": "Sekolah Rakyat",
+              "pct": 4.4,
+              "pos": 16,
+              "neu": 78,
+              "neg": 6
+            },
+            {
+              "key": "swasembada",
+              "label": "Swasembada & Pangan",
+              "pct": 3.9,
+              "pos": 39,
+              "neu": 49,
+              "neg": 12
+            }
+          ]
+        },
+        {
+          "channel": "sosial",
+          "title": "Porsi & sentimen topik di media sosial",
+          "items": [
+            {
+              "key": "karhutla",
+              "label": "Karhutla",
+              "pct": 19.7,
+              "pos": 16,
+              "neu": 65,
+              "neg": 19
+            },
+            {
+              "key": "survei",
+              "label": "Survei Kepuasan",
+              "pct": 17.4,
+              "pos": 4,
+              "neu": 81,
+              "neg": 15
+            },
+            {
+              "key": "ihsg",
+              "label": "IHSG/MSCI & Danantara",
+              "pct": 17.2,
+              "pos": 2,
+              "neu": 55,
+              "neg": 43
+            },
+            {
+              "key": "mbg",
+              "label": "MBG",
+              "pct": 12.9,
+              "pos": 45,
+              "neu": 49,
+              "neg": 6
+            },
+            {
+              "key": "2tahun",
+              "label": "2 Tahun Pemerintahan",
+              "pct": 11.4,
+              "pos": 14,
+              "neu": 61,
+              "neg": 25
+            },
+            {
+              "key": "saudi",
+              "label": "Serangan Saudi",
+              "pct": 5.5,
+              "pos": 25,
+              "neu": 63,
+              "neg": 12
+            },
+            {
+              "key": "kopdes",
+              "label": "Kopdes & Gaji ASN",
+              "pct": 5.5,
+              "pos": 9,
+              "neu": 81,
+              "neg": 10
+            },
+            {
+              "key": "swasembada",
+              "label": "Swasembada & Pangan",
+              "pct": 2.4,
+              "pos": null,
+              "neu": null,
+              "neg": null
+            },
+            {
+              "key": "hilirisasi_bbm",
+              "label": "Hilirisasi & BBM",
+              "pct": 2.0,
+              "pos": 8,
+              "neu": 66,
+              "neg": 26
+            },
+            {
+              "key": "demo",
+              "label": "Demo 20 Oktober",
+              "pct": 1.7,
+              "pos": 6,
+              "neu": 87,
+              "neg": 7
+            }
+          ]
+        }
+      ],
+      "bullets": [
+        {
+          "lead": "Online:",
+          "text": "IHSG/MSCI paling banyak diberitakan dan paling negatif (penurunan terbesar sejak 1998, asing keluar Rp2,28 T). 2 Tahun dan Survei cenderung positif (investasi Rp3.923 T, Poltracking 55,3% puas). Karhutla dan BBM cenderung negatif."
+        },
+        {
+          "lead": "Media sosial:",
+          "text": "Karhutla tetap paling ramai, tetapi melambat dalam 6 jam terakhir. Percakapan survei melonjak sekitar 22 kali dan 2 Tahun sekitar 7 kali dibanding 24 jam sebelumnya. IHSG/MSCI naik lebih dari dua kali lipat."
+        },
+        {
+          "lead": "Nada media sosial",
+          "text": "paling negatif pada IHSG/MSCI dan 2 Tahun; MBG cenderung positif di kolom komentar."
+        }
+      ],
+      "footnote": "Persentase = porsi ekspos suatu isu terhadap seluruh isu yang dipantau. Online: berita daring 19 Okt 07.00 – 20 Okt 07.30 WIB. Media sosial: volume unggahan 24 jam per isu. Warna batang media sosial = proporsi nada unggahan & komentar per topik (abu-abu bila nada belum terukur).",
+      "ref_page": 3
+    },
+    {
+      "type": "klaster_topik",
+      "header": {
+        "eyebrow": "MEDIA MONITORING · KLASTER TOPIK",
+        "title": "2 Tahun, IHSG/rupiah, dan aksi mahasiswa menjadi tiga isu paling mendesak",
+        "icon": "search"
+      },
+      "columns": [
+        {
+          "channel": "online",
+          "title": "MEDIA ONLINE · 19–20 OKT",
+          "cards": [
+            {
+              "key": "ihsg",
+              "title": "IHSG/MSCI & rupiah",
+              "sentiment": "Negatif",
+              "text": "IHSG catat penurunan terbesar sejak 1998; asing keluar Rp2,28 T; rupiah sentuh Rp18 ribu dan harga bahan pokok naik (detik). BEI keluarkan 80 saham HSC dari IHSG usai bertemu MSCI; Menkeu, BI, OJK, Danantara buka-bukaan kondisi RI."
+            },
+            {
+              "key": "2tahun",
+              "title": "2 Tahun & Survei",
+              "sentiment": "Positif",
+              "text": "Seskab: investasi Rp3.923 T; hilirisasi Rp480 T. Poltracking: 55,3% puas, 64,8% percaya; 57,8% tidak puas kinerja ekonomi. PPI 65,4% puas. SMRC: “rakyat begitu marah”."
+            },
+            {
+              "key": "hilirisasi_bbm",
+              "title": "BBM",
+              "sentiment": "Negatif",
+              "text": "Antrean BBM Bali meluas ke Jatim; ganjil-genap Bali diperpanjang hingga 23 Okt. Pertamina tambah kapal, distribusi berangsur pulih; Puan desak tambah pasokan."
+            },
+            {
+              "key": "kopdes",
+              "title": "Kopdes & Gaji ASN",
+              "sentiment": "Campuran",
+              "text": "PDIP tolak gaji ASN lewat KDMP (tak dijamin LPS); Sri Sultan pertanyakan mekanisme. Penyeimbang: KDKMP boleh jual obat bebas, akses pupuk sesuai HET, truk operasional."
+            },
+            {
+              "key": "karhutla",
+              "title": "Karhutla",
+              "sentiment": "Negatif",
+              "text": "Singapura ancam bekukan akses pendanaan perusahaan terkait karhutla; asap ganggu 5 bandara Sumatera; Malaysia minta ASEAN turun tangan. Presiden minta penanganan tak tunggu hujan."
+            }
+          ]
+        },
+        {
+          "channel": "sosial",
+          "title": "MEDIA SOSIAL",
+          "cards": [
+            {
+              "key": "karhutla",
+              "title": "Karhutla",
+              "sentiment": "Negatif",
+              "text": "Volume terbesar dalam 24 jam, meski melambat. Unggahan massa menerobos kantor Gubernur Kalteng (13 ribu tayangan, 609 suka); BBC Indonesia: setidaknya tiga anak meninggal di tengah kepungan asap."
+            },
+            {
+              "key": "survei",
+              "title": "Survei Kepuasan",
+              "sentiment": "Negatif",
+              "text": "Melonjak setelah rilis Poltracking dan PPI. Siaran “elektabilitas Prabowo makin merosot, bos SMRC bawa bukti” beredar; warganet membandingkan PPI dengan SMRC."
+            },
+            {
+              "key": "ihsg",
+              "title": "IHSG/MSCI",
+              "sentiment": "Negatif",
+              "text": "Video “IHSG hari ini masih anjlok” 335 ribu tayangan; komentar teratas: “Prabowo emang murni gak becus ya” (973 suka). Di video “IHSG turun setara Zimbabwe” (371 ribu tayangan): “desember gas lengserkan” (1.275 suka)."
+            },
+            {
+              "key": "mbg",
+              "title": "MBG",
+              "sentiment": "Positif",
+              "text": "Video eksperimen guru (MBG vs uang) 547 ribu tayangan; komentar teratas: “program mbg bikin anak rajin sekolah terima kasih buat Pak parabowo” (4.406 suka)."
+            },
+            {
+              "key": "2tahun",
+              "title": "2 Tahun & Demo",
+              "sentiment": "Negatif",
+              "text": "“BEM UI akan demo besok” 89 ribu tayangan (2.926 suka); YLBHI menggelar catatan 2 tahun “Rakyat Semakin Menderita”. Komentar campuran: “secepat nya lengser” vs “muak banget demo terus”."
+            }
+          ]
+        }
+      ],
+      "urgent": {
+        "title": "TIGA ISU PALING MENDESAK (Viral Meter tertinggi dan sedang naik)",
+        "issues": [
+          {
+            "key": "2tahun",
+            "label": "2 Tahun Pemerintahan",
+            "vm": 91.9,
+            "tier": "tinggi",
+            "level": "Waspada",
+            "text": "Hari-H hari ini. Percakapan 24 jam sekitar 7 kali lipat hari sebelumnya. Capaian diberitakan luas, tetapi kolom komentar didominasi kritik ekonomi dan seruan lengser."
+          },
+          {
+            "key": "ihsg",
+            "label": "IHSG/MSCI & Danantara",
+            "vm": 89.0,
+            "tier": "tinggi",
+            "level": "Siaga",
+            "text": "Penurunan IHSG terbesar sejak 1998 dan rupiah Rp18 ribu. Bursa dibuka hari ini dengan langkah baru BEI; kekhawatiran pasar mulai merembet ke harga bahan pokok."
+          },
+          {
+            "key": "demo",
+            "label": "Demo 20 Oktober",
+            "vm": 80.8,
+            "tier": "tinggi",
+            "level": "Siaga",
+            "text": "Aksi BEM UI dkk pukul 09.00 WIB di dua titik Jakarta dengan 5 tuntutan, dari karhutla hingga biaya pendidikan. Penyekatan pelajar oleh aparat ikut diberitakan."
+          }
+        ]
+      },
+      "footnote": "Sumber: berita daring 19–20 Okt; unggahan, video, dan komentar media sosial. Tayangan/suka per 20 Okt pagi. Viral Meter: lihat halaman berikut.",
+      "ref_page": 4
+    },
+    {
+      "type": "potensi_isu",
+      "header": {
+        "eyebrow": "POTENSI ISU 24 JAM KE DEPAN¹",
+        "title": "2 Tahun, IHSG, aksi mahasiswa, dan survei paling berpeluang makin viral hari ini",
+        "icon": "alert"
+      },
+      "vm_chart": {
+        "title": "Tingkat viral tiap isu (Viral Meter, 0–100)",
+        "thresholds": [
+          55,
+          72
+        ],
+        "items": [
+          {
+            "key": "2tahun",
+            "label": "2 Tahun Pemerintahan",
+            "vm": 91.9,
+            "tier": "tinggi"
+          },
+          {
+            "key": "ihsg",
+            "label": "IHSG/MSCI & Danantara",
+            "vm": 89.0,
+            "tier": "tinggi"
+          },
+          {
+            "key": "demo",
+            "label": "Demo 20 Oktober",
+            "vm": 80.8,
+            "tier": "tinggi"
+          },
+          {
+            "key": "survei",
+            "label": "Survei Kepuasan",
+            "vm": 77.4,
+            "tier": "tinggi"
+          },
+          {
+            "key": "karhutla",
+            "label": "Karhutla",
+            "vm": 72.0,
+            "tier": "sedang"
+          },
+          {
+            "key": "mbg",
+            "label": "MBG",
+            "vm": 71.7,
+            "tier": "sedang"
+          },
+          {
+            "key": "swasembada",
+            "label": "Swasembada & Pangan",
+            "vm": 69.7,
+            "tier": "sedang"
+          },
+          {
+            "key": "sekolah_rakyat",
+            "label": "Sekolah Rakyat",
+            "vm": 67.3,
+            "tier": "sedang"
+          },
+          {
+            "key": "kopdes",
+            "label": "Kopdes & Gaji ASN",
+            "vm": 66.3,
+            "tier": "sedang"
+          },
+          {
+            "key": "hilirisasi_bbm",
+            "label": "Hilirisasi & BBM",
+            "vm": 65.3,
+            "tier": "sedang"
+          },
+          {
+            "key": "ckg",
+            "label": "CKG",
+            "vm": 61.8,
+            "tier": "sedang"
+          },
+          {
+            "key": "ijazah",
+            "label": "Ijazah & Posisi Wapres",
+            "vm": 53.3,
+            "tier": "rendah"
+          },
+          {
+            "key": "korupsi",
+            "label": "Korupsi & Hukum",
+            "vm": 52.9,
+            "tier": "rendah"
+          },
+          {
+            "key": "saudi",
+            "label": "Serangan Saudi",
+            "vm": 51.0,
+            "tier": "rendah"
+          },
+          {
+            "key": "rumah",
+            "label": "3 Juta Rumah",
+            "vm": 46.6,
+            "tier": "rendah"
+          },
+          {
+            "key": "kabinet",
+            "label": "Kabinet & Reshuffle",
+            "vm": 46.0,
+            "tier": "rendah"
+          }
+        ]
+      },
+      "trend_chart": {
+        "title": "Laju unggahan media sosial per jam (rerata bergerak 3 jam)",
+        "y_label": "indeks (rerata 24 jam awal = 100)",
+        "baseline": 100,
+        "y_ticks": [
+          0,
+          500,
+          1000,
+          1500,
+          2000
+        ],
+        "x_ticks": [
+          {
+            "t": "2026-10-18T12:00",
+            "label": "18/10 12.00"
+          },
+          {
+            "t": "2026-10-19T00:00",
+            "label": "19/10 00.00"
+          },
+          {
+            "t": "2026-10-19T12:00",
+            "label": "19/10 12.00"
+          },
+          {
+            "t": "2026-10-20T00:00",
+            "label": "20/10 00.00"
+          }
+        ],
+        "t": [
+          "2026-10-18T07:00",
+          "2026-10-18T08:00",
+          "2026-10-18T09:00",
+          "2026-10-18T10:00",
+          "2026-10-18T11:00",
+          "2026-10-18T12:00",
+          "2026-10-18T13:00",
+          "2026-10-18T14:00",
+          "2026-10-18T15:00",
+          "2026-10-18T16:00",
+          "2026-10-18T17:00",
+          "2026-10-18T18:00",
+          "2026-10-18T19:00",
+          "2026-10-18T20:00",
+          "2026-10-18T21:00",
+          "2026-10-18T22:00",
+          "2026-10-18T23:00",
+          "2026-10-19T00:00",
+          "2026-10-19T01:00",
+          "2026-10-19T02:00",
+          "2026-10-19T03:00",
+          "2026-10-19T04:00",
+          "2026-10-19T05:00",
+          "2026-10-19T06:00",
+          "2026-10-19T07:00",
+          "2026-10-19T08:00",
+          "2026-10-19T09:00",
+          "2026-10-19T10:00",
+          "2026-10-19T11:00",
+          "2026-10-19T12:00",
+          "2026-10-19T13:00",
+          "2026-10-19T14:00",
+          "2026-10-19T15:00",
+          "2026-10-19T16:00",
+          "2026-10-19T17:00",
+          "2026-10-19T18:00",
+          "2026-10-19T19:00",
+          "2026-10-19T20:00",
+          "2026-10-19T21:00",
+          "2026-10-19T22:00",
+          "2026-10-19T23:00",
+          "2026-10-20T00:00",
+          "2026-10-20T01:00",
+          "2026-10-20T02:00",
+          "2026-10-20T03:00",
+          "2026-10-20T04:00",
+          "2026-10-20T05:00"
+        ],
+        "series": [
+          {
+            "key": "2tahun",
+            "label": "2 Tahun",
+            "values": [
+              52,
+              63,
+              76,
+              89,
+              111,
+              127,
+              143,
+              158,
+              174,
+              190,
+              199,
+              218,
+              202,
+              168,
+              133,
+              99,
+              88,
+              88,
+              88,
+              71,
+              15,
+              15,
+              20,
+              85,
+              149,
+              214,
+              876,
+              1824,
+              2133,
+              2189,
+              1898,
+              1955,
+              1390,
+              811,
+              491,
+              408,
+              350,
+              360,
+              580,
+              579,
+              481,
+              189,
+              124,
+              117,
+              110,
+              102,
+              95
+            ]
+          },
+          {
+            "key": "demo",
+            "label": "Demo 20 Okt",
+            "values": [
+              23,
+              43,
+              45,
+              63,
+              88,
+              100,
+              108,
+              93,
+              93,
+              113,
+              148,
+              184,
+              180,
+              183,
+              186,
+              189,
+              192,
+              217,
+              151,
+              96,
+              62,
+              53,
+              65,
+              86,
+              107,
+              128,
+              148,
+              169,
+              190,
+              211,
+              210,
+              256,
+              330,
+              404,
+              438,
+              431,
+              434,
+              389,
+              347,
+              286,
+              251,
+              217,
+              165,
+              114,
+              94,
+              93,
+              123
+            ]
+          },
+          {
+            "key": "ihsg",
+            "label": "IHSG/MSCI",
+            "values": [
+              121,
+              121,
+              128,
+              128,
+              127,
+              126,
+              126,
+              125,
+              119,
+              130,
+              124,
+              136,
+              149,
+              161,
+              159,
+              156,
+              139,
+              125,
+              111,
+              97,
+              83,
+              69,
+              55,
+              77,
+              99,
+              156,
+              299,
+              380,
+              452,
+              413,
+              394,
+              339,
+              295,
+              307,
+              306,
+              326,
+              311,
+              334,
+              316,
+              258,
+              184,
+              129,
+              91,
+              72,
+              63,
+              61,
+              68
+            ]
+          },
+          {
+            "key": "karhutla",
+            "label": "Karhutla",
+            "values": [
+              93,
+              101,
+              106,
+              121,
+              128,
+              147,
+              158,
+              163,
+              161,
+              154,
+              154,
+              137,
+              139,
+              134,
+              134,
+              124,
+              111,
+              90,
+              70,
+              52,
+              32,
+              28,
+              33,
+              52,
+              73,
+              100,
+              139,
+              166,
+              184,
+              185,
+              186,
+              184,
+              170,
+              153,
+              154,
+              154,
+              164,
+              166,
+              174,
+              159,
+              133,
+              96,
+              66,
+              46,
+              35,
+              33,
+              40
+            ]
+          }
+        ],
+        "note": "2 Tahun memuncak 19 Okt pukul 10.00 dan IHSG pukul 09.00 saat bursa dibuka. Pagi ini (06.00–07.00) keempat isu kembali naik tajam: IHSG, karhutla, 2 Tahun, dan Demo 20 Okt."
+      },
+      "groups": [
+        {
+          "tier": "tinggi",
+          "title": "VIRAL METER TINGGI · diprediksi naik/memuncak dalam 24 jam",
+          "layout": "rows",
+          "issues": [
+            {
+              "key": "2tahun",
+              "label": "2 Tahun Pemerintahan",
+              "vm": 91.9,
+              "tier": "tinggi",
+              "level": "Waspada",
+              "text": "Hari-H hari ini. Capaian ramai diberitakan (investasi Rp3.923 T, hilirisasi Rp480 T). Pembandingnya YLBHI (“Rakyat Semakin Menderita”), pakar yang memberi “nilai minus”, dan wacana “Indonesia bubar” di daerah."
+            },
+            {
+              "key": "ihsg",
+              "label": "IHSG/MSCI & Danantara",
+              "vm": 89.0,
+              "tier": "tinggi",
+              "level": "Siaga",
+              "text": "IHSG ditutup di 4.996 kemarin (turun 3,64%), penurunan terbesar sejak 1998; asing keluar Rp2,28 T; rupiah Rp18.027 per dolar. BEI keluarkan 80 saham HSC dari IHSG; Presiden memanggil OJK dan Danantara."
+            },
+            {
+              "key": "demo",
+              "label": "Demo 20 Oktober",
+              "vm": 80.8,
+              "tier": "tinggi",
+              "level": "Siaga",
+              "text": "Aksi BEM UI bersama mahasiswa kampus lain dan koalisi masyarakat sipil hari ini pukul 09.00 WIB di dua titik (Tugu Tani dan Tugu Proklamasi) dengan 5 tuntutan, dari karhutla hingga biaya pendidikan. Penyekatan pelajar di Tangerang, Bogor, dan Banten ikut diberitakan."
+            },
+            {
+              "key": "survei",
+              "label": "Survei Kepuasan",
+              "vm": 77.4,
+              "tier": "tinggi",
+              "level": "Waspada",
+              "text": "Poltracking: 55,3% puas, 64,8% percaya, tetapi 57,8% tidak puas kinerja ekonomi. PPI 65,4% puas. SMRC: “tidak pernah rakyat begitu marah”. Perbedaan PPI vs SMRC jadi bahan perdebatan."
+            }
+          ]
+        }
+      ],
+      "explainer": {
+        "title": "CARA MEMBACA VIRAL METER",
+        "intro": {
+          "lead": "Viral Meter",
+          "text": "ibarat speedometer untuk sebuah isu, angkanya dari 0 sampai 100. Semakin besar angkanya, semakin banyak orang yang membicarakan isu itu dan semakin cepat pembicaraannya bertambah."
+        },
+        "legend": [
+          {
+            "tier": "tinggi",
+            "lead": "Merah (di atas 72):",
+            "text": "kemungkinan besar makin ramai besok, mohon responsnya disiapkan."
+          },
+          {
+            "tier": "sedang",
+            "lead": "Kuning (55–72):",
+            "text": "bisa ramai bila ada pemicu baru, mohon dipantau."
+          },
+          {
+            "tier": "rendah",
+            "lead": "Abu-abu (55 ke bawah):",
+            "text": "cenderung tenang."
+          }
+        ]
+      },
+      "footnote": null,
+      "ref_page": 5
+    },
+    {
+      "type": "potensi_isu_lanjutan",
+      "header": {
+        "eyebrow": "POTENSI ISU 24 JAM KE DEPAN¹ (LANJUTAN)",
+        "title": "Karhutla, MBG, Kopdes, dan BBM perlu dipantau; ijazah dan Saudi melandai",
+        "icon": "alert"
+      },
+      "groups": [
+        {
+          "tier": "sedang",
+          "title": "VIRAL METER SEDANG · berpotensi naik bila ada pemicu baru",
+          "layout": "rows",
+          "issues": [
+            {
+              "key": "karhutla",
+              "label": "Karhutla",
+              "vm": 72.0,
+              "tier": "sedang",
+              "level": "Siaga",
+              "text": "Singapura ancam bekukan akses pendanaan perusahaan terkait karhutla; Malaysia minta ASEAN turun tangan; asap ganggu 5 bandara Sumatera. Massa menerobos kantor Gubernur Kalteng; Presiden minta penanganan tidak menunggu hujan."
+            },
+            {
+              "key": "mbg",
+              "label": "MBG",
+              "vm": 71.7,
+              "tier": "sedang",
+              "level": "Waspada",
+              "text": "Uji coba prasmanan di 66 SPPG, CCTV dapur bisa diakses orang tua, insentif SPPG Rp2.000 per porsi. Sorotan: keracunan berulang, calo MBG, penutupan permanen dapur bermasalah."
+            },
+            {
+              "key": "swasembada",
+              "label": "Swasembada & Harga Pangan",
+              "vm": 69.7,
+              "tier": "sedang",
+              "level": "Waspada",
+              "text": "Cenderung positif (panen raya, pembagian tugas wamen). Risiko: rupiah melemah mulai mengerek harga bahan pokok di pasar tradisional."
+            },
+            {
+              "key": "sekolah_rakyat",
+              "label": "Sekolah Rakyat",
+              "vm": 67.3,
+              "tier": "sedang",
+              "level": "Waspada",
+              "text": "Cenderung positif (pembangunan tahap III, kisah guru). Waspadai dugaan penganiayaan tiga siswa Sekolah Rakyat Jember oleh mahasiswa Unhan."
+            },
+            {
+              "key": "kopdes",
+              "label": "Kopdes & Gaji ASN",
+              "vm": 66.3,
+              "tier": "sedang",
+              "level": "Siaga",
+              "text": "Gaji ASN via Kopdes dipertanyakan Sri Sultan, ditolak PDIP (tak dijamin LPS) dan Deddy Sitorus; bank daerah mitigasi dampak. Penyeimbang: Kopdes boleh jual obat bebas, akses pupuk sesuai HET."
+            },
+            {
+              "key": "hilirisasi_bbm",
+              "label": "Hilirisasi & BBM",
+              "vm": 65.3,
+              "tier": "sedang",
+              "level": "Siaga",
+              "text": "Antrean BBM Bali meluas ke Jawa Timur; ganjil-genap Bali diperpanjang hingga 23 Okt; Polda Bali amankan tujuh orang terkait penyalahgunaan BBM subsidi. Pertamina tambah kapal; distribusi berangsur pulih."
+            },
+            {
+              "key": "ckg",
+              "label": "Cek Kesehatan Gratis",
+              "vm": 61.8,
+              "tier": "sedang",
+              "level": "Waspada",
+              "text": "Peserta melonjak (106,3 juta orang dicek); pertanyaan soal pembiayaan dan capaian daerah di bawah target."
+            }
+          ]
+        },
+        {
+          "tier": "rendah",
+          "title": "VIRAL METER RENDAH · cenderung stabil/melandai",
+          "layout": "compact",
+          "issues": [
+            {
+              "key": "ijazah",
+              "label": "Ijazah Gibran",
+              "vm": 53.3,
+              "tier": "rendah",
+              "level": null,
+              "text": "melandai; desakan mundur pasca-putusan MK"
+            },
+            {
+              "key": "korupsi",
+              "label": "Korupsi & Penegakan Hukum",
+              "vm": 52.9,
+              "tier": "rendah",
+              "level": null,
+              "text": "OTT dana BNPB; desakan MAKI soal Nusron"
+            },
+            {
+              "key": "saudi",
+              "label": "Serangan Saudi",
+              "vm": 51.0,
+              "tier": "rendah",
+              "level": null,
+              "text": "melandai; Dubes Saudi: jemaah aman"
+            },
+            {
+              "key": "rumah",
+              "label": "3 Juta Rumah",
+              "vm": 46.6,
+              "tier": "rendah",
+              "level": null,
+              "text": "rumah subsidi tembus 459.468 unit"
+            },
+            {
+              "key": "kabinet",
+              "label": "Kabinet & Reshuffle",
+              "vm": 46.0,
+              "tier": "rendah",
+              "level": null,
+              "text": "4 wamen baru dilantik; Kepala BNPB baru"
+            }
+          ]
+        }
+      ],
+      "notes": {
+        "title": "¹ Catatan",
+        "items": [
+          "Pie chart didasarkan pada volume ekspos, yaitu jumlah artikel atau unggahan yang memuat suatu isu dalam periode pemantauan harian. Angka yang tercantum merupakan jumlah ekspos, sedangkan persentase merupakan proporsi isu tersebut terhadap keseluruhan isu yang dipantau pada hari yang sama.",
+          "Tabel potensi isu 24 jam ke depan didasarkan pada tren dan matriks engagement, meliputi jumlah komentar, likes, dan views. Sifat atribusi pada bagian ini prediktif, yaitu menilai kecepatan pertumbuhan perhatian publik terhadap suatu isu ke depan. Oleh karena dasar atribusinya berbeda dari Diagram Top Isu, suatu isu dapat masuk ke dalam tabel ini meskipun proporsi ekspos-nya kecil, sepanjang tren dan engagement-nya menunjukkan peningkatan, dan sebaliknya, isu dengan proporsi ekspos besar dapat tidak masuk apabila trennya sudah melandai. Edisi ini mengukurnya dengan Viral Meter (gabungan seberapa ramai isu dan seberapa cepat naiknya); ambang tinggi/sedang/rendah ditetapkan dalam laporan ini.",
+          "Isu dalam agenda setting berasal ataupun tidak dari hasil pemantauan media, sehingga isu pada bagian ini dapat memuat topik yang tidak muncul sama sekali dalam Diagram Top Isu maupun Tabel Potensi Isu, melainkan dari kalender event ataupun agenda Presiden."
+        ]
+      },
+      "level_defs": {
+        "title": "Label Krisis, Siaga, Waspada",
+        "items": [
+          {
+            "level": "Waspada",
+            "code": "L1",
+            "text": "Tahap awal munculnya tanda-tanda potensi krisis. Ada berita negatif ringan atau kritik minor, peningkatan volume pemberitaan, serta rumor potensi demo skala kecil, namun belum mengancam reputasi."
+          },
+          {
+            "level": "Siaga",
+            "code": "L2",
+            "text": "Eskalasi mulai terjadi. Berita negatif/kontroversial mendapat perhatian lebih luas, muncul misinformasi yang berpotensi merusak reputasi, dan mulai terjadi gejala demonstrasi di tingkat daerah yang menuntut respons dari otoritas terkait."
+          },
+          {
+            "level": "Krisis",
+            "code": "L3",
+            "text": "Situasi sudah sulit dikendalikan. Krisis besar di media arus utama, tekanan sosial-politik tinggi berdampak nasional, demo meluas hingga menarik perhatian internasional, dan kampanye negatif viral di media sosial."
+          }
+        ]
+      },
+      "rule": "Aturan edisi ini: Siaga bila Viral Meter >72 dan porsi nada negatif ≥60%, atau Viral Meter ≥60 dan porsi negatif ≥50%; selain itu Waspada. Tidak ada isu yang memenuhi kriteria Krisis (L3) per 20 Okt 07.30 WIB.",
+      "footnote": "Catatan & definisi label dari DB 13 Okt 2026. Sumber: volume unggahan media sosial per jam (18 Okt 07.00 – 20 Okt 07.08 WIB), unggahan dan video teratas, berita 19–20 Okt.",
+      "ref_page": 6
+    },
+    {
+      "type": "program_prioritas",
+      "header": {
+        "eyebrow": "MONITOR PROGRAM PRIORITAS PRESIDEN",
+        "title": "MBG didukung di kolom komentar, Kopdes tertekan wacana gaji ASN",
+        "icon": "flag"
+      },
+      "pro_kontra": {
+        "title": "Pro vs kontra di media sosial (% dari unggahan bernada)",
+        "empty_label": "percakapan sangat sedikit",
+        "items": [
+          {
+            "key": "mbg",
+            "label": "MBG",
+            "pro": 76,
+            "kontra": 24
+          },
+          {
+            "key": "ckg",
+            "label": "Cek Kesehatan Gratis",
+            "pro": 31,
+            "kontra": 69
+          },
+          {
+            "key": "kopdes",
+            "label": "Kopdes Merah Putih",
+            "pro": 29,
+            "kontra": 71
+          },
+          {
+            "key": "hilirisasi",
+            "label": "Hilirisasi & Energi",
+            "pro": null,
+            "kontra": null
+          },
+          {
+            "key": "swasembada",
+            "label": "Swasembada Pangan",
+            "pro": null,
+            "kontra": null
+          },
+          {
+            "key": "rumah",
+            "label": "3 Juta Rumah",
+            "pro": null,
+            "kontra": null
+          },
+          {
+            "key": "danantara",
+            "label": "Danantara",
+            "pro": null,
+            "kontra": null
+          },
+          {
+            "key": "sekolah_rakyat",
+            "label": "Sekolah Rakyat",
+            "pro": null,
+            "kontra": null
+          }
+        ]
+      },
+      "reading": [
+        {
+          "lead": "MBG",
+          "text": "cenderung didukung: komentar teratas soal anak rajin sekolah dan ekonomi lokal; berita keracunan dan calo tetap muncul."
+        },
+        {
+          "lead": "Kopdes",
+          "text": "tertekan wacana gaji ASN (Sri Sultan, PDIP); di berita, layanan obat bebas dan pupuk sesuai HET cenderung positif."
+        },
+        {
+          "lead": "Swasembada, Sekolah Rakyat, CKG, Hilirisasi:",
+          "text": "cenderung positif di berita; percakapan media sosial masih sedikit."
+        },
+        {
+          "lead": "Danantara",
+          "text": "terseret sentimen IHSG; dinilai “kalah oleh aliran dana asing”."
+        },
+        {
+          "lead": "3 Juta Rumah",
+          "text": "jarang dibahas; rumah subsidi tembus 459.468 unit."
+        }
+      ],
+      "programs_title": "TOP KOMENTAR PER PROGRAM: topik terbesar dan komentar paling disukai",
+      "programs": [
+        {
+          "key": "kopdes",
+          "label": "Koperasi Desa Merah Putih",
+          "medsos": {
+            "pro": 29,
+            "kontra": 71
+          },
+          "berita": "cenderung berimbang",
+          "tone": "neg",
+          "topics": [
+            {
+              "sentiment": "Negatif",
+              "label": "Wacana gaji ASN/PNS lewat Kopdes"
+            },
+            {
+              "sentiment": "Positif",
+              "label": "Layanan pupuk, obat & sembako di desa"
+            },
+            {
+              "sentiment": "Positif",
+              "label": "10.070 koperasi beroperasi & dukungan operasional"
+            }
+          ],
+          "top": {
+            "kind": "unggahan",
+            "text": "Sri Sultan Hamengku Buwono X mempertanyakan mekanisme penyaluran gaji ASN…",
+            "author": "@kompascom",
+            "likes": 171,
+            "url": null
+          }
+        },
+        {
+          "key": "ckg",
+          "label": "Cek Kesehatan Gratis",
+          "medsos": {
+            "pro": 31,
+            "kontra": 69
+          },
+          "berita": "cenderung positif",
+          "tone": "neg",
+          "topics": [
+            {
+              "sentiment": "Positif",
+              "label": "Layanan dekat warga & sekolah"
+            },
+            {
+              "sentiment": "Positif",
+              "label": "Capaian jangkauan skrining"
+            },
+            {
+              "sentiment": "Negatif",
+              "label": "Warga enggan/takut ikut CKG"
+            }
+          ],
+          "top": {
+            "kind": "unggahan",
+            "text": "324 ribu rumah subsidi FLPP tersalurkan, JKN makin luas, Cek Kesehatan…",
+            "author": "@warga5",
+            "likes": 0,
+            "url": null
+          }
+        },
+        {
+          "key": "mbg",
+          "label": "MBG (Makan Bergizi Gratis)",
+          "medsos": {
+            "pro": 76,
+            "kontra": 24
+          },
+          "berita": "cenderung berimbang",
+          "tone": "pos",
+          "topics": [
+            {
+              "sentiment": "Positif",
+              "label": "Menu, prasmanan & manfaat bagi siswa"
+            },
+            {
+              "sentiment": "Negatif",
+              "label": "Keracunan & keamanan pangan"
+            },
+            {
+              "sentiment": "Negatif",
+              "label": "Anggaran Rp153 T & dugaan korupsi"
+            }
+          ],
+          "top": {
+            "kind": "komentar",
+            "text": "program mbg bikin anak rajin sekolah terima kasih buat Pak parabowo",
+            "author": "@warga7",
+            "likes": 4406,
+            "url": null
+          }
+        },
+        {
+          "key": "danantara",
+          "label": "Danantara",
+          "medsos": null,
+          "berita": "cenderung berimbang",
+          "tone": "neutral",
+          "topics": [
+            {
+              "sentiment": "Negatif",
+              "label": "Respons IHSG anjlok & aksi beli saham"
+            },
+            {
+              "sentiment": "Negatif",
+              "label": "IPO BUMN, akuisisi Sritex/Bayan & modal APBN"
+            },
+            {
+              "sentiment": "Positif",
+              "label": "Pembiayaan PSEL, filantropi & CX100"
+            }
+          ],
+          "top": {
+            "kind": "unggahan",
+            "text": "omong besar soal kekuatan Danantara kalah telak oleh realita aliran dana…",
+            "author": "@warga15",
+            "likes": 1,
+            "url": null
+          }
+        },
+        {
+          "key": "sekolah_rakyat",
+          "label": "Sekolah Rakyat",
+          "medsos": null,
+          "berita": "cenderung positif",
+          "tone": "neutral",
+          "topics": [
+            {
+              "sentiment": "Positif",
+              "label": "Akses pendidikan & asrama bagi anak miskin"
+            },
+            {
+              "sentiment": "Negatif",
+              "label": "Gedung & sarana belum rampung"
+            },
+            {
+              "sentiment": "Positif",
+              "label": "Rekrutmen PPPK guru Sekolah Rakyat"
+            }
+          ],
+          "top": {
+            "kind": "berita",
+            "text": "Mereka Punya Keinginan Besar untuk Belajar: Kisah Guru Nuni Menjaga Harapan…",
+            "author": "Kompas.com, 19 Okt",
+            "likes": null,
+            "url": null
+          }
+        },
+        {
+          "key": "swasembada",
+          "label": "Swasembada Pangan",
+          "medsos": null,
+          "berita": "cenderung positif",
+          "tone": "neutral",
+          "topics": [
+            {
+              "sentiment": "Positif",
+              "label": "Swasembada beras-jagung & surplus"
+            },
+            {
+              "sentiment": "Positif",
+              "label": "Pupuk turun, NTP petani & mafia pangan"
+            },
+            {
+              "sentiment": "Negatif",
+              "label": "Harga pangan & inflasi naik"
+            }
+          ],
+          "top": {
+            "kind": "unggahan",
+            "text": "Capaian surplus beras, perluasan Cek Kesehatan Gratis, dan program rumah…",
+            "author": "@warga3",
+            "likes": 0,
+            "url": null
+          }
+        },
+        {
+          "key": "rumah",
+          "label": "3 Juta Rumah",
+          "medsos": null,
+          "berita": "cenderung negatif",
+          "tone": "neutral",
+          "topics": [
+            {
+              "sentiment": "Positif",
+              "label": "Realisasi 324.213 unit & KPR FLPP"
+            },
+            {
+              "sentiment": "Negatif",
+              "label": "Kualitas rumah subsidi (panas, sempit, lokasi)"
+            },
+            {
+              "sentiment": "Positif",
+              "label": "Gentengisasi & BSPS"
+            }
+          ],
+          "top": {
+            "kind": "unggahan",
+            "text": "program rumah subsidi dan cek kesehatan gratis semoga bisa terus menjangkau…",
+            "author": "@warga14",
+            "likes": 0,
+            "url": null
+          }
+        },
+        {
+          "key": "hilirisasi",
+          "label": "Hilirisasi & Swasembada Energi",
+          "medsos": null,
+          "berita": "cenderung positif",
+          "tone": "neutral",
+          "topics": [
+            {
+              "sentiment": "Positif",
+              "label": "Investasi hilirisasi Rp225 T (26 proyek)"
+            },
+            {
+              "sentiment": "Positif",
+              "label": "RUU Migas & kemandirian energi"
+            },
+            {
+              "sentiment": "Negatif",
+              "label": "Antrean & penyalahgunaan BBM subsidi"
+            }
+          ],
+          "top": {
+            "kind": "unggahan",
+            "text": "Polda Bali bersama jajaran mengamankan tujuh orang dalam pengungkapan kasus…",
+            "author": "@DivHumas_Polri",
+            "likes": 265,
+            "url": null
+          }
+        }
+      ],
+      "footnote": "Sumber: unggahan & komentar media sosial dan berita daring 19–20 Okt. Top komentar = komentar dengan suka terbanyak (bila belum ada komentar, unggahan teratas).",
+      "ref_page": 7
+    },
+    {
+      "type": "agenda_sorotan",
+      "header": {
+        "eyebrow": "AGENDA SETTING · PRIORITAS",
+        "title": "2 Tahun Pemerintahan: hari-H, capaian dan survei memimpin berita, kritik dan aksi menguat",
+        "icon": "star"
+      },
+      "panel": {
+        "group": "PRIORITAS",
+        "key": "2tahun",
+        "label": "2 Tahun Pemerintahan",
+        "tugas_fungsi": [
+          "KMP"
+        ],
+        "vm": 91.9,
+        "tier": "tinggi",
+        "level": "Waspada",
+        "level_code": "L1",
+        "porsi_kontra": 41,
+        "trend": "Naik, puncak hari ini (20 Okt)"
+      },
+      "key_data": null,
+      "sorotan": [
+        {
+          "label": "PEMBARUAN 20 OKTOBER",
+          "note": "· hari ini genap 2 tahun pemerintahan",
+          "bullets": [
+            {
+              "lead": "Capaian diberitakan luas:",
+              "text": "Seskab Teddy: realisasi investasi Rp3.923 T (Antara); investasi hilirisasi Rp480 T, didominasi luar Jawa (Media Indonesia, Pasardana); rumah subsidi tembus 459.468 unit (Aktual); 106,3 juta orang ikut cek kesehatan gratis (Kompas TV); Gerindra memaparkan capaian dan PR pemerintah (BeritaSatu)."
+            },
+            {
+              "lead": "Survei:",
+              "text": "Poltracking mencatat 55,3% puas dan 64,8% percaya pada pemerintahan, tetapi 57,8% tidak puas kinerja ekonomi; bansos tepat sasaran dan MBG disebut “penyelamat” kepuasan (VIVA, Antara). PPI: 65,4% puas. SMRC: “tidak pernah saya temukan rakyat begitu marah” (Warta Ekonomi); IPS menyoroti perbedaan tajam PPI vs SMRC."
+            },
+            {
+              "lead": "Kritik:",
+              "text": "YLBHI menggelar catatan 2 tahun “Rakyat Semakin Menderita, Oligarki dan Militer Semakin Berkuasa”; pakar memberi “nilai minus” (Warta Ekonomi); wacana “Indonesia bubar” menggema di daerah; Bisnis: 9.600 desa masih tertinggal dan program 3 juta rumah dibayangi tantangan."
+            },
+            {
+              "lead": "Aksi hari ini:",
+              "text": "BEM UI bersama kampus lain dan koalisi masyarakat sipil berdemo pukul 09.00 WIB di dua titik dengan 5 tuntutan, dari karhutla hingga biaya pendidikan. Koalisi buruh KBPBI memutuskan tidak ikut. Polisi menyekat pelajar di Tangerang dan Bogor."
+            }
+          ]
+        },
+        {
+          "label": "DIPERTAHANKAN DARI DB 13 OKTOBER",
+          "note": null,
+          "bullets": [
+            {
+              "lead": null,
+              "text": "Menjelang 2 tahun pemerintahan Prabowo-Gibran, pemberitaan ekonomi memperlihatkan dua narasi yang berlawanan. Di satu sisi, pemerintah menyoroti pertumbuhan ekonomi Indonesia sebesar 5,61 persen pada Q1 2026 dan 5,29 persen pada Q2 2026. Di sisi lain, evaluasi CELIOS menyoroti tekanan ekonomi rumah tangga, beban pajak, daya beli, dan persoalan pengangguran. Perbedaan antara indikator makroekonomi dan kondisi ekonomi yang dirasakan masyarakat menjadi isu utama dalam menilai keberhasilan kebijakan ekonomi pemerintah."
+            },
+            {
+              "lead": null,
+              "text": "Dalam laporan CELIOS, 89 persen responden ahli menilai sentralisasi kewenangan dan kebijakan anggaran berdampak negatif terhadap perekonomian daerah. Isu ini menambah tekanan terhadap pemerintah untuk memastikan bahwa kebijakan nasional tetap mempertimbangkan kebutuhan daerah dan menghasilkan manfaat yang terukur bagi masyarakat. Dengan demikian, memasuki tahun ketiga pemerintahan, konsistensi pelaksanaan program, keterbukaan evaluasi, dan kepercayaan publik menjadi aspek penting dalam mengukur keberhasilan kepemimpinan Prabowo–Gibran."
+            },
+            {
+              "lead": null,
+              "text": "Pemberitaan lain menyoroti tantangan menjaga disiplin fiskal di tengah besarnya pembiayaan program prioritas. Kemenkeu menginstruksikan pemangkasan sisa anggaran perjalanan dinas sebesar 30 persen dan pembekuan belanja nonesensial hingga akhir 2026 untuk menjaga defisit APBN di bawah batas 3 persen terhadap PDB. Kondisi ini memperkuat perhatian media terhadap keseimbangan antara pembiayaan program unggulan, keberlanjutan fiskal, dan perlindungan daya beli masyarakat."
+            }
+          ]
+        }
+      ],
+      "deepcontext": null,
+      "peta_narasi": {
+        "title": "PETA NARASI 2 TAHUN: capaian di media, kritik ekonomi di media sosial",
+        "columns": [
+          {
+            "tone": "gov",
+            "title": "Narasi pemerintah",
+            "items": [
+              "Investasi Rp3.923 T; hilirisasi Rp480 T",
+              "Rumah subsidi 459.468 unit",
+              "CKG 106,3 juta orang",
+              "Bansos & MBG angkat kepuasan"
+            ]
+          },
+          {
+            "tone": "media",
+            "title": "Narasi media",
+            "items": [
+              "Survei Poltracking/PPI positif",
+              "57,8% tak puas kinerja ekonomi",
+              "IHSG terburuk sejak 1998, rupiah Rp18 ribu",
+              "Aksi BEM UI & penyekatan pelajar"
+            ]
+          },
+          {
+            "tone": "public",
+            "title": "Narasi publik (medsos)",
+            "items": [
+              "“Emang mereka kerja?” (sarkas)",
+              "YLBHI: “rakyat semakin menderita”",
+              "Seruan lengser & “cukup 1 periode”",
+              "Info titik aksi 20 Okt menyebar"
+            ]
+          }
+        ]
+      },
+      "footnote": "Sumber: Antara, Media Indonesia, Pasardana, Aktual, Kompas TV, BeritaSatu, VIVA, Warta Ekonomi, Bisnis, Kompas, Fenesia; unggahan YLBHI. Berita 19 Okt 07.00 – 20 Okt 07.30 WIB. Butir “dipertahankan” disalin dari DB 13 Okt 2026.",
+      "ref_page": 8
+    },
+    {
+      "type": "agenda_strategi",
+      "header": {
+        "eyebrow": "AGENDA SETTING · PRIORITAS",
+        "title": "2 Tahun Pemerintahan: analisis percakapan dan strategi komunikasi",
+        "icon": "star"
+      },
+      "deepcontext": [
+        {
+          "label": "PEMBARUAN 20 OKTOBER",
+          "note": "(unggahan & komentar media sosial)",
+          "bullets": [
+            {
+              "lead": "Kritik ekonomi dan seruan lengser paling menonjol.",
+              "text": "Di video “IHSG turun setara Zimbabwe” (371 ribu tayangan), komentar teratas: “era Prabowo adalah era paling adil…” (4.933 suka, bernada sindiran), “wowo ini sebenarnya dia terjebak hidup di jaman 80an…” (2.318 suka), dan “desember gas lengserkan, udh muak” (1.275 suka)."
+            },
+            {
+              "lead": "Aksi 20 Okt mendominasi unggahan:",
+              "text": "“BEM UI akan demo besok” (89 ribu tayangan, 2.926 suka) dan info titik aksi Tugu Tani & Tugu Proklamasi (67 ribu tayangan). Di kolom komentar video aksi, suara terbelah: “semoga Prabowo Gibran secepat nya lengser” vs “muak banget demo terus” dan “koruptor tidak di demo”."
+            },
+            {
+              "lead": "Dukungan",
+              "text": "paling kuat muncul pada MBG (“program mbg bikin anak rajin sekolah”, 4.406 suka). Pola komentar pujian seragam tanpa suka di satu video 2 tahun terdeteksi dan tidak dihitung, karena berisiko dibaca publik sebagai buzzer."
+            }
+          ]
+        },
+        {
+          "label": "DIPERTAHANKAN DARI DB 13 OKTOBER",
+          "note": null,
+          "bullets": [
+            {
+              "lead": null,
+              "text": "Percakapan didominasi sentimen negatif terhadap 2 tahun pemerintahan, hal ini dipicu oleh percakapan terkait krisis ekonomi yang memantik keluhan mendalam publik akibat melonjaknya harga sembako, kelangkaan BBM subsidi, drastisnya penurunan daya beli, hingga kebijakan penarikan pajak yang dinilai kian mencekik masyarakat kelas menengah dan bawah. Kekecewaan ini makin memuncak menyusul kegagalan operasional program MBG yang diwarnai insiden keamanan pangan, bersandingan dengan kritik sinis atas pembengkakan kabinet yang dianggap ajang bagi-bagi kekuasaan. Percakapan juga berisi rasa putus asa audiens atas ketidaktegasan penegakan hukum, absennya pertanggungjawaban atas kabut asap Kalimantan, hingga munculnya gelombang sentimen penyesalan elektoral."
+            },
+            {
+              "lead": null,
+              "text": "Di sisi lain, adanya kelompok yang membawakan narasi pembanding memamerkan data kuantitatif terkait realisasi MBG, penurunan angka pengangguran, swasembada komoditas, serta perbaikan infrastruktur pedesaan yang diklaim sebagai bukti ketulusan kerja presiden."
+            }
+          ]
+        }
+      ],
+      "clusters": null,
+      "strategi": {
+        "dos": [
+          {
+            "text": "Narasi utama: Dalam dua tahun, Pemerintahan Prabowo-Gibran melakukan transformasi, membenahi fondasi negara agar kekayaan Indonesia kembali untuk rakyat.",
+            "tag": null
+          },
+          {
+            "text": "Jelaskan tujuan yang ingin dicapai dari program tersebut. Jelaskan alasan kenapa program tersebut dibuat dan apa manfaatnya untuk masyarakat.",
+            "tag": null
+          },
+          {
+            "text": "Perbanyak penggunaan kata kunci (lihat kanan).",
+            "tag": null
+          },
+          {
+            "text": "Orkestrasikan KOL dan whitelabel untuk mengisi ruang publik digital dengan narasi 2 tahun pemerintahan.",
+            "tag": null
+          },
+          {
+            "text": "Gunakan tagar resmi #2TahunGerakNyata atau #GerakNyata atau #TransformasiBangsa.",
+            "tag": null
+          },
+          {
+            "text": "Pagi ini: satu pesan Presiden yang mengakui tantangan ekonomi dan membuka dialog dengan mahasiswa, lalu kisah penerima manfaat per program (MBG, Sekolah Rakyat, CKG, rumah).",
+            "tag": "Baru 20 Okt"
+          },
+          {
+            "text": "Pakai data Poltracking secara utuh (puas 55,3%, percaya 64,8%) dan akui catatan ekonomi (57,8% tidak puas) dengan langkah yang sedang berjalan.",
+            "tag": "Baru 20 Okt"
+          },
+          {
+            "text": "Serahkan isu IHSG dan rupiah kepada otoritas ekonomi; konten 2 tahun tidak perlu membahas bursa.",
+            "tag": "Baru 20 Okt"
+          }
+        ],
+        "donts": [
+          {
+            "text": "Jangan menyebutkan angka capaian saja tanpa konteks kebermanfaatannya untuk masyarakat.",
+            "tag": null
+          },
+          {
+            "text": "Jangan membalas kritik dengan menyalahkan pemerintahan sebelumnya.",
+            "tag": null
+          },
+          {
+            "text": "Jangan menyerang lembaga survei (SMRC) atau responden yang tidak puas.",
+            "tag": null
+          },
+          {
+            "text": "Jangan melabeli aksi mahasiswa “ditunggangi” atau “anarko” tanpa bukti; jangan pakai akun pujian seragam.",
+            "tag": null
+          }
+        ],
+        "kata_kunci": [
+          "2 Tahun Gerak Nyata",
+          "Transformasi Bangsa",
+          "Pemerintah Bergerak Membenahi Fondasi",
+          "Perubahan Dibuktikan dan Dirasakan Rakyat",
+          "Kemandirian Bangsa",
+          "Kesejahteraan Rakyat",
+          "Penataan Ulang Ekonomi",
+          "Penegakan Hukum",
+          "Menuju Indonesia Emas 2045"
+        ],
+        "tagar": [
+          "#2TahunGerakNyata",
+          "#GerakNyata",
+          "#TransformasiBangsa"
+        ],
+        "pesan_kunci": null
+      },
+      "kontra_narasi": null,
+      "footnote": "Sumber: unggahan & komentar media sosial tentang 2 Tahun, Survei, dan Demo 20 Okt (dikumpulkan 20 Okt pagi). DO’s 1–5 dan DON’T 1 dari DB 13 Okt; “[Baru 20 Okt]” = tambahan edisi ini.",
+      "ref_page": 9
+    },
+    {
+      "type": "agenda_bukti",
+      "header": {
+        "eyebrow": "AGENDA SETTING · PRIORITAS",
+        "title": "2 Tahun Pemerintahan: bukti di media dan kolom komentar",
+        "icon": "star"
+      },
+      "screenshots": [
+        {
+          "title": "TANGKAPAN LAYAR BERITA",
+          "items": [
+            {
+              "kind": "news",
+              "source": "Antara Mataram",
+              "time": "20 Okt 07.01",
+              "caption": "Seskab Teddy ungkap realisasi investasi capai Rp3.923 triliun",
+              "stance": "pro",
+              "stats": null,
+              "url": null,
+              "image": null
+            },
+            {
+              "kind": "news",
+              "source": "Kompas.com",
+              "time": "20 Okt 06.27",
+              "caption": "Daftar 5 tuntutan demo BEM UI hingga UGM hari ini",
+              "stance": "netral",
+              "stats": null,
+              "url": null,
+              "image": null
+            },
+            {
+              "kind": "news",
+              "source": "Warta Ekonomi",
+              "time": "20 Okt 06.50",
+              "caption": "SMRC: “Tidak pernah saya temukan rakyat begitu marah…”",
+              "stance": "kontra",
+              "stats": null,
+              "url": null,
+              "image": null
+            }
+          ]
+        },
+        {
+          "title": "TANGKAPAN LAYAR MEDIA SOSIAL",
+          "items": [
+            {
+              "kind": "social",
+              "source": "YLBHI",
+              "time": "19 Okt 17.17",
+              "caption": "catatan 2 tahun “Rakyat Semakin Menderita”",
+              "stance": "kontra",
+              "stats": "191 suka · 2,9 rb tayangan",
+              "url": null,
+              "image": null
+            },
+            {
+              "kind": "social",
+              "source": null,
+              "time": "19 Okt 14.40",
+              "caption": "“BEM UI akan demo besok tgl 20 Oktober 2026”",
+              "stance": "netral",
+              "stats": "2.926 suka · 89 rb tayangan",
+              "url": null,
+              "image": null
+            },
+            {
+              "kind": "social",
+              "source": "Metro TV",
+              "time": "20 Okt",
+              "caption": "rilis survei Poltracking soal kepuasan publik",
+              "stance": "pro",
+              "stats": "2 rb tayangan",
+              "url": null,
+              "image": null
+            }
+          ]
+        }
+      ],
+      "comments": {
+        "pro": {
+          "title": "TOP KOMENTAR & UNGGAHAN PRO",
+          "tone": "pos",
+          "items": [
+            {
+              "platform": "Medsos",
+              "handle": "@warga9",
+              "time": "19/10 20.05 WIB",
+              "text": "semangat para mahasiswa",
+              "likes": 3,
+              "url": null
+            },
+            {
+              "platform": "Medsos",
+              "handle": "@Metro_TV",
+              "time": "19/10 21.21 WIB",
+              "text": "Lembaga survei Poltracking Indonesia merilis hasil jajak pendapat terbaru terkait tingkat kepuasan publik terhadap kinerja pemerintahan Presiden Prabowo Subianto dan Wakil Presiden Gibran Rakabuming Raka. Hasilnya, mayoritas…",
+              "likes": 2,
+              "url": null
+            }
+          ]
+        },
+        "kontra": {
+          "title": "TOP KOMENTAR & UNGGAHAN KONTRA",
+          "tone": "neg",
+          "items": [
+            {
+              "platform": "Medsos",
+              "handle": "@tribunnews",
+              "time": "19/10 19.05 WIB",
+              "text": "BEM UI akan Gelar Demo 2 Tahun Prabowo-Gibran di Jakarta Besok, Anggap Pemerintah Gagal #demo #bemUI #prabowogibran #gagal #beritaterkini",
+              "likes": 1877,
+              "url": null
+            },
+            {
+              "platform": "Medsos",
+              "handle": "@YLBHI",
+              "time": "19/10 17.17 WIB",
+              "text": "Undangan Konferensi Pers dan Diskusi Catatan YLBHI pada 2 Tahun Pemerintahan Prabowo-Gibran Rakyat Semakin Menderita, Oligarki dan Militer Semakin Berkuasa Dua tahun Rezim Prabowo-Gibran ditandai dengan terus melemahnya…",
+              "likes": 191,
+              "url": null
+            }
+          ]
+        }
+      },
+      "kontra_narasi": null,
+      "footnote": "Tangkapan layar diambil 20 Okt 2026 pagi. Kartu komentar disusun dari teks asli (tanpa emoji); tautan menuju unggahan induk.",
+      "ref_page": 10
+    },
+    {
+      "type": "agenda_strategi",
+      "header": {
+        "eyebrow": "AGENDA SETTING · PRIORITAS",
+        "title": "2 Tahun: kluster komentar dan kontra-narasi yang berpotensi digoreng",
+        "icon": "star"
+      },
+      "deepcontext": null,
+      "clusters": {
+        "title": "Topik komentar terbesar",
+        "items": [
+          {
+            "label": "Ekonomi: IHSG anjlok, daya beli, utang",
+            "pct": 22,
+            "kontra": 50,
+            "netral": 50,
+            "pro": 0
+          },
+          {
+            "label": "Seruan mundur/demo & ujaran kasar",
+            "pct": 22,
+            "kontra": 75,
+            "netral": 25,
+            "pro": 0
+          },
+          {
+            "label": "Hukum, korupsi & oligarki",
+            "pct": 17,
+            "kontra": 100,
+            "netral": 0,
+            "pro": 0
+          },
+          {
+            "label": "MBG & Kopdes dipandang beban anggaran",
+            "pct": 6,
+            "kontra": 100,
+            "netral": 0,
+            "pro": 0
+          },
+          {
+            "label": "Dukungan & doa untuk Presiden",
+            "pct": 6,
+            "kontra": 0,
+            "netral": 0,
+            "pro": 100
+          }
+        ],
+        "reading": [
+          {
+            "lead": "Ekonomi dan seruan mundur",
+            "text": "menjadi kluster terbesar, dipicu IHSG anjlok dan rupiah melemah."
+          },
+          {
+            "lead": "Hukum & korupsi",
+            "text": "muncul di kolom komentar video aksi: “koruptor tidak di demo”, “perampasan aset koruptor lebih penting”."
+          },
+          {
+            "lead": "Narasi pro",
+            "text": "masih tipis di kolom komentar 2 tahun; dukungan lebih kuat pada MBG."
+          }
+        ]
+      },
+      "strategi": null,
+      "kontra_narasi": {
+        "title": "ANTISIPASI KONTRA-NARASI OPOSISI: topik yang berpotensi “digoreng” dan sasarannya",
+        "targets": [
+          {
+            "target": "Presiden Prabowo Subianto",
+            "picture": {
+              "name": "Prabowo Subianto",
+              "kind": "person",
+              "photo_key": "prabowo"
+            },
+            "risk": "tinggi",
+            "claim": "Dua tahun gagal, cukup 1 periode",
+            "bukti": "Komentar “desember gas lengserkan” 1.275 suka; YLBHI “rakyat semakin menderita”; 5 tuntutan aksi BEM UI.",
+            "respons": "pesan Presiden yang mengakui tantangan dan membuka dialog; agenda kerja tahun ketiga."
+          },
+          {
+            "target": "Wakil Presiden Gibran",
+            "picture": {
+              "name": "Gibran Rakabuming Raka",
+              "kind": "person",
+              "photo_key": "gibran"
+            },
+            "risk": "sedang",
+            "claim": "Ijazahgate, Gibran harus mundur",
+            "bukti": "Putusan MK soal ijazah; PKS: “ada perlakuan tak sama”; pengamat: “bagusnya Gibran mundur”.",
+            "respons": "tampilkan kerja lapangan; hindari polemik ijazah di kanal pemerintah."
+          },
+          {
+            "target": "Kemenkeu · OJK · Danantara",
+            "picture": {
+              "name": "Kementerian Keuangan",
+              "kind": "logo",
+              "photo_key": "kemenkeu"
+            },
+            "risk": "tinggi",
+            "claim": "Ekonomi krisis seperti 1998",
+            "bukti": "IHSG penurunan terbesar sejak 1998; rupiah Rp18.027; komentar “makro ekonominya jelek banget”.",
+            "respons": "pesan seragam stabilitas: langkah BEI, OJK, BI; hindari klaim “aman sepenuhnya”."
+          },
+          {
+            "target": "Kemenkop",
+            "picture": {
+              "name": "Kementerian Koperasi",
+              "kind": "logo",
+              "photo_key": "kemenkop"
+            },
+            "risk": "sedang",
+            "claim": "Gaji ASN dipaksa lewat Kopdes",
+            "bukti": "Sri Sultan pertanyakan mekanisme; PDIP tolak (tak dijamin LPS); bank daerah mitigasi.",
+            "respons": "status wacana + jaminan hak ASN; tonjolkan layanan Kopdes."
+          },
+          {
+            "target": "Bakom RI",
+            "picture": {
+              "name": "Badan Komunikasi Pemerintah RI",
+              "kind": "logo",
+              "photo_key": "bakom"
+            },
+            "risk": "sedang",
+            "claim": "Survei pesanan; Bakom bangga survei",
+            "bukti": "SMRC vs PPI jadi bahan perdebatan; Tirto: “Bakom bangga hasil survei”.",
+            "respons": "survei sebagai data pendukung; utamakan kisah penerima manfaat."
+          },
+          {
+            "target": "Badan Gizi Nasional",
+            "picture": {
+              "name": "Badan Gizi Nasional",
+              "kind": "logo",
+              "photo_key": "bgn"
+            },
+            "risk": "sedang",
+            "claim": "MBG ladang calo dan keracunan",
+            "bukti": "Kepala BGN soroti praktik calo; keracunan berulang (Tribunnews); dapur bermasalah ditutup permanen.",
+            "respons": "tunjukkan perbaikan: CCTV dapur, prasmanan, penutupan SPPG bermasalah."
+          },
+          {
+            "target": "Kemenko Polkam · Kemenhut",
+            "picture": {
+              "name": "Kementerian Kehutanan",
+              "kind": "logo",
+              "photo_key": "kemenhut"
+            },
+            "risk": "tinggi",
+            "claim": "Asap jadi aib regional, anak meninggal",
+            "bukti": "BBC: setidaknya tiga anak meninggal; Singapura ancam bekukan pendanaan; Malaysia minta ASEAN turun tangan.",
+            "respons": "arahan Presiden “tak tunggu hujan”, penegakan hukum korporasi, posko ISPA."
+          },
+          {
+            "target": "Polri",
+            "picture": {
+              "name": "Polri",
+              "kind": "icon",
+              "photo_key": "people"
+            },
+            "risk": "sedang",
+            "claim": "Aparat menyekat pelajar dan mahasiswa",
+            "bukti": "Penyekatan pelajar di Tangerang, Bogor, Banten; pemeriksaan di stasiun dan gerbang tol.",
+            "respons": "pengamanan humanis, info terbuka titik aksi dan rute."
+          }
+        ]
+      },
+      "footnote": "Foto/logo: Wikimedia Commons (domain publik; rincian di halaman Sumber). Kontra-narasi = proyeksi berbasis topik komentar & unggahan teratas, bukan tuduhan. Risiko = gabungan Viral Meter & jangkauan unggahan.",
+      "ref_page": 11
+    },
+    {
+      "type": "agenda_sorotan",
+      "header": {
+        "eyebrow": "AGENDA SETTING · TANTANGAN",
+        "title": "IHSG terburuk sejak 1998 dan rupiah Rp18 ribu: kekhawatiran pasar mulai merembet ke dapur warga",
+        "icon": "shield"
+      },
+      "panel": {
+        "group": "TANTANGAN",
+        "key": "ihsg",
+        "label": "IHSG/MSCI & Rupiah",
+        "tugas_fungsi": [
+          "Kemenkeu",
+          "BI",
+          "OJK",
+          "BEI",
+          "Danantara"
+        ],
+        "vm": 89.0,
+        "tier": "tinggi",
+        "level": "Siaga",
+        "level_code": "L2",
+        "porsi_kontra": 73,
+        "trend": "Naik; bursa dibuka hari ini"
+      },
+      "key_data": {
+        "title": "DATA KUNCI (berita 19–20 Okt)",
+        "items": [
+          {
+            "value": "Terbesar",
+            "label": "penurunan IHSG sejak krisis 1998",
+            "tone": "neg"
+          },
+          {
+            "value": "Rp2,28 T",
+            "label": "dana asing keluar dari bursa",
+            "tone": "neg"
+          },
+          {
+            "value": "Rp18 rb",
+            "label": "rupiah per dolar AS",
+            "tone": "neg"
+          },
+          {
+            "value": "80",
+            "label": "saham HSC dikeluarkan dari IHSG",
+            "tone": "warn"
+          },
+          {
+            "value": "7%",
+            "label": "batas auto rejection bawah baru",
+            "tone": "warn"
+          }
+        ]
+      },
+      "sorotan": [
+        {
+          "label": "PEMBARUAN 20 OKTOBER",
+          "note": null,
+          "bullets": [
+            {
+              "lead": "Tekanan pasar:",
+              "text": "IHSG mencatat penurunan terbesar sejak krisis 1998 (TintaHijau, Kompas TV); dana asing keluar Rp2,28 T dengan saham bank besar jadi sasaran jual (Kompas); Tempo: “IHSG Anjlok Lagi”. Pemicu utama: rencana MSCI terkait status bursa Indonesia."
+            },
+            {
+              "lead": "Langkah otoritas:",
+              "text": "usai bertemu MSCI, BEI mengeluarkan 80 saham HSC dari perhitungan IHSG (Kontan, detikFinance); batas auto rejection bawah disesuaikan menjadi 7% (Pikiran Rakyat). Menkeu, BI, OJK, dan Danantara memaparkan kondisi RI (CNBC); Presiden memanggil OJK dan Danantara (SINDOnews)."
+            },
+            {
+              "lead": "Rembetan ke rumah tangga:",
+              "text": "rupiah menyentuh Rp18 ribu dan harga bahan pokok di pasar tradisional naik (detik Jatim); Kontan: rupiah Selasa masih akan tertekan."
+            },
+            {
+              "lead": "Peluang narasi:",
+              "text": "analis memperkirakan pelemahan mulai terbatas dan IHSG berpeluang rebound (Kompas, CNN Indonesia, KabarBursa); Danantara melihat peluang di saham murah (CNBC)."
+            }
+          ]
+        }
+      ],
+      "deepcontext": [
+        {
+          "label": "PEMBARUAN 20 OKTOBER",
+          "note": "(unggahan & komentar media sosial)",
+          "bullets": [
+            {
+              "lead": "Kemarahan diarahkan ke Presiden:",
+              "text": "di video “IHSG hari ini masih anjlok” (335 ribu tayangan), komentar teratas “Prabowo emang murni gak becus ya” (973 suka). Di video “IHSG turun setara Zimbabwe” (371 ribu tayangan): “bowo: saya gak punya saham..kalo kebon sawit banyak” (1.108 suka)."
+            },
+            {
+              "lead": "Investor ritel panik tetapi sebagian bertahan:",
+              "text": "“kalo cuma 1 lot harus stress juga ga sih”, “aku nunggu bbri/bmri… baru masuk”, “biar minus tapi yakin akan bangkit lagi”. Ini celah untuk edukasi investasi jangka panjang."
+            },
+            {
+              "lead": "Kaitan ke Danantara:",
+              "text": "unggahan “omong besar soal kekuatan Danantara kalah telak oleh realita aliran dana asing yang sudah kabur”."
+            }
+          ]
+        }
+      ],
+      "peta_narasi": null,
+      "footnote": "Sumber: TintaHijau, Kompas, Kompas TV, Tempo, Kontan, detikFinance, detik Jatim, Pikiran Rakyat, CNBC Indonesia, CNN Indonesia, KabarBursa, SINDOnews; video & komentar media sosial 18–19 Okt.",
+      "ref_page": 12
+    },
+    {
+      "type": "agenda_strategi",
+      "header": {
+        "eyebrow": "AGENDA SETTING · TANTANGAN",
+        "title": "IHSG & rupiah: tenangkan pasar dan rumah tangga dengan satu suara otoritas",
+        "icon": "shield"
+      },
+      "deepcontext": null,
+      "clusters": {
+        "title": "Topik percakapan terbesar",
+        "items": [
+          {
+            "label": "Presiden/pemerintah dinilai tak becus e…",
+            "pct": 44,
+            "kontra": 75,
+            "netral": 25,
+            "pro": 0
+          },
+          {
+            "label": "Strategi beli saham murah & tunggu rebo…",
+            "pct": 39,
+            "kontra": 43,
+            "netral": 57,
+            "pro": 0
+          },
+          {
+            "label": "Panik & cut loss: \"uang panas/dingin\"",
+            "pct": 28,
+            "kontra": 20,
+            "netral": 80,
+            "pro": 0
+          },
+          {
+            "label": "Literasi & keamanan akun investasi",
+            "pct": 17,
+            "kontra": 33,
+            "netral": 67,
+            "pro": 0
+          }
+        ],
+        "reading": [
+          {
+            "lead": "Kritik ke Presiden",
+            "text": "menjadi kluster terbesar: ekonomi dinilai salah urus."
+          },
+          {
+            "lead": "Investor ritel",
+            "text": "banyak bertanya strategi: tahan, beli murah, atau keluar."
+          },
+          {
+            "lead": "Belum ada",
+            "text": "penjelasan sederhana dari pemerintah yang beredar luas di kolom komentar."
+          }
+        ]
+      },
+      "strategi": {
+        "dos": [
+          {
+            "text": "Narasi utama: Pemerintah, BI, OJK, dan BEI bergerak bersama menjaga stabilitas pasar dan rupiah; fundamental ekonomi dan program prioritas tetap berjalan.",
+            "tag": null
+          },
+          {
+            "text": "Satu juru bicara per otoritas, satu jadwal konferensi pers, satu set data (langkah BEI 80 saham HSC, auto rejection 7%, intervensi BI).",
+            "tag": null
+          },
+          {
+            "text": "Jelaskan dampak ke rumah tangga dengan bahasa sederhana: stok dan harga bahan pokok, langkah pengendalian inflasi pangan.",
+            "tag": null
+          },
+          {
+            "text": "Orkestrasi ekonom dan KOL literasi keuangan untuk edukasi investasi jangka panjang bagi investor ritel.",
+            "tag": null
+          },
+          {
+            "text": "Kabarkan pertemuan Presiden dengan OJK dan Danantara sebagai bukti pemerintah turun tangan, tanpa janji angka IHSG.",
+            "tag": "Baru 20 Okt"
+          }
+        ],
+        "donts": [
+          {
+            "text": "Jangan menjanjikan level IHSG atau kurs tertentu.",
+            "tag": null
+          },
+          {
+            "text": "Jangan menyalahkan MSCI atau investor asing secara terbuka.",
+            "tag": null
+          },
+          {
+            "text": "Jangan menyebut ekonomi “aman sepenuhnya”; akui tekanan dan sebut langkahnya.",
+            "tag": null
+          },
+          {
+            "text": "Hindari pejabat non-ekonomi berkomentar soal bursa.",
+            "tag": null
+          }
+        ],
+        "kata_kunci": null,
+        "tagar": null,
+        "pesan_kunci": [
+          "Otoritas bergerak bersama menjaga pasar dan rupiah.",
+          "Langkah BEI dan OJK sudah berjalan; pasokan dan harga bahan pokok dipantau harian.",
+          "Program prioritas tetap berjalan; investor diimbau tenang dan berpikir jangka panjang."
+        ]
+      },
+      "kontra_narasi": null,
+      "footnote": "Sumber: komentar & unggahan media sosial tentang IHSG/MSCI (18–20 Okt); berita 19–20 Okt. “[Baru 20 Okt]” = tambahan edisi ini.",
+      "ref_page": 13
+    },
+    {
+      "type": "agenda_bukti",
+      "header": {
+        "eyebrow": "AGENDA SETTING · TANTANGAN",
+        "title": "IHSG & rupiah: bukti di media dan kontra-narasi yang perlu diantisipasi",
+        "icon": "shield"
+      },
+      "screenshots": [
+        {
+          "title": "TANGKAPAN LAYAR BERITA & MEDIA SOSIAL",
+          "items": [
+            {
+              "kind": "news",
+              "source": "TintaHijau",
+              "time": "20 Okt 06.49",
+              "caption": "“IHSG Catat Penurunan Terbesar Sejak Krisis 1998”",
+              "stance": null,
+              "stats": null,
+              "url": null,
+              "image": null
+            },
+            {
+              "kind": "news",
+              "source": "detik Jatim",
+              "time": "20 Okt 06.20",
+              "caption": "“Rupiah Sentuh Rp 18 Ribu, Harga Bahan Pokok di Pasar Tradisional Naik”",
+              "stance": null,
+              "stats": null,
+              "url": null,
+              "image": null
+            },
+            {
+              "kind": "post_card",
+              "platform": "Medsos",
+              "handle": "@warga12",
+              "time": "18/10 08.13 WIB",
+              "text": "kalau IHSG statusnya turun setara zimbabwe, rakyat kecil ky aku ini ikut juga terkena dampaknya. karena investor luar menarik dolarnya otomatis nilai tukar rupiah turun, harga barang impor ky BBM, kedelai, gandum dan turunanya…",
+              "stats": "371.800 tayangan · 26.700 suka · 1.906 komentar",
+              "url": null,
+              "caption": "Kartu unggahan disusun dari teks asli video."
+            }
+          ]
+        }
+      ],
+      "comments": {
+        "pro": {
+          "title": "TOP KOMENTAR & UNGGAHAN NETRAL/PRO",
+          "tone": "neutral",
+          "items": [
+            {
+              "platform": "Medsos",
+              "handle": "@warga13",
+              "time": "18/10 11.06 WIB",
+              "text": "AI apa asli? kalau asli gila sih, makro ekonominya jelek banget dah",
+              "likes": 368,
+              "url": null
+            },
+            {
+              "platform": "Medsos",
+              "handle": "@warga10",
+              "time": "19/10 15.26 WIB",
+              "text": "Aman ga sih selfie pake ktp di stockbit mau daftar saham",
+              "likes": 282,
+              "url": null
+            }
+          ]
+        },
+        "kontra": {
+          "title": "TOP KOMENTAR KONTRA",
+          "tone": "neg",
+          "items": [
+            {
+              "platform": "Medsos",
+              "handle": "@warga12",
+              "time": "18/10 08.13 WIB",
+              "text": "kalau IHSG statusnya turun setara zimbabwe, rakyat kecil ky aku ini ikut juga terkena dampaknya. karena investor luar menarik dolarnya otomatis nilai tukar rupiah turun, harga barang impor ky BBM, kedelai, gandum dan turunanya…",
+              "likes": 26700,
+              "url": null
+            },
+            {
+              "platform": "Medsos",
+              "handle": "@warga6",
+              "time": "19/10 14.50 WIB",
+              "text": "Ihsg hari ini masih anjlok, buat kalian yang bingung coba simak ini ya",
+              "likes": 15600,
+              "url": null
+            }
+          ]
+        }
+      },
+      "kontra_narasi": {
+        "title": "ANTISIPASI KONTRA-NARASI: sasaran dan respons",
+        "targets": [
+          {
+            "target": "Kemenkeu · BI",
+            "picture": {
+              "name": "Kementerian Keuangan",
+              "kind": "logo",
+              "photo_key": "kemenkeu"
+            },
+            "risk": "tinggi",
+            "claim": "Krisis 1998 terulang",
+            "bukti": "Judul “penurunan terbesar sejak 1998”; rupiah Rp18 ribu.",
+            "respons": "bedakan kondisi 1998 vs kini dengan data cadangan devisa & perbankan."
+          },
+          {
+            "target": "Danantara",
+            "picture": {
+              "name": "Danantara",
+              "kind": "logo",
+              "photo_key": "danantara"
+            },
+            "risk": "sedang",
+            "claim": "Danantara kalah oleh dana asing",
+            "bukti": "Unggahan “omong besar soal kekuatan Danantara”; peluang “saham murah”.",
+            "respons": "jelaskan mandat investasi jangka panjang; hindari kesan “menyelamatkan saham”."
+          },
+          {
+            "target": "Presiden",
+            "picture": {
+              "name": "Prabowo Subianto",
+              "kind": "person",
+              "photo_key": "prabowo"
+            },
+            "risk": "tinggi",
+            "claim": "Presiden tak becus ekonomi",
+            "bukti": "Komentar 973 suka; “saya gak punya saham” dipelintir.",
+            "respons": "Presiden tampil memimpin koordinasi; detail teknis oleh otoritas."
+          },
+          {
+            "target": "OJK · BEI",
+            "picture": {
+              "name": "OJK · BEI",
+              "kind": "icon",
+              "photo_key": "globe"
+            },
+            "risk": "sedang",
+            "claim": "Bursa turun kasta, investor ritel dikorbankan",
+            "bukti": "80 saham HSC dikeluarkan; auto rejection 7%.",
+            "respons": "FAQ langkah BEI untuk investor ritel."
+          }
+        ]
+      },
+      "footnote": "Tangkapan layar 20 Okt 2026. Kartu unggahan & komentar disusun dari teks asli. Logo: Wikimedia Commons (domain publik); ikon: Envato Elements.",
+      "ref_page": 14
+    },
+    {
+      "type": "agenda_sorotan",
+      "header": {
+        "eyebrow": "AGENDA SETTING · TANTANGAN",
+        "title": "Karhutla: tekanan bergeser ke dimensi regional dan korban anak",
+        "icon": "shield"
+      },
+      "panel": {
+        "group": "TANTANGAN",
+        "key": "karhutla",
+        "label": "Karhutla & Kabut Asap",
+        "tugas_fungsi": [
+          "Kemenhut",
+          "KLH",
+          "BNPB",
+          "Kemenkes",
+          "Kemlu"
+        ],
+        "vm": 72.0,
+        "tier": "sedang",
+        "level": "Siaga",
+        "level_code": "L2",
+        "porsi_kontra": 86,
+        "trend": "Volume tertinggi, melambat"
+      },
+      "key_data": {
+        "title": "DATA KUNCI (berita & unggahan 19–20 Okt)",
+        "items": [
+          {
+            "value": "5",
+            "label": "bandara di Sumatera terganggu asap",
+            "tone": "neg"
+          },
+          {
+            "value": "≥3",
+            "label": "anak meninggal di tengah kepungan asap (BBC)",
+            "tone": "neg"
+          },
+          {
+            "value": "Ancaman",
+            "label": "Singapura bekukan pendanaan perusahaan",
+            "tone": "warn"
+          },
+          {
+            "value": "ASEAN",
+            "label": "Malaysia minta turun tangan",
+            "tone": "warn"
+          }
+        ]
+      },
+      "sorotan": [
+        {
+          "label": "PEMBARUAN 20 OKTOBER",
+          "note": null,
+          "bullets": [
+            {
+              "lead": "Dimensi regional menguat:",
+              "text": "Singapura mengancam membekukan akses pendanaan perusahaan yang terkait karhutla Indonesia (Kontan); RRI menyebut nama Sinar Mas, Wilmar, Astra, dan Haji Isam terseret; Malaysia meminta ASEAN turun tangan."
+            },
+            {
+              "lead": "Dampak di dalam negeri:",
+              "text": "asap mengganggu 5 bandara di Sumatera; penerbangan di Bandara Rembele dihentikan sementara; kualitas udara Palembang dan PALI terburuk; sekolah di Karo belajar dari rumah; siswa SD di Dogiyai, Papua turun ke jalan."
+            },
+            {
+              "lead": "Respons pemerintah:",
+              "text": "Presiden memimpin rapat terbatas karhutla dan meminta penanganan tidak menunggu hujan (Menko Polkam, Antara); Mendagri mengancam menindak tegas korporasi nakal. Di Riau, asap menipis seiring hujan."
+            },
+            {
+              "lead": "Kritik:",
+              "text": "forum intelektual mendesak status bencana nasional (Pontianak Post); massa menerobos kantor Gubernur Kalteng; guru besar ULM mengingatkan bahaya PM2.5."
+            }
+          ]
+        }
+      ],
+      "deepcontext": [
+        {
+          "label": "PEMBARUAN 20 OKTOBER",
+          "note": "(unggahan media sosial)",
+          "bullets": [
+            {
+              "lead": "Unggahan aksi Kalteng paling menyebar:",
+              "text": "“Masa aksi berhasil menerobos kantor Gubernur Kalimantan Tengah” (13 ribu tayangan, 609 suka) dengan tema “Peringatan Darurat Karhutla dan Kabut Asap”."
+            },
+            {
+              "lead": "Korban anak memicu empati dan kemarahan:",
+              "text": "BBC Indonesia mengutip warga: “Pemerintah jangan buta. Jangan bilang kondisi asap tidak parah.” Warganet juga menyindir pejabat asal Riau yang dinilai tidak merasakan asap."
+            },
+            {
+              "lead": "Narasi pembanding kecil:",
+              "text": "pembagian masker oleh ormas dan bantuan ojol (Grab) di Pontianak."
+            }
+          ]
+        }
+      ],
+      "peta_narasi": null,
+      "footnote": "Sumber: Kontan, RRI, Suara Independen, PUJATV Aceh, beritapagi, asarpua, Tribun Papua Tengah, Antara, Cirebon Raya, Pontianak Post, TIMES Indonesia, Teras7; unggahan media sosial 19 Okt.",
+      "ref_page": 15
+    },
+    {
+      "type": "agenda_strategi",
+      "header": {
+        "eyebrow": "AGENDA SETTING · TANTANGAN",
+        "title": "Karhutla: tunjukkan tindakan nyata dan jawab tekanan regional dengan data",
+        "icon": "shield"
+      },
+      "deepcontext": null,
+      "clusters": null,
+      "strategi": {
+        "dos": [
+          {
+            "text": "Narasi utama: Presiden memimpin langsung penanganan karhutla dan meminta semua pihak bergerak tanpa menunggu hujan; keselamatan warga, terutama anak, adalah prioritas.",
+            "tag": null
+          },
+          {
+            "text": "Update harian satu pintu pukul 10.00 WIB: titik api, pemadaman, water bombing, kualitas udara, posko ISPA.",
+            "tag": null
+          },
+          {
+            "text": "Penegakan hukum korporasi: sampaikan langkah konkret (penyegelan, sanksi, proses hukum) dengan nama yang sudah resmi diumumkan.",
+            "tag": null
+          },
+          {
+            "text": "Kemlu menyiapkan respons tenang untuk Singapura dan Malaysia: kerja sama ASEAN, data penanganan, tanpa sikap defensif.",
+            "tag": null
+          },
+          {
+            "text": "Layanan kesehatan anak: masker, ruang bersih, rujukan ISPA; sampaikan duka dan bantuan untuk keluarga korban anak.",
+            "tag": "Baru 20 Okt"
+          }
+        ],
+        "donts": [
+          {
+            "text": "Jangan menyebut asap “tidak parah” atau menunggu hujan sebagai solusi.",
+            "tag": null
+          },
+          {
+            "text": "Jangan menyalahkan negara tetangga atau warga lokal.",
+            "tag": null
+          },
+          {
+            "text": "Jangan mengumumkan nama perusahaan yang belum resmi diproses hukum.",
+            "tag": null
+          },
+          {
+            "text": "Jangan menanggapi aksi di kantor gubernur dengan narasi represif.",
+            "tag": null
+          }
+        ],
+        "kata_kunci": null,
+        "tagar": null,
+        "pesan_kunci": [
+          "Presiden memimpin penanganan; semua pihak bergerak tanpa menunggu hujan.",
+          "Posko ISPA, masker, dan layanan anak tersedia di daerah terdampak.",
+          "Korporasi pelanggar ditindak sesuai hukum; Indonesia bekerja sama dengan ASEAN."
+        ]
+      },
+      "kontra_narasi": {
+        "title": "ANTISIPASI KONTRA-NARASI: sasaran dan respons",
+        "targets": [
+          {
+            "target": "Kemenhut · KLH",
+            "picture": {
+              "name": "Kementerian Kehutanan",
+              "kind": "logo",
+              "photo_key": "kemenhut"
+            },
+            "risk": "tinggi",
+            "claim": "Negara kalah oleh korporasi sawit",
+            "bukti": "RRI: nama Sinar Mas, Wilmar, Astra, Haji Isam terseret; Singapura ancam bekukan pendanaan.",
+            "respons": "data penegakan hukum korporasi; proses yang sudah resmi."
+          },
+          {
+            "target": "Kemenkes",
+            "picture": {
+              "name": "Kementerian Kesehatan",
+              "kind": "logo",
+              "photo_key": "kemenkes"
+            },
+            "risk": "tinggi",
+            "claim": "Anak meninggal, negara absen",
+            "bukti": "BBC: setidaknya tiga anak meninggal di tengah kepungan asap.",
+            "respons": "layanan ISPA anak, masker, ruang bersih; empati terbuka."
+          },
+          {
+            "target": "Kemlu",
+            "picture": {
+              "name": "Kementerian Luar Negeri",
+              "kind": "logo",
+              "photo_key": "kemlu"
+            },
+            "risk": "sedang",
+            "claim": "Asap jadi aib regional",
+            "bukti": "Malaysia minta ASEAN turun tangan; Singapura ancam sanksi pendanaan.",
+            "respons": "kerja sama ASEAN dan data penanganan."
+          },
+          {
+            "target": "BNPB · Pemda",
+            "picture": {
+              "name": "BNPB",
+              "kind": "logo",
+              "photo_key": "bnpb"
+            },
+            "risk": "sedang",
+            "claim": "Tetapkan bencana nasional",
+            "bukti": "Forum intelektual Kalbar; massa menerobos kantor Gubernur Kalteng.",
+            "respons": "jelaskan status penanganan dan dukungan pusat ke daerah."
+          }
+        ]
+      },
+      "footnote": "Kontra-narasi = proyeksi berbasis unggahan dan berita teratas, bukan tuduhan. Logo: Wikimedia Commons (domain publik); ikon: Envato Elements.",
+      "ref_page": 16
+    },
+    {
+      "type": "agenda_bukti",
+      "header": {
+        "eyebrow": "AGENDA SETTING · TANTANGAN",
+        "title": "Karhutla: bukti di media dan media sosial",
+        "icon": "shield"
+      },
+      "screenshots": [
+        {
+          "title": "TANGKAPAN LAYAR BERITA & MEDIA SOSIAL",
+          "items": [
+            {
+              "kind": "news",
+              "source": "Kontan",
+              "time": "20 Okt 06.13",
+              "caption": "“Singapura Ancam Bekukan Akses Pendanaan Perusahaan yang Terkait Karhutla Indonesia”",
+              "stance": null,
+              "stats": null,
+              "url": null,
+              "image": null
+            },
+            {
+              "kind": "news",
+              "source": "Antara Babel",
+              "time": "19 Okt 21.51",
+              "caption": "“Menko Polkam: Presiden Prabowo minta penanganan karhutla tak tunggu hujan”",
+              "stance": null,
+              "stats": null,
+              "url": null,
+              "image": null
+            },
+            {
+              "kind": "social",
+              "source": null,
+              "time": "19 Okt 16.10",
+              "caption": "“Masa aksi berhasil menerobos kantor Gubernur Kalimantan Tengah”",
+              "stance": null,
+              "stats": "609 suka · 13 rb tayangan",
+              "url": null,
+              "image": null
+            }
+          ]
+        }
+      ],
+      "comments": {
+        "pro": {
+          "title": "TOP UNGGAHAN PRO/NETRAL",
+          "tone": "neutral",
+          "items": [
+            {
+              "platform": "Medsos",
+              "handle": "@warga16",
+              "time": "19/10 13.16 WIB",
+              "text": "@warga4 @warga11 vincent sama michelle kakak2 c juga udah lama kok vokal soal ngeluh antre bensin langka di bali dan karhutla. org2 suka fitnah deh ttg cocokologi yg bahkan ga cocok samsek sm faktanya",
+              "likes": 162,
+              "url": null
+            },
+            {
+              "platform": "Medsos",
+              "handle": "@warga2",
+              "time": "19/10 14.24 WIB",
+              "text": "pdip menilai banyak yang perlu di perbaiki dalam 2 tahun rezim prabowo-gibran ia minta evaluasinya kritis, bukan sekadar menyenangkan pemerintah yang ia sebut perlu dievaluasi penanganan karhutla: katanya belum mampu…",
+              "likes": 17,
+              "url": null
+            },
+            {
+              "platform": "Medsos",
+              "handle": "@CNNIndonesia",
+              "time": "19/10 15.37 WIB",
+              "text": "Asap tebal membubung di sebagian wilayah Sumatra Selatan pada Minggu (18/10). Rekaman video menunjukkan BNPB memeriksa daerah yang dilanda kebakaran di Kabupaten Ogan Komering Ilir. Gumpalan asap mengepul di beberapa kawasan…",
+              "likes": 9,
+              "url": null
+            }
+          ]
+        },
+        "kontra": {
+          "title": "TOP UNGGAHAN KONTRA",
+          "tone": "neg",
+          "items": [
+            {
+              "platform": "Medsos",
+              "handle": "@BBCIndonesia",
+              "time": "19/10 07.49 WIB",
+              "text": "Setidaknya tiga anak meninggal dunia di tengah kepungan kabut asap karhutla. \"Pemerintah jangan buta. Jangan bilang kondisi asap tidak parah. Banyak yang kena ISPA,\" ujar seorang ibu. https://t.co/nNGufV84yk",
+              "likes": 146,
+              "url": null
+            },
+            {
+              "platform": "Medsos",
+              "handle": "@warga1",
+              "time": "19/10 14.58 WIB",
+              "text": "Kok jadi ikut nangis yaaaa Iya nangis Lihat modelan orang kek gini Cantik2 tp bisa \"dibeli\" ga sih? Nangisin tuh masy yg kena dampak kabut asap Kena ispa Anak2 kecil yg sesak napas Murid2 sekolah yg hrs libur krn kabut asap…",
+              "likes": 73,
+              "url": null
+            },
+            {
+              "platform": "Medsos",
+              "handle": "@warga8",
+              "time": "19/10 20.39 WIB",
+              "text": "Berdasarkan laporan Kantor Otoritas Bandar Udara Wilayah X per Oktober 2026 yang disampaikan oleh Kementerian Perhubungan, kabut asap tersebut menurunkan jarak pandang dan berisiko menyebabkan keterlambatan, penundaan, hingga…",
+              "likes": 7,
+              "url": null
+            }
+          ]
+        }
+      },
+      "kontra_narasi": null,
+      "footnote": "Tangkapan layar 20 Okt 2026. Kartu unggahan disusun dari teks asli (tanpa emoji); tautan menuju unggahan asli.",
+      "ref_page": 17
+    },
+    {
+      "type": "agenda_usulan",
+      "header": {
+        "eyebrow": "USULAN AGENDA SETTING BARU",
+        "title": "Delapan agenda 20–22 Okt: hari-H 2 tahun, pasar & rupiah, aksi damai, dan asap",
+        "icon": "mic"
+      },
+      "rows": [
+        {
+          "tema": "Hari-H 2 Tahun: manfaat yang dirasakan",
+          "momentum": "Viral Meter 91,9; percakapan sekitar 7× hari sebelumnya; Poltracking: bansos & MBG angkat kepuasan",
+          "sentimen": {
+            "label": "Kontra 40%",
+            "tone": "neg"
+          },
+          "angle": "Satu pesan Presiden + kisah penerima MBG, Sekolah Rakyat, CKG, rumah; investasi Rp3.923 T sebagai penguat",
+          "kanal": "TV & online nasional; video pendek; KOL daerah",
+          "jubir": "Kepala Bakom; Mensesneg; menteri teknis",
+          "waktu": "Selasa 20 Okt pagi–malam"
+        },
+        {
+          "tema": "Stabilitas pasar & rupiah",
+          "momentum": "Viral Meter 89,0 (Siaga); IHSG terburuk sejak 1998; rupiah Rp18 ribu; asing keluar Rp2,28 T",
+          "sentimen": {
+            "label": "Negatif",
+            "tone": "neg"
+          },
+          "angle": "Otoritas bergerak bersama; langkah BEI (80 saham HSC, auto rejection 7%); harga bahan pokok dipantau",
+          "kanal": "Konpers bersama; media ekonomi",
+          "jubir": "Menkeu; Gubernur BI; OJK; BEI; Danantara",
+          "waktu": "20 Okt sebelum & saat bursa dibuka"
+        },
+        {
+          "tema": "Aksi damai & ruang dialog",
+          "momentum": "Viral Meter 80,8 (Siaga); aksi BEM UI dkk 09.00 WIB di dua titik; 5 tuntutan",
+          "sentimen": {
+            "label": "Kontra 93%",
+            "tone": "neg"
+          },
+          "angle": "Pemerintah mendengar aspirasi; aparat humanis; tuntutan dijawab per topik (karhutla, pendidikan, ekonomi)",
+          "kanal": "Media nasional; kanal kampus; info lalu lintas",
+          "jubir": "Mensesneg; Menko Polkam; Polri",
+          "waktu": "20 Okt sepanjang hari"
+        },
+        {
+          "tema": "Karhutla: tindakan & kerja sama kawasan",
+          "momentum": "Viral Meter 72,0 (Siaga); Singapura ancam bekukan pendanaan; 5 bandara terganggu; korban anak",
+          "sentimen": {
+            "label": "Negatif",
+            "tone": "neg"
+          },
+          "angle": "Presiden: tak tunggu hujan; penegakan hukum korporasi; posko ISPA anak; kerja sama ASEAN",
+          "kanal": "Update harian 10.00; media lokal & regional",
+          "jubir": "Menko Polkam; Kemenhut; KLH; Kemenkes; Kemlu",
+          "waktu": "Harian 20–22 Okt"
+        },
+        {
+          "tema": "Survei sebagai cermin, bukan klaim",
+          "momentum": "Viral Meter 77,4; Poltracking 55,3% puas, 57,8% tak puas ekonomi; PPI vs SMRC",
+          "sentimen": {
+            "label": "Positif",
+            "tone": "neutral"
+          },
+          "angle": "Akui catatan ekonomi, tunjukkan langkah; survei hanya data pendukung",
+          "kanal": "Rilis singkat; media daring",
+          "jubir": "Kepala Bakom",
+          "waktu": "20–21 Okt"
+        },
+        {
+          "tema": "MBG: perbaikan yang terlihat",
+          "momentum": "Viral Meter 71,7; komentar dukungan 4.406 suka; CCTV dapur, prasmanan 66 SPPG; isu calo & keracunan",
+          "sentimen": {
+            "label": "Pro 76%",
+            "tone": "pos"
+          },
+          "angle": "Orang tua bisa memantau dapur; dapur bermasalah ditutup; insentif SPPG Rp2.000/porsi",
+          "kanal": "Media daerah; video pendek SPPG",
+          "jubir": "BGN; pemda",
+          "waktu": "20–22 Okt"
+        },
+        {
+          "tema": "Kepastian BBM Bali–Jatim",
+          "momentum": "Viral Meter 65,3 (Siaga); antrean meluas ke Jatim; ganjil-genap Bali s.d. 23 Okt",
+          "sentimen": {
+            "label": "Negatif",
+            "tone": "neg"
+          },
+          "angle": "Pasokan ditambah (kapal), titik layanan, penindakan penyalahgunaan BBM subsidi",
+          "kanal": "Media Bali & Jatim; video pendek",
+          "jubir": "Menteri ESDM; Pertamina; Polri",
+          "waktu": "20 Okt, lalu harian"
+        },
+        {
+          "tema": "Status wacana gaji ASN & layanan Kopdes",
+          "momentum": "Viral Meter 66,3 (Siaga); Sri Sultan, PDIP, bank daerah merespons",
+          "sentimen": {
+            "label": "Kontra 52%",
+            "tone": "neg"
+          },
+          "angle": "Masih opsi; jaminan hak ASN; tonjolkan obat bebas & pupuk sesuai HET di Kopdes",
+          "kanal": "Rilis bersama; FAQ grafis; media daerah",
+          "jubir": "Menkop; MenPANRB; Kemenkeu",
+          "waktu": "20–21 Okt"
+        }
+      ],
+      "priority_note": "Prioritas eksekusi: (1) hari-H 2 Tahun adalah peluang ofensif utama hari ini; (2) pasar & rupiah dan (3) aksi damai harus berjalan pagi ini sebelum 09.00 WIB. Dibanding 19 Okt: pasar & rupiah naik prioritas karena mulai menyentuh harga bahan pokok; jemaah umrah dan banjir Padang keluar dari usulan karena percakapan melandai.",
+      "footnote": "Dasar data: Viral Meter & porsi sentimen edisi ini (halaman Potensi Isu dan Program Prioritas); fakta dari berita 19 Okt 07.00 – 20 Okt 07.30 WIB. Waktu dalam WIB. Usulan ini rekomendasi, bukan keputusan.",
+      "ref_page": 18
+    },
+    {
+      "type": "arahan_per_isu",
+      "header": {
+        "eyebrow": "ARAHAN TINDAKAN BAKOM",
+        "title": "Langkah per isu 20–22 Okt: hari-H 2 tahun, pasar, dan aksi damai jadi prioritas",
+        "icon": "flag"
+      },
+      "intro": "Diurutkan menurut Viral Meter edisi 20 Okt. Selaras dengan Usulan Agenda Setting (halaman sebelumnya); jadwal dalam WIB. Pesan memakai tagar resmi bila relevan.",
+      "items": [
+        {
+          "key": "2tahun",
+          "label": "2 Tahun Pemerintahan",
+          "vm": 91.9,
+          "tier": "tinggi",
+          "level": "Waspada",
+          "waktu": "Selasa 20 Okt (hari-H)",
+          "tujuan": "Hari-H dibuka dengan bukti manfaat yang dirasakan, bukan hanya angka.",
+          "pesan_kunci": "“Dua tahun Gerak Nyata: transformasi membenahi fondasi agar kekayaan Indonesia kembali untuk rakyat.” Pesan Presiden mengakui tantangan ekonomi dan membuka dialog; kisah penerima MBG, Sekolah Rakyat, CKG, rumah subsidi.",
+          "kanal": "TV & online nasional; video pendek; KOL daerah; #2TahunGerakNyata · #GerakNyata · #TransformasiBangsa.",
+          "jubir": "Kepala Bakom; Mensesneg; menteri teknis.",
+          "kpi": "Tagar resmi ikut dipakai warganet; seruan lengser tidak membesar; porsi negatif turun dari 40%.",
+          "risiko": "Dinilai pencitraan bila hanya angka; puncak percakapan bertemu aksi dan IHSG."
+        },
+        {
+          "key": "ihsg",
+          "label": "IHSG/MSCI & rupiah",
+          "vm": 89.0,
+          "tier": "tinggi",
+          "level": "Siaga",
+          "waktu": "20 Okt sebelum 09.00 WIB, lalu harian",
+          "tujuan": "Menjaga kepercayaan pasar dan rumah tangga setelah penurunan terbesar sejak 1998.",
+          "pesan_kunci": "Otoritas bergerak bersama; langkah BEI (80 saham HSC, auto rejection 7%) dan OJK berjalan; harga bahan pokok dipantau harian.",
+          "kanal": "Konpers bersama; media ekonomi; FAQ investor ritel.",
+          "jubir": "Menkeu; Gubernur BI; OJK; BEI; CEO Danantara. Jubir non-ekonomi cukup merujuk ke mereka.",
+          "kpi": "Judul “krisis 1998” melandai; komentar “tak becus” tidak bertambah; pergerakan IHSG sesi I.",
+          "risiko": "Pesan berbeda antar-lembaga; janji level IHSG atau kurs."
+        },
+        {
+          "key": "demo",
+          "label": "Demo 20 Oktober",
+          "vm": 80.8,
+          "tier": "tinggi",
+          "level": "Siaga",
+          "waktu": "20 Okt sepanjang hari",
+          "tujuan": "Aksi berlangsung damai dan pemerintah terlihat mendengar.",
+          "pesan_kunci": "Pemerintah menghormati aspirasi mahasiswa; 5 tuntutan dijawab per topik oleh K/L terkait; aparat humanis.",
+          "kanal": "Media nasional; kanal kampus; info lalu lintas & titik aksi.",
+          "jubir": "Mensesneg; Menko Polkam; Polri; Mendikdasmen (soal pelajar).",
+          "kpi": "Tidak ada insiden kekerasan yang viral; nada negatif terhadap aparat stabil.",
+          "risiko": "Label “ditunggangi” atau “anarko” tanpa bukti; penyekatan pelajar dibaca sebagai pembungkaman."
+        },
+        {
+          "key": "survei",
+          "label": "Survei Kepuasan",
+          "vm": 77.4,
+          "tier": "tinggi",
+          "level": "Waspada",
+          "waktu": "20–21 Okt",
+          "tujuan": "Memakai survei secara utuh tanpa memperuncing perang survei.",
+          "pesan_kunci": "Survei adalah cermin: kepercayaan 64,8% dijaga, catatan ekonomi 57,8% dijawab dengan langkah nyata.",
+          "kanal": "Rilis singkat; media daring; kanal resmi pemerintah.",
+          "jubir": "Kepala Bakom (lembaga survei menjelaskan metodenya sendiri).",
+          "kpi": "Kluster “survei pesanan” tidak membesar.",
+          "risiko": "Menyerang SMRC atau responden justru memperbesar isu."
+        },
+        {
+          "key": "karhutla",
+          "label": "Karhutla",
+          "vm": 72.0,
+          "tier": "sedang",
+          "level": "Siaga",
+          "waktu": "Harian 10.00 WIB, 20–22 Okt",
+          "tujuan": "Menunjukkan negara hadir di dalam negeri dan bertanggung jawab di kawasan.",
+          "pesan_kunci": "Presiden memimpin penanganan tanpa menunggu hujan; posko ISPA anak; korporasi pelanggar ditindak; kerja sama ASEAN.",
+          "kanal": "Update harian; media lokal Kalimantan/Sumatra; media Singapura & Malaysia.",
+          "jubir": "Menko Polkam; Kemenhut; KLH; Kemenkes; Kemlu; BNPB.",
+          "kpi": "Pemberitaan ancaman Singapura tidak meluas; tidak ada korban anak baru yang viral.",
+          "risiko": "Diksi “tidak parah” atau “tunggu hujan”; menyebut nama perusahaan sebelum proses resmi."
+        }
+      ],
+      "jadwal": null,
+      "footnote": "Arahan ini rekomendasi Kedeputian I untuk pimpinan, bukan keputusan. KPI dipantau lewat pemantauan media harian berikutnya.",
+      "ref_page": 19
+    },
+    {
+      "type": "arahan_per_isu",
+      "header": {
+        "eyebrow": "ARAHAN TINDAKAN BAKOM (LANJUTAN)",
+        "title": "Arahan per isu (lanjutan): MBG, BBM, dan Kopdes",
+        "icon": "flag"
+      },
+      "intro": null,
+      "items": [
+        {
+          "key": "mbg",
+          "label": "MBG",
+          "vm": 71.7,
+          "tier": "sedang",
+          "level": "Waspada",
+          "waktu": "20–22 Okt",
+          "tujuan": "Menjaga dukungan publik dengan perbaikan tata kelola yang terlihat.",
+          "pesan_kunci": "CCTV dapur bisa dipantau orang tua; prasmanan di 66 SPPG; dapur bermasalah ditutup permanen; calo ditindak.",
+          "kanal": "Media daerah; video pendek SPPG; kanal BGN.",
+          "jubir": "BGN; Kemenkes; pemda.",
+          "kpi": "Tidak ada kasus keracunan baru yang viral; komentar dukungan tetap dominan.",
+          "risiko": "Konten menu dinilai pencitraan bila kasus keracunan belum tuntas."
+        },
+        {
+          "key": "hilirisasi_bbm",
+          "label": "BBM Bali–Jatim",
+          "vm": 65.3,
+          "tier": "sedang",
+          "level": "Siaga",
+          "waktu": "20 Okt, lalu pembaruan harian",
+          "tujuan": "Memastikan publik tahu pasokan bertambah dan di mana mendapatkan BBM.",
+          "pesan_kunci": "Pasokan ditambah, ganjil-genap Bali dijelaskan hingga 23 Okt, penyalahgunaan BBM subsidi ditindak.",
+          "kanal": "Video pendek; media Bali & Jatim.",
+          "jubir": "Menteri ESDM; Pertamina; Polri.",
+          "kpi": "Laporan antrean Bali dan Jatim berkurang.",
+          "risiko": "Klaim “aman” bertentangan dengan antrean di lapangan."
+        },
+        {
+          "key": "kopdes",
+          "label": "Kopdes & Gaji ASN",
+          "vm": 66.3,
+          "tier": "sedang",
+          "level": "Siaga",
+          "waktu": "20–21 Okt",
+          "tujuan": "Menjernihkan status wacana dan menggeser perhatian ke layanan Kopdes.",
+          "pesan_kunci": "Masih salah satu opsi: tujuan dan jaminan hak ASN dijelaskan terbuka. Kopdes melayani warga (obat bebas, pupuk sesuai HET).",
+          "kanal": "Rilis bersama; FAQ grafis; media daerah.",
+          "jubir": "Menkop; MenPANRB; Kemenkeu.",
+          "kpi": "Tidak ada penolakan baru dari pemda/DPRD; pertanyaan Sri Sultan terjawab.",
+          "risiko": "Pernyataan antar-K/L tidak seragam."
+        }
+      ],
+      "jadwal": {
+        "title": "JADWAL RINGKAS 20–22 OKTOBER (WIB)",
+        "days": [
+          {
+            "label": "Selasa, 20 Okt · hari-H",
+            "accent": "red",
+            "items": [
+              "< 09.00: pesan Presiden 2 tahun; pesan seragam pasar & rupiah (Menkeu, BI, OJK, BEI)",
+              "09.00 dst: pemantauan aksi per jam; info lalu lintas (Polri)",
+              "10.00: update karhutla & ISPA",
+              "Malam: rekap KPI hari-H"
+            ]
+          },
+          {
+            "label": "Rabu, 21 Okt",
+            "accent": "navy",
+            "items": [
+              "10.00: update karhutla & BBM",
+              "FAQ status wacana gaji ASN (Menkop, MenPANRB)",
+              "Respons Kemlu soal Singapura/Malaysia",
+              "Pantau pergerakan IHSG & harga pangan"
+            ]
+          },
+          {
+            "label": "Kamis, 22 Okt",
+            "accent": "teal",
+            "items": [
+              "10.00: update karhutla",
+              "MBG: progres CCTV & prasmanan (BGN)",
+              "Laporan BBM jelang akhir ganjil-genap Bali (23 Okt)",
+              "Evaluasi KPI semua isu untuk Daily Brief berikutnya"
+            ]
+          }
+        ]
+      },
+      "footnote": "Arahan ini rekomendasi Kedeputian I untuk pimpinan, bukan keputusan. KPI dipantau lewat pemantauan media harian berikutnya.",
+      "ref_page": 20
+    },
+    {
+      "type": "sumber",
+      "header": {
+        "eyebrow": "SUMBER & TAUTAN UTAMA",
+        "title": "Rujukan berita dan unggahan yang dikutip di laporan ini",
+        "icon": "doc"
+      },
+      "columns": [
+        [
+          {
+            "title": "2 TAHUN & SURVEI",
+            "links": [
+              {
+                "label": "Antara: investasi capai Rp3.923 triliun",
+                "url": null
+              },
+              {
+                "label": "NTVNews: Poltracking, kepercayaan 64,8%",
+                "url": null
+              },
+              {
+                "label": "Warta Ekonomi: SMRC “rakyat begitu marah”",
+                "url": null
+              },
+              {
+                "label": "Unggahan YLBHI: catatan 2 tahun",
+                "url": null
+              }
+            ]
+          },
+          {
+            "title": "KARHUTLA",
+            "links": [
+              {
+                "label": "Kontan: Singapura ancam bekukan pendanaan",
+                "url": null
+              },
+              {
+                "label": "Antara: Presiden minta tak tunggu hujan",
+                "url": null
+              },
+              {
+                "label": "Unggahan: aksi di kantor Gubernur Kalteng",
+                "url": null
+              },
+              {
+                "label": "Unggahan BBC Indonesia: korban anak",
+                "url": null
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "title": "DEMO 20 OKT",
+            "links": [
+              {
+                "label": "Kompas: 5 tuntutan demo BEM UI hingga UGM",
+                "url": null
+              },
+              {
+                "label": "Unggahan: “BEM UI akan demo besok”",
+                "url": null
+              }
+            ]
+          },
+          {
+            "title": "IHSG/MSCI & RUPIAH",
+            "links": [
+              {
+                "label": "TintaHijau: penurunan terbesar sejak 1998",
+                "url": null
+              },
+              {
+                "label": "Kontan: BEI keluarkan 80 saham HSC",
+                "url": null
+              },
+              {
+                "label": "detik: rupiah Rp18 ribu, bahan pokok naik",
+                "url": null
+              }
+            ]
+          },
+          {
+            "title": "FOTO & LOGO (WIKIMEDIA COMMONS)",
+            "links": [
+              {
+                "label": "Potret resmi Prabowo (2024) · Wikimedia, domain publik",
+                "url": null
+              }
+            ]
+          }
+        ]
+      ],
+      "footnote": "Daftar lengkap artikel (judul, media, URL, waktu terbit WIB) dan data media sosial ada di dataset XLSX. Huruf: Nunito (SIL OFL). Ikon & latar sampul: Envato Elements.",
+      "ref_page": 21
+    }
+  ]
+}

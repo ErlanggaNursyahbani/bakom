@@ -1,0 +1,28 @@
+{#- Arahan tindakan per isu: one card per issue + optional three-day schedule (Daily p19, 20). -#}
+{% import "pages/_agenda.html.j2" as a %}
+{% import "_components.html.j2" as c %}
+{{ a.head(page, data) }}
+{% if page.intro %}<p class="ag-intro">{{ page.intro }}</p>{% endif %}
+{% for it in page['items'] %}
+<div class="ag-acard {{ it.tier }}">
+  <div class="ag-aside">
+    <h4>{{ it.label }}</h4>
+    <div class="ag-agauge">{{ chart.gauge(it.vm, it.tier)|safe }}{% if it.level %}{{ c.chip(it.level) }}{% endif %}</div>
+    <div class="ag-when">{{ it.waktu }}</div>
+  </div>
+  <div>
+    <p><b>Tujuan:</b> {{ it.tujuan }}</p>
+    <p><b>Pesan kunci:</b> {{ it.pesan_kunci }}</p>
+    <p><b>Kanal:</b> {{ it.kanal }}</p>
+  </div>
+  <div>
+    <p><b>Jubir / K/L:</b> {{ it.jubir }}</p>
+    <p><b>KPI dipantau:</b> {{ it.kpi }}</p>
+    <p class="risk"><b>Risiko:</b> {{ it.risiko }}</p>
+  </div>
+</div>
+{% endfor %}
+{% if page.jadwal %}
+<div class="ag-title ag-jadwal">{{ page.jadwal.title }}</div>
+{{ a.cards3(page.jadwal.days) }}
+{% endif %}

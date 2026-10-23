@@ -1,0 +1,36 @@
+{#- Agenda setting, part 1: issue panel, data kunci, sorotan media, deepcontext, peta narasi (Daily p8, 12, 15). -#}
+{% import "pages/_agenda.html.j2" as a %}
+{{ a.head(page, data) }}
+{% set p = page.panel %}
+<div class="ag-sorotan{{ ' kd' if page.key_data }}">
+  <div class="ag-panel">
+    <div class="ag-group{{ ' red' if p.group == 'TANTANGAN' }}">{{ p.group }}</div>
+    <h3>{{ p.label }}</h3>
+    <div class="ag-tf">Tugas &amp; Fungsi:</div>
+    <ol>{% for t in p.tugas_fungsi %}<li>{{ loop.index }}. {{ t }}</li>{% endfor %}</ol>
+    <div class="ag-k">Viral Meter</div>
+    <div class="ag-vm">{{ chart.gauge(p.vm, p.tier)|safe }}<b>{{ p.tier|capitalize }}</b></div>
+    <div class="ag-k">Level</div>
+    <div class="ag-v" style="color: {{ a.LEVEL.get(p.level, 'var(--navy)') }}">{{ p.level }} ({{ p.level_code }})</div>
+    <div class="ag-k">Porsi kontra (berita+medsos)</div>
+    <div class="ag-v" style="color: var(--red)">{{ p.porsi_kontra }}%</div>
+    <div class="ag-k">Tren</div>
+    <div class="ag-v">{{ p.trend }}</div>
+  </div>
+  <div>
+    {% if page.key_data %}
+    <div class="ag-label">{{ page.key_data.title }}</div>
+    <div class="tiles">{% for t in page.key_data['items'] %}<div class="tile" style="--tone: {{ 'var(--red)' if t.tone == 'neg' else 'var(--gold-dark)' }}"><b>{{ t.value }}</b><span>{{ t.label }}</span></div>{% endfor %}</div>
+    {% endif %}
+    <div class="ag-sub">Perhatian Utama: Sorotan Media</div>
+    {{ a.sections(page.sorotan) }}
+    {% if page.deepcontext %}
+    <div class="ag-sub">Analisis Deepcontext</div>
+    {{ a.sections(page.deepcontext) }}
+    {% endif %}
+  </div>
+</div>
+{% if page.peta_narasi %}
+<div class="ag-title ag-peta">{{ page.peta_narasi.title }}</div>
+{{ a.cards3(page.peta_narasi.columns) }}
+{% endif %}

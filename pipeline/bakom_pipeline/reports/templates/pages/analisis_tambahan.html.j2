@@ -1,0 +1,23 @@
+{#- Media p16: kata pembingkai judul + pangsa suara + usulan analisis. -#}
+{% import "_components.html.j2" as c %}
+{% import "pages/_media_blocks.html.j2" as mb %}
+{{ mb.styles() }}
+<style>
+.at-frame { display: grid; grid-template-columns: 1fr 1fr; margin: 27pt 0 20pt; }
+/* frame_bars has fixed type sizes: drawn at 299px and scaled to the 258pt half (fonts closer to the reference) */
+.at-frame svg { display: block; width: 258pt; height: auto; }
+</style>
+{% set kp = page.kata_pembingkai %}
+{{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
+{{ c.eyebrow(kp.title) }}
+<p class="mb-caption">{{ kp.caption }}</p>
+<div class="at-frame">
+{% for side, color in (("positif", chart.POS), ("negatif", chart.NEG)) %}
+  {% set ch = kp[side] %}
+  {% set rows = [] %}{% for r in ch.rows %}{% set _ = rows.append({"label": r.word, "value": r.pct, "counter": r.pct_lawan}) %}{% endfor %}
+  <div>{{ chart.frame_bars(rows, color=color, width=299, title=ch.title) | safe }}</div>
+{% endfor %}
+</div>
+{{ c.note(kp.note) }}
+<div style="margin-top: 22pt">{{ mb.pangsa_suara(page.pangsa_suara) }}</div>
+<div style="margin-top: 18pt">{{ mb.usulan(page.usulan) }}</div>

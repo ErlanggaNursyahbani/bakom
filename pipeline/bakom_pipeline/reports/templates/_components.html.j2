@@ -1,0 +1,115 @@
+{#- Shared report macros. Use in a page template: {% import "_components.html.j2" as c %} then {{ c.chip("Negatif") }}.
+    Styles live in _components.css. Text arguments are plain strings (escaped). -#}
+{% set TONES = {
+  "negatif": "var(--red)", "positif": "var(--green)", "campuran": "var(--gold-dark)", "netral": "var(--grey)",
+  "waspada": "var(--gold-dark)", "siaga": "var(--brick)", "krisis": "var(--red)",
+  "prioritas tinggi": "var(--red-hi)", "prioritas sedang": "var(--gold)", "prioritas rendah": "var(--teal)",
+  "risiko tinggi": "var(--red)", "risiko sedang": "var(--gold-dark)", "risiko rendah": "var(--green)",
+  "red": "var(--red)", "gold": "var(--gold-dark)", "navy": "var(--navy)", "teal": "var(--teal)", "green": "var(--green)",
+  "grey": "var(--grey)", "brick": "var(--brick)",
+} %}
+
+{#- Colour for a chip label ("Negatif", "Siaga (L2)", "Prioritas Tinggi") or tone name; unknown -> grey. -#}
+{% macro tone(label) %}{{ TONES.get((label or "")|lower|trim, TONES.get(((label or "")|lower).split(" (")[0], "var(--grey)")) }}{% endmacro %}
+
+{% macro section_header(eyebrow, title, icon) %}
+<div class="sh">
+  <img class="sh-icon" src="{{ asset('icons/' ~ icon ~ '.svg') }}" alt="">
+  <div><div class="sh-eyebrow">{{ eyebrow }}</div><h2>{{ title }}</h2></div>
+</div>
+{% endmacro %}
+
+{% macro eyebrow(text, small=false) %}<div class="eyebrow{{ ' sm' if small }}">{{ text }}</div>{% endmacro %}
+{% macro subhead(text) %}<div class="subhead">{{ text }}</div>{% endmacro %}
+{% macro intro(text) %}<p class="intro">{{ text }}</p>{% endmacro %}
+{% macro bar_header(text) %}<div class="bar-header">{{ text }}</div>{% endmacro %}
+{% macro note(text) %}<div class="note">{{ text }}</div>{% endmacro %}
+
+{#- Beige box with accent bar. Text argument, or a {% call %} body for markup. -#}
+{% macro callout(text=none) %}<div class="callout">{{ caller() if caller is defined else text }}</div>{% endmacro %}
+
+{#- items: [{label, text}] -#}
+{% macro temuan_kunci(items, title="TEMUAN KUNCI") %}
+{{ eyebrow(title) }}
+<div class="temuan">
+{% for it in items %}
+  <div class="temuan-row"><div class="badge">{{ loop.index }}</div><div class="temuan-label">{{ it.label }}</div>
+    <div class="temuan-text">{{ it.text }}</div></div>
+{% endfor %}
+</div>
+{% endmacro %}
+
+{#- items: [{lead, text, tail}] — lead gold bold (timing or topic), text white, tail teal bold (agencies or timing). -#}
+{% macro arahan_box(title, items, note=none) %}
+<div class="arahan">
+  <div class="arahan-head"><b>{{ title }}</b>{% if note %}<span>{{ note }}</span>{% endif %}</div>
+  <ol>
+  {% for it in items %}
+    <li><span class="n">{{ loop.index }}</span><span>{% if it.get('lead') %}<span class="lead">{{ it.lead }}</span>{% endif %}{{ it.text }}{% if it.get('tail') %}<span class="tail">{{ it.tail }}</span>{% endif %}</span></li>
+  {% endfor %}
+  </ol>
+</div>
+{% endmacro %}
+
+{#- color: tone name or CSS colour, default from the label. width: fixed width in pt (cards use 87.8). big: 16pt chip (7pt text). -#}
+{% macro chip(label, color=none, width=none, big=false) %}<span class="chip{{ ' big' if big }}" style="background: {{ TONES.get(color, color) if color else tone(label) }}{% if width %}; width: {{ width }}pt{% endif %}">{{ label }}</span>{% endmacro %}
+
+{#- Bordered card with a coloured left bar (default: the chip's colour). Body = text or a {% call %} block. -#}
+{% macro card(title, text=none, chip_label=none, bar=none, chip_width=87.8, big=false) %}
+<div class="card" style="--bar: {{ TONES.get(bar, bar) if bar else tone(chip_label) }}">
+  <div class="card-head"><h4>{{ title }}</h4>{% if chip_label %}{{ chip(chip_label, width=chip_width, big=big) }}{% endif %}</div>
+  {% if caller is defined %}<div class="card-body">{{ caller() }}</div>{% elif text %}<div class="card-body">{{ text }}</div>{% endif %}
+</div>
+{% endmacro %}
+
+{#- Viral Meter gauge: drawn by charts.gauge (CHARTS agent); arguments pass straight through. -#}
+{% macro gauge() %}<div class="gauge">{{ chart.gauge(*varargs, **kwargs)|safe }}</div>{% endmacro %}
+
+{% macro dos(items, title="DO's") %}
+<div class="dos"><h4>{{ title }}</h4><ol>{% for t in items %}<li><b>{{ loop.index }}.</b><span>{{ t }}</span></li>{% endfor %}</ol></div>
+{% endmacro %}
+
+{% macro donts(items, title="DON'Ts") %}
+<div class="donts"><h4>{{ title }}</h4><ol>{% for t in items %}<li><b>{{ loop.index }}.</b> {{ t }}</li>{% endfor %}</ol></div>
+{% endmacro %}
+
+{#- DO's left, DON'Ts right; a {% call %} body is added under the DON'Ts (kata kunci, tagar, pesan kunci). -#}
+{% macro do_dont(do_items, dont_items) %}
+<div class="cols">{{ dos(do_items) }}<div class="do-dont-side">{{ donts(dont_items) }}{% if caller is defined %}{{ caller() }}{% endif %}</div></div>
+{% endmacro %}
+
+{% macro pesan_kunci(items, title="PESAN KUNCI 24 JAM") %}
+<div class="pesan"><h4>{{ title }}</h4><ul>{% for t in items %}<li>{{ t }}</li>{% endfor %}</ul></div>
+{% endmacro %}
+
+{% macro keyword_pills(items) %}<div class="pills">{% for t in items %}<span class="pill">{{ t }}</span>{% endfor %}</div>{% endmacro %}
+{% macro hashtag_pills(items) %}<div class="pills">{% for t in items %}<span class="pill tag">{{ t }}</span>{% endfor %}</div>{% endmacro %}
+
+{#- tiles: [{value, caption, tone}] tone = red | gold | navy | teal | green (default navy) -#}
+{% macro data_kunci(tiles) %}
+<div class="tiles">{% for t in tiles %}<div class="tile" style="--tone: {{ TONES.get(t.get('tone') or 'navy') }}"><b>{{ t.value }}</b><span>{{ t.caption }}</span></div>{% endfor %}</div>
+{% endmacro %}
+
+{#- columns: [{label, width (pt, optional), style: label | num | score | text}]; rows: [[cell, ...]];
+    total: [cell, ...] = red TOTAL row. A "score" cell is green when it starts with +, red with − or -, grey at 0. -#}
+{% macro table(columns, rows, total=none) %}
+<table class="tbl">
+  <thead><tr>{% for col in columns %}<th{% if col.get('width') %} style="width: {{ col.width }}pt"{% endif %}>{{ col.label }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in rows %}<tr>{% for cell in row %}{% set st = columns[loop.index0].get('style', '') %}{% set s = cell|string %}
+    <td class="{{ st }}{% if st == 'score' %} {{ 'pos' if s.startswith('+') else 'neg' if s and s[:1] in '−–-' else 'zero' }}{% endif %}">{{ cell }}</td>{% endfor %}</tr>
+  {% endfor %}
+  </tbody>
+  {% if total %}<tfoot><tr>{% for cell in total %}<td>{{ cell }}</td>{% endfor %}</tr></tfoot>{% endif %}
+</table>
+{% endmacro %}
+
+{#- items: [{date, text, tag}] -#}
+{% macro timeline(items) %}
+<div class="timeline">{% for it in items %}<div class="timeline-row"><div class="date">{{ it.date }}</div><div>{{ it.text }}</div>{% if it.get('tag') %}<div class="tag">{{ it.tag }}</div>{% endif %}</div>{% endfor %}</div>
+{% endmacro %}
+
+{#- items: strings or {lead, text} (lead in bold navy) -#}
+{% macro bullets(items) %}
+<ul class="bullets">{% for it in items %}<li><span>{% if it is mapping %}<b>{{ it.lead }}</b> {{ it.text }}{% else %}{{ it }}{% endif %}</span></li>{% endfor %}</ul>
+{% endmacro %}

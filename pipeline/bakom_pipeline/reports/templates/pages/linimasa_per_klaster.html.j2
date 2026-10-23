@@ -1,0 +1,28 @@
+{#- Media p10, MBG p12: small multiples per klaster (docs/reports/page-types.md). -#}
+{% import "_components.html.j2" as c %}
+{% set h = page.header %}
+{{ c.section_header(h.eyebrow, h.title, h.icon) }}
+{% set three = page.columns == 3 %}
+<style>
+.lk-grid { display: grid; margin: 30pt 0 0 17pt; }
+.lk-grid svg { display: block; width: 100%; height: auto; }
+</style>
+<div style="margin-top: -2.3pt">{{ c.intro(page.intro) }}</div>
+<div class="lk-grid" style="grid-template-columns: repeat({{ page.columns }}, {{ 163 if three else 232 }}pt)">
+{% for p in page.panels %}
+  {% set days = [] %}{% for s in p.series %}{% set _ = days.append(dict(s, label=page.x_labels[loop.index0])) %}{% endfor %}
+  {#- trigger labels longer than 15 characters break into two lines at the space nearest the middle, as in the reference -#}
+  {% set notes = [] %}
+  {% for a in p.annotations %}
+    {% set words = a.text.split(" ") %}
+    {% set ns = namespace(text=a.text, best=999) %}
+    {% if "\n" not in a.text and a.text|length > 15 %}{% for k in range(1, words|length) %}
+      {% set head = words[:k]|join(" ") %}
+      {% if (head|length * 2 - a.text|length)|abs < ns.best %}{% set ns.best = (head|length * 2 - a.text|length)|abs %}{% set ns.text = head ~ "\n" ~ words[k:]|join(" ") %}{% endif %}
+    {% endfor %}{% endif %}
+    {% set _ = notes.append({"day": a.index, "text": ns.text}) %}
+  {% endfor %}
+  <div>{{ chart.small_multiple({"title": p.label, "score": p.score_7d, "days": days, "annotations": notes, "ymax": p.y_max},
+      width=197 if three else 280, height=173 if three else 142)|safe }}</div>
+{% endfor %}
+</div>

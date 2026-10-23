@@ -1,0 +1,30 @@
+{#- Daily Brief p6: grup sedang/rendah, catatan, definisi level, aturan edisi (docs/reports/daily-page-types.md). -#}
+{% import "_components.html.j2" as c %}
+{% from "pages/_vm_groups.html.j2" import groups %}
+{% set h = page.header %}
+{{ c.section_header(h.eyebrow, h.title, {"bulb": "lightbulb", "chart": "pie", "doc": "document"}.get(h.icon, h.icon)) }}
+<style>
+.pl-groups { margin-top: 29.15pt; }
+.pl-h { font-size: 8pt; font-weight: 700; line-height: 1.2; color: var(--navy); }
+.pl-notes { margin-top: 11pt; }
+.pl-notes .bullets { margin-top: 6pt; font-size: 6.95pt; line-height: 1.2; }
+.pl-notes .bullets li + li { margin-top: 6.5pt; }
+.pl-levels { margin-top: 10.6pt; }
+.pl-level { display: grid; grid-template-columns: 93.4pt 1fr; column-gap: 10.9pt; align-items: center; margin-top: 7.4pt;
+  font-size: 7.2pt; line-height: 1.2; }
+.pl-level + .pl-level { margin-top: 10.9pt; }
+.pl-level .chip { width: 93.4pt; height: 14.1pt; font-size: 7.4pt; }
+.pl-rule { margin-top: 4pt; font-size: 7.2pt; line-height: 1.2; color: var(--muted); }
+</style>
+<div class="pl-groups">{{ groups(page.groups) }}</div>
+<div class="pl-notes">
+  <div class="pl-h">{{ page.notes.title }}</div>
+  {{ c.bullets(page.notes["items"]) }}
+</div>
+<div class="pl-levels">
+  <div class="pl-h">{{ page.level_defs.title }}</div>
+  {% for d in page.level_defs["items"] %}
+  <div class="pl-level">{{ c.chip(d.level ~ " (Level " ~ d.code[1:] ~ ")") }}<div>{{ d.text }}</div></div>
+  {% endfor %}
+</div>
+<p class="pl-rule">{{ page.rule }}</p>

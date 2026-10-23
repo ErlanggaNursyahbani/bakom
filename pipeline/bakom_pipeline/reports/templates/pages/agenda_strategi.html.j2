@@ -1,0 +1,44 @@
+{#- Agenda setting, part 2: deepcontext, comment clusters, communication strategy, counter-narratives
+    (Daily p9, 11, 13, 16). Every block is optional and rendered in this order. -#}
+{% import "pages/_agenda.html.j2" as a %}
+{% import "_components.html.j2" as c %}
+{{ a.head(page, data) }}
+{% if page.deepcontext %}
+<div class="ag-dc">
+  <div class="ag-sub">Analisis Deepcontext</div>
+  {{ a.sections(page.deepcontext) }}
+</div>
+{% endif %}
+{% if page.clusters %}{% set cl = page.clusters %}{% set top = cl['items']|map(attribute="pct")|max %}
+<div class="ag-clusters">
+  <div>
+    <div class="ag-h">{{ cl.title }}</div>
+    <div class="ag-cchart">
+      {% for it in cl['items'] %}
+      <div class="ag-crow"><span>{{ it.label|truncate(40, true, "…", 0) }}</span>
+        <div class="ag-cbar" style="width: {{ it.pct / top * 113 }}pt">{% for k in ("kontra", "netral", "pro") %}<i class="{{ k }}" style="width: {{ it[k] }}%"></i>{% endfor %}</div>
+        <b>{{ it.pct }}%</b></div>
+      {% endfor %}
+      <div class="ag-clegend"><span><i class="kontra"></i>Kontra</span><span><i class="netral"></i>Netral</span><span><i class="pro"></i>Pro</span></div>
+    </div>
+  </div>
+  <div>
+    <div class="ag-h">Bacaan cepat</div>
+    <ul class="ag-bullets">{% for b in cl.reading %}<li>{% if b.lead %}<b>{{ b.lead }}</b> {% endif %}{{ b.text }}</li>{% endfor %}</ul>
+  </div>
+</div>
+{% endif %}
+{% if page.strategi %}{% set s = page.strategi %}
+<div class="ag-bar">Strategi Komunikasi</div>
+<div class="ag-dd">
+  <div class="ag-dos"><h4>DO’s</h4>
+    <ol>{% for d in s.dos %}<li><b>{{ loop.index }}.</b><span>{% if d.tag %}[{{ d.tag }}] {% endif %}{{ d.text }}</span></li>{% endfor %}</ol></div>
+  <div class="ag-donts"><h4>DON’Ts</h4>
+    <ol>{% for d in s.donts %}<li><b>{{ loop.index }}.</b> {% if d.tag %}[{{ d.tag }}] {% endif %}{{ d.text }}</li>{% endfor %}</ol>
+    {% if s.pesan_kunci %}{{ c.pesan_kunci(s.pesan_kunci) }}{% endif %}
+    {% if s.kata_kunci %}{{ c.eyebrow("KATA KUNCI") }}{{ c.keyword_pills(s.kata_kunci) }}{% endif %}
+    {% if s.tagar %}{{ c.eyebrow("TAGAR") }}{{ c.hashtag_pills(s.tagar) }}{% endif %}
+  </div>
+</div>
+{% endif %}
+{% if page.kontra_narasi %}<div class="ag-kn">{{ a.kontra(page.kontra_narasi) }}</div>{% endif %}

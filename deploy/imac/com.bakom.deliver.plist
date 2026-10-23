@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Every 10 minutes: DM newly published reports to Erlangga on Lark (fixed recipient in reports/deliver.py). Install: see deploy/imac/README.md (placeholders __REPO__ and __HOME__ are filled by sed). -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.bakom.deliver</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__REPO__/deploy/imac/neon-env.sh</string>
+    <string>__REPO__/pipeline/run-with-keys.sh</string>
+    <string>deliver</string>
+  </array>
+  <key>StartInterval</key>
+  <integer>600</integer>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>__HOME__/.npm-global/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>TZ</key>
+    <string>Asia/Jakarta</string>
+  </dict>
+  <key>WorkingDirectory</key>
+  <string>__REPO__</string>
+  <key>StandardOutPath</key>
+  <string>__HOME__/Library/Logs/bakom/deliver.log</string>
+  <key>StandardErrorPath</key>
+  <string>__HOME__/Library/Logs/bakom/deliver.log</string>
+  <key>ProcessType</key>
+  <string>Background</string>
+</dict>
+</plist>

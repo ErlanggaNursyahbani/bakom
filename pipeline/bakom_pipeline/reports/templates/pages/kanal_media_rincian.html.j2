@@ -1,0 +1,67 @@
+{#- Media p14 / MBG p17: per-media sentiment bars, score per media type, notes, and the issue table. -#}
+{% import "_components.html.j2" as c %}
+<style>
+.page-kanal_media_rincian .content { bottom: 60pt; } /* the reference table runs to 778.6pt; one-line footnote below */
+.km-cols { display: grid; grid-template-columns: 249pt 1fr; column-gap: 28pt; align-items: start; }
+.page-kanal_media_rincian .eyebrow { font-size: 8pt; }
+.km-bars svg { display: block; margin: 31pt 0 32pt 12pt; }
+.km-jenis { margin-top: 10.5pt; }
+.km-row + .km-row { margin-top: 9.2pt; }
+.km-row-top { display: flex; justify-content: space-between; align-items: baseline; }
+.km-row-top b { font-size: 8.6pt; color: var(--navy); }
+.km-row-top span { font-size: 10pt; font-weight: 700; color: var(--tone); }
+.km-sub { margin-top: 2.4pt; font-size: 6.8pt; color: var(--muted); }
+.km-bar { display: flex; height: 11pt; margin-top: 7.5pt; }
+.km-bar i:nth-child(1) { background: var(--red); }
+.km-bar i:nth-child(2) { background: #A6AEBA; }
+.km-bar i:nth-child(3) { background: var(--green); }
+.km-cols .callout { margin-top: 8.9pt; padding: 10pt 9.5pt 10pt 9.3pt; font-size: 8pt; line-height: 1.196; }
+
+.km-list { margin-top: 10.2pt; list-style: none; font-size: 8.2pt; line-height: 1.2; }
+.km-list li + li { margin-top: 6.3pt; }
+.km-list li::before { content: "•"; margin-right: 4pt; color: var(--gold); }
+.km-tbl { margin-top: 8.5pt; }
+.km-tbl th { padding: 2.7pt 4.3pt 0; font-size: 7.6pt; line-height: 10.3pt; }
+.km-tbl td { padding: 3.4pt 4.3pt; font-size: 7.3pt; line-height: 10.08pt; }
+.km-tbl td.label { font-size: 7.6pt; }
+.km-tbl .neu { color: #6B7685; }
+</style>
+{{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
+{% set TONE = {"pos": "var(--green)", "neg": "var(--red)", "neu": "var(--grey)"} %}
+<div class="km-cols">
+  <div class="km-bars">
+    {{ c.eyebrow(page.bars.title) }}
+    {% set rows = [] %}
+    {% for r in page.bars.rows %}
+      {% set _ = rows.append({"label": r.name, "pos": r.pos, "neu": r.neu, "neg": r.neg, "end": chart.signed(r.score),
+                              "end_tone": chart.tone(r.score)}) %}
+    {% endfor %}
+    {{ chart.hbar_count_sentiment(rows, width=340, label_size=8.8, bar_h=12.2, pitch=20.6) | safe }}
+  </div>
+  <div>
+    {{ c.eyebrow(page.jenis.title) }}
+    <div class="km-jenis">
+    {% for r in page.jenis.rows %}
+      <div class="km-row" style="--tone: {{ TONE[chart.tone(r.score)] }}">
+        <div class="km-row-top"><b>{{ r.label }}</b><span>{{ chart.signed(r.score) }}</span></div>
+        <div class="km-sub">{{ r.sublabel }}</div>
+        <div class="km-bar"><i style="width: {{ r.neg }}%"></i><i style="width: {{ r.neu }}%"></i><i style="width: {{ r.pos }}%"></i></div>
+      </div>
+    {% endfor %}
+    </div>
+    {{ c.callout(page.jenis.note) }}
+    <div style="margin-top: 14.5pt">{{ c.eyebrow(page.perhatian.title) }}</div>
+    <ul class="km-list">{% for b in page.perhatian.bullets %}<li>{{ b }}</li>{% endfor %}</ul>
+  </div>
+</div>
+<div style="margin-top: 20pt">{{ c.eyebrow(page.table.title) }}</div>
+{% set cols = page.table.columns %}
+<table class="tbl km-tbl">
+  <thead><tr><th style="width: 83pt">{{ cols[0] }}</th><th style="width: 36pt">{{ cols[1] }}</th><th style="width: 216pt">{{ cols[2] }}</th><th>{{ cols[3] }}</th></tr></thead>
+  <tbody>
+  {% for r in page.table.rows %}
+    <tr><td class="label">{{ r.media }}</td><td class="score {{ chart.tone(r.score) }}">{{ chart.signed(r.score) }}</td>
+      <td>{{ r.klaster_terbanyak }}</td><td>{{ r.paling_negatif }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>

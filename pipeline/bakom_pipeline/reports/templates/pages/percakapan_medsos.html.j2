@@ -1,0 +1,93 @@
+{#- Media p15 / MBG p18: percakapan media sosial. charts[] kinds: narasi_per_isu, stack_compare (media),
+    volume_harian (MBG, with `side` bullets on the right). -#}
+{% import "_components.html.j2" as c %}
+{% import "pages/_media_blocks.html.j2" as mb %}
+{{ mb.styles() }}
+<style>
+.page-percakapan_medsos .callout { background: #fff; font-size: 9pt; padding: 4.6pt 11.5pt 14.2pt; }
+.page-percakapan_medsos .callout::before { background: var(--gold); }
+.pm-charts { position: relative; height: 238pt; margin-top: 11.5pt; }
+.pm-charts > * { position: absolute; }
+.pm-title { font-size: 8.3pt; font-weight: 700; color: var(--navy); }
+.pm-isu { left: 0; top: 0; width: 300pt; height: 100%; }
+.pm-isu .pm-title { position: absolute; left: 114.5pt; top: 24pt; }
+.pm-isu .pm-sh { position: absolute; left: 275.5pt; top: 13.2pt; width: 30pt; font-size: 6.3pt; font-weight: 700;
+  line-height: 1.33; color: var(--muted); }
+.pm-rows { position: absolute; left: 0; top: 45.6pt; width: 100%; }
+.pm-row { display: grid; grid-template-columns: 108pt 155.5pt 1fr; column-gap: 5pt; align-items: center; height: 22.3pt; }
+.pm-row .lbl { text-align: right; font-size: 7.7pt; color: #4A5260; white-space: nowrap; }
+.pm-row .bar { display: flex; height: 14.6pt; }
+.pm-row b { margin-left: 2pt; font-size: 7.9pt; }
+.t-pos { color: #1E7A6D; } .t-neg { color: #C7231A; } .t-neu { color: #8A93A0; }
+.pm-axis { position: absolute; left: 113pt; top: 180.5pt; width: 182pt; border-top: 0.6pt solid #C3CAD4; }
+.pm-axis span { position: absolute; top: 4.6pt; font-size: 7pt; color: #6B7079; transform: translateX(-50%); }
+.pm-cmp { left: 382pt; top: 0; width: 135pt; height: 100%; }
+.pm-cmp .pm-title { position: absolute; left: -1.5pt; top: 24pt; }
+.pm-cols { position: absolute; left: 0; top: 43pt; width: 122.5pt; height: 136.5pt; border-bottom: 0.6pt solid #C3CAD4; }
+.pm-col { position: absolute; bottom: 0; width: 40.5pt; height: 100%; display: flex; flex-direction: column-reverse; }
+.pm-col i { display: flex; align-items: center; justify-content: center; font-size: 7.4pt; font-weight: 800; font-style: normal;
+  color: #fff; }
+.pm-col i.sw-neu { color: #3A4556; }
+.pm-col span { position: absolute; top: 100%; left: 50%; width: 62pt; margin: 4.4pt 0 0 -31pt; text-align: center;
+  font-size: 7.3pt; line-height: 1.25; color: #6B7079; }
+.pm-charts > .mb-legend { left: 113pt; top: 210pt; width: 375pt; }
+.pm-vol { margin-top: 11.5pt; }
+/* vbars has fixed type sizes: drawn at 276px and scaled to the 259pt column */
+.pm-vol { min-height: 238pt; }
+.pm-vol .mb-chart { padding-top: 14pt; }
+.pm-vol .mb-chart svg { width: 259pt; height: auto; }
+.pm-vol .side .eyebrow { margin-bottom: 9.6pt; }
+.pm-vol .side .mb-bullets { font-size: 8.4pt; }
+.pm-vol .side .mb-bullets li + li { margin-top: 8.4pt; }
+.pm-themes { margin-top: 10pt; }
+.pm-theme { display: grid; grid-template-columns: 77.7pt 301.4pt 1fr 53.5pt; align-items: start; min-height: 30pt;
+  padding-top: 4pt; border-bottom: 0.5pt solid var(--line); font-size: 8.4pt; }
+.pm-theme .tag { width: 67.6pt; height: 16pt; border-radius: 4.8pt; background: var(--navy); color: #fff; font-size: 7.4pt;
+  font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.pm-theme .txt { padding-right: 3pt; line-height: 1.2; }
+.pm-theme .metric { font-size: 8pt; color: var(--muted); }
+.pm-notes { margin-top: 11pt; }
+.pm-notes .mb-bullets { margin-top: 9pt; font-size: 8.4pt; }
+</style>
+{{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
+{{ c.callout(page.lede) }}
+{% set kinds = page.charts | map(attribute="kind") | list %}
+{% if "volume_harian" in kinds %}
+<div class="mb-two pm-vol">
+  {% for ch in page.charts %}
+  {% set bars = [] %}{% for b in ch.bars %}{% set _ = bars.append(dict(b, text=b.value_label)) %}{% endfor %}
+  <div class="mb-chart">{{ chart.vbars(bars, stack=ch.stack, width=276, height=222, title=ch.title) | safe }}</div>
+  {% endfor %}
+  {% if page.side %}<div class="side">{{ c.eyebrow(page.side.title) }}{{ mb.gold_bullets(page.side.bullets) }}</div>{% endif %}
+</div>
+{% else %}
+<div class="pm-charts">
+  {% for ch in page.charts %}
+  {% if ch.kind == "narasi_per_isu" %}
+  <div class="pm-isu">
+    <div class="pm-title">{{ ch.title }}</div>
+    <div class="pm-sh">{{ ch.score_header }}</div>
+    <div class="pm-rows">{% for r in ch.rows %}{% set total = r.pos + r.neu + r.neg %}
+      <div class="pm-row"><span class="lbl">{{ r.label }}</span><span class="bar">{% for k in ("pos", "neu", "neg") %}<i class="sw-{{ k }}" style="width: {{ r[k] / total * 100 if total else 0 }}%"></i>{% endfor %}</span><b class="t-{{ chart.tone(r.score) }}">{{ chart.signed(r.score) }}</b></div>
+    {% endfor %}</div>
+    <div class="pm-axis">{% for t in (0, 25, 50, 75, 100) %}<span style="left: {{ t / 100 * 155.5 }}pt">{{ t }}{{ "%" if t == 100 }}</span>{% endfor %}</div>
+  </div>
+  {% elif ch.kind == "stack_compare" %}
+  <div class="pm-cmp">
+    <div class="pm-title">{{ ch.title }}</div>
+    <div class="pm-cols">{% for b in ch.bars %}{% set total = b.pos + b.neu + b.neg %}
+      <div class="pm-col" style="left: {{ 4.5 + loop.index0 * 67.5 }}pt">{% for k in ("pos", "neu", "neg") %}{% set share = b[k] / total * 100 if total else 0 %}<i class="sw-{{ k }}" style="height: {{ share }}%">{{ "%d%%" % (share | round) if share >= 10 }}</i>{% endfor %}<span>{{ b.label }}</span></div>
+    {% endfor %}</div>
+  </div>
+  {% endif %}
+  {% endfor %}
+  {{ mb.legend(page.legend) }}
+</div>
+{% endif %}
+<div class="pm-themes">
+  {{ c.eyebrow(page.themes.title) }}
+  <div style="margin-top: 5.6pt">{% for t in page.themes["items"] %}
+    <div class="pm-theme"><span class="tag">{{ t.tag }}</span><span class="txt">{{ t.text }}</span><span class="metric">{{ t.metric }}</span>{{ c.chip(t.sentiment, width=53.5, big=true) }}</div>
+  {% endfor %}</div>
+</div>
+<div class="pm-notes">{{ c.eyebrow(page.notes.title) }}{{ mb.gold_bullets(page.notes.bullets) }}</div>

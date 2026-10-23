@@ -1,0 +1,39 @@
+{#- Demo page: every shared macro, for render tests and visual checks (tests/fixtures/report_demo.json). -#}
+{% import "_components.html.j2" as c %}
+{% if page.part == 1 %}
+{{ c.section_header(page.eyebrow, page.title, "lightbulb") }}
+{{ c.callout(page.callout) }}
+<div style="margin-top: 19.3pt">{{ c.temuan_kunci(page.temuan) }}</div>
+<div style="margin-top: 16.3pt">{{ c.arahan_box(page.arahan_title, page.arahan, note=page.arahan_note) }}</div>
+{% else %}
+{{ c.section_header("Komponen · Demo", "Semua makro bersama dalam satu halaman", "star") }}
+<div class="cols">
+  <div class="flow" style="--flow: 8pt">
+    {{ c.bar_header("MEDIA ONLINE · 19–20 OKT") }}
+    {{ c.card("IHSG/MSCI & rupiah", "IHSG catat penurunan terbesar sejak 1998; asing keluar Rp2,28 T.", chip_label="Negatif") }}
+    {% call c.card("2 Tahun & Survei", chip_label="Positif") %}Seskab: investasi Rp3.923 T; hilirisasi Rp480 T.{% endcall %}
+    {{ c.card("MBG Prasmanan", "Prasmanan berbasis persetujuan sekolah.", chip_label="Prioritas Sedang", chip_width=82.7, big=true) }}
+    <div>{{ c.chip("Campuran") }} {{ c.chip("Netral") }} {{ c.chip("Waspada") }} {{ c.chip("Siaga (L2)") }} {{ c.chip("Krisis") }}</div>
+    <div>{{ c.chip("Prioritas Tinggi") }} {{ c.chip("Prioritas Rendah") }} {{ c.chip("Risiko tinggi") }}</div>
+    {{ c.subhead("Analisis Deepcontext") }}
+    {{ c.eyebrow("PEMBARUAN 20 OKTOBER", small=true) }}
+    {{ c.bullets([{"lead": "Tekanan pasar:", "text": "IHSG mencatat penurunan terbesar sejak krisis 1998."}, "Narasi pembanding kecil: pembagian masker."]) }}
+    {{ c.intro("Klaster disusun dari kata kunci judul berita lalu diperiksa sampel.") }}
+    {{ c.note("Catatan: berita 13–18 Okt bertanggal perkiraan dari keterangan waktu relatif mesin pencari.") }}
+  </div>
+  <div class="flow" style="--flow: 8pt">
+    {% if chart is defined %}{{ c.gauge(91.9) }}{% endif %}
+    {{ c.pesan_kunci(["Otoritas bergerak bersama menjaga pasar dan rupiah.", "Program prioritas tetap berjalan."]) }}
+    {{ c.eyebrow("KATA KUNCI") }}
+    {{ c.keyword_pills(["2 Tahun Gerak Nyata", "Transformasi Bangsa", "Penegakan Hukum"]) }}
+    {{ c.eyebrow("TAGAR") }}
+    {{ c.hashtag_pills(["#2TahunGerakNyata", "#GerakNyata"]) }}
+  </div>
+</div>
+<div class="flow" style="--flow: 9pt; margin-top: 10pt">
+  {{ c.data_kunci([{"value": "Terbesar", "caption": "penurunan IHSG sejak krisis 1998", "tone": "red"}, {"value": "Rp2,28 T", "caption": "dana asing keluar", "tone": "red"}, {"value": "80", "caption": "saham HSC dikeluarkan", "tone": "gold"}, {"value": "7%", "caption": "batas auto rejection", "tone": "gold"}]) }}
+  {{ c.table([{"label": "Klaster", "width": 120, "style": "label"}, {"label": "Porsi", "style": "num"}, {"label": "Score", "style": "score"}, {"label": "Narasi positif utama", "style": "text"}], [["Evaluasi 2 Tahun & Survei", "17,0%", "+26", "Rilis capaian Bakom."], ["Presiden, Istana & Kabinet", "3,6%", "0", "HUT ke-75."]], total=["TOTAL", "100%", "+14", ""]) }}
+  {{ c.timeline([{"date": "13 Okt", "text": "Sudaryono di Aceh Besar: MBG \"by name by address\".", "tag": "Tata kelola"}]) }}
+  {{ c.do_dont(["Narasi utama: pemerintah, BI, OJK, dan BEI bergerak bersama.", "Satu juru bicara per otoritas."], ["Jangan menyalahkan MSCI."]) }}
+</div>
+{% endif %}

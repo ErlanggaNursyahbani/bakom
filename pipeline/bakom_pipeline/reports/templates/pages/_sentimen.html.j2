@@ -1,0 +1,44 @@
+{#- Shared by peta_sentimen and ringkasan_sentimen (Media p3, MBG p3-p4): the "overall" donut block and
+    gold-dot bullets. Call styles() once per page. -#}
+{% macro styles() %}
+<style>
+.sn-ov { padding-top: 2.4pt; display: grid; grid-template-columns: 170pt 1fr; column-gap: 17.1pt; }
+.sn-ov-donut { display: flex; justify-content: center; padding-top: 25.2pt; }
+.sn-ov-text { padding-right: 1.5pt; }
+.sn-ov h3, .sn-title { font-size: 8pt; color: var(--gold-dark); }
+.sn-ov-legend { list-style: none; margin-top: 10.1pt; font-size: 9pt; }
+.sn-ov-legend li + li { margin-top: 7.1pt; }
+.sn-ov-legend i { display: inline-block; width: 10pt; height: 10pt; margin-right: 5.8pt; vertical-align: -4.5pt; }
+.sn-ov-legend b { color: var(--navy); }
+.sn-ov-legend span { margin-left: 2.4pt; color: var(--muted); }
+.sn-dots { list-style: none; font-size: 8.36pt; line-height: 1.21; }
+.sn-dots li + li { margin-top: 6.3pt; }
+.sn-dots li::before { content: "•"; margin-right: 4.56pt; color: var(--gold); }
+.sn-ov .sn-dots { margin-top: 11pt; }
+</style>
+{% endmacro %}
+
+{% macro dots(items) %}<ul class="sn-dots">{% for t in items %}<li>{{ t }}</li>{% endfor %}</ul>{% endmacro %}
+
+{#- o: {title, pos, neu, neg, score, score_caption, legend: {pos, neu, neg}, bullets} -#}
+{% macro overall(o) %}
+{#- the centre score follows its sign (+14 is green here, unlike the grey tone() band) -#}
+{% set t = 'pos' if o.score > 0 else 'neg' if o.score < 0 else 'neu' %}
+<div class="sn-ov">
+  <div class="sn-ov-donut">{{ chart.donut([
+      {"value": o.pos, "color": chart.SENT.pos},
+      {"value": o.neu, "color": chart.SENT.neu, "label_color": chart.NAVY},
+      {"value": o.neg, "color": chart.SENT.neg}],
+    center_label=chart.signed(o.score), center_sub=o.score_caption, size=151.4, ring=0.3,
+    center_color=chart.TONE_TEXT[t], center_size=20.7)|safe }}</div>
+  <div class="sn-ov-text">
+    <h3>{{ o.title }}</h3>
+    <ul class="sn-ov-legend">
+    {% for k, color in [("pos", "var(--green)"), ("neu", "#A3ACB9"), ("neg", "var(--red)")] %}
+      <li><i style="background: {{ color }}"></i><b>{{ o.legend[k] }}</b> <span>{{ chart.pct(o[k]) }}</span></li>
+    {% endfor %}
+    </ul>
+    {{ dots(o.bullets) }}
+  </div>
+</div>
+{% endmacro %}

@@ -1,0 +1,58 @@
+{#- Media p11 / MBG p14: tokoh/lembaga x klaster network. Node x, y = centre as 0..1 of the whole A4 page;
+    the layer covers the content box, so page coordinates are shifted by the content box origin (39.53pt, 76.9pt). -#}
+{% import "_components.html.j2" as c %}
+<style>
+.page-peta_tokoh .intro { margin-top: -2.3pt; font-size: 8.15pt; } /* media/mbg intro, measured */
+.pt-net { position: absolute; inset: 0; }
+.pt-net svg { position: absolute; inset: 0; }
+.pt-node { position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center;
+  text-align: center; }
+.pt-label { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); width: 110pt; font-size: 7.8pt;
+  font-weight: 600; line-height: 1.45; color: var(--navy); -webkit-text-stroke: 2.4pt #fff; paint-order: stroke fill; }
+.pt-label small { display: block; font-size: 7.1pt; font-weight: 400; color: var(--muted); }
+.pt-tokoh { width: 42.2pt; height: 42.2pt; border-radius: 50%; border: 4.2pt solid var(--tone); background: var(--navy);
+  color: var(--gold-hi); font-size: 13pt; font-weight: 600; }
+.pt-tokoh.hub { width: 58.6pt; height: 58.6pt; border-width: 4.8pt; }
+.pt-tokoh img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #fff; }
+.pt-tokoh .pt-label { margin-top: 6pt; }
+.pt-tokoh.hub .pt-label { margin-top: 6.6pt; }
+.pt-lembaga { width: 51.4pt; height: 25.4pt; border-radius: 4.6pt; border: 1.9pt solid var(--tone); background: #fff;
+  font-size: 7.65pt; font-weight: 700; line-height: 1.25; color: var(--navy); text-wrap: balance; }
+.pt-lembaga .pt-label { margin-top: 3.4pt; font-size: 5.6pt; font-weight: 400; color: var(--muted); }
+.pt-klaster { border-radius: 50%; background: var(--tone); color: #fff; font-size: 9.5pt; font-weight: 700; }
+.pt-klaster.score { font-size: 8.1pt; }
+.pt-klaster .pt-label { width: 84pt; margin-top: 3pt; line-height: 1.28; text-wrap: balance; }
+</style>
+{{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
+{{ c.intro(page.intro) }}
+{% set net = page.network %}
+{% set W, H = 595.28, 841.89 %}
+{% set TONE = {"pos": "var(--green)", "neg": "var(--red)", "neu": "#8B93A6"} %}
+{% set EDGE = {"pos": "#2E8B84", "neg": "#D9534A", "neu": "#9AA4B8"} %}
+{% set at = {} %}{% for n in net.nodes %}{% set _ = at.update({n.id: n}) %}{% endfor %}
+{% set clusters = net.nodes | selectattr("kind", "equalto", "klaster") | list %}
+{% set max_v = clusters | map(attribute="value") | map("abs") | max if clusters else 1 %}
+<div class="pt-net">
+  <svg viewBox="39.53 76.9 515.77 696.99" width="100%" height="100%" aria-hidden="true">
+  {% for e in net.edges | sort(attribute="weight") if e.source in at and e.target in at %}
+    {% set a, b = at[e.source], at[e.target] %}
+    <line x1="{{ a.x * W }}" y1="{{ a.y * H }}" x2="{{ b.x * W }}" y2="{{ b.y * H }}" stroke="{{ EDGE.get(e.tone, EDGE.neu) }}"
+      stroke-width="{{ 0.75 * e.weight }}" stroke-opacity="{{ 0.75 if e.weight > 2 else 0.55 }}"/>
+  {% endfor %}
+  </svg>
+  {% for n in net.nodes %}
+  {% set pos = "left: %.2fpt; top: %.2fpt; --tone: %s"|format(n.x * W - 39.53, n.y * H - 76.9, TONE[chart.tone(n.score)]) %}
+  {% if n.kind == "klaster" %}
+    {% set r = 12 + 12 * ((n.value|abs) / max_v) ** 0.5 if net.cluster_value == "count" else 20.6 %}
+    <div class="pt-node pt-klaster {{ net.cluster_value }}" style="{{ pos }}; width: {{ 2 * r }}pt; height: {{ 2 * r }}pt">
+      {{ n.value if net.cluster_value == "count" else chart.signed(n.value) }}<div class="pt-label">{{ n.label }}</div></div>
+  {% elif n.kind == "lembaga" %}
+    <div class="pt-node pt-lembaga" style="{{ pos }}">{{ n.label }}{% if n.sublabel %}<div class="pt-label">{{ n.sublabel }}</div>{% endif %}</div>
+  {% else %}
+    {% set photo = assets.tokoh_photo(n.name) if assets is defined else none %}
+    <div class="pt-node pt-tokoh{{ ' hub' if n.hub }}" style="{{ pos }}">
+      {% if photo %}<img src="{{ photo }}" alt="">{% else %}{{ n.initials or chart.initials(n.name) }}{% endif %}
+      <div class="pt-label">{{ n.label }}{% if n.count is not none %}<small>{{ n.count }} berita</small>{% endif %}</div></div>
+  {% endif %}
+  {% endfor %}
+</div>

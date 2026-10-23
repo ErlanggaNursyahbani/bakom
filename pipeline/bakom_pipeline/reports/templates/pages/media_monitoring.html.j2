@@ -1,0 +1,53 @@
+{#- Daily Brief p3: donuts per channel + porsi & sentimen bars (docs/reports/daily-page-types.md). -#}
+{% import "_components.html.j2" as c %}
+{% set h = page.header %}
+{{ c.section_header(h.eyebrow, h.title, {"bulb": "lightbulb", "chart": "pie", "doc": "document"}.get(h.icon, h.icon)) }}
+<style>
+.mm-intro { margin-top: -2.4pt; font-size: 8.8pt; }
+.mm-grid { display: grid; grid-template-columns: 266.9pt 1fr; }
+.mm-title { font-size: 8.6pt; font-weight: 700; color: var(--navy); }
+.mm-donut { position: relative; height: 147.6pt; margin-top: 9pt; }
+.mm-donut svg { position: absolute; left: 12pt; top: 20.8pt; width: 87pt; height: 87pt; }
+.mm-donut ul { position: absolute; left: 119.4pt; list-style: none; font-size: 6.6pt; }
+.mm-donut li { display: flex; align-items: center; height: 14.76pt; white-space: nowrap; }
+.mm-donut li i { width: 6.8pt; height: 6.8pt; margin: 2.4pt 3.4pt 0 0; flex: none; }
+.mm-donut li b { margin-right: 3.6pt; color: var(--navy); }
+.mm-donut li span { color: var(--muted); }
+.mm-caption { margin-top: 6.9pt; text-align: center; font-size: 7.5pt; color: var(--muted); }
+.mm-bars { margin-top: 14.5pt; }
+.mm-bars svg { display: block; margin: 20.4pt 0 0 -4pt; }
+.mm-list { margin-top: 21.2pt; list-style: none; font-size: 8.58pt; }
+.mm-list li + li { margin-top: 3.3pt; }
+.mm-list li::before { content: "•"; margin-right: 4.4pt; font-weight: 700; color: var(--gold); }
+.mm-list b { color: var(--navy); }
+</style>
+<p class="mm-intro">{{ page.intro }}</p>
+<div class="mm-grid" style="margin-top: 12.1pt">
+{% for d in page.donuts %}
+  <div>
+    <div class="mm-title">{{ d.title }}</div>
+    {% set colors = [] %}{% for it in d["items"] %}{% set _ = colors.append(chart.CATEGORY[-1] if it.key == "lain" else chart.CATEGORY[loop.index0]) %}{% endfor %}
+    <div class="mm-donut">
+      {% set segs = [] %}{% for it in d["items"] %}{% set _ = segs.append({"value": it.pct, "color": colors[loop.index0]}) %}{% endfor %}
+      {{ chart.donut(segs, d.center_label, d.center_sub, size=116, ring=0.33)|safe }}
+      <ul>{% for it in d["items"] %}<li><i style="background: {{ colors[loop.index0] }}"></i><b>{{ it.label }}</b><span>{{ chart.pct(it.pct) }}</span></li>{% endfor %}</ul>
+    </div>
+  </div>
+{% endfor %}
+</div>
+<p class="mm-caption">{{ page.donut_caption }}</p>
+<div class="mm-grid mm-bars">
+{% for b in page.sentiment_bars %}
+  <div>
+    <div class="mm-title">{{ b.title }}</div>
+    {% set rows = [] %}
+    {% for it in b["items"] %}
+      {% if it.pos is none %}{% set _ = rows.append({"label": it.label, "neu": it.pct, "end": chart.pct(it.pct)}) %}
+      {% else %}{% set _ = rows.append({"label": it.label, "pos": it.pct * it.pos / 100, "neu": it.pct * it.neu / 100,
+          "neg": it.pct * it.neg / 100, "end": chart.pct(it.pct)}) %}{% endif %}
+    {% endfor %}
+    {{ chart.hbar_count_sentiment(rows, order=("pos", "neu", "neg"), width=320, axis=false, label_size=7.6, bar_h=13, pitch=19.3)|safe }}
+  </div>
+{% endfor %}
+</div>
+<ul class="mm-list">{% for b in page.bullets %}<li>{% if b.lead %}<b>{{ b.lead }}</b> {% endif %}{{ b.text }}</li>{% endfor %}</ul>

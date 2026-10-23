@@ -1,0 +1,39 @@
+{#- Viral Meter issue groups shared by potensi_isu (p5) and potensi_isu_lanjutan (p6): a tier-coloured band, then
+    "rows" (label | gauge + level chip | text) or "compact" (4 small cards per row). -#}
+{% import "_components.html.j2" as c %}
+{% set TIER = {"tinggi": "var(--red-hi)", "sedang": "var(--gold-dark)", "rendah": "var(--grey)"} %}
+{% macro groups(items) %}
+<style>
+.vm-band { height: 18.7pt; padding: 0 7.2pt; display: flex; align-items: center; font-size: 8pt; font-weight: 700; color: #fff; }
+.vm-row { display: grid; grid-template-columns: 109.5pt 37.8pt 37.5pt 1fr; column-gap: 0; padding: 5.9pt 0 0 3.6pt;
+  border-bottom: 0.74pt solid var(--line); }
+.vm-row h4 { margin-top: 2.9pt; padding-right: 8pt; font-size: 8.2pt; line-height: 1.2; color: var(--navy); }
+.vm-row .gauge { margin: 0.6pt 0 2pt; }
+.vm-row .gauge svg, .vm-card .gauge svg { width: 36pt; height: auto; }
+.vm-row .chip { height: 11.5pt; margin-top: 8.1pt; padding: 0; border-radius: 3.4pt; font-size: 5.8pt; }
+.vm-row p { padding: 0 4pt 8.8pt 6pt; font-size: 7.55pt; line-height: 1.2; }
+.vm-cards { display: grid; grid-template-columns: repeat(4, 130.8pt); row-gap: 4.5pt; padding-top: 4.4pt; }
+.vm-card { display: grid; grid-template-columns: 40.3pt 1fr; align-items: start; }
+.vm-card h4 { font-size: 7.8pt; line-height: 1.2; color: var(--navy); }
+.vm-card p { padding-right: 10pt; font-size: 6.9pt; line-height: 1.2; color: var(--muted); }
+</style>
+{% for g in items %}
+<div class="vm-band" style="background: {{ TIER[g.tier] if g.tier != 'tinggi' else 'var(--red-hi)' }}">{{ g.title }}</div>
+{% if g.layout == "compact" %}
+<div class="vm-cards">
+  {% for it in g.issues %}
+  <div class="vm-card">{{ c.gauge(it.vm, it.tier, size=48) }}<div><h4>{{ it.label }}</h4><p>{{ it.text }}</p></div></div>
+  {% endfor %}
+</div>
+{% else %}
+  {% for it in g.issues %}
+  <div class="vm-row">
+    <h4>{{ it.label }}</h4>
+    {{ c.gauge(it.vm, it.tier, size=48) }}
+    <div>{% if it.level %}{{ c.chip(it.level, width=37.5) }}{% endif %}</div>
+    <p>{{ it.text }}</p>
+  </div>
+  {% endfor %}
+{% endif %}
+{% endfor %}
+{% endmacro %}

@@ -12,6 +12,7 @@ import {
 } from "@/components/ui";
 import { AssignButton } from "@/components/org/AssignButton";
 import { ArahanList } from "@/components/overview/ArahanList";
+import { DailyBriefBar } from "@/components/reports/DailyBriefBar";
 import {
   AnalysisStep,
   EvidenceStep,
@@ -36,6 +37,7 @@ import { fmtNumber, fmtTime } from "@/lib/format";
 import { first, type SearchParams } from "@/lib/page";
 import { getIssueDetail } from "@/lib/queries/issues";
 import { getLiveWindow, getOutletVolume } from "@/lib/queries/live";
+import { publishedOn } from "@/lib/queries/daily-reports";
 import { getOverview, type Overview } from "@/lib/queries/overview";
 import { resolvePageRange } from "@/lib/queries/range";
 import { editionDayLong } from "@/lib/running";
@@ -67,11 +69,12 @@ export default async function CommandOverviewPage({ searchParams }: { searchPara
   if (page?.state.mode === "range") return <HariIniPeriod page={page} sp={sp} />;
   // Day mode (the default): the same edition resolveEditionDate() gave.
   const date = page?.state.mode === "day" ? page.state.date : null;
-  const [raw, cfg, running, win] = await Promise.all([
+  const [raw, cfg, running, win, reports] = await Promise.all([
     date ? getOverview(date) : null,
     getViralConfig(),
     getRunning(),
     date ? getLiveWindow(date) : null,
+    date ? publishedOn(date) : {},
   ]);
   if (!date || !raw || !win) {
     return (
@@ -123,6 +126,8 @@ export default async function CommandOverviewPage({ searchParams }: { searchPara
           ),
         }}
       />
+
+      <DailyBriefBar date={date} reports={reports} />
 
       <Suspense fallback={<SectionSkeleton h="h-[32rem]" />}>
         <GeoSection win={win} hot={top} initialLayer={first(sp.peta)} issueHrefs={issueHrefs} />

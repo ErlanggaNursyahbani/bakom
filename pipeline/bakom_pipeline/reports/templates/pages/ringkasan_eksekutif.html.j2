@@ -1,0 +1,20 @@
+{#- Media Summary p2 / MBG p2: lede, temuan kunci, arahan box. The two references differ slightly in
+    type size and rhythm, hence the .kind-mbg overrides. -#}
+{% import "_components.html.j2" as c %}
+<style>
+.re-temuan { margin-top: 17.7pt; }
+.re-arahan { margin-top: 16.3pt; }
+.page-ringkasan_eksekutif .temuan-text { position: relative; top: -0.6pt; padding-right: 2.3pt; font-size: 9.35pt; }
+.page-ringkasan_eksekutif .temuan-row { padding-bottom: 16.1pt; }
+.page-ringkasan_eksekutif .arahan li + li { margin-top: 8.6pt; }
+.page-ringkasan_eksekutif .arahan .tail::before { content: " "; }
+.kind-mbg .re-temuan { margin-top: 20.9pt; }
+.kind-mbg .re-arahan { margin-top: 14.8pt; }
+.kind-mbg .page-ringkasan_eksekutif .temuan-text { padding-right: 4pt; font-size: 9.22pt; }
+.kind-mbg .page-ringkasan_eksekutif .temuan-row { padding-bottom: 14.7pt; }
+.kind-mbg .page-ringkasan_eksekutif .arahan ol { margin-top: 11.4pt; font-size: 8.5pt; }
+</style>
+{{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
+{{ c.callout(page.lede) }}
+<div class="re-temuan">{{ c.temuan_kunci(page.temuan_kunci) }}</div>
+<div class="re-arahan">{{ c.arahan_box(page.arahan.title, page.arahan['items'], note=page.arahan.note) }}</div>

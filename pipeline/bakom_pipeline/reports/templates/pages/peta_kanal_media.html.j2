@@ -1,0 +1,27 @@
+{#- Media p13 / MBG p16: media logo scatter (log volume x score) and two callouts. -#}
+{% import "_components.html.j2" as c %}
+<style>
+.page-peta_kanal_media .intro { margin-top: -2.3pt; font-size: 8.15pt; } /* media/mbg intro, measured */
+.pk-chart svg { display: block; width: 488pt; height: auto; margin: 28pt 0 0 12.9pt; } /* 1.32x: chart text ~7.5pt */
+.pk-callouts { display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; margin-top: 16pt; }
+.pk-callout { background: var(--mist); border-top: 2.9pt solid var(--tone); padding: 8.5pt 10.1pt 12pt; font-size: 8.15pt;
+  line-height: 1.206; }
+.pk-callout h4 { margin-bottom: 8.4pt; line-height: 1.12; font-size: 8.6pt; color: var(--tone); }
+</style>
+{{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
+{{ c.intro(page.intro) }}
+{% set s = page.scatter %}
+{% set pts = [] %}
+{% for p in s.points %}
+  {% set _ = pts.append({"name": p.name, "x": p.berita, "y": p.score, "tone": chart.tone(p.score),
+                         "logo": assets.media_logo(p.name) if assets is defined else none}) %}
+{% endfor %}
+{% set q = s.quadrants %}
+<div class="pk-chart">{{ chart.scatter_logos(pts, width=493, height=422, x_label=s.x_label, y_label=s.y_label,
+  quadrants=(q.tl, q.tr, q.bl, q.br)) | safe }}</div>
+{% set TONE = {"pos": "var(--green)", "neg": "var(--red)", "neu": "var(--grey)"} %}
+<div class="pk-callouts">
+{% for b in page.callouts %}
+  <div class="pk-callout" style="--tone: {{ TONE[b.tone] }}"><h4>{{ b.title }}</h4><p>{{ b.text }}</p></div>
+{% endfor %}
+</div>

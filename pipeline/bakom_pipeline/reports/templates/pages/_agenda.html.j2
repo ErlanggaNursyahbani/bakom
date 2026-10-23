@@ -1,0 +1,232 @@
+{#- Shared pieces of the Daily Brief agenda pages (agenda_sorotan, agenda_strategi, agenda_bukti, agenda_usulan,
+    arahan_per_isu, sumber; docs/reports/daily-page-types.md). Sizes in pt, measured from Daily_Brief.pdf p8-21. -#}
+{% import "_components.html.j2" as c %}
+{% set TYPES = ["agenda_sorotan", "agenda_strategi", "agenda_bukti", "agenda_usulan", "arahan_per_isu", "sumber"] %}
+{% set ICONS = {"bulb": "lightbulb", "chart": "pie", "doc": "document", "people": "users", "globe": "globe-chat"} %}
+{% set LEVEL = {"Waspada": "var(--gold-dark)", "Siaga": "var(--brick)", "Krisis": "var(--red)"} %}
+
+{#- Page header; a title that fits one line is set at 15pt, as in the reference. Styles once per document. -#}
+{% macro head(page, data) %}
+{% if (data.pages|selectattr("type", "in", TYPES)|first) is sameas page %}{{ style() }}{% endif %}
+<div class="ag-head{{ ' one' if page.header.title|length <= 62 }}">{{ c.section_header(page.header.eyebrow, page.header.title, ICONS.get(page.header.icon, page.header.icon)) }}</div>
+{% endmacro %}
+
+{% macro link(url, text) %}{% if url %}<a class="ag-link" href="{{ url }}">{{ text }}</a>{% else %}<span class="ag-link">{{ text }}</span>{% endif %}{% endmacro %}
+
+{% macro thousands(n) %}{{ "{:,}".format(n)|replace(",", ".") }}{% endmacro %}
+
+{#- section = {label, note, bullets: [{lead, text}]} -#}
+{% macro sections(items) %}
+{% for s in items %}
+<div class="ag-label">{{ s.label }}{% if s.note %} {{ s.note }}{% endif %}</div>
+<ul class="ag-bullets">{% for b in s.bullets %}<li>{% if b.lead %}<b>{{ b.lead }}</b> {% endif %}{{ b.text }}</li>{% endfor %}</ul>
+{% endfor %}
+{% endmacro %}
+
+{#- Three grey cards with a coloured top rule: peta narasi ({tone, title, items}) and jadwal ({accent, label, items}). -#}
+{% set CARD_TONES = {"gov": "var(--teal)", "media": "var(--gold-dark)", "public": "var(--red)",
+                     "red": "var(--red-hi)", "navy": "var(--navy)", "teal": "var(--teal)"} %}
+{% macro cards3(cols) %}
+<div class="ag-cards3">{% for col in cols %}
+  <div class="ag-card3" style="--tone: {{ CARD_TONES[col.get('tone') or col.accent] }}"><h4>{{ col.get('title') or col.label }}</h4>
+    <ul>{% for t in col['items'] %}<li>{{ t }}</li>{% endfor %}</ul></div>
+{% endfor %}</div>
+{% endmacro %}
+
+{#- kontra_narasi = {title, targets: [{target, picture: {name, kind, photo_key}, risk, claim, bukti, respons}]} -#}
+{% macro kontra(kn) %}
+<div class="ag-title">{{ kn.title }}</div>
+<div class="ag-kontra">{% for t in kn.targets %}{% set p = t.picture %}
+  <div class="ag-kcard">
+    <div class="ag-pic">
+    {%- if p.kind == "icon" %}<img src="{{ asset('icons/' ~ ICONS.get(p.photo_key, p.photo_key) ~ '.svg') }}" alt="">
+    {%- else %}{% set src = asset('seal/bakom-seal.png') if p.photo_key == "bakom" else ((assets.tokoh_photo(p.name) if p.kind == "person" else assets.media_logo(p.name)) if assets is defined else none) %}
+      {%- if src %}<img src="{{ src }}" alt="{{ p.name }}">{% else %}<span class="ag-initials">{{ chart.initials(p.name) }}</span>{% endif %}
+    {%- endif %}</div>
+    <div>
+      <div class="ag-khead"><span>{{ t.target|upper }}</span>{{ c.chip("Risiko " ~ t.risk) }}</div>
+      <div class="ag-claim">“{{ t.claim }}”</div>
+      <p><b>Bukti:</b> {{ t.bukti }}</p>
+      <p class="ag-respons"><b>Respons:</b> {{ t.respons }}</p>
+    </div>
+  </div>
+{% endfor %}</div>
+{% endmacro %}
+
+{% macro style() %}
+<style>
+.ag-head .sh { margin-bottom: 12.7pt; }
+.ag-head.one .sh h2 { font-size: 15pt; margin-top: 2.6pt; }
+.ag-head.one .sh { margin-bottom: 13.5pt; }
+.ag-title { font-size: 7.79pt; font-weight: 700; color: var(--gold-dark); }
+.ag-label { font-size: 7.59pt; font-weight: 700; color: var(--gold-dark); margin-top: 4.9pt; }
+.ag-sub { font-size: 9.2pt; font-weight: 700; color: var(--navy); }
+.ag-sub + .ag-label { margin-top: 8.2pt; }
+.ag-bullets { list-style: none; font-size: var(--bf, 7.9pt); margin-top: 6pt; }
+.ag-bullets li { position: relative; padding-left: 11.5pt; }
+.ag-bullets li + li { margin-top: 5pt; }
+.ag-bullets li::before { content: "•"; position: absolute; left: 0; font-weight: 700; color: var(--gold); }
+.ag-bullets b { font-weight: 700; }
+.ag-link { font-weight: 700; color: #00f; text-decoration: underline; text-decoration-thickness: 0.2pt; }
+
+.ag-cards3 { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 7.2pt; margin-top: 7.4pt; }
+.ag-card3 { background: var(--mist); border-top: 3.6pt solid var(--tone); padding: 4.2pt 8pt 5.3pt 8.6pt; }
+.ag-card3 h4 { font-size: 8.18pt; color: var(--tone); }
+.ag-card3 ul { list-style: none; margin-top: 8.8pt; font-size: 7.51pt; }
+.ag-card3 li { position: relative; padding-left: 10pt; }
+.ag-card3 li + li { margin-top: 3.5pt; }
+.ag-card3 li::before { content: "›"; position: absolute; left: 0; top: -0.4pt; font-size: 7.99pt; font-weight: 700; color: var(--tone); }
+
+.ag-kontra { display: grid; grid-template-columns: 1fr 1fr; gap: 7.2pt 10.8pt; margin-top: 8.1pt; }
+.ag-kcard { display: grid; grid-template-columns: 46.7pt 1fr; column-gap: 6.5pt; border: 0.74pt solid var(--line);
+  padding: 6.3pt 5pt 11pt 7.2pt; font-size: 7.08pt; }
+.ag-pic { height: 53.9pt; margin-top: 2.4pt; display: flex; justify-content: center; align-items: flex-start; }
+.ag-pic img { max-width: 46.7pt; max-height: 53.9pt; object-fit: contain; }
+.ag-initials { width: 46.7pt; height: 46.7pt; border-radius: 50%; background: var(--mist); color: var(--navy);
+  display: flex; align-items: center; justify-content: center; font-size: 14pt; font-weight: 800; }
+.ag-khead { display: flex; justify-content: space-between; align-items: flex-start; gap: 6pt; }
+.ag-khead > span:first-child { font-size: 7.39pt; font-weight: 700; color: var(--muted); }
+.ag-khead .chip { height: 12.9pt; padding: 0 6.6pt; font-size: 6.2pt; margin-top: -0.5pt; }
+.ag-claim { margin-top: 4.1pt; font-size: 7.79pt; font-weight: 700; color: var(--navy); }
+.ag-kcard p { margin-top: 2.8pt; }
+.ag-kcard p.ag-respons { margin-top: 2.9pt; }
+.ag-respons b { color: var(--teal); }
+
+.ag-bar { height: 18.7pt; padding: 3.5pt 7.2pt 0; background: var(--navy); color: #fff; font-size: 8.5pt; font-weight: 700; }
+.ag-dd { display: grid; grid-template-columns: 1fr 210.6pt; column-gap: 13.8pt; margin-top: 6.4pt; font-size: var(--df, 7.59pt); }
+.ag-dd h4 { font-size: 8.18pt; }
+.ag-dos h4 { color: var(--green); }
+.ag-donts h4 { color: var(--red); }
+.ag-dos ol, .ag-donts ol { list-style: none; margin-top: 5.6pt; }
+.ag-dos li { display: grid; grid-template-columns: 17.3pt 1fr; }
+.ag-dos li + li { margin-top: 5pt; }
+.ag-dos li > b { color: var(--navy); }
+.ag-donts ol { margin-top: 5.4pt; }
+.ag-donts li { background: var(--rose); padding: 4.1pt 5.8pt 4.5pt; }
+.ag-donts li + li { margin-top: 3.6pt; }
+.ag-donts li > b { color: var(--red); }
+.ag-donts .pesan { margin-top: 8pt; font-size: var(--df, 7.59pt); }
+.ag-dd .eyebrow { font-size: 7.59pt; margin-top: 8.5pt; }
+.ag-dd .pills { margin-top: 6.1pt; gap: 2.8pt 3.6pt; }
+.ag-dd .pill { padding: 0 15.5pt; }
+.ag-dd .pill.tag { padding: 0 9.6pt; }
+.ag-sorotan { display: grid; grid-template-columns: 115.1pt 1fr; column-gap: 13pt; --bf: 7.9pt; }
+.ag-sorotan.kd { --bf: 7.59pt; }
+.ag-sorotan > div > :first-child { margin-top: 0.6pt; }
+.ag-group { height: 18.7pt; padding: 3.5pt 7.2pt 0; background: var(--navy); color: #fff; font-size: 7.99pt; font-weight: 700; }
+.ag-group.red { background: var(--red); }
+.ag-sorotan > div > .ag-group { margin-top: 0; }
+.ag-panel h3 { margin-top: 8.1pt; font-size: 11.98pt; line-height: 1.2; color: var(--navy); }
+.ag-tf { margin-top: 7.9pt; font-size: 7.99pt; font-weight: 700; color: var(--muted); }
+.ag-panel ol { list-style: none; margin-top: 4.4pt; font-size: 8.18pt; line-height: 13.65pt; }
+.ag-k { margin-top: 8.4pt; font-size: 6.8pt; color: var(--muted); }
+.ag-panel ol + .ag-k { margin-top: 10.4pt; }
+.ag-vm { display: flex; align-items: flex-start; margin-top: 5pt; }
+.ag-vm svg { width: 68.3pt; height: 54.9pt; }
+.ag-vm b { margin: 17.2pt 0 0 3.6pt; font-size: 8.5pt; color: var(--navy); }
+.ag-vm + .ag-k { margin-top: 4.7pt; }
+.ag-v { margin-top: 4.5pt; font-size: 13pt; font-weight: 700; line-height: 1.2; color: var(--navy); }
+.ag-sorotan .tiles { margin-top: 6.1pt; }
+.ag-sorotan .tile { padding-right: 3pt; }
+.ag-sorotan .tile span { margin-top: 6.9pt; }
+.tiles + .ag-sub { margin-top: 10.75pt; }
+.ag-bullets + .ag-sub { margin-top: 5.1pt; }
+.ag-peta { margin-top: 13.5pt; }
+
+.ag-dc { --bf: 7.79pt; }
+.ag-h { font-size: 7.99pt; font-weight: 700; color: var(--navy); }
+* + .ag-bar { margin-top: 9.5pt; }
+.ag-clusters + .ag-bar { margin-top: 7.2pt; }
+.ag-kn { margin-top: 8pt; }
+.ag-clusters + .ag-kn { margin-top: 9.9pt; }
+.ag-clusters { display: grid; grid-template-columns: 277.6pt 1fr; column-gap: 13.8pt; --bf: 7.59pt; }
+.ag-clusters .ag-bullets { margin-top: 7.7pt; }
+.ag-cchart { position: relative; margin: 5.7pt 0 0 -3.5pt; padding: 17.6pt 0 9.2pt; }
+.ag-crow { display: grid; grid-template-columns: 111.8pt auto 1fr; align-items: center; column-gap: 4pt; height: 22.3pt; }
+.ag-crow span { text-align: right; font-size: 5pt; white-space: nowrap; }
+.ag-crow b { margin-left: 12pt; font-size: 5.3pt; color: var(--ink); }
+.ag-cbar { display: flex; height: 13.5pt; }
+.ag-cbar i, .ag-clegend i { display: block; background: var(--c); }
+.ag-cchart .kontra { --c: #C7231A; } .ag-cchart .netral { --c: #C3CAD4; } .ag-cchart .pro { --c: #1E7A6D; }
+.ag-clegend { position: absolute; left: 242pt; top: 98.5pt; font-size: 4.4pt; line-height: 8.6pt; }
+.ag-clegend span { display: flex; align-items: center; }
+.ag-clegend i { width: 4.4pt; height: 3.3pt; margin-right: 4.4pt; }
+
+.ag-shots-title { margin-top: 14.4pt; }
+.ag-shots-title:nth-child(1 of .ag-shots-title) { margin-top: 0; }
+.ag-shots { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 10.8pt; align-items: start; margin-top: 5.9pt; }
+.ag-shot { display: block; border: 0.74pt solid var(--line); }
+.ag-ph { background: var(--mist); display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: 4pt; font-size: 6pt; color: var(--muted); }
+.ag-cap { margin-top: 3.4pt; font-size: 6.6pt; line-height: 1.2; color: var(--muted); }
+.ag-cap .ag-link, .ag-meta .ag-link { font-size: inherit; }
+.ag-comments { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10.8pt; align-items: start; margin-top: 15pt; }
+.ag-comments .ag-title + .ag-ccard { margin-top: 5.9pt; }
+.ag-ccard { position: relative; border: 0.74pt solid var(--line); padding: 4.3pt 6pt 9.8pt 9.3pt; --bar: #6B7685; }
+.ag-ccard + .ag-ccard { margin-top: 5.1pt; }
+.ag-ccard::before { content: ""; position: absolute; left: -0.74pt; top: -0.74pt; bottom: -0.74pt; width: 4.3pt; background: var(--bar); }
+.ag-chead { display: flex; align-items: flex-start; column-gap: 4.3pt; }
+.ag-chip { flex: none; display: flex; align-items: center; justify-content: center; width: 44.6pt; height: 12.9pt;
+  border-radius: 3.4pt; background: #111; color: #fff; font-size: 6.4pt; font-weight: 700; }
+.ag-chead > span:last-child { margin-top: -0.2pt; white-space: pre-wrap; font-size: 7.19pt; line-height: 1.1; }
+.ag-chead b { color: var(--navy); }
+.ag-chead em { font-style: normal; font-size: 6.6pt; color: var(--muted); }
+.ag-ccard p { margin-top: 4.25pt; font-size: 7.59pt; line-height: 1.2; }
+.ag-meta { margin-top: 5.7pt; font-size: 6.4pt; color: var(--muted); white-space: pre-wrap; }
+.ag-post .ag-chip { background: var(--navy); }
+.ag-postcap { margin-top: 2.65pt; font-size: 6.4pt; color: var(--muted); }
+
+.ag-usulan { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 1.4pt; margin-top: -1.4pt; }
+.ag-usulan th { height: 21.6pt; padding: 4.9pt 3.6pt 0; background: var(--navy); color: #fff; font-size: 7.39pt; text-align: left; vertical-align: top; }
+.ag-usulan th:nth-child(1) { width: 68.4pt; } .ag-usulan th:nth-child(2) { width: 102.1pt; }
+.ag-usulan th:nth-child(3) { width: 44.7pt; } .ag-usulan th:nth-child(4) { width: 116.4pt; }
+.ag-usulan th:nth-child(5) { width: 66.2pt; } .ag-usulan th:nth-child(6) { width: 69.8pt; }
+.ag-usulan td { padding: 5pt 3.6pt 16pt; font-size: 7.7pt; line-height: 1.2; vertical-align: top; }
+.ag-usulan tbody tr:nth-child(odd) td { background: var(--zebra); }
+.ag-usulan .tema { font-weight: 700; color: var(--navy); }
+.ag-usulan .sent { font-weight: 700; color: #6B7685; }
+.ag-usulan .sent.neg { color: var(--red); } .ag-usulan .sent.pos { color: var(--green); }
+.ag-note { position: relative; margin-top: 10pt; padding: 7.1pt 11pt 11.4pt 11.5pt; background: var(--beige); font-size: 8.18pt; line-height: 1.2; }
+.ag-note::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4.3pt; background: var(--gold); }
+
+.ag-intro { margin-bottom: 8.5pt; font-size: 8.18pt; line-height: 1.21; color: var(--muted); }
+.ag-acard { position: relative; display: grid; grid-template-columns: 115.8pt 202.2pt 1fr; border: 0.74pt solid var(--line);
+  padding: 5pt 0.5pt 8pt 9.4pt; font-size: 7.31pt; line-height: 1.2; --bar: var(--grey); }
+.ag-acard + .ag-acard { margin-top: 7.2pt; }
+.ag-acard > div:nth-child(2) { padding-right: 18pt; }
+.ag-acard.tinggi { --bar: var(--red-hi); } .ag-acard.sedang { --bar: var(--gold); }
+.ag-acard::before { content: ""; position: absolute; left: -0.74pt; top: -0.74pt; bottom: -0.74pt; width: 4.3pt; background: var(--bar); }
+.ag-acard h4 { font-size: 9.01pt; line-height: 1.2; color: var(--navy); }
+.ag-agauge { display: flex; align-items: flex-start; margin-top: 3.7pt; }
+.ag-agauge svg { width: 43.1pt; height: 34.7pt; }
+.ag-agauge .chip { width: 44.6pt; height: 12.3pt; padding: 0; margin: 5.7pt 0 0 4.4pt; font-size: 6pt; }
+.ag-when { margin-top: 3.2pt; font-size: 6.8pt; font-weight: 700; color: var(--teal); }
+.ag-acard p { margin-top: 0.6pt; }
+.ag-acard p + p { margin-top: 2.8pt; }
+.ag-acard p b { color: var(--navy); }
+.ag-acard p.risk b { color: var(--red); }
+.ag-jadwal { margin-top: 13.6pt; }
+.ag-jadwal + .ag-cards3 { margin-top: 9.1pt; }
+.ag-jadwal + .ag-cards3 h4 { font-size: 8.38pt; }
+
+.ag-sumber { display: grid; grid-template-columns: 1fr 1fr; }
+.ag-sumber .ag-label { margin-top: 0; }
+.ag-sumber ul { list-style: none; margin-top: 8.15pt; font-size: 7.31pt; line-height: 1.2; }
+.ag-sumber li + li { margin-top: 5.93pt; }
+.ag-sumber li::before { content: "› "; font-weight: 700; color: var(--teal); }
+.ag-sumber a, .ag-sumber li span { color: #00f; text-decoration: underline; text-decoration-thickness: 0.31pt; }
+.ag-sumber ul + .ag-label { margin-top: 14.7pt; }
+</style>
+<script>
+/* The reference spaces every text block as if each line were 1.365 em tall while drawing it at 1.2 em:
+   add the 0.165 em per rendered line under each block so the gaps and page fill match it. */
+addEventListener("load", () => document.fonts.ready.then(() => {
+  const els = [...document.querySelectorAll(".ag-head h2, .ag-bullets li, .ag-dos li, .ag-donts li, .ag-claim, .ag-kcard p, .ag-ccard p, .ag-acard p, .ag-card3 li")];
+  els.map(el => {
+    const cs = getComputedStyle(el), f = parseFloat(cs.fontSize), pb = parseFloat(cs.paddingBottom);
+    const lines = Math.round((el.getBoundingClientRect().height - parseFloat(cs.paddingTop) - pb) / (1.2 * f));
+    return [el, pb + 0.165 * f * lines];
+  }).forEach(([el, pb]) => { el.style.paddingBottom = pb + "px"; });
+}));
+</script>
+{% endmacro %}

@@ -1,0 +1,32 @@
+{#- Media p3 / MBG p4: optional overall donut, 100% sentiment bar per cluster, bullets, reading note. -#}
+{% import "_components.html.j2" as c %}
+{% import "pages/_sentimen.html.j2" as s %}
+{{ s.styles() }}
+<style>
+/* Gaps below the chart are measured from its legend (the svg ends 9pt under the legend's centre). */
+.page-peta_sentimen .intro { margin-top: -2.3pt; }
+.page-peta_sentimen .ps-chart { margin-top: 33pt; }
+.page-peta_sentimen .sn-ov + .ps-chart { margin-top: 28.7pt; }
+.page-peta_sentimen .ps-chart svg { display: block; }
+.page-peta_sentimen .sn-title + svg { margin-top: 22.5pt; }
+.ps-bullets { margin-top: 25.5pt; }
+.ps-bullets .sn-dots { font-size: 8.58pt; }
+.ps-bullets li + li { margin-top: 7.9pt; }
+.page-peta_sentimen .note { margin-top: 21.5pt; font-size: 8.15pt; }
+.page-peta_sentimen .ps-bullets + .note { margin-top: 11.5pt; }
+</style>
+{{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
+{% if page.intro %}{{ c.intro(page.intro) }}{% endif %}
+{% if page.overall %}{{ s.overall(page.overall) }}{% endif %}
+{% set rows = [] %}
+{% for r in page.chart.rows %}
+{% set _ = rows.append({"label": r.label, "pos": r.pos, "neu": r.neu, "neg": r.neg,
+    "cols": [{"text": chart.signed(r.score), "tone": chart.tone(r.score)}, chart.pct(r.porsi)]}) %}
+{% endfor %}
+<div class="ps-chart">
+  {% if page.chart.title %}<h3 class="sn-title">{{ page.chart.title }}</h3>{% endif %}
+  {{ chart.hbar_stacked_sentiment(rows, columns=(page.chart.score_header.replace(" ", "\n"),
+      "\n" ~ page.chart.porsi_header.replace(" ", "\n")), width=673)|safe }}
+</div>
+{% if page.bullets %}<div class="ps-bullets">{{ s.dots(page.bullets) }}</div>{% endif %}
+{{ c.note(page.reading_note) }}

@@ -1,0 +1,25 @@
+{#- MBG p13: Score Narasi Positif per minggu + porsi klaster per minggu, pemicu per minggu (docs/reports/page-types.md). -#}
+{% import "_components.html.j2" as c %}
+{% set h = page.header %}
+{{ c.section_header(h.eyebrow, h.title, h.icon) }}
+{% set COLORS = {"neg": chart.NEG, "orange": "#E4873D", "teal": "#2E8B84", "navy": "#013448", "gold": "#B8912F", "neu": "#C9CDD6"} %}
+<style>
+.k30-charts { display: grid; grid-template-columns: 190pt 1fr; column-gap: 20pt; height: 238pt; padding: 30pt 0 0 17pt; }
+.k30-charts svg { display: block; width: 100%; height: auto; }
+.page-konteks_30hari .timeline-row { grid-template-columns: 82.3pt 1fr; column-gap: 11.3pt; padding: 3.6pt 0 0.8pt; }
+.page-konteks_30hari .timeline-row > div:nth-child(2) { padding-bottom: 4.8pt; }
+.page-konteks_30hari .timeline-row .date { height: 15.4pt; margin-top: 1pt; }
+.page-konteks_30hari .note { padding-right: 13pt; }
+</style>
+<div style="margin-top: -2.3pt">{{ c.intro(page.intro) }}</div>
+{% set lc, sc = page.line_chart, page.share_chart %}
+{% set points = [] %}{% for p in lc.points %}{% set _ = points.append({"label": p.label.replace("–", "–\n"), "value": p.score}) %}{% endfor %}
+{% set cats = [] %}{% for k in sc.categories %}{% set _ = cats.append({"name": k.label, "color": COLORS[k.color]}) %}{% endfor %}
+{% set rows = [] %}{% for r in sc.rows %}{% set vals = [] %}{% for k in sc.categories %}{% set _ = vals.append(r.shares[k.key]) %}{% endfor %}{% set _ = rows.append({"label": r.label, "values": vals}) %}{% endfor %}
+<div class="k30-charts">
+  <div>{{ chart.line_weekly(points, width=190, height=175, title=lc.title)|safe }}</div>
+  <div>{{ chart.stacked_100_rows(rows, cats, width=330, title=sc.title)|safe }}</div>
+</div>
+{{ c.eyebrow(page.triggers_title) }}
+<div style="margin-top: 5.5pt">{{ c.timeline(page.triggers) }}</div>
+<div style="margin-top: 5.5pt">{{ c.note(page.note) }}</div>

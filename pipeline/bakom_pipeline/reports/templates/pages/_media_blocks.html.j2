@@ -1,0 +1,52 @@
+{#- Blocks shared by Media Summary and MBG pages (docs/reports/page-types.md): pangsa_suara (analisis_tambahan,
+    pangsa_suara), usulan (same two), gold bullets and sentiment legend. Page templates emit styles() once. -#}
+{% import "_components.html.j2" as c %}
+
+{% macro styles() %}
+<style>
+.mb-bullets { list-style: none; font-size: 8.2pt; line-height: 1.2; }
+.mb-bullets li::before { content: "•"; display: inline-block; width: 8.8pt; color: var(--gold); }
+.mb-bullets li + li { margin-top: 6.6pt; }
+.mb-legend { display: flex; justify-content: center; gap: 15pt; font-size: 7.3pt; color: var(--ink); }
+.mb-legend span { display: inline-flex; align-items: center; }
+.mb-legend i { width: 15pt; height: 5.8pt; margin-right: 6.5pt; }
+.sw-pos { background: #1E7A6D; } .sw-neu { background: #C3CAD4; } .sw-neg { background: #C7231A; }
+.mb-two { display: grid; grid-template-columns: 259pt 1fr; column-gap: 18pt; align-items: start; }
+.mb-caption { font-size: 7.4pt; color: var(--muted); margin: 6.4pt 0 9.2pt; }
+.mb-chart svg { display: block; }
+.mb-pangsa .mb-chart { padding-top: 26pt; }
+.mb-usulan { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: 7.5pt; margin-top: 12.4pt; }
+.mb-usulan > div { background: var(--mist); border-top: 3.5pt solid var(--teal); padding: 3.9pt 7.2pt 9.5pt; }
+.mb-usulan b { display: block; font-size: 8pt; color: var(--teal); }
+.mb-usulan p { margin-top: 6.6pt; font-size: 7.4pt; line-height: 1.2; }
+.page-analisis_tambahan .note, .page-sebaran_daerah .note, .page-pangsa_suara .note { font-size: 8.2pt; padding: 4.8pt 10.8pt 8pt; }
+</style>
+{% endmacro %}
+
+{% macro gold_bullets(items) %}
+<ul class="mb-bullets">{% for t in items %}<li>{{ t }}</li>{% endfor %}</ul>
+{% endmacro %}
+
+{#- {pos, neu, neg} labels -#}
+{% macro legend(labels) %}
+<div class="mb-legend">{% for k in ("pos", "neu", "neg") %}<span><i class="sw-{{ k }}"></i>{{ labels[k] }}</span>{% endfor %}</div>
+{% endmacro %}
+
+{#- {title, caption, x_max, x_step, rows: [{label, pct, score, pos, neu, neg}], bullets} -#}
+{% macro pangsa_suara(b) %}
+{% set rows = [] %}
+{% for r in b.rows %}{% set _ = rows.append(dict(r, end=chart.pct(r.pct) ~ " · " ~ chart.signed(r.score), end_tone=chart.tone(r.score))) %}{% endfor %}
+{# the reference draws every pangsa chart with the same plot height (205px), whatever the row count #}
+{% set pitch = 205 / (rows | length or 1) %}
+{{ c.eyebrow(b.title) }}
+<div class="mb-two mb-pangsa">
+  <div class="mb-chart">{{ chart.hbar_count_sentiment(rows, width=345, legend=False, label_size=7.7, bar_h=pitch * 0.65, pitch=pitch) | safe }}</div>
+  <div><p class="mb-caption">{{ b.caption }}</p>{{ gold_bullets(b.bullets) }}</div>
+</div>
+{% endmacro %}
+
+{#- {title, items: [{title, text}]} -#}
+{% macro usulan(b) %}
+{{ c.eyebrow(b.title) }}
+<div class="mb-usulan">{% for it in b["items"] %}<div><b>{{ it.title }}</b><p>{{ it.text }}</p></div>{% endfor %}</div>
+{% endmacro %}

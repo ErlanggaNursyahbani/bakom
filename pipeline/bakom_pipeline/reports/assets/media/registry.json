@@ -1,0 +1,465 @@
+{
+  "ANTARA": {
+    "domain": "antaranews.com",
+    "aliases": [
+      "Antara News",
+      "ANTARA News"
+    ],
+    "local": "antaranews-com.png",
+    "source": "https://static.antaranews.com/assets/img/favicon/apple-icon-180x180.png",
+    "fetched": "2026-10-23"
+  },
+  "ANTARA English": {
+    "domain": "en.antaranews.com",
+    "aliases": [],
+    "local": "en-antaranews-com.png",
+    "source": "https://en.antaranews.com/assets/img/favicon/apple-icon-180x180.png",
+    "fetched": "2026-10-23"
+  },
+  "RRI": {
+    "domain": "rri.co.id",
+    "aliases": [
+      "Radio Republik Indonesia"
+    ],
+    "local": "rri-co-id.png",
+    "source": "https://rri.co.id/apple-touch-icon-144.png",
+    "fetched": "2026-10-23"
+  },
+  "Metro TV": {
+    "domain": "metrotvnews.com",
+    "aliases": [
+      "MetroTV",
+      "Metrotvnews"
+    ],
+    "local": "metrotvnews-com.ico",
+    "source": "https://www.metrotvnews.com/favicon.ico",
+    "fetched": "2026-10-23"
+  },
+  "Media Indonesia": {
+    "domain": "mediaindonesia.com",
+    "aliases": [],
+    "local": "mediaindonesia-com.jpg",
+    "source": "https://mediaindonesia.com/images/icon.jpg",
+    "fetched": "2026-10-23"
+  },
+  "Kompas.com": {
+    "domain": "kompas.com",
+    "aliases": [
+      "Kompas"
+    ],
+    "local": null,
+    "source": null,
+    "fetched": "2026-10-23"
+  },
+  "Kompas.id": {
+    "domain": "kompas.id",
+    "aliases": [],
+    "local": "kompas-id.ico",
+    "source": "https://cdn-content.kompas.id/umum/favicon.ico",
+    "fetched": "2026-10-23"
+  },
+  "KompasTV": {
+    "domain": "kompas.tv",
+    "aliases": [
+      "Kompas TV"
+    ],
+    "local": "kompas-tv.png",
+    "source": "https://media.kompas.tv/webassets/images/kompastvicon.png",
+    "fetched": "2026-10-23"
+  },
+  "Tribunnews": {
+    "domain": "tribunnews.com",
+    "aliases": [
+      "Tribunnews.com",
+      "Tribun"
+    ],
+    "local": "tribunnews-com.png",
+    "source": "https://asset-1.tribunnews.com/img/icon/tribun-icon_128.png",
+    "fetched": "2026-10-23"
+  },
+  "Suara.com": {
+    "domain": "suara.com",
+    "aliases": [],
+    "local": "suara-com.png",
+    "source": "https://assets.suara.com/suara/desktop/images/favicon.ico/apple-icon-180x180.png",
+    "fetched": "2026-10-23"
+  },
+  "CNN Indonesia": {
+    "domain": "cnnindonesia.com",
+    "aliases": [],
+    "local": "cnnindonesia-com.png",
+    "source": "https://cdn.cnnindonesia.com/cnnid/mobile/images/logo__cnn.png?v=12.6.5",
+    "fetched": "2026-10-23"
+  },
+  "Kontan": {
+    "domain": "kontan.co.id",
+    "aliases": [
+      "Kontan.co.id"
+    ],
+    "local": "kontan-co-id.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Logo_Berita_Kontan.png",
+    "fetched": "2026-10-23",
+    "commons": "Logo Berita Kontan.png",
+    "license": "Public domain",
+    "author": "Kompas Gramedia"
+  },
+  "Republika": {
+    "domain": "republika.co.id",
+    "aliases": [
+      "Republika.co.id"
+    ],
+    "local": "republika-co-id.png",
+    "source": "http://static.republika.co.id/files/images/favicon-rol.png?v=ROL-60",
+    "fetched": "2026-10-23"
+  },
+  "melintas.id": {
+    "domain": "melintas.id",
+    "aliases": [],
+    "local": "melintas-id.png",
+    "source": "https://static.promediateknologi.id/promedia-2/network/34/desktop/images/favicon/favicon-96x96.png?v=65",
+    "fetched": "2026-10-23"
+  },
+  "demokratis.co.id": {
+    "domain": "demokratis.co.id",
+    "aliases": [],
+    "local": "demokratis-co-id.webp",
+    "source": "https://cdn.demokratis.co.id/media/images/2026/09/116ab1bda498379..png?location=1&width=144&height=144&quality=100&fit=",
+    "fetched": "2026-10-23"
+  },
+  "olenka.id": {
+    "domain": "olenka.id",
+    "aliases": [],
+    "local": "olenka-id.png",
+    "source": "https://olenka.id/img/favicon.png",
+    "fetched": "2026-10-23"
+  },
+  "topik.id": {
+    "domain": "topik.id",
+    "aliases": [],
+    "local": "topik-id.webp",
+    "source": "https://www.topik.id/wp-content/uploads/2026/09/cropped-TOPIK-NEW-ICON-1-180x180.webp",
+    "fetched": "2026-10-23"
+  },
+  "Investor Daily": {
+    "domain": "investor.id",
+    "aliases": [
+      "Investor.id"
+    ],
+    "local": "investor-id.png",
+    "source": "https://investor.id/apple-touch-icon-precomposed.png",
+    "fetched": "2026-10-23"
+  },
+  "merahputih.com": {
+    "domain": "merahputih.com",
+    "aliases": [],
+    "local": "merahputih-com.png",
+    "source": "https://www.merahputih.com/themes/2022/img/logo/apple-touch-icon-114x114.png",
+    "fetched": "2026-10-23"
+  },
+  "Pikiran Rakyat": {
+    "domain": "pikiran-rakyat.com",
+    "aliases": [
+      "Pikiran-Rakyat.com"
+    ],
+    "local": "pikiran-rakyat-com.png",
+    "source": "https://assets.pikiran-rakyat.com/www/2019/desktop/images/prcom192x192.png?v=43",
+    "fetched": "2026-10-23"
+  },
+  "JPNN": {
+    "domain": "jpnn.com",
+    "aliases": [
+      "JPNN.com",
+      "oJPNN"
+    ],
+    "local": "jpnn-com.png",
+    "source": "https://www.jpnn.com/assets/icons/logo_512.png",
+    "fetched": "2026-10-23"
+  },
+  "monitorindonesia.com": {
+    "domain": "monitorindonesia.com",
+    "aliases": [],
+    "local": "monitorindonesia-com.png",
+    "source": "https://monitorindonesia.com/apple-touch-icon.png",
+    "fetched": "2026-10-23"
+  },
+  "voi.id": {
+    "domain": "voi.id",
+    "aliases": [
+      "VOI"
+    ],
+    "local": "voi-id.png",
+    "source": "https://asset.voi.id/images/favicons/apple-icon-180x180.png",
+    "fetched": "2026-10-23"
+  },
+  "Tirto": {
+    "domain": "tirto.id",
+    "aliases": [
+      "Tirto.id"
+    ],
+    "local": "tirto-id.png",
+    "source": "https://tirto.id/apple-icon-180x180.png",
+    "fetched": "2026-10-23"
+  },
+  "suaraindependentnews.id": {
+    "domain": "suaraindependentnews.id",
+    "aliases": [],
+    "local": "suaraindependentnews-id.webp",
+    "source": "https://cdn.suaraindependentnews.id/media/images/2026/10/116ace2db5540e1.png?location=1&width=144&height=144&quality=100&fit=",
+    "fetched": "2026-10-23"
+  },
+  "Beritasatu": {
+    "domain": "beritasatu.com",
+    "aliases": [
+      "BeritaSatu",
+      "Berita Satu"
+    ],
+    "local": "beritasatu-com.png",
+    "source": "https://www.beritasatu.com/assets/img/apple-icon-120x120.png",
+    "fetched": "2026-10-23"
+  },
+  "suaralandak.co.id": {
+    "domain": "suaralandak.co.id",
+    "aliases": [],
+    "local": "suaralandak-co-id.webp",
+    "source": "https://cdn.suaralandak.co.id/media/images/2026/08/116a8ae25ff3b65..png?location=1&width=144&height=144&quality=100&fit=",
+    "fetched": "2026-10-23"
+  },
+  "kumparan": {
+    "domain": "kumparan.com",
+    "aliases": [
+      "Kumparan"
+    ],
+    "local": "kumparan-com.png",
+    "source": "https://blue.kumparan.com/image/upload/fl_progressive,fl_lossy,c_fill,q_auto:best/v1567743613/logo-192_ra4tu7.png",
+    "fetched": "2026-10-23"
+  },
+  "beritanasional.com": {
+    "domain": "beritanasional.com",
+    "aliases": [],
+    "local": "beritanasional-com.png",
+    "source": "https://beritanasional.com/BeritaNasional.png",
+    "fetched": "2026-10-23"
+  },
+  "Bloomberg Technoz": {
+    "domain": "bloombergtechnoz.com",
+    "aliases": [],
+    "local": "bloombergtechnoz-com.ico",
+    "source": "https://www.bloombergtechnoz.com/favicon.ico",
+    "fetched": "2026-10-23"
+  },
+  "SINDOnews": {
+    "domain": "sindonews.com",
+    "aliases": [
+      "Sindonews"
+    ],
+    "local": "sindonews-com.png",
+    "source": "https://e.sindonews.com/mobile/2016/images/snicon/favicon-192x192.png",
+    "fetched": "2026-10-23"
+  },
+  "Investortrust": {
+    "domain": "investortrust.id",
+    "aliases": [],
+    "local": "investortrust-id.ico",
+    "source": "https://investortrust.id/favicon.ico",
+    "fetched": "2026-10-23"
+  },
+  "Disway": {
+    "domain": "disway.id",
+    "aliases": [],
+    "local": "disway-id.png",
+    "source": "https://disway.id/assets/favicon.png",
+    "fetched": "2026-10-23"
+  },
+  "inilah.com": {
+    "domain": "inilah.com",
+    "aliases": [
+      "Inilah.com"
+    ],
+    "local": "inilah-com.png",
+    "source": "https://www.inilah.com/apple-touch-icon.png",
+    "fetched": "2026-10-23"
+  },
+  "VIVA": {
+    "domain": "viva.co.id",
+    "aliases": [
+      "VIVA.co.id"
+    ],
+    "local": "viva-co-id.png",
+    "source": "https://www.viva.co.id/apple-touch-icon-152x152.png",
+    "fetched": "2026-10-23"
+  },
+  "CNBC Indonesia": {
+    "domain": "cnbcindonesia.com",
+    "aliases": [],
+    "local": "cnbcindonesia-com.png",
+    "source": "https://cdn.cnbcindonesia.com/cnbc/images/logo/2026/favicon.png?v=7.0.9",
+    "fetched": "2026-10-23"
+  },
+  "iNews": {
+    "domain": "inews.id",
+    "aliases": [
+      "iNews.id"
+    ],
+    "local": "inews-id.png",
+    "source": "https://img.inews.id/files/img/fav/apple-icon-180x180.png",
+    "fetched": "2026-10-23"
+  },
+  "RMOL": {
+    "domain": "rmol.id",
+    "aliases": [],
+    "local": "rmol-id.png",
+    "source": "https://rmol.id/v4_assets/img/site/rmol-icon-72.png",
+    "fetched": "2026-10-23"
+  },
+  "Bisnis.com": {
+    "domain": "bisnis.com",
+    "aliases": [
+      "Bisnis"
+    ],
+    "local": "bisnis-com.ico",
+    "source": "https://bisnis.com/favicon.ico",
+    "fetched": "2026-10-23"
+  },
+  "detikcom": {
+    "domain": "detik.com",
+    "aliases": [
+      "detik.com",
+      "detikNews"
+    ],
+    "local": "detik-com.ico",
+    "source": "https://awscdn.detik.net.id/detikcom2/images/favicon.ico?v=2026102315115",
+    "fetched": "2026-10-23"
+  },
+  "Jawa Pos": {
+    "domain": "jawapos.com",
+    "aliases": [
+      "JawaPos.com"
+    ],
+    "local": "jawapos-com.png",
+    "source": "https://cdn-assets.jawapos.com/favicon/jawapos/apple-icon-180x180.png",
+    "fetched": "2026-10-23"
+  },
+  "Warta Ekonomi": {
+    "domain": "wartaekonomi.co.id",
+    "aliases": [],
+    "local": "wartaekonomi-co-id.png",
+    "source": "https://wartaekonomi.co.id/img/favicon.png",
+    "fetched": "2026-10-23"
+  },
+  "validnews.id": {
+    "domain": "validnews.id",
+    "aliases": [],
+    "local": "validnews-id.ico",
+    "source": "https://validnews.id/favicon.ico",
+    "fetched": "2026-10-23"
+  },
+  "lensahukum.co.id": {
+    "domain": "lensahukum.co.id",
+    "aliases": [],
+    "local": "lensahukum-co-id.webp",
+    "source": "https://cdn.lensahukum.co.id/media/images/2026/09/116abab2d1b385c..png?location=1&width=144&height=144&quality=100&fit=",
+    "fetched": "2026-10-23"
+  },
+  "chatnews.id": {
+    "domain": "chatnews.id",
+    "aliases": [],
+    "local": "chatnews-id.webp",
+    "source": "https://cdn.chatnews.id/media/images/2026/08/116a8dd4337ac0e..png?location=1&width=144&height=144&quality=100&fit=",
+    "fetched": "2026-10-23"
+  },
+  "InfoPublik": {
+    "domain": "infopublik.id",
+    "aliases": [],
+    "local": "infopublik-id.png",
+    "source": "https://infopublik.id/vuexy/portal/assets/images/icon_white_HR.png",
+    "fetched": "2026-10-23"
+  },
+  "suarapemerintah.id": {
+    "domain": "suarapemerintah.id",
+    "aliases": [],
+    "local": "suarapemerintah-id.png",
+    "source": "https://suarapemerintah.id/wp-content/uploads/2021/01/cropped-Favicon-SP-180x180.png",
+    "fetched": "2026-10-23"
+  },
+  "IDN Times": {
+    "domain": "idntimes.com",
+    "aliases": [],
+    "local": "idntimes-com.png",
+    "source": "https://image.idntimes.com/monorepo/idntimes/favicon-idntimes.png",
+    "fetched": "2026-10-23"
+  },
+  "fajar.co.id": {
+    "domain": "fajar.co.id",
+    "aliases": [
+      "Fajar"
+    ],
+    "local": "fajar-co-id.png",
+    "source": "https://fajar.co.id/wp-content/uploads/2023/10/cropped-favicon-fajar.png",
+    "fetched": "2026-10-23"
+  },
+  "Tempo": {
+    "domain": "tempo.co",
+    "aliases": [
+      "Tempo.co"
+    ],
+    "local": "tempo-co.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Tempo_Magazine.svg",
+    "fetched": "2026-10-23",
+    "commons": "Tempo Magazine.svg",
+    "license": "Public domain",
+    "author": "Tempo Media Group"
+  },
+  "Liputan6": {
+    "domain": "liputan6.com",
+    "aliases": [
+      "Liputan6.com"
+    ],
+    "local": "liputan6-com.png",
+    "source": "https://cdn-production-assets-kly.akamaized.net/assets/images/favicons/new-logo/apple-icon-180x180.png",
+    "fetched": "2026-10-23"
+  },
+  "Okezone": {
+    "domain": "okezone.com",
+    "aliases": [],
+    "local": "okezone-com.png",
+    "source": "https://cdn.okezone.com/underwood/revamp/assets/2025/favicon-192x192.png",
+    "fetched": "2026-10-23"
+  },
+  "Katadata": {
+    "domain": "katadata.co.id",
+    "aliases": [],
+    "local": "katadata-co-id.png",
+    "source": "https://cdn1.katadata.co.id/template/frontend_template_v3_revamp/images/favicons/apple-touch-icon.png",
+    "fetched": "2026-10-23"
+  },
+  "The Jakarta Post": {
+    "domain": "thejakartapost.com",
+    "aliases": [],
+    "local": "thejakartapost-com.ico",
+    "source": "https://www.thejakartapost.com/favicon.ico",
+    "fetched": "2026-10-23"
+  },
+  "Jakarta Globe": {
+    "domain": "jakartaglobe.id",
+    "aliases": [],
+    "local": "jakartaglobe-id.ico",
+    "source": "https://jakartaglobe.id/favicon.ico",
+    "fetched": "2026-10-23"
+  },
+  "Tribun Jabar": {
+    "domain": "jabar.tribunnews.com",
+    "aliases": [],
+    "local": "jabar-tribunnews-com.png",
+    "source": "https://asset-1.tribunnews.com/img/icon/tribun-icon_128.png",
+    "fetched": "2026-10-23"
+  },
+  "Medcom": {
+    "domain": "medcom.id",
+    "aliases": [
+      "Medcom.id"
+    ],
+    "local": null,
+    "source": null,
+    "fetched": "2026-10-23"
+  }
+}

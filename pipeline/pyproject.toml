@@ -8,6 +8,8 @@ dependencies = [
   "feedparser>=6.0",
   "psycopg[binary]>=3.2",
   "prefect>=3.9,<4",
+  "jinja2>=3.1",
+  "playwright>=1.50",  # reports: HTML -> PDF with the system Chrome (channel="chrome"), no browser download
 ]
 
 [project.optional-dependencies]
@@ -21,7 +23,10 @@ requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["bakom_pipeline", "bakom_pipeline.sources"]
+packages = ["bakom_pipeline", "bakom_pipeline.sources", "bakom_pipeline.reports"]
+
+[tool.setuptools.package-data]
+"bakom_pipeline.reports" = ["templates/**/*", "assets/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

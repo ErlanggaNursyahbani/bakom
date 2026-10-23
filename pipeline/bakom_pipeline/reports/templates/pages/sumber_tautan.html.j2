@@ -1,0 +1,15 @@
+{#- Media p19 / MBG p23: numbered list of key articles with their links. -#}
+{% import "_components.html.j2" as c %}
+<style>
+.st-list { list-style: none; margin-top: 0; font-size: 6.8pt; line-height: 1; }
+.st-list li + li { margin-top: 6.3pt; }
+.st-list .n { font-weight: 700; color: var(--navy); }
+.st-list .cat { font-weight: 700; color: var(--gold-dark); }
+.st-list a { color: #00F; word-break: break-all; }
+</style>
+{{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
+<ol class="st-list">
+{% for it in page["items"] %}
+  <li><span class="n">{{ it.no }}.</span> <span class="cat">[{{ it.category }}]</span> {{ it.title }} — {% if it.url %}<a href="{{ it.url }}">{{ it.url }}</a>{% else %}{{ it.url_note }}{% endif %}</li>
+{% endfor %}
+</ol>

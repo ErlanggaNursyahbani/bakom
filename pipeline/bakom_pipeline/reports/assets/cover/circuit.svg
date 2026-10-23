@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 595.3 841.9" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#0D2444"/>
+      <stop offset="0.5" stop-color="#0C1F3D"/>
+      <stop offset="1" stop-color="#0C203F"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#FFFFFF" stroke-opacity="0.018" stroke-width="0.6"/>
+    </pattern>
+  </defs>
+  <rect width="595.3" height="841.9" fill="url(#bg)"/>
+  <rect width="595.3" height="841.9" fill="url(#grid)"/>
+  <!-- soft discs -->
+  <g fill="#FFFFFF">
+    <circle cx="-250" cy="250" r="400" fill-opacity="0.018"/>
+    <circle cx="610" cy="30" r="215" fill-opacity="0.022"/>
+    <circle cx="590" cy="1000" r="400" fill-opacity="0.025"/>
+    <circle cx="110" cy="455" r="96" fill-opacity="0.022"/>
+    <circle cx="412" cy="725" r="68" fill-opacity="0.03"/>
+  </g>
+  <!-- traces -->
+  <g fill="none" stroke="#24466F" stroke-opacity="0.55" stroke-width="1.15" stroke-linejoin="round">
+    <path d="M36 0V146"/>
+    <path d="M345 0V112L283 174V330"/>
+    <path d="M104 196L162 254"/>
+    <path d="M196 218H496"/>
+    <path d="M430 330H595"/>
+    <path d="M555 96V186H595"/>
+    <path d="M470 120V230H595"/>
+    <path d="M0 392H22"/>
+    <path d="M60 490V842"/>
+    <path d="M0 548H120L172 496"/>
+    <path d="M205 503V610L260 664V842"/>
+    <path d="M285 640L230 690H0"/>
+    <path d="M520 365L460 425V560L378 642V735"/>
+    <path d="M470 575L555 500L595 470"/>
+    <path d="M415 610V720L432 737"/>
+    <path d="M470 610V842"/>
+    <path d="M520 600V842"/>
+    <path d="M340 728V842"/>
+    <path d="M300 470V560L338 598"/>
+    <path d="M555 640L595 680"/>
+    <path d="M0 760L40 720H120V842"/>
+  </g>
+  <!-- pads -->
+  <g fill="#173560" fill-opacity="0.9">
+    <rect x="52" y="482" width="17" height="17"/>
+    <rect x="68" y="618" width="17" height="17"/>
+    <rect x="164" y="613" width="17" height="17"/>
+    <rect x="362" y="579" width="17" height="17"/>
+    <circle cx="205" cy="503" r="8.5"/>
+    <circle cx="552" cy="525" r="8.5"/>
+    <circle cx="340" cy="728" r="9"/>
+    <circle cx="283" cy="330" r="4"/>
+    <circle cx="555" cy="96" r="4"/>
+  </g>
+</svg>

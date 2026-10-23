@@ -1,0 +1,30 @@
+{#- MBG p19: berita per provinsi (stacked bars) + catatan + tabel kasus. -#}
+{% import "_components.html.j2" as c %}
+{% import "pages/_media_blocks.html.j2" as mb %}
+{{ mb.styles() }}
+<style>
+.sd-two { display: grid; grid-template-columns: 248pt 1fr; column-gap: 18pt; align-items: start; margin-top: 10pt; }
+.sd-two .mb-chart { padding-top: 20pt; }
+.sd-cases .eyebrow { text-transform: none; }
+.sd-cases .tbl { font-size: 7.3pt; line-height: 1.38; }
+.sd-cases .tbl th { height: 19.5pt; padding: 2.9pt 4.3pt 0; font-size: 7.6pt; }
+.sd-cases .tbl td { padding: 2.4pt 4.3pt 4.4pt; }
+.sd-cases .tbl td.label { font-size: 7.5pt; }
+.sd-cases .tbl td.src { font-size: 7pt; line-height: 1.36; color: var(--muted); }
+</style>
+{% set ch = page.chart %}
+{{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
+{{ c.eyebrow(ch.title) }}
+<div class="sd-two">
+  <div class="mb-chart">{{ chart.hbar_count_sentiment(ch.rows, width=331, axis_title=ch.x_label, label_size=8.5, bar_h=10.6, pitch=16.1) | safe }}</div>
+  {{ mb.gold_bullets(page.bullets) }}
+</div>
+{% set cs = page.cases %}
+<div class="sd-cases" style="margin-top: 34pt">
+  {{ c.eyebrow(cs.title) }}
+  <table class="tbl" style="margin-top: 9pt">
+    <thead><tr>{% for col in cs.columns %}{% set w = (93.8, 260.4, 72, none)[loop.index0] %}<th{% if w %} style="width: {{ w }}pt"{% endif %}>{{ col }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for r in cs.rows %}<tr><td class="label">{{ r.provinsi }}</td><td>{{ r.kasus }}</td><td>{{ r.pekan }}</td><td class="src">{{ r.sumber }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+<div style="margin-top: 11pt">{{ c.note(page.note) }}</div>

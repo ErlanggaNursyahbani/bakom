@@ -1,0 +1,4124 @@
+{
+ "kind": "mbg",
+ "date": "2026-10-20",
+ "date_label": "Selasa, 20 Oktober 2026",
+ "data_as_of": "20 Okt 2026, 07.00 WIB",
+ "classification": "DOKUMEN TERBATAS",
+ "title": "Media Summary MBG/BGN",
+ "footer": "BAKOM RI · Media Summary MBG/BGN - {date} · Halaman {n} dari {total}",
+ "cover": {
+  "org": "BADAN KOMUNIKASI PEMERINTAH RI",
+  "unit": "Kedeputian I — Monitoring & Narasi",
+  "eyebrow": "MEDIA SUMMARY",
+  "title": "MBG/BGN",
+  "date_label": "Selasa, 20 Oktober 2026",
+  "lede": "Tepat dua tahun pemerintahan, pemberitaan MBG melonjak dan cenderung positif: uji coba prasmanan di 66 SPPG, CCTV berbasis AI di dapur, 26.385 dapur dinyatakan layak, dan pencopotan pejabat KPPG yang mencambuk bawahan. Sorotan kritis datang dari keracunan, motor listrik yang terbengkalai, dan tuntutan evaluasi anggaran.",
+  "period_note": "Cakupan: media daring nasional dan media berbahasa Inggris. Fokus 13–20 Oktober 2026 (pagi); konteks 30 hari. Waktu dalam WIB."
+ },
+ "pages": [
+  {
+   "type": "ringkasan_eksekutif",
+   "header": {
+    "eyebrow": "RINGKASAN EKSEKUTIF",
+    "title": "Momentum dua tahun mendorong narasi MBG positif; keracunan, motor listrik, dan anggaran jadi sumber kritik",
+    "icon": "lightbulb"
+   },
+   "lede": "Dalam tujuh hari terakhir, lebih dari separuh berita daring tentang MBG/BGN memuat narasi positif (56,9%), 22,5% netral, dan 20,6% negatif. Pemberitaan melonjak pada 19 Okt, momentum dua tahun pemerintahan: uji coba prasmanan di 66 SPPG, CCTV berbasis AI di 70 dapur, 26.385 dapur dinyatakan layak, 1.460 SPPG baru di 3T, dan pencopotan Korwil serta Kepala SPPG Purwakarta. Berita negatif terkumpul pada keracunan (E. coli di SPPG Sukabumi, dapur Semarang dan Batang ditutup permanen), video motor listrik terbengkalai yang dikaitkan dengan MBG, serta kritik dua tahun dari JPPI, Amnesty, PKS, dan Komisi X DPR soal anggaran. Media berbahasa Inggris memberitakan MBG jauh lebih sedikit; dalam 30 hari narasinya cenderung kritis.",
+   "arahan": {
+    "title": "ARAHAN / REKOMENDASI BAKOM · 24–72 JAM",
+    "note": "rincian per sub-klaster di halaman Rekomendasi",
+    "items": [
+     {
+      "lead": "Motor listrik:",
+      "text": "Satu klarifikasi bersama BGN–Kejagung (asal-usul, status, dan lokasi motor) dalam format visual, karena video terus diangkat ulang dengan angka kerugian Rp863,8 miliar.",
+      "tail": "Hari ini"
+     },
+     {
+      "lead": "Keracunan:",
+      "text": "Umumkan tindak lanjut temuan E. coli Sukabumi dan penutupan permanen dapur Semarang–Batang, termasuk jaminan biaya korban, dalam satu rilis BGN–Kemenkes.",
+      "tail": "≤ 24 jam"
+     },
+     {
+      "lead": "Prasmanan & CCTV:",
+      "text": "Jadikan uji coba prasmanan dan CCTV dapur yang bisa diakses orang tua sebagai cerita utama pekan ini, lengkap dengan SOP keamanan pangan.",
+      "tail": "≤ 48 jam"
+     },
+     {
+      "lead": "Anggaran:",
+      "text": "Jawab kritik JPPI dan Komisi X dengan rincian anggaran MBG yang terpisah dari hak pendidikan, bersama Kemenkeu dan Kemendikdasmen.",
+      "tail": "≤ 72 jam"
+     },
+     {
+      "lead": "PJJ karhutla:",
+      "text": "Terbitkan satu panduan distribusi MBG saat PJJ (daerah terdampak, opsi pengambilan, gizi pengganti) agar penghentian tidak dibaca sebagai pengabaian.",
+      "tail": "≤ 48 jam"
+     }
+    ]
+   },
+   "footnote": "Sumber: berita daring tentang MBG/BGN, 13–20 Okt 2026. Narasi dinilai per judul berita: positif/pro, netral, atau negatif/kontra terhadap program dan BGN.",
+   "intro": null,
+   "ref_page": 2,
+   "temuan_kunci": [
+    {
+     "label": "Peta sentimen",
+     "text": "Narasi paling positif ada di Capaian & Dampak Gizi (+96), Ekonomi Lokal (+94), dan MBG Prasmanan (+82). Narasi terendah ada di Kritik & Opini Publik (−35), Keracunan (−32), dan Anggaran (−30)."
+    },
+    {
+     "label": "Sub-klaster",
+     "text": "Pengawasan & Kasus Hukum (19,1%), SPPG & Mitra (14,9%), dan MBG Prasmanan (14,6%) paling banyak diberitakan, disusul Keracunan & Keamanan Pangan (11,9%)."
+    },
+    {
+     "label": "Linimasa",
+     "text": "Puncak pada 19 Okt (rapat Menko Pangan–BGN, dua tahun pemerintahan): prasmanan 66 SPPG, CCTV-AI, insentif Rp2.000 per porsi, MBG masuk pesantren 25 Okt. Pemicu kritik: E. coli Sukabumi, video motor listrik terbengkalai (BGN dan Kejagung membantah terkait), PJJ karhutla menghentikan MBG di Sumut, Aceh, dan Kendari, serta catatan kritis dua tahun. Dalam 30 hari, narasi membaik dari negatif pada akhir September."
+    },
+    {
+     "label": "Tokoh",
+     "text": "Kepala BGN Sudaryono paling sering disebut, dengan narasi positif (+65). Menko Pangan Zulkifli Hasan tampil sebagai juru bicara prasmanan dan tata kelola. Narasi negatif melekat pada JPPI, Ombudsman, CELIOS, CORE, dan DPR. Pemda dan Polri menjadi penguat narasi di daerah."
+    },
+    {
+     "label": "Media",
+     "text": "Metro TV, InfoPublik, ANTARA, dan RRI paling positif. Kompas.com (volume terbesar, +12) dan Jawa Pos (+10) berimbang-kritis; Tribunnews (−12) dan Suara.com (−83) paling kritis, terutama soal motor listrik dan keracunan."
+    }
+   ]
+  },
+  {
+   "type": "ringkasan_sentimen",
+   "header": {
+    "eyebrow": "RINGKASAN SENTIMEN",
+    "title": "Narasi positif dominan di media nasional; media berbahasa Inggris dalam 30 hari lebih kritis",
+    "icon": "pie"
+   },
+   "table": {
+    "title": "RINGKASAN SENTIMEN · 13–20 OKTOBER 2026 (persen berita)",
+    "columns": [
+     "Klaster",
+     "Positif",
+     "Negatif",
+     "Netral",
+     "Score Narasi Positif"
+    ],
+    "rows": [
+     {
+      "label": "MEDIA NASIONAL",
+      "pos": 56.9,
+      "neg": 20.6,
+      "neu": 22.5,
+      "score": 36,
+      "is_total": false
+     },
+     {
+      "label": "MEDIA INTERNASIONAL",
+      "pos": 55.6,
+      "neg": 22.2,
+      "neu": 22.2,
+      "score": 33,
+      "is_total": false
+     },
+     {
+      "label": "TOTAL",
+      "pos": 56.9,
+      "neg": 20.6,
+      "neu": 22.5,
+      "score": 36,
+      "is_total": true
+     }
+    ]
+   },
+   "table_note": "Media internasional = media berbahasa Inggris (The Jakarta Post, Jakarta Globe, ANTARA English, Tempo English, Asia News Network, ABC). Dalam sepekan beritanya sedikit (sebagian besar rilis ANTARA English dan Kompas.id); dalam 30 hari narasinya −15.",
+   "overall": {
+    "title": "SENTIMEN SECARA KESELURUHAN",
+    "pos": 56.9,
+    "neu": 22.5,
+    "neg": 20.6,
+    "score": 36,
+    "score_caption": "Score Narasi Positif",
+    "legend": {
+     "pos": "Positif / pro program",
+     "neu": "Netral",
+     "neg": "Negatif / kontra program"
+    },
+    "bullets": [
+     "Score Narasi Positif = persen berita positif dikurangi persen berita negatif.",
+     "Berita positif banyak bersumber dari rilis BGN dan Bakom yang dikutip ANTARA, RRI, Metro TV, dan media daerah.",
+     "Berita negatif didominasi liputan keracunan, motor listrik terbengkalai, dan kritik dua tahun pemerintahan (Tribunnews, Suara.com, Kompas.com, media lokal)."
+    ]
+   },
+   "top_isu": {
+    "title": "TOP ISU",
+    "positif": [
+     {
+      "title": "Prasmanan diuji di 66 SPPG di 10 provinsi; siswa boleh tambah porsi, target hingga 5.000 SPPG",
+      "sources": "Kompas.com, ANTARA, Kontan"
+     },
+     {
+      "title": "CCTV berbasis AI di 70 dapur, bisa diakses orang tua; Korwil dan Kepala SPPG Purwakarta dicopot",
+      "sources": "Kontan, Tirto, detikcom"
+     },
+     {
+      "title": "26.385 dapur dinyatakan layak, 1.460 SPPG baru di 3T, 10 juta ibu dan balita terlayani",
+      "sources": "Kompas.com, Liputan6, Bloomberg Technoz"
+     }
+    ],
+    "negatif": [
+     {
+      "title": "Keracunan: E. coli di SPPG Sukabumi; dapur Semarang dan Batang ditutup permanen",
+      "sources": "Kompas.com, Tribun Jabar, Beritajateng"
+     },
+     {
+      "title": "Video motor listrik terbengkalai dikaitkan dengan MBG dan kerugian Rp863,8 miliar",
+      "sources": "Tribunnews, Suara.com, detikNews"
+     },
+     {
+      "title": "Kritik dua tahun: anggaran pendidikan (JPPI), evaluasi anggaran (Komisi X), rapor merah Amnesty",
+      "sources": "Kontan, BeritaSatu, Jawa Pos"
+     }
+    ]
+   },
+   "footnote": "Sumber: berita daring 13–20 Okt 2026. Persen dihitung terhadap seluruh berita pada baris tersebut.",
+   "intro": null,
+   "ref_page": 3
+  },
+  {
+   "type": "peta_sentimen",
+   "header": {
+    "eyebrow": "PETA SENTIMEN PER SUB-KLASTER",
+    "title": "Capaian gizi, ekonomi lokal, 3B, dan prasmanan paling positif; kritik publik, keracunan, dan anggaran paling negatif",
+    "icon": "pie"
+   },
+   "intro": "Sepuluh sub-klaster disusun dari isi berita MBG/BGN, lalu diperiksa manual. Diurutkan dari paling negatif ke paling positif.",
+   "overall": null,
+   "chart": {
+    "title": null,
+    "score_header": "Score Narasi Positif",
+    "porsi_header": "Porsi berita",
+    "legend": {
+     "neg": "Negatif/kontra",
+     "neu": "Netral",
+     "pos": "Positif/pro"
+    },
+    "rows": [
+     {
+      "pos": 96,
+      "neu": 4,
+      "neg": 0,
+      "score": 96,
+      "porsi": 6.4,
+      "label": "Capaian & Dampak Gizi"
+     },
+     {
+      "pos": 97,
+      "neu": 0,
+      "neg": 3,
+      "score": 94,
+      "porsi": 5.0,
+      "label": "Ekonomi Lokal"
+     },
+     {
+      "pos": 91,
+      "neu": 9,
+      "neg": 0,
+      "score": 91,
+      "porsi": 3.1,
+      "label": "Perluasan Sasaran (3B)"
+     },
+     {
+      "pos": 82,
+      "neu": 18,
+      "neg": 0,
+      "score": 82,
+      "porsi": 14.6,
+      "label": "MBG Prasmanan"
+     },
+     {
+      "pos": 67,
+      "neu": 18,
+      "neg": 15,
+      "score": 53,
+      "porsi": 19.1,
+      "label": "Pengawasan, BPK & Hukum"
+     },
+     {
+      "pos": 67,
+      "neu": 19,
+      "neg": 14,
+      "score": 53,
+      "porsi": 14.9,
+      "label": "SPPG, Dapur & Mitra"
+     },
+     {
+      "pos": 23,
+      "neu": 72,
+      "neg": 5,
+      "score": 18,
+      "porsi": 9.1,
+      "label": "Sekolah, Data & PJJ"
+     },
+     {
+      "pos": 18,
+      "neu": 35,
+      "neg": 48,
+      "score": -30,
+      "porsi": 5.6,
+      "label": "Anggaran & Efisiensi"
+     },
+     {
+      "pos": 25,
+      "neu": 19,
+      "neg": 56,
+      "score": -32,
+      "porsi": 11.9,
+      "label": "Keracunan & Keamanan Pangan"
+     },
+     {
+      "pos": 22,
+      "neu": 22,
+      "neg": 57,
+      "score": -35,
+      "porsi": 10.3,
+      "label": "Kritik & Opini Publik"
+     }
+    ]
+   },
+   "bullets": [
+    "Keracunan & Keamanan Pangan (−32): lebih dari separuh beritanya negatif (E. coli Sukabumi, dapur Semarang dan Batang ditutup permanen, temuan bakteri di Karo). Berita positif berisi hasil lab negatif (Toraja Utara) dan pengetatan SOP.",
+    "Kritik, Politik & Opini Publik (−35) paling negatif: catatan kritis dua tahun (Amnesty, PKS, PMII, pengamat) dan usulan mengalihkan anggaran MBG ke karhutla; penyeimbangnya survei Poltracking dan PPI yang menyebut MBG pendorong kepuasan publik.",
+    "Anggaran & Efisiensi (−30): JPPI menagih putusan MK soal anggaran pendidikan, Komisi X DPR minta anggaran MBG dievaluasi, dan Menko Pangan menegur pejabat Kemenkeu yang absen rapat; Menkeu menilai pengelolaan MBG makin efisien.",
+    "Pengawasan, Temuan BPK & Kasus Hukum kini terbesar dan positif (+53): pencopotan pejabat KPPG, CCTV-AI di dapur, dan pembongkaran yayasan calo. Video motor listrik terbengkalai menjadi titik negatif.",
+    "Sekolah, Data Penerima & PJJ didominasi berita netral: MBG dihentikan selama PJJ karhutla di Sumut, Aceh, Kendari, dan Meranti; bisa berbalik negatif bila orang tua menilai gizi anak terabaikan."
+   ],
+   "reading_note": "Cara membaca: batang merah = porsi berita negatif, abu-abu = netral, hijau = positif. Angka di kanan: Score Narasi Positif dan porsi berita sub-klaster terhadap seluruh berita MBG sepekan.",
+   "footnote": "Sumber: berita daring 13–20 Okt 2026.",
+   "ref_page": 4
+  },
+  {
+   "type": "analisis_klaster",
+   "header": {
+    "eyebrow": "ANALISIS SUB-KLASTER",
+    "title": "Sepuluh sub-klaster MBG: pengawasan dan dapur paling banyak diberitakan; keracunan dan anggaran paling negatif",
+    "icon": "list"
+   },
+   "intro": "Urutan menurut porsi pemberitaan 13–20 Okt 2026.",
+   "columns": [
+    "Sub-klaster",
+    "Porsi",
+    "Score Narasi Positif",
+    "Narasi positif utama",
+    "Narasi kritis utama"
+   ],
+   "clusters": [
+    {
+     "label": "Pengawasan, Temuan BPK & Kasus Hukum",
+     "porsi": 19.1,
+     "score": 53,
+     "narasi_positif": "Korwil dan Kepala SPPG Purwakarta dicopot; CCTV-AI di 70 dapur; yayasan calo dibongkar.",
+     "narasi_kritis": "Video motor listrik terbengkalai dikaitkan dengan kerugian Rp863,8 M; daftar korupsi dua tahun."
+    },
+    {
+     "label": "SPPG, Dapur & Mitra",
+     "porsi": 14.9,
+     "score": 53,
+     "narasi_positif": "26.385 dapur dinyatakan layak; 1.460 SPPG baru di 3T; insentif Rp2.000 per porsi.",
+     "narasi_kritis": "1.000 dapur di Jabar belum beroperasi; mitra merugi dan mengancam melapor; SPPG Majalengka berhenti."
+    },
+    {
+     "label": "MBG Prasmanan",
+     "porsi": 14.6,
+     "score": 82,
+     "narasi_positif": "Uji coba 66 SPPG di 10 provinsi; siswa boleh tambah porsi; target 1.000–5.000 SPPG.",
+     "narasi_kritis": "Tantangan keamanan pangan; efisiensi biaya prasmanan belum dihitung."
+    },
+    {
+     "label": "Keracunan & Keamanan Pangan",
+     "porsi": 11.9,
+     "score": -32,
+     "narasi_positif": "Hasil lab negatif di Toraja Utara; dapur bermasalah ditutup; SOP ompreng dan air diperketat.",
+     "narasi_kritis": "E. coli di air dan alat makan SPPG Sukabumi; dapur Semarang dan Batang ditutup permanen; bakteri di Karo."
+    },
+    {
+     "label": "Kritik, Politik & Opini Publik",
+     "porsi": 10.3,
+     "score": -35,
+     "narasi_positif": "Survei Poltracking dan PPI: MBG pendorong kepuasan publik; hoaks MBG diluruskan.",
+     "narasi_kritis": "Catatan kritis dua tahun: Amnesty, PKS, PMII, pengamat; usul anggaran MBG dialihkan ke karhutla."
+    },
+    {
+     "label": "Sekolah, Data Penerima & PJJ",
+     "porsi": 9.1,
+     "score": 18,
+     "narasi_positif": "Babinsa dan sekolah memantau distribusi; respons positif di Jakarta Selatan dan Sikka.",
+     "narasi_kritis": "MBG dihentikan saat PJJ karhutla di Sumut, Aceh, Kendari, dan Meranti."
+    },
+    {
+     "label": "Capaian & Dampak Gizi",
+     "porsi": 6.4,
+     "score": 96,
+     "narasi_positif": "57 juta penerima; protein hewani anak disebut naik ke 84%; kisah Papua.",
+     "narasi_kritis": "Hampir tidak ada berita negatif; klaim belum disertai kajian terbuka."
+    },
+    {
+     "label": "Anggaran & Efisiensi",
+     "porsi": 5.6,
+     "score": -30,
+     "narasi_positif": "Menkeu: pengelolaan MBG makin efisien; realisasi Rp153,2 T hingga September.",
+     "narasi_kritis": "JPPI: anggaran pendidikan dibebani MBG; Komisi X DPR minta evaluasi; pejabat Kemenkeu ditegur."
+    },
+    {
+     "label": "Ekonomi Lokal (UMKM, Petani, Peternak)",
+     "porsi": 5.0,
+     "score": 94,
+     "narasi_positif": "52.689 UMKM pemasok; telur Kendal dari peternak lokal; peluang HACCP UMKM Sultra.",
+     "narasi_kritis": "INDEF menyoroti akses UMKM ke MBG."
+    },
+    {
+     "label": "Perluasan Sasaran (3B & Kelompok Khusus)",
+     "porsi": 3.1,
+     "score": 91,
+     "narasi_positif": "10 juta ibu dan balita terlayani; MBG masuk pesantren di Jawa mulai 25 Okt.",
+     "narasi_kritis": "Tidak ada sorotan negatif berarti pekan ini."
+    }
+   ],
+   "total": {
+    "title": "TOTAL SENTIMEN SEPEKAN",
+    "label": "TOTAL",
+    "pos": 56.9,
+    "neu": 22.5,
+    "neg": 20.6,
+    "score": 36
+   },
+   "footnote": "Sumber: berita daring 13–20 Okt 2026. Isi narasi diringkas dari judul dan isi berita; tautan di halaman Sumber.",
+   "ref_page": 5
+  },
+  {
+   "type": "berita_kunci",
+   "header": {
+    "eyebrow": "BERITA KUNCI",
+    "title": "Media nasional: keracunan dan temuan E. coli dan prasmanan diuji di 66 SPPG",
+    "icon": "document"
+   },
+   "category_label": "Kategori Berita",
+   "sections": [
+    {
+     "group": "1. MEDIA NASIONAL",
+     "heading": "KERACUNAN & KEAMANAN PANGAN",
+     "articles": [
+      {
+       "title": "Bakteri E. coli Ditemukan di Peralatan Makan SPPG Sukabumi Diduga Penyebab Keracunan Massal MBG",
+       "bullets": [
+        "Dinkes Kabupaten Sukabumi menyebut air sumur dan peralatan makan (ompreng) di SPPG yang melayani SMKN 1 Gunungguruh positif E. coli (Sukabumi Update, Tribun Jabar, 19/10).",
+        "Di Jawa Tengah, SPPG Karangturi (Semarang) dan Bawang (Batang) ditutup permanen imbas keracunan massal (Beritajateng.tv, 19/10).",
+        "Sebaliknya, hasil uji BPOM atas kasus di SMAN 3 Toraja Utara negatif dan keracunan disebut bukan akibat MBG (Tribun Timur, 19/10)."
+       ],
+       "date": "2026-10-19",
+       "sentiment": "Negatif",
+       "source": "Kompas.com",
+       "author": null,
+       "editor": null,
+       "category": "Kesehatan Masyarakat",
+       "url": null
+      },
+      {
+       "title": "Dugaan Keracunan MBG di Konsel: 144 Siswa Dirawat, Satu Orang Dirujuk ke RSUD",
+       "bullets": [
+        "Sebanyak 144 siswa di Kecamatan Angata, Konawe Selatan (58 siswa SMAN 10 Konsel, 4 siswa SMP 17, satu balita, sisanya siswa dari empat SD) diduga keracunan usai menyantap MBG.",
+        "Satu siswa dirujuk ke RSUD Konsel karena gangguan lambung akut; per 15/10 enam siswa masih dirawat di Puskesmas Motaha.",
+        "Media lokal (Suara Sultra, 19/10) melaporkan 18 siswa masih dirawat, sehingga isu ini masih hidup di hari laporan."
+       ],
+       "date": "2026-10-15",
+       "sentiment": "Negatif",
+       "source": "Kompas.com",
+       "author": "Irfan Maullana",
+       "editor": null,
+       "category": "Kesehatan Masyarakat",
+       "url": "https://regional.kompas.com/read/2026/10/15/174129878/dugaan-keracunan-mbg-di-konsel-144-siswa-dirawat-satu-orang-dirujuk-ke-rsud?page=all"
+      },
+      {
+       "title": "Dinkes Sukabumi Beberkan Hasil Investigasi Keracunan MBG SMKN 1 Gunungguruh: Ada Bakteri E. Coli",
+       "bullets": [
+        "Dinkes Kabupaten Sukabumi menerima laporan pada 7/10: 212 kasus di SMKN 1 Gunungguruh, lima sempat dirawat, dan seluruhnya sudah pulih.",
+        "Menu yang diduga menjadi penyebab adalah dimsum mentai dan kentang goreng yang kurang matang, berasa asam, dan berlendir (dikirim 2/10); sampel makanan tidak bisa diuji karena hanya disimpan 2×24 jam.",
+        "Hanya 20 dari 50 penjamah makanan bersertifikat PKP dan pemanas air pencuci alat rusak; sampel air dan usap alat dikirim ke Labkesda, dan judul berita menyebut ditemukan bakteri E. coli."
+       ],
+       "date": "2026-10-18",
+       "sentiment": "Negatif",
+       "source": "Koran Gala",
+       "author": "Manaf Muhammad",
+       "editor": null,
+       "category": "Kesehatan Masyarakat",
+       "url": "https://www.koran-gala.id/news/amp/58717779800/dinkes-sukabumi-beberkan-hasil-investigasi-keracunan-mbg-smkn-1-gunungguruh-ada-bakteri-e-coli"
+      },
+      {
+       "title": "Sudah 789 Anak di Sumut Keracunan MBG, Ombudsman Minta BGN Evaluasi",
+       "bullets": [
+        "Ombudsman Perwakilan Sumut mencatat 789 korban dalam delapan insiden sepanjang 2026, naik tajam dari 107 korban pada 2025; puncaknya Agustus (406 korban).",
+        "Insiden tersebar di Karo, Pakpak Bharat, Mandailing Natal, Asahan, Deli Serdang, Humbang Hasundutan, Dairi, dan Medan.",
+        "Ombudsman menyoroti bahwa dapur sumber masalah sudah memegang SLHS, dan meminta BGN mengevaluasi pola pengawasan."
+       ],
+       "date": "2026-10-15",
+       "sentiment": "Negatif",
+       "source": "IDN Times (dimuat ulang Ombudsman RI)",
+       "author": null,
+       "editor": null,
+       "category": "Kesehatan Masyarakat",
+       "url": "https://ombudsman.go.id/perwakilan/news/r/pwkmedia--sudah-789-anak-di-sumut-keracunan-mbg-ombudsman-minta-bgn-evaluasi"
+      }
+     ]
+    },
+    {
+     "group": null,
+     "heading": "MBG PRASMANAN",
+     "articles": [
+      {
+       "title": "Zulhas: MBG Prasmanan Sudah Diuji Coba di 66 SPPG, Siswa Boleh Tambah Porsi",
+       "bullets": [
+        "Menko Pangan Zulkifli Hasan menyebut prasmanan sudah diuji di 66 SPPG di 10 provinsi; siswa yang masih lapar boleh menambah porsi.",
+        "BGN memproyeksikan 1.000 SPPG bisa menerapkan prasmanan hingga akhir 2026 (Pikiran Rakyat) dan membidik hingga 5.000 lokasi; efisiensi biaya masih dihitung (Katadata, Kontan).",
+        "BBC Indonesia mempertanyakan apakah prasmanan bisa menghentikan kasus keracunan; sekolah wajib mendaftar dan ikut pelatihan (Banyumas Ekspres)."
+       ],
+       "date": "2026-10-19",
+       "sentiment": "Positif",
+       "source": "Kompas.com",
+       "author": null,
+       "editor": null,
+       "category": "Pendidikan & Kebudayaan",
+       "url": null
+      }
+     ]
+    }
+   ],
+   "footnote": "Ringkasan disusun dari isi berita; kutipan dan angka sesuai sumber. Tautan lengkap tiap berita ada di halaman Sumber dan Tautan.",
+   "intro": null,
+   "ref_page": 6
+  },
+  {
+   "type": "berita_kunci",
+   "header": {
+    "eyebrow": "BERITA KUNCI (LANJUTAN)",
+    "title": "Media nasional: 26.385 dapur layak dan 3T dan pencopotan pejabat KPPG dan CCTV-AI",
+    "icon": "document"
+   },
+   "category_label": "Kategori Berita",
+   "sections": [
+    {
+     "group": null,
+     "heading": "SPPG, DAPUR & MITRA",
+     "articles": [
+      {
+       "title": "Dua Tahun Prabowo-Gibran, 26.385 Dapur MBG Diklaim Layak Beroperasi",
+       "bullets": [
+        "26.385 dapur masuk kategori bagus: tanpa kasus keracunan dan melayani lebih dari 1.000 porsi (Kompas.com).",
+        "1.460 SPPG baru diaktifkan di wilayah 3T (Liputan6, Bloomberg Technoz); insentif dapur diubah menjadi Rp2.000 per porsi, tak lagi flat Rp6 juta (InvestorTrust, Kompas TV).",
+        "Sisi lain: sekitar 1.000 dapur di Jawa Barat disebut belum beroperasi dan mitra resah (IDN Times Jabar, Ayo Bandung); sebagian mitra mengaku merugi (Indopolitika)."
+       ],
+       "date": "2026-10-19",
+       "sentiment": "Positif",
+       "source": "Kompas.com",
+       "author": null,
+       "editor": null,
+       "category": "Kesejahteraan Sosial & Ketenagakerjaan",
+       "url": null
+      },
+      {
+       "title": "BGN Ungkap Modus Penipuan Percepatan Pembukaan Dapur SPPG",
+       "bullets": [
+        "Oknum mendatangi calon mitra, mengaku membawa nota dinas verifikasi SPPG, lalu meminta sejumlah uang untuk mempercepat pembukaan dapur.",
+        "Juru Bicara BGN Tysa Novenny meminta masyarakat tidak mudah percaya tawaran berbayar dari pihak yang tidak berwenang.",
+        "Imbauan serupa dimuat luas (RRI, detikcom, Suara Merdeka, Hallo Sulsel) sepanjang 12–19 Okt."
+       ],
+       "date": "2026-10-12",
+       "sentiment": "Netral",
+       "source": "SINDOnews",
+       "author": null,
+       "editor": null,
+       "category": "Hukum Keamanan & HAM",
+       "url": "https://nasional.sindonews.com/read/1759479/13/bgn-ungkap-modus-penipuan-percepatan-pembukaan-dapur-sppg-1791774610"
+      },
+      {
+       "title": "Tangis 47 Ibu-Ibu Pecah di Sibolga! 11 Hari Kerja Tanpa Gaji, Dapur MBG Sibolga Hilir Disegel Relawan",
+       "bullets": [
+        "Sebanyak 47 relawan SPPG Sibolga Hilir belum menerima upah 11 hari kerja dan menyegel dapur pada 17/10.",
+        "Pemicunya sengketa antara Yayasan Arsha Imani Mandiri dan mitra penyedia fasilitas soal biaya mitra Rp2.000 per ompreng; kerugian yang diklaim mencapai Rp1,728 miliar selama setahun.",
+        "Pihak yayasan belum memberi tanggapan saat berita ditulis."
+       ],
+       "date": "2026-10-18",
+       "sentiment": "Negatif",
+       "source": "Kantong Berita",
+       "author": null,
+       "editor": null,
+       "category": "Kesejahteraan Sosial & Ketenagakerjaan",
+       "url": "https://kantongberita.com/tangis-47-ibu-ibu-pecah-di-sibolga-11-hari-kerja-tanpa-gaji-dapur-mbg-sibolga-hilir-disegel-relawan/"
+      }
+     ]
+    },
+    {
+     "group": null,
+     "heading": "PENGAWASAN, TEMUAN BPK & KASUS HUKUM",
+     "articles": [
+      {
+       "title": "Kepala SPPG Purwakarta Dicambuk, Sudaryono Dukung Proses Hukum",
+       "bullets": [
+        "BGN menonaktifkan dan mencopot Korwil serta Kepala SPPG Purwakarta (Plered) setelah video pencambukan di kantor KPPG Bogor viral (detikcom, Tirto, kumparan, 19/10).",
+        "Kepala BGN Sudaryono: \"Parah sekali, kekerasan tak bisa dibenarkan\" (Kompas.com).",
+        "BGN menegaskan tidak mengintervensi proses hukum; sidang etik tetap berjalan (Metro TV, Kabar24, Harian Jogja)."
+       ],
+       "date": "2026-10-19",
+       "sentiment": "Positif",
+       "source": "Kompas.com",
+       "author": null,
+       "editor": null,
+       "category": "Hukum Keamanan & HAM",
+       "url": null
+      },
+      {
+       "title": "BGN Integrasikan CCTV dan AI di 70 Dapur MBG, Tekan Biaya Pengadaan",
+       "bullets": [
+        "BGN menguji CCTV berbasis AI di 70 SPPG untuk memantau kepatuhan SOP, dari proses masak hingga cuci ompreng (IDX Channel, Warta Ekonomi).",
+        "Rekaman CCTV akan disambungkan ke pusat dan bisa diakses orang tua dan kepala sekolah (Kabar24, Tirto).",
+        "BGN menyatakan tidak ada pengadaan CCTV baru atau tambahan anggaran; Sudaryono berjanji anggarannya tidak \"bombastis\" (Kompas.com, Validnews, Metro TV)."
+       ],
+       "date": "2026-10-19",
+       "sentiment": "Positif",
+       "source": "Kontan",
+       "author": null,
+       "editor": null,
+       "category": "Hukum Keamanan & HAM",
+       "url": null
+      },
+      {
+       "title": "Viral Motor Listrik Tebengkalai Diduga untuk MBG, BGN: Bukan Milik Kami",
+       "bullets": [
+        "Video tumpukan motor trail listrik di dekat tumpukan sampah, yang dikaitkan dengan MBG, viral pada 19/10.",
+        "BGN menyatakan motor itu bukan miliknya; Kejagung memastikan motor di Bekasi bukan barang bukti kasus BGN (detikNews, Suara.com).",
+        "Sejumlah media tetap mengaitkannya dengan kerugian negara Rp863,8 miliar dalam kasus motor listrik BGN (Tribunnews, Radar Purworejo), sehingga versi yang beredar berbeda."
+       ],
+       "date": "2026-10-19",
+       "sentiment": "Netral",
+       "source": "detikNews",
+       "author": null,
+       "editor": null,
+       "category": "Hukum Keamanan & HAM",
+       "url": null
+      },
+      {
+       "title": "Babak Baru 5 Tersangka Korupsi Pengadaan Motor Listrik BGN",
+       "bullets": [
+        "Penyidik koneksitas Jampidmil Kejagung melimpahkan lima tersangka korupsi pengadaan motor listrik BGN ke Kejari Jakarta Pusat (9/10).",
+        "Perkara tata kelola MBG di BGN dibagi dua klaster: tata kelola kelembagaan (enam tersangka, termasuk mantan petinggi BGN) dan pengadaan motor listrik.",
+        "Salah satu tersangka adalah perwira TNI aktif yang menjadi PPK pengadaan."
+       ],
+       "date": "2026-10-11",
+       "sentiment": "Negatif",
+       "source": "detikcom",
+       "author": null,
+       "editor": null,
+       "category": "Hukum Keamanan & HAM",
+       "url": "https://news.detik.com/berita/d-8701562/babak-baru-5-tersangka-korupsi-pengadaan-motor-listrik-bgn"
+      }
+     ]
+    }
+   ],
+   "footnote": "Ringkasan disusun dari isi berita; kutipan dan angka sesuai sumber. Tautan lengkap tiap berita ada di halaman Sumber dan Tautan.",
+   "intro": null,
+   "ref_page": 7
+  },
+  {
+   "type": "berita_kunci",
+   "header": {
+    "eyebrow": "BERITA KUNCI (LANJUTAN)",
+    "title": "Media nasional: anggaran dipertanyakan, MBG terhenti saat PJJ karhutla, dan klaim dampak gizi positif",
+    "icon": "document"
+   },
+   "category_label": "Kategori Berita",
+   "sections": [
+    {
+     "group": null,
+     "heading": "ANGGARAN & EFISIENSI",
+     "articles": [
+      {
+       "title": "Realisasi Anggaran MBG Tembus Rp153,2 Triliun hingga September 2026",
+       "bullets": [
+        "Mengutip keterangan Bakom RI, realisasi MBG per 30 September 2026 mencapai Rp153,2 triliun atau 66,9% dari pagu efektif Rp229 triliun.",
+        "Jangkauan penerima manfaat mencapai 57 juta orang.",
+        "Target 2027 tetap 72,46 juta penerima meski bantuan pemerintah untuk program dihemat Rp30 triliun."
+       ],
+       "date": "2026-10-18",
+       "sentiment": "Netral",
+       "source": "Bisnis.com",
+       "author": "Alifian Asmaaysi",
+       "editor": null,
+       "category": "Ekonomi Bisnis & Keuangan",
+       "url": "https://ekonomi.bisnis.com/read/20261018/12/2013533/realisasi-anggaran-mbg-tembus-rp1532-triliun-hingga-september-2026"
+      },
+      {
+       "title": "Sudaryono Tak Masalah Anggaran BGN Dipangkas Rp 38 T: Kami Berusaha Efisien",
+       "bullets": [
+        "Sudaryono menyatakan pemangkasan Rp38 triliun \"tidak ada masalah\"; BGN berupaya seefisien mungkin karena \"setiap tetes APBN itu uang rakyat\".",
+        "Rincian porsi Rp15.000: Rp10.000 bahan makanan, Rp3.000 operasional, Rp2.000 insentif dapur.",
+        "91 SPPG di-suspend karena temuan BPK berupa kelebihan dana sekitar Rp18 miliar yang wajib dikembalikan."
+       ],
+       "date": "2026-10-14",
+       "sentiment": "Netral",
+       "source": "detikcom",
+       "author": null,
+       "editor": null,
+       "category": "Ekonomi Bisnis & Keuangan",
+       "url": "https://news.detik.com/berita/d-8706822/sudaryono-tak-masalah-anggaran-bgn-dipangkas-rp-38-t-kami-berusaha-efisien"
+      },
+      {
+       "title": "2 Tahun Pemerintahan Prabowo, Mayoritas Anggaran Pendidikan untuk MBG",
+       "bullets": [
+        "JPPI menilai pemerintah tidak taat konstitusi karena memasukkan MBG ke porsi wajib 20% anggaran pendidikan.",
+        "Menurut Ubaid Matraji, setelah dipotong MBG, anggaran pendidikan riil tersisa sekitar 14%.",
+        "JPPI menilai hal itu menghambat penyelesaian masalah mendasar pendidikan."
+       ],
+       "date": "2026-10-13",
+       "sentiment": "Negatif",
+       "source": "Kompas.com",
+       "author": "Mahar Prastiwi",
+       "editor": null,
+       "category": "Pendidikan & Kebudayaan",
+       "url": "https://www.kompas.com/edu/read/2026/10/13/190040771/2-tahun-pemerintahan-prabowo-mayoritas-anggaran-pendidikan-untuk-mbg"
+      }
+     ]
+    },
+    {
+     "group": null,
+     "heading": "SEKOLAH, DATA PENERIMA & PJJ",
+     "articles": [
+      {
+       "title": "Terdampak Kabut Asap Karhutla, MBG di Sumut-Aceh Dihentikan Sementara",
+       "bullets": [
+        "Penyaluran MBG di Sumut dan Aceh dihentikan sementara selama sekolah menerapkan PJJ akibat asap karhutla (IDN Times, detikcom).",
+        "Kendari menerapkan PJJ hingga 23 Okt dan MBG ikut libur (lajur.co); 39 ribu penerima di Meranti tidak menerima makanan selama kualitas udara buruk (Riau Pos).",
+        "BGN: distribusi saat PJJ mengikuti pemberitahuan Pemda (Radar Depok, Radar Seluma)."
+       ],
+       "date": "2026-10-19",
+       "sentiment": "Netral",
+       "source": "IDN Times Sumut",
+       "author": null,
+       "editor": null,
+       "category": "Pendidikan & Kebudayaan",
+       "url": null
+      }
+     ]
+    },
+    {
+     "group": null,
+     "heading": "CAPAIAN & DAMPAK GIZI",
+     "articles": [
+      {
+       "title": "Kepala BGN Klaim Konsumsi Protein Anak Naik Jadi 80 Persen Berkat Program MBG",
+       "bullets": [
+        "Sudaryono menyebut konsumsi protein anak naik dari sekitar 30% menjadi hampir 80% berkat MBG.",
+        "MBG juga disebut menurunkan jumlah siswa yang datang ke sekolah dalam keadaan lapar.",
+        "Ia menekankan evaluasi harus melihat kondisi gizi di seluruh daerah, tidak hanya kota besar, dan melibatkan guru dalam edukasi gizi."
+       ],
+       "date": "2026-10-14",
+       "sentiment": "Positif",
+       "source": "Kompas.com",
+       "author": "Bilal Ramadhan",
+       "editor": null,
+       "category": "Kesehatan Masyarakat",
+       "url": "https://nasional.kompas.com/read/2026/10/14/10432901/kepala-bgn-klaim-konsumsi-protein-anak-naik-jadi-80-persen-berkat-program"
+      },
+      {
+       "title": "2 Tahun Prabowo-Gibran, Program MBG Jangkau 57 Juta Penerima Manfaat",
+       "bullets": [
+        "Per 30 September 2026, MBG menjangkau 57 juta penerima melalui 27.486 SPPG di 38 provinsi.",
+        "Deputi Bakom Kurnia Ramadhana: BGN menutup sementara 1.276 SPPG yang belum memiliki SLHS untuk memperketat standar kebersihan.",
+        "Realisasi anggaran Rp153,2 triliun atau 66,9% dari pagu Rp229 triliun."
+       ],
+       "date": "2026-10-18",
+       "sentiment": "Positif",
+       "source": "Metro TV",
+       "author": null,
+       "editor": null,
+       "category": "Kesehatan Masyarakat",
+       "url": "https://www.metrotvnews.com/read/NrWCgMG0-2-tahun-prabowo-gibran-program-mbg-jangkau-57-juta-penerima-manfaat"
+      }
+     ]
+    },
+    {
+     "group": null,
+     "heading": "EKONOMI LOKAL (UMKM, PETANI, PETERNAK)",
+     "articles": [
+      {
+       "title": "BGN Wajibkan Susu MBG dari Peternak Lokal Mulai November",
+       "bullets": [
+        "Mulai 1 November 2026, 80% susu MBG wajib susu segar dari peternak lokal.",
+        "Sudaryono menyebut MBG juga instrumen penyerapan produk pangan dalam negeri dan kesejahteraan peternak.",
+        "SPPG kembali diizinkan menyediakan susu dalam menu MBG."
+       ],
+       "date": "2026-10-14",
+       "sentiment": "Positif",
+       "source": "detikcom",
+       "author": null,
+       "editor": null,
+       "category": "Pertanian Pangan & Kelautan",
+       "url": "https://finance.detik.com/berita-ekonomi-bisnis/d-8706384/bgn-wajibkan-susu-mbg-dari-peternak-lokal-mulai-november"
+      },
+      {
+       "title": "MBG Libatkan 52 Ribu UMKM, Kepala BGN: Perkuat Perputaran Ekonomi Daerah",
+       "bullets": [
+        "Data BGN per 9 Oktober 2026: 63.608 pemasok di 37 provinsi, 52.689 di antaranya (82,83%) UMKM.",
+        "MBG disebut membuka peluang bagi UMKM, koperasi, BUMDes, petani, dan peternak.",
+        "Syarat utamanya: semua bahan makanan memenuhi standar keamanan."
+       ],
+       "date": "2026-10-17",
+       "sentiment": "Positif",
+       "source": "RRI",
+       "author": null,
+       "editor": null,
+       "category": "Ekonomi Bisnis & Keuangan",
+       "url": "https://rri.co.id/nasional/2819695/mbg-libatkan-52-ribu-umkm-kepala-bgn-perkuat-perputaran-ekonomi-daerah"
+      }
+     ]
+    }
+   ],
+   "footnote": "Ringkasan disusun dari isi berita; kutipan dan angka sesuai sumber. Tautan lengkap tiap berita ada di halaman Sumber dan Tautan.",
+   "intro": null,
+   "ref_page": 8
+  },
+  {
+   "type": "berita_kunci",
+   "header": {
+    "eyebrow": "BERITA KUNCI (LANJUTAN)",
+    "title": "Media nasional: catatan kritis dua tahun dan sasaran diperluas; media internasional menyorot keamanan pangan dan ledakan Ciputat",
+    "icon": "document"
+   },
+   "category_label": "Kategori Berita",
+   "sections": [
+    {
+     "group": null,
+     "heading": "KRITIK, POLITIK & OPINI PUBLIK",
+     "articles": [
+      {
+       "title": "Catatan Kritis Dua Tahun Prabowo-Gibran Berkuasa: Karhutla Hingga Kasus Keracunan MBG",
+       "bullets": [
+        "Momentum dua tahun memunculkan catatan kritis: Amnesty memberi \"rapor merah\" dan menyoroti MBG (Suara.com, Jawa Pos); PKS berharap \"zero case\" keracunan dan korupsi MBG (Kompas.com).",
+        "JPPI menagih putusan MK soal anggaran pendidikan dan MBG (Medcom, Kontan); Komisi X DPR meminta anggaran MBG dievaluasi (BeritaSatu).",
+        "Penyeimbang: survei Poltracking menyebut bansos dan MBG mendongkrak kepuasan publik terhadap Presiden (ANTARA, Metro TV)."
+       ],
+       "date": "2026-10-19",
+       "sentiment": "Negatif",
+       "source": "Warta Ekonomi",
+       "author": null,
+       "editor": null,
+       "category": "Politik & Pemerintahan",
+       "url": null
+      },
+      {
+       "title": "Hasil Survei CELIOS Sebut Mayoritas Ahli dan Publik Minta Program Makan Bergizi Gratis Dihentikan",
+       "bullets": [
+        "Judul berita mengutip survei CELIOS: mayoritas ahli dan publik meminta MBG dihentikan.",
+        "Peneliti CELIOS Media Wahyudi Askar juga menyorot dugaan praktik percaloan dalam penunjukan mitra dan dapur, melalui unggahan media sosial.",
+        "Klaim CELIOS soal broker yang terafiliasi parpol belum disertai tanggapan BGN dalam berita ini."
+       ],
+       "date": "2026-10-16",
+       "sentiment": "Negatif",
+       "source": "Radar Bromo (Jawa Pos)",
+       "author": null,
+       "editor": null,
+       "category": "Politik & Pemerintahan",
+       "url": "https://radarbromo.jawapos.com/news/2610160023/hasil-survei-celios-sebut-mayoritas-ahli-dan-publik-minta-program-makan-bergizi-gratis-dihentikan"
+      },
+      {
+       "title": "Ekonom Minta Program MBG Dievaluasi: Dampak Belum Nyata",
+       "bullets": [
+        "CORE Indonesia menilai belum ada kajian dampak MBG terhadap kesehatan dan status gizi anak yang dipublikasikan.",
+        "Akhmad Akbar Susamto: \"paling tidak sampai hari ini belum ada dampaknya\".",
+        "CORE juga menyoroti belum adanya data tunggal yang konsisten tentang kasus keracunan."
+       ],
+       "date": "2026-10-15",
+       "sentiment": "Negatif",
+       "source": "Bloomberg Technoz",
+       "author": null,
+       "editor": null,
+       "category": "Ekonomi Bisnis & Keuangan",
+       "url": "https://www.bloombergtechnoz.com/detail-news/124662/ekonom-minta-program-mbg-dievaluasi-dampak-belum-nyata"
+      },
+      {
+       "title": "Survei PPI: Bansos dan MBG Jadi Faktor Utama Kepuasan Publik Terhadap Pemerintah",
+       "bullets": [
+        "Survei Parameter Politik Indonesia: kepuasan terhadap pemerintah 65,4%.",
+        "Alasan puas tertinggi: bansos (15,9%), Sekolah Rakyat (12,6%), dan MBG yang dinilai kian membaik (11%).",
+        "Direktur PPI Adi Prayitno: \"terlepas dari pro dan kontra\", MBG masih dinilai baik oleh publik."
+       ],
+       "date": "2026-10-18",
+       "sentiment": "Positif",
+       "source": "Metro TV",
+       "author": null,
+       "editor": null,
+       "category": "Politik & Pemerintahan",
+       "url": "https://www.metrotvnews.com/play/kWDCme54-survei-ppi-bansos-dan-mbg-jadi-faktor-utama-kepuasan-publik-terhadap-pemerintah"
+      }
+     ]
+    },
+    {
+     "group": null,
+     "heading": "PERLUASAN SASARAN (3B & KELOMPOK KHUSUS)",
+     "articles": [
+      {
+       "title": "BGN: 10 Juta MBG Tersalur ke Ibu Hamil, Menyusui dan Balita",
+       "bullets": [
+        "BGN menyebut 10 juta dari 21 juta sasaran ibu hamil, ibu menyusui, dan balita sudah menerima MBG (Pikiran Rakyat).",
+        "MBG akan menyasar pondok pesantren di Pulau Jawa mulai 25 Oktober, dengan data dikirim langsung ke BGN (detikFinance, ANTARA Jabar).",
+        "Kemenag menyebut 6,3 juta siswa dan santri terjangkau MBG dalam dua tahun (Sonora)."
+       ],
+       "date": "2026-10-19",
+       "sentiment": "Positif",
+       "source": "Bloomberg Technoz",
+       "author": null,
+       "editor": null,
+       "category": "Kesejahteraan Sosial & Ketenagakerjaan",
+       "url": null
+      }
+     ]
+    },
+    {
+     "group": "2. MEDIA INTERNASIONAL",
+     "heading": "KERACUNAN & KEAMANAN PANGAN",
+     "articles": [
+      {
+       "title": "Deadly Ciputat blast put free meals safety under scrutiny",
+       "bullets": [
+        "Ledakan gudang buah di Pasar Cimanggis, Ciputat, menewaskan sedikitnya dua orang dan melukai 11 orang.",
+        "Polisi menduga kebocoran gas etilen dan menyelidiki apakah gudang itu bagian dari rantai pasok MBG.",
+        "Di dalam negeri, BGN menyatakan ledakan tidak mengganggu pasokan MBG (InfoPublik, 16/10)."
+       ],
+       "date": "2026-10-15",
+       "sentiment": "Negatif",
+       "source": "The Jakarta Post",
+       "author": null,
+       "editor": null,
+       "category": "Kesehatan Masyarakat",
+       "url": "https://www.thejakartapost.com/indonesia/2026/10/15/deadly-ciputat-blast-put-free-meals-safety-under-scrutiny"
+      },
+      {
+       "title": "Calls to halt Indonesia free meals program as student loses memory",
+       "bullets": [
+        "Gelombang keracunan memicu seruan agar MBG ditangguhkan atau dihentikan.",
+        "Mengutip data Kemenkes, hampir 3.500 orang keracunan pada 1–9 September.",
+        "Kisah siswi SMK di Karo, Sumut, menjadi sorotan utama berita."
+       ],
+       "date": "2026-09-21",
+       "sentiment": "Negatif",
+       "source": "ABC News (Australia)",
+       "author": "Hellena Souisa, Tim Swanston",
+       "editor": null,
+       "category": "Kesehatan Masyarakat",
+       "url": "https://www.abc.net.au/news/2026-09-22/indonesias-free-meals-poisoning-under-scrutiny/107166892"
+      }
+     ]
+    }
+   ],
+   "footnote": "Ringkasan disusun dari isi berita; kutipan dan angka sesuai sumber. Tautan lengkap tiap berita ada di halaman Sumber dan Tautan.",
+   "intro": null,
+   "ref_page": 9
+  },
+  {
+   "type": "berita_kunci",
+   "header": {
+    "eyebrow": "BERITA KUNCI (LANJUTAN)",
+    "title": "Media internasional menyorot keamanan prasmanan, korupsi motor listrik, dan efektivitas anggaran",
+    "icon": "document"
+   },
+   "category_label": "Kategori Berita",
+   "sections": [
+    {
+     "group": "2. MEDIA INTERNASIONAL (lanjutan)",
+     "heading": "MBG PRASMANAN",
+     "articles": [
+      {
+       "title": "Indonesia’s free-meal buffet trial leaves safety risks unresolved",
+       "bullets": [
+        "Uji coba prasmanan di sedikitnya 60 SPPG dibandingkan dengan makan siang sekolah di Jepang, yang dimasak di sekolah dan jadi bagian pendidikan.",
+        "Ubaid Matraji (JPPI): tanpa batas waktu dari masak hingga santap, risiko kontaminasi bakteri tetap ada.",
+        "Pelibatan siswa membagi makanan dinilai bisa memakan waktu istirahat dan belajar."
+       ],
+       "date": "2026-10-12",
+       "sentiment": "Negatif",
+       "source": "Asia News Network (The Jakarta Post)",
+       "author": null,
+       "editor": null,
+       "category": "Pendidikan & Kebudayaan",
+       "url": "https://asianews.network/indonesias-free-meal-buffet-trial-leaves-safety-risks-unresolved/"
+      },
+      {
+       "title": "Indonesia introduces buffet-style MBG meals to reduce food waste",
+       "bullets": [
+        "BGN menargetkan prasmanan mengurangi sisa makanan karena porsi bisa disesuaikan dengan nafsu makan siswa.",
+        "Uji coba berlangsung di 66 lokasi (Jawa, Aceh, Sumatera Selatan, Papua Selatan); anggaran tetap Rp15.000 per porsi.",
+        "Prasmanan hanya diterapkan dengan persetujuan sekolah."
+       ],
+       "date": "2026-10-16",
+       "sentiment": "Positif",
+       "source": "ANTARA English",
+       "author": null,
+       "editor": "M Razi Rahman",
+       "category": "Pendidikan & Kebudayaan",
+       "url": "https://en.antaranews.com/news/436005/indonesia-introduces-buffet-style-mbg-meals-to-reduce-food-waste"
+      }
+     ]
+    },
+    {
+     "group": null,
+     "heading": "PENGAWASAN, TEMUAN BPK & KASUS HUKUM",
+     "articles": [
+      {
+       "title": "AGO Probes Alleged Fraud in $72 Million Free Meal Motorcycle Deal",
+       "bullets": [
+        "Kejagung mengusut proyek motor listrik BGN senilai Rp1,2 triliun untuk mendukung MBG.",
+        "Hingga akhir Maret 2026 baru 2.117 unit diterima, padahal dokumen menyebut sekitar 21.800 unit selesai.",
+        "Lima tersangka ditahan, termasuk perwira TNI yang menjadi PPK."
+       ],
+       "date": "2026-10-02",
+       "sentiment": "Negatif",
+       "source": "Jakarta Globe",
+       "author": null,
+       "editor": null,
+       "category": "Hukum Keamanan & HAM",
+       "url": "https://jakartaglobe.id/news/ago-probes-alleged-fraud-in-72-million-free-meal-motorcycle-deal"
+      }
+     ]
+    },
+    {
+     "group": null,
+     "heading": "ANGGARAN & EFISIENSI",
+     "articles": [
+      {
+       "title": "\"Indonesia Isn't That Rich\": Economists Question Universal Free Meal Program",
+       "bullets": [
+        "Ekonom UI Vid Adrison (Aliansi Ekonom Indonesia) mempertanyakan pendekatan universal MBG dan mengusulkan penargetan rumah tangga rawan pangan.",
+        "Target 2027: 72,46 juta penerima (sekitar 60,6 juta siswa dan 11,87 juta ibu hamil, menyusui, dan balita).",
+        "Kritik dibingkai sebagai soal efisiensi belanja negara."
+       ],
+       "date": "2026-09-27",
+       "sentiment": "Negatif",
+       "source": "Jakarta Globe",
+       "author": null,
+       "editor": null,
+       "category": "Ekonomi Bisnis & Keuangan",
+       "url": "https://jakartaglobe.id/news/indonesia-isnt-that-rich-economists-question-universal-free-meal-program"
+      }
+     ]
+    }
+   ],
+   "footnote": "Ringkasan disusun dari isi berita; kutipan dan angka sesuai sumber. Tautan lengkap tiap berita ada di halaman Sumber dan Tautan.",
+   "intro": null,
+   "ref_page": 10
+  },
+  {
+   "type": "linimasa_7hari",
+   "header": {
+    "eyebrow": "LINIMASA 7 HARI",
+    "title": "Pemberitaan melonjak pada 19 Oktober, momentum dua tahun pemerintahan; narasi tetap positif",
+    "icon": "clock"
+   },
+   "intro": "Jumlah berita MBG per hari (batang) dan Score Narasi Positif harian (garis), 13–20 Oktober 2026. Berita 20 Okt dini hari digabung ke 19 Okt.",
+   "chart": {
+    "line_label": "Score Narasi Positif harian",
+    "y_max": 350,
+    "y_step": 50,
+    "legend": {
+     "pos": "Positif",
+     "neu": "Netral",
+     "neg": "Negatif"
+    },
+    "days": [
+     {
+      "label": "13 Okt",
+      "pos": 26,
+      "neu": 22,
+      "neg": 10,
+      "score": 27
+     },
+     {
+      "label": "14 Okt",
+      "pos": 54,
+      "neu": 17,
+      "neg": 19,
+      "score": 39
+     },
+     {
+      "label": "15 Okt",
+      "pos": 17,
+      "neu": 14,
+      "neg": 19,
+      "score": -4
+     },
+     {
+      "label": "16 Okt",
+      "pos": 35,
+      "neu": 19,
+      "neg": 9,
+      "score": 41
+     },
+     {
+      "label": "17 Okt",
+      "pos": 8,
+      "neu": 13,
+      "neg": 1,
+      "score": 32
+     },
+     {
+      "label": "18 Okt",
+      "pos": 44,
+      "neu": 17,
+      "neg": 13,
+      "score": 42
+     },
+     {
+      "label": "19–20 Okt",
+      "pos": 217,
+      "neu": 60,
+      "neg": 74,
+      "score": 41
+     }
+    ]
+   },
+   "triggers_title": "PERISTIWA PEMICU",
+   "triggers": [
+    {
+     "date": "13 Okt",
+     "text": "Sudaryono di Aceh Besar: MBG \"by name by address\"; 91 SPPG di-suspend karena temuan BPK; CELIOS: mayoritas ahli minta MBG dihentikan.",
+     "tag": "Tata kelola"
+    },
+    {
+     "date": "14 Okt",
+     "text": "980 SPPG 3T diresmikan di 16 provinsi; susu MBG wajib 80% dari peternak lokal; pagu BGN dipangkas Rp38 T; keracunan massal di Konawe Selatan.",
+     "tag": "3T"
+    },
+    {
+     "date": "15 Okt",
+     "text": "Korban Konsel jadi 144 siswa; Ombudsman: 789 anak di Sumut; ledakan gudang Pasar Cimanggis, Ciputat, disorot The Jakarta Post.",
+     "tag": "Keracunan"
+    },
+    {
+     "date": "16 Okt",
+     "text": "Prasmanan: target 5.000 SPPG, wajib persetujuan sekolah, anggaran tetap; 55 santri di Pati; RAPBN 2027 MBG Rp240,2 T; survei SMRC 44,5%.",
+     "tag": "Prasmanan"
+    },
+    {
+     "date": "17 Okt",
+     "text": "Distribusi MBG saat PJJ karhutla diatur BGN; Wakil Ketua Komisi IX minta dikaji; 52.689 UMKM tercatat sebagai pemasok.",
+     "tag": "PJJ"
+    },
+    {
+     "date": "18 Okt",
+     "text": "Dugaan kekerasan di KPPG Bogor viral, BGN investigasi; survei PPI; aktivis minta MBG disetop untuk karhutla; relawan SPPG Sibolga Hilir menyegel dapur.",
+     "tag": "KPPG"
+    },
+    {
+     "date": "19 Okt",
+     "text": "Rapat Menko Pangan–BGN: prasmanan 66 SPPG, CCTV-AI 70 dapur, insentif Rp2.000 per porsi, 26.385 dapur layak, MBG pesantren 25 Okt; Korwil dan Kepala SPPG Purwakarta dicopot; video motor listrik terbengkalai (BGN dan Kejagung membantah terkait); E. coli SPPG Sukabumi; survei Poltracking; catatan kritis dua tahun.",
+     "tag": "Dua tahun"
+    },
+    {
+     "date": "20 Okt pagi",
+     "text": "Liputan lanjutan prasmanan dan CCTV dapur (bisa diakses orang tua); Sudaryono janji anggaran CCTV tak \"bombastis\"; SPPG Majalengka berhenti beroperasi; refleksi dua tahun soal keracunan MBG.",
+     "tag": "Pembaruan"
+    }
+   ],
+   "note": "Catatan: berita 13–18 Okt bertanggal perkiraan dari keterangan waktu relatif mesin pencari; berita 19–20 Okt bertanggal terbit tepat dari Google News dan dihimpun lebih menyeluruh, sehingga lonjakan 19 Okt sebagian juga mencerminkan cakupan data yang lebih lengkap. Gunakan grafik untuk melihat arah narasi, bukan membandingkan angka harian secara mutlak.",
+   "footnote": "Sumber: berita daring 13–20 Okt 2026, hasil penelusuran mesin pencari berita.",
+   "ref_page": 11
+  },
+  {
+   "type": "linimasa_per_klaster",
+   "header": {
+    "eyebrow": "LINIMASA PER SUB-KLASTER",
+    "title": "Pemicu tiap sub-klaster berbeda; pengawasan, prasmanan, dan kritik dua tahun memuncak pada 19 Oktober",
+    "icon": "clock"
+   },
+   "intro": "Jumlah berita harian per sub-klaster: hijau = positif, abu-abu = netral, merah = negatif. Label menandai peristiwa pemicu.",
+   "columns": 2,
+   "x_labels": [
+    "13",
+    "14",
+    "15",
+    "16",
+    "17",
+    "18",
+    "19–20"
+   ],
+   "score_label": "Score Narasi Positif 7 hari",
+   "panels": [
+    {
+     "label": "Keracunan & Keamanan Pangan",
+     "score_7d": -32,
+     "y_max": 40,
+     "series": [
+      {
+       "pos": 4,
+       "neu": 2,
+       "neg": 2
+      },
+      {
+       "pos": 3,
+       "neu": 3,
+       "neg": 11
+      },
+      {
+       "pos": 3,
+       "neu": 3,
+       "neg": 14
+      },
+      {
+       "pos": 3,
+       "neu": 2,
+       "neg": 3
+      },
+      {
+       "pos": 1,
+       "neu": 1,
+       "neg": 0
+      },
+      {
+       "pos": 4,
+       "neu": 1,
+       "neg": 3
+      },
+      {
+       "pos": 3,
+       "neu": 4,
+       "neg": 15
+      }
+     ],
+     "annotations": [
+      {
+       "index": 0,
+       "text": "Medan 17 siswa; Batang 717 orang"
+      },
+      {
+       "index": 3,
+       "text": "Konsel 144 siswa; Ombudsman Sumut 789"
+      },
+      {
+       "index": 6,
+       "text": "Sukabumi 212; Pati ditutup"
+      }
+     ]
+    },
+    {
+     "label": "MBG Prasmanan",
+     "score_7d": 82,
+     "y_max": 80,
+     "series": [
+      {
+       "pos": 4,
+       "neu": 2,
+       "neg": 0
+      },
+      {
+       "pos": 4,
+       "neu": 1,
+       "neg": 0
+      },
+      {
+       "pos": 5,
+       "neu": 1,
+       "neg": 0
+      },
+      {
+       "pos": 16,
+       "neu": 10,
+       "neg": 0
+      },
+      {
+       "pos": 2,
+       "neu": 1,
+       "neg": 0
+      },
+      {
+       "pos": 14,
+       "neu": 1,
+       "neg": 0
+      },
+      {
+       "pos": 41,
+       "neu": 3,
+       "neg": 0
+      }
+     ],
+     "annotations": [
+      {
+       "index": 0,
+       "text": "Uji coba >60 SPPG; kritik JPPI (ANN)"
+      },
+      {
+       "index": 4,
+       "text": "Target 5.000 SPPG; wajib izin sekolah"
+      }
+     ]
+    },
+    {
+     "label": "SPPG, Dapur & Mitra",
+     "score_7d": 53,
+     "y_max": 80,
+     "series": [
+      {
+       "pos": 4,
+       "neu": 3,
+       "neg": 1
+      },
+      {
+       "pos": 24,
+       "neu": 4,
+       "neg": 2
+      },
+      {
+       "pos": 4,
+       "neu": 1,
+       "neg": 0
+      },
+      {
+       "pos": 7,
+       "neu": 2,
+       "neg": 1
+      },
+      {
+       "pos": 1,
+       "neu": 1,
+       "neg": 0
+      },
+      {
+       "pos": 4,
+       "neu": 1,
+       "neg": 4
+      },
+      {
+       "pos": 28,
+       "neu": 9,
+       "neg": 7
+      }
+     ],
+     "annotations": [
+      {
+       "index": 0,
+       "text": "Waspada penipuan mitra SPPG"
+      },
+      {
+       "index": 2,
+       "text": "980 SPPG 3T diresmikan"
+      }
+     ]
+    },
+    {
+     "label": "Pengawasan, Temuan BPK & Kasus Hukum",
+     "score_7d": 53,
+     "y_max": 175,
+     "series": [
+      {
+       "pos": 0,
+       "neu": 1,
+       "neg": 3
+      },
+      {
+       "pos": 10,
+       "neu": 4,
+       "neg": 2
+      },
+      {
+       "pos": 1,
+       "neu": 4,
+       "neg": 1
+      },
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 1,
+       "neg": 0
+      },
+      {
+       "pos": 9,
+       "neu": 0,
+       "neg": 3
+      },
+      {
+       "pos": 70,
+       "neu": 13,
+       "neg": 12
+      }
+     ],
+     "annotations": [
+      {
+       "index": 2,
+       "text": "91 SPPG di-suspend (temuan BPK)"
+      },
+      {
+       "index": 6,
+       "text": "Kekerasan di KPPG Bogor"
+      }
+     ]
+    },
+    {
+     "label": "Anggaran & Efisiensi",
+     "score_7d": -30,
+     "y_max": 40,
+     "series": [
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 1
+      },
+      {
+       "pos": 1,
+       "neu": 3,
+       "neg": 2
+      },
+      {
+       "pos": 0,
+       "neu": 2,
+       "neg": 1
+      },
+      {
+       "pos": 0,
+       "neu": 3,
+       "neg": 1
+      },
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 1,
+       "neu": 2,
+       "neg": 0
+      },
+      {
+       "pos": 5,
+       "neu": 4,
+       "neg": 14
+      }
+     ],
+     "annotations": [
+      {
+       "index": 0,
+       "text": "Realisasi Rp153,2 T"
+      },
+      {
+       "index": 2,
+       "text": "Pagu BGN dipangkas Rp38 T"
+      },
+      {
+       "index": 4,
+       "text": "RAPBN 2027 Rp240 T"
+      }
+     ]
+    },
+    {
+     "label": "Sekolah, Data Penerima & PJJ",
+     "score_7d": 18,
+     "y_max": 40,
+     "series": [
+      {
+       "pos": 4,
+       "neu": 7,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 1,
+       "neg": 1
+      },
+      {
+       "pos": 0,
+       "neu": 2,
+       "neg": 0
+      },
+      {
+       "pos": 1,
+       "neu": 3,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 9,
+       "neg": 1
+      },
+      {
+       "pos": 0,
+       "neu": 10,
+       "neg": 1
+      },
+      {
+       "pos": 10,
+       "neu": 15,
+       "neg": 0
+      }
+     ],
+     "annotations": [
+      {
+       "index": 1,
+       "text": "By name by address"
+      },
+      {
+       "index": 5,
+       "text": "MBG saat PJJ karhutla; DPR"
+      }
+     ]
+    },
+    {
+     "label": "Capaian & Dampak Gizi",
+     "score_7d": 96,
+     "y_max": 35,
+     "series": [
+      {
+       "pos": 7,
+       "neu": 1,
+       "neg": 0
+      },
+      {
+       "pos": 7,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 3,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 3,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 5,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 19,
+       "neu": 1,
+       "neg": 0
+      }
+     ],
+     "annotations": [
+      {
+       "index": 1,
+       "text": "Protein anak naik; siswa lapar turun"
+      },
+      {
+       "index": 6,
+       "text": "57 juta penerima"
+      }
+     ]
+    },
+    {
+     "label": "Ekonomi Lokal (UMKM, Petani, Peternak)",
+     "score_7d": 94,
+     "y_max": 30,
+     "series": [
+      {
+       "pos": 3,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 4,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 1,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 2,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 5,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 3,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 17,
+       "neu": 0,
+       "neg": 1
+      }
+     ],
+     "annotations": [
+      {
+       "index": 2,
+       "text": "Susu 80% dari peternak lokal"
+      },
+      {
+       "index": 5,
+       "text": "52.689 UMKM pemasok"
+      }
+     ]
+    },
+    {
+     "label": "Kritik, Politik & Opini Publik",
+     "score_7d": -35,
+     "y_max": 80,
+     "series": [
+      {
+       "pos": 0,
+       "neu": 1,
+       "neg": 6
+      },
+      {
+       "pos": 0,
+       "neu": 1,
+       "neg": 2
+      },
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 3
+      },
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 4
+      },
+      {
+       "pos": 0,
+       "neu": 2,
+       "neg": 0
+      },
+      {
+       "pos": 4,
+       "neu": 1,
+       "neg": 3
+      },
+      {
+       "pos": 12,
+       "neu": 10,
+       "neg": 25
+      }
+     ],
+     "annotations": [
+      {
+       "index": 1,
+       "text": "Kapal induk viral"
+      },
+      {
+       "index": 4,
+       "text": "CELIOS; SMRC 44,5%"
+      },
+      {
+       "index": 6,
+       "text": "Stop MBG untuk karhutla; PPI"
+      }
+     ]
+    },
+    {
+     "label": "Perluasan Sasaran (3B & Kelompok Khusus)",
+     "score_7d": 91,
+     "y_max": 25,
+     "series": [
+      {
+       "pos": 1,
+       "neu": 2,
+       "neg": 0
+      },
+      {
+       "pos": 2,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 3,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 14,
+       "neu": 0,
+       "neg": 0
+      }
+     ],
+     "annotations": [
+      {
+       "index": 0,
+       "text": "Panti asuhan; posyandu"
+      },
+      {
+       "index": 4,
+       "text": "MBG untuk ABK"
+      }
+     ]
+    }
+   ],
+   "footnote": "Sumber: berita daring 13–20 Okt 2026. Skala sumbu tiap panel berbeda; \"Score Narasi Positif 7 hari\" = % positif − % negatif selama 13–20 Okt.",
+   "ref_page": 12
+  },
+  {
+   "type": "konteks_30hari",
+   "header": {
+    "eyebrow": "KONTEKS 30 HARI",
+    "title": "Narasi MBG membaik dari negatif pada akhir September; porsi isu keracunan menurun tetapi belum hilang",
+    "icon": "clock"
+   },
+   "intro": "Agar adil antarminggu, grafik ini hanya memakai berita dari lima kata kunci umum (MBG, keracunan MBG, BGN, anggaran MBG, SPPG) yang ditelusuri untuk 30 hari terakhir.",
+   "line_chart": {
+    "title": "Score Narasi Positif per minggu",
+    "y_min": -40,
+    "y_max": 40,
+    "y_step": 20,
+    "points": [
+     {
+      "label": "20–29 Sep",
+      "score": -27
+     },
+     {
+      "label": "30 Sep–6 Okt",
+      "score": 0
+     },
+     {
+      "label": "7–13 Okt",
+      "score": -15
+     },
+     {
+      "label": "14–20 Okt",
+      "score": 40
+     }
+    ]
+   },
+   "share_chart": {
+    "title": "Porsi klaster per minggu",
+    "categories": [
+     {
+      "key": "keracunan",
+      "label": "Keracunan & Keamanan Pangan",
+      "color": "neg"
+     },
+     {
+      "key": "prasmanan",
+      "label": "MBG Prasmanan",
+      "color": "orange"
+     },
+     {
+      "key": "sppg",
+      "label": "SPPG, Dapur & Mitra",
+      "color": "teal"
+     },
+     {
+      "key": "pengawasan",
+      "label": "Pengawasan, BPK & Hukum",
+      "color": "navy"
+     },
+     {
+      "key": "anggaran",
+      "label": "Anggaran & Efisiensi",
+      "color": "gold"
+     },
+     {
+      "key": "lain",
+      "label": "Klaster lain",
+      "color": "neu"
+     }
+    ],
+    "rows": [
+     {
+      "label": "20–29 Sep",
+      "shares": {
+       "keracunan": 66.4,
+       "prasmanan": 0,
+       "sppg": 0,
+       "pengawasan": 6.6,
+       "anggaran": 27.0,
+       "lain": 0
+      }
+     },
+     {
+      "label": "30 Sep–6 Okt",
+      "shares": {
+       "keracunan": 30.6,
+       "prasmanan": 11.8,
+       "sppg": 26.8,
+       "pengawasan": 7.7,
+       "anggaran": 3.8,
+       "lain": 19.3
+      }
+     },
+     {
+      "label": "7–13 Okt",
+      "shares": {
+       "keracunan": 26.3,
+       "prasmanan": 10.6,
+       "sppg": 7.1,
+       "pengawasan": 4.7,
+       "anggaran": 35.3,
+       "lain": 16.0
+      }
+     },
+     {
+      "label": "14–20 Okt",
+      "shares": {
+       "keracunan": 15.5,
+       "prasmanan": 13.4,
+       "sppg": 23.8,
+       "pengawasan": 20.3,
+       "anggaran": 8.3,
+       "lain": 18.7
+      }
+     }
+    ]
+   },
+   "triggers_title": "PEMICU PER MINGGU",
+   "triggers": [
+    {
+     "date": "20–29 Sep",
+     "text": "ABC News memberitakan seruan menghentikan MBG setelah kasus di Karo; keracunan di Cilacap, Mamasa, dan Konawe; BGN menutup empat dapur; ekonom mempertanyakan MBG universal (Jakarta Globe).",
+     "tag": null
+    },
+    {
+     "date": "30 Sep–6 Okt",
+     "text": "Kejagung mengusut proyek motor listrik BGN Rp1,2 T; insentif SPPG diubah menjadi Rp2.000 per porsi; 480 SPPG 3T Indonesia timur diaktifkan; keracunan di Indramayu (143 siswa) dan Kabupaten Jayapura.",
+     "tag": null
+    },
+    {
+     "date": "7–13 Okt",
+     "text": "Uji coba MBG prasmanan dimulai di lebih dari 60 dapur; keracunan di Mojokerto, Toraja Utara, Medan, dan pembaruan kasus Batang (717 orang); 91 SPPG di-suspend; polemik MBG dalam anggaran pendidikan.",
+     "tag": null
+    },
+    {
+     "date": "14–20 Okt",
+     "text": "980 SPPG 3T, prasmanan 66 SPPG, CCTV-AI, 26.385 dapur layak, dan capaian 57 juta penerima; kasus Konsel, Sukabumi, Pati; kekerasan KPPG Bogor; motor listrik terbengkalai; kritik dua tahun.",
+     "tag": null
+    }
+   ],
+   "note": "Bacaan: Score Narasi Positif berita dengan kata kunci umum naik dari −27 (20–29 Sep) menjadi +40 (14–20 Okt). Perbaikan ini sejalan dengan bertambahnya berita perluasan dapur, prasmanan, dan pengetatan SOP. Namun, isu keracunan belum hilang, sehingga isu ini dapat kembali menguat bila muncul kasus besar baru.",
+   "footnote": "Sumber: berita daring 20 Sep–20 Okt 2026. Berita berusia lebih dari sepekan hanya tercatat per minggu karena keterangan waktunya mingguan.",
+   "ref_page": 13
+  },
+  {
+   "type": "peta_tokoh",
+   "header": {
+    "eyebrow": "PETA TOKOH DAN LEMBAGA",
+    "title": "Kepala BGN menjadi simpul semua sub-klaster; sorotan negatif datang dari lembaga pengawas dan pengkritik",
+    "icon": "users"
+   },
+   "intro": "Garis menghubungkan tokoh/lembaga dengan sub-klaster tempat ia disebut; makin tebal makin sering. Warna bingkai dan lingkaran: hijau = cenderung positif, abu-abu = campuran, merah = cenderung negatif. Angka di lingkaran = Score Narasi Positif sub-klaster (30 hari).",
+   "network": {
+    "cluster_value": "score",
+    "nodes": [
+     {
+      "id": "sudaryono",
+      "kind": "tokoh",
+      "name": "Sudaryono",
+      "label": "Sudaryono",
+      "sublabel": null,
+      "count": null,
+      "value": null,
+      "score": 65,
+      "initials": null,
+      "x": 0.501,
+      "y": 0.488,
+      "hub": true
+     },
+     {
+      "id": "polri",
+      "kind": "lembaga",
+      "name": "Polri",
+      "label": "Polri",
+      "sublabel": "lembaga",
+      "count": null,
+      "value": null,
+      "score": 56,
+      "initials": null,
+      "x": 0.586,
+      "y": 0.254,
+      "hub": false
+     },
+     {
+      "id": "ombudsman-ri",
+      "kind": "lembaga",
+      "name": "Ombudsman RI",
+      "label": "Ombudsman",
+      "sublabel": "lembaga",
+      "count": null,
+      "value": null,
+      "score": -71,
+      "initials": null,
+      "x": 0.693,
+      "y": 0.289,
+      "hub": false
+     },
+     {
+      "id": "bpom",
+      "kind": "lembaga",
+      "name": "BPOM",
+      "label": "BPOM",
+      "sublabel": "lembaga",
+      "count": null,
+      "value": null,
+      "score": 57,
+      "initials": null,
+      "x": 0.779,
+      "y": 0.348,
+      "hub": false
+     },
+     {
+      "id": "irma-suryani-chaniago",
+      "kind": "tokoh",
+      "name": "Irma Suryani Chaniago",
+      "label": "Irma Suryani C.",
+      "sublabel": null,
+      "count": null,
+      "value": null,
+      "score": -100,
+      "initials": null,
+      "x": 0.829,
+      "y": 0.422,
+      "hub": false
+     },
+     {
+      "id": "pemda",
+      "kind": "lembaga",
+      "name": "Pemda",
+      "label": "Pemda",
+      "sublabel": "lembaga",
+      "count": null,
+      "value": null,
+      "score": 75,
+      "initials": null,
+      "x": 0.84,
+      "y": 0.507,
+      "hub": false
+     },
+     {
+      "id": "kejaksaan",
+      "kind": "lembaga",
+      "name": "Kejaksaan",
+      "label": "Kejaksaan",
+      "sublabel": "lembaga",
+      "count": null,
+      "value": null,
+      "score": -15,
+      "initials": null,
+      "x": 0.811,
+      "y": 0.588,
+      "hub": false
+     },
+     {
+      "id": "bpk",
+      "kind": "lembaga",
+      "name": "BPK",
+      "label": "BPK",
+      "sublabel": "lembaga",
+      "count": null,
+      "value": null,
+      "score": -14,
+      "initials": null,
+      "x": 0.744,
+      "y": 0.658,
+      "hub": false
+     },
+     {
+      "id": "suahasil-nazara",
+      "kind": "tokoh",
+      "name": "Suahasil Nazara",
+      "label": "Suahasil Nazara",
+      "sublabel": null,
+      "count": null,
+      "value": null,
+      "score": 9,
+      "initials": null,
+      "x": 0.647,
+      "y": 0.704,
+      "hub": false
+     },
+     {
+      "id": "jppi",
+      "kind": "lembaga",
+      "name": "JPPI",
+      "label": "JPPI",
+      "sublabel": "LSM/think tank",
+      "count": null,
+      "value": null,
+      "score": -78,
+      "initials": null,
+      "x": 0.532,
+      "y": 0.729,
+      "hub": false
+     },
+     {
+      "id": "core-indonesia",
+      "kind": "lembaga",
+      "name": "CORE Indonesia",
+      "label": "CORE",
+      "sublabel": "LSM/think tank",
+      "count": null,
+      "value": null,
+      "score": -100,
+      "initials": null,
+      "x": 0.415,
+      "y": 0.722,
+      "hub": false
+     },
+     {
+      "id": "dpr-komisi-ix",
+      "kind": "lembaga",
+      "name": "DPR / Komisi IX",
+      "label": "DPR/ Komisi IX",
+      "sublabel": "lembaga",
+      "count": null,
+      "value": null,
+      "score": -21,
+      "initials": null,
+      "x": 0.307,
+      "y": 0.687,
+      "hub": false
+     },
+     {
+      "id": "yahya-zaini",
+      "kind": "tokoh",
+      "name": "Yahya Zaini",
+      "label": "Yahya Zaini",
+      "sublabel": null,
+      "count": null,
+      "value": null,
+      "score": -29,
+      "initials": null,
+      "x": 0.222,
+      "y": 0.628,
+      "hub": false
+     },
+     {
+      "id": "hashim-djojohadikusumo",
+      "kind": "tokoh",
+      "name": "Hashim Djojohadikusumo",
+      "label": "Hashim Djojohadikusumo",
+      "sublabel": null,
+      "count": null,
+      "value": null,
+      "score": 67,
+      "initials": null,
+      "x": 0.167,
+      "y": 0.552,
+      "hub": false
+     },
+     {
+      "id": "prabowo-subianto",
+      "kind": "tokoh",
+      "name": "Prabowo Subianto",
+      "label": "Prabowo Subianto",
+      "sublabel": null,
+      "count": null,
+      "value": null,
+      "score": -4,
+      "initials": null,
+      "x": 0.161,
+      "y": 0.471,
+      "hub": false
+     },
+     {
+      "id": "gibran-rakabuming-raka",
+      "kind": "tokoh",
+      "name": "Gibran Rakabuming Raka",
+      "label": "Gibran Rakabuming",
+      "sublabel": null,
+      "count": null,
+      "value": null,
+      "score": 33,
+      "initials": null,
+      "x": 0.194,
+      "y": 0.386,
+      "hub": false
+     },
+     {
+      "id": "celios",
+      "kind": "lembaga",
+      "name": "CELIOS",
+      "label": "CELIOS",
+      "sublabel": "LSM/think tank",
+      "count": null,
+      "value": null,
+      "score": -100,
+      "initials": null,
+      "x": 0.256,
+      "y": 0.318,
+      "hub": false
+     },
+     {
+      "id": "rocky-gerung",
+      "kind": "tokoh",
+      "name": "Rocky Gerung",
+      "label": "Rocky Gerung",
+      "sublabel": null,
+      "count": null,
+      "value": null,
+      "score": 0,
+      "initials": null,
+      "x": 0.352,
+      "y": 0.268,
+      "hub": false
+     },
+     {
+      "id": "angga-raka-prabowo",
+      "kind": "tokoh",
+      "name": "Angga Raka Prabowo",
+      "label": "Angga Raka Prabowo",
+      "sublabel": null,
+      "count": null,
+      "value": null,
+      "score": 100,
+      "initials": null,
+      "x": 0.469,
+      "y": 0.247,
+      "hub": false
+     },
+     {
+      "id": "k-keracunan-keamanan-pangan",
+      "kind": "klaster",
+      "name": "Keracunan & Keamanan Pangan",
+      "label": "Keracunan & Keamanan Pangan",
+      "sublabel": null,
+      "count": null,
+      "value": -45,
+      "score": -45,
+      "initials": null,
+      "x": 0.501,
+      "y": 0.351,
+      "hub": false
+     },
+     {
+      "id": "k-mbg-prasmanan",
+      "kind": "klaster",
+      "name": "MBG Prasmanan",
+      "label": "MBG Prasmanan",
+      "sublabel": null,
+      "count": null,
+      "value": 76,
+      "score": 76,
+      "initials": null,
+      "x": 0.614,
+      "y": 0.378,
+      "hub": false
+     },
+     {
+      "id": "k-perluasan-sasaran-3b-kelompok-khusus",
+      "kind": "klaster",
+      "name": "Perluasan Sasaran (3B & Kelompok Khusus)",
+      "label": "Perluasan Sasaran (3B)",
+      "sublabel": null,
+      "count": null,
+      "value": 86,
+      "score": 86,
+      "initials": null,
+      "x": 0.394,
+      "y": 0.378,
+      "hub": false
+     },
+     {
+      "id": "k-kritik-politik-opini-publik",
+      "kind": "klaster",
+      "name": "Kritik, Politik & Opini Publik",
+      "label": "Kritik & Opini Publik",
+      "sublabel": null,
+      "count": null,
+      "value": -36,
+      "score": -36,
+      "initials": null,
+      "x": 0.317,
+      "y": 0.446,
+      "hub": false
+     },
+     {
+      "id": "k-sppg-dapur-mitra",
+      "kind": "klaster",
+      "name": "SPPG, Dapur & Mitra",
+      "label": "SPPG, Dapur & Mitra",
+      "sublabel": null,
+      "count": null,
+      "value": 50,
+      "score": 50,
+      "initials": null,
+      "x": 0.684,
+      "y": 0.446,
+      "hub": false
+     },
+     {
+      "id": "k-ekonomi-lokal-umkm-petani-peternak",
+      "kind": "klaster",
+      "name": "Ekonomi Lokal (UMKM, Petani, Peternak)",
+      "label": "Ekonomi Lokal",
+      "sublabel": null,
+      "count": null,
+      "value": 86,
+      "score": 86,
+      "initials": null,
+      "x": 0.317,
+      "y": 0.532,
+      "hub": false
+     },
+     {
+      "id": "k-pengawasan-temuan-bpk-kasus-hukum",
+      "kind": "klaster",
+      "name": "Pengawasan, Temuan BPK & Kasus Hukum",
+      "label": "Pengawasan, BPK & Hukum",
+      "sublabel": null,
+      "count": null,
+      "value": 48,
+      "score": 48,
+      "initials": null,
+      "x": 0.684,
+      "y": 0.53,
+      "hub": false
+     },
+     {
+      "id": "k-capaian-dampak-gizi",
+      "kind": "klaster",
+      "name": "Capaian & Dampak Gizi",
+      "label": "Capaian & Dampak Gizi",
+      "sublabel": null,
+      "count": null,
+      "value": 92,
+      "score": 92,
+      "initials": null,
+      "x": 0.394,
+      "y": 0.599,
+      "hub": false
+     },
+     {
+      "id": "k-sekolah-data-penerima-pjj",
+      "kind": "klaster",
+      "name": "Sekolah, Data Penerima & PJJ",
+      "label": "Sekolah, Data & PJJ",
+      "sublabel": null,
+      "count": null,
+      "value": 16,
+      "score": 16,
+      "initials": null,
+      "x": 0.501,
+      "y": 0.624,
+      "hub": false
+     },
+     {
+      "id": "k-anggaran-efisiensi",
+      "kind": "klaster",
+      "name": "Anggaran & Efisiensi",
+      "label": "Anggaran & Efisiensi",
+      "sublabel": null,
+      "count": null,
+      "value": -24,
+      "score": -24,
+      "initials": null,
+      "x": 0.607,
+      "y": 0.599,
+      "hub": false
+     }
+    ],
+    "edges": [
+     {
+      "source": "sudaryono",
+      "target": "k-keracunan-keamanan-pangan",
+      "weight": 4,
+      "tone": "pos"
+     },
+     {
+      "source": "sudaryono",
+      "target": "k-mbg-prasmanan",
+      "weight": 4,
+      "tone": "pos"
+     },
+     {
+      "source": "sudaryono",
+      "target": "k-perluasan-sasaran-3b-kelompok-khusus",
+      "weight": 3,
+      "tone": "pos"
+     },
+     {
+      "source": "sudaryono",
+      "target": "k-kritik-politik-opini-publik",
+      "weight": 3,
+      "tone": "pos"
+     },
+     {
+      "source": "sudaryono",
+      "target": "k-sppg-dapur-mitra",
+      "weight": 4,
+      "tone": "pos"
+     },
+     {
+      "source": "sudaryono",
+      "target": "k-ekonomi-lokal-umkm-petani-peternak",
+      "weight": 3,
+      "tone": "pos"
+     },
+     {
+      "source": "sudaryono",
+      "target": "k-pengawasan-temuan-bpk-kasus-hukum",
+      "weight": 5,
+      "tone": "pos"
+     },
+     {
+      "source": "sudaryono",
+      "target": "k-capaian-dampak-gizi",
+      "weight": 4,
+      "tone": "pos"
+     },
+     {
+      "source": "sudaryono",
+      "target": "k-sekolah-data-penerima-pjj",
+      "weight": 4,
+      "tone": "pos"
+     },
+     {
+      "source": "sudaryono",
+      "target": "k-anggaran-efisiensi",
+      "weight": 3,
+      "tone": "pos"
+     },
+     {
+      "source": "polri",
+      "target": "k-sppg-dapur-mitra",
+      "weight": 1,
+      "tone": "pos"
+     },
+     {
+      "source": "polri",
+      "target": "k-mbg-prasmanan",
+      "weight": 1,
+      "tone": "pos"
+     },
+     {
+      "source": "polri",
+      "target": "k-keracunan-keamanan-pangan",
+      "weight": 1,
+      "tone": "pos"
+     },
+     {
+      "source": "polri",
+      "target": "k-pengawasan-temuan-bpk-kasus-hukum",
+      "weight": 1,
+      "tone": "pos"
+     },
+     {
+      "source": "polri",
+      "target": "k-perluasan-sasaran-3b-kelompok-khusus",
+      "weight": 1,
+      "tone": "pos"
+     },
+     {
+      "source": "ombudsman-ri",
+      "target": "k-keracunan-keamanan-pangan",
+      "weight": 2,
+      "tone": "neg"
+     },
+     {
+      "source": "ombudsman-ri",
+      "target": "k-pengawasan-temuan-bpk-kasus-hukum",
+      "weight": 1,
+      "tone": "neg"
+     },
+     {
+      "source": "bpom",
+      "target": "k-keracunan-keamanan-pangan",
+      "weight": 2,
+      "tone": "pos"
+     },
+     {
+      "source": "bpom",
+      "target": "k-mbg-prasmanan",
+      "weight": 1,
+      "tone": "pos"
+     },
+     {
+      "source": "pemda",
+      "target": "k-sppg-dapur-mitra",
+      "weight": 3,
+      "tone": "pos"
+     },
+     {
+      "source": "pemda",
+      "target": "k-pengawasan-temuan-bpk-kasus-hukum",
+      "weight": 2,
+      "tone": "pos"
+     },
+     {
+      "source": "pemda",
+      "target": "k-keracunan-keamanan-pangan",
+      "weight": 1,
+      "tone": "pos"
+     },
+     {
+      "source": "pemda",
+      "target": "k-ekonomi-lokal-umkm-petani-peternak",
+      "weight": 1,
+      "tone": "pos"
+     },
+     {
+      "source": "kejaksaan",
+      "target": "k-pengawasan-temuan-bpk-kasus-hukum",
+      "weight": 2,
+      "tone": "neg"
+     },
+     {
+      "source": "bpk",
+      "target": "k-pengawasan-temuan-bpk-kasus-hukum",
+      "weight": 1,
+      "tone": "neg"
+     },
+     {
+      "source": "jppi",
+      "target": "k-anggaran-efisiensi",
+      "weight": 2,
+      "tone": "neg"
+     },
+     {
+      "source": "jppi",
+      "target": "k-sekolah-data-penerima-pjj",
+      "weight": 1,
+      "tone": "neg"
+     },
+     {
+      "source": "jppi",
+      "target": "k-mbg-prasmanan",
+      "weight": 1,
+      "tone": "neg"
+     },
+     {
+      "source": "core-indonesia",
+      "target": "k-kritik-politik-opini-publik",
+      "weight": 1,
+      "tone": "neg"
+     },
+     {
+      "source": "core-indonesia",
+      "target": "k-capaian-dampak-gizi",
+      "weight": 1,
+      "tone": "neg"
+     },
+     {
+      "source": "dpr-komisi-ix",
+      "target": "k-capaian-dampak-gizi",
+      "weight": 2,
+      "tone": "neg"
+     },
+     {
+      "source": "dpr-komisi-ix",
+      "target": "k-sekolah-data-penerima-pjj",
+      "weight": 2,
+      "tone": "neg"
+     },
+     {
+      "source": "dpr-komisi-ix",
+      "target": "k-anggaran-efisiensi",
+      "weight": 1,
+      "tone": "neg"
+     },
+     {
+      "source": "dpr-komisi-ix",
+      "target": "k-kritik-politik-opini-publik",
+      "weight": 1,
+      "tone": "neg"
+     },
+     {
+      "source": "dpr-komisi-ix",
+      "target": "k-keracunan-keamanan-pangan",
+      "weight": 1,
+      "tone": "neg"
+     },
+     {
+      "source": "yahya-zaini",
+      "target": "k-sekolah-data-penerima-pjj",
+      "weight": 2,
+      "tone": "neg"
+     },
+     {
+      "source": "yahya-zaini",
+      "target": "k-capaian-dampak-gizi",
+      "weight": 1,
+      "tone": "neg"
+     },
+     {
+      "source": "irma-suryani-chaniago",
+      "target": "k-keracunan-keamanan-pangan",
+      "weight": 1,
+      "tone": "neg"
+     },
+     {
+      "source": "irma-suryani-chaniago",
+      "target": "k-mbg-prasmanan",
+      "weight": 1,
+      "tone": "neg"
+     },
+     {
+      "source": "suahasil-nazara",
+      "target": "k-anggaran-efisiensi",
+      "weight": 3,
+      "tone": "neu"
+     },
+     {
+      "source": "suahasil-nazara",
+      "target": "k-mbg-prasmanan",
+      "weight": 1,
+      "tone": "neu"
+     },
+     {
+      "source": "prabowo-subianto",
+      "target": "k-kritik-politik-opini-publik",
+      "weight": 3,
+      "tone": "neu"
+     },
+     {
+      "source": "prabowo-subianto",
+      "target": "k-anggaran-efisiensi",
+      "weight": 3,
+      "tone": "neu"
+     },
+     {
+      "source": "prabowo-subianto",
+      "target": "k-capaian-dampak-gizi",
+      "weight": 2,
+      "tone": "neu"
+     },
+     {
+      "source": "prabowo-subianto",
+      "target": "k-keracunan-keamanan-pangan",
+      "weight": 1,
+      "tone": "neu"
+     },
+     {
+      "source": "prabowo-subianto",
+      "target": "k-perluasan-sasaran-3b-kelompok-khusus",
+      "weight": 1,
+      "tone": "neu"
+     },
+     {
+      "source": "gibran-rakabuming-raka",
+      "target": "k-keracunan-keamanan-pangan",
+      "weight": 2,
+      "tone": "pos"
+     },
+     {
+      "source": "gibran-rakabuming-raka",
+      "target": "k-kritik-politik-opini-publik",
+      "weight": 1,
+      "tone": "pos"
+     },
+     {
+      "source": "gibran-rakabuming-raka",
+      "target": "k-ekonomi-lokal-umkm-petani-peternak",
+      "weight": 1,
+      "tone": "pos"
+     },
+     {
+      "source": "hashim-djojohadikusumo",
+      "target": "k-capaian-dampak-gizi",
+      "weight": 1,
+      "tone": "pos"
+     },
+     {
+      "source": "hashim-djojohadikusumo",
+      "target": "k-ekonomi-lokal-umkm-petani-peternak",
+      "weight": 1,
+      "tone": "pos"
+     },
+     {
+      "source": "celios",
+      "target": "k-kritik-politik-opini-publik",
+      "weight": 1,
+      "tone": "neg"
+     },
+     {
+      "source": "celios",
+      "target": "k-capaian-dampak-gizi",
+      "weight": 1,
+      "tone": "neg"
+     },
+     {
+      "source": "rocky-gerung",
+      "target": "k-kritik-politik-opini-publik",
+      "weight": 1,
+      "tone": "neu"
+     },
+     {
+      "source": "rocky-gerung",
+      "target": "k-sekolah-data-penerima-pjj",
+      "weight": 1,
+      "tone": "neu"
+     },
+     {
+      "source": "angga-raka-prabowo",
+      "target": "k-perluasan-sasaran-3b-kelompok-khusus",
+      "weight": 1,
+      "tone": "pos"
+     }
+    ]
+   },
+   "footnote": "Sumber: judul dan cuplikan berita daring 20 Sep–20 Okt 2026. Narasi tokoh = narasi berita yang menyebut nama tokoh/lembaga, bukan sikap tokoh itu sendiri. Foto: Wikimedia Commons (kredit di halaman Sumber).",
+   "ref_page": 14
+  },
+  {
+   "type": "tokoh_rincian",
+   "header": {
+    "eyebrow": "PETA TOKOH DAN LEMBAGA (RINCIAN)",
+    "title": "BGN, Pemda, dan Polri menguatkan narasi; Ombudsman, CELIOS, CORE, dan Komisi IX menyuarakan evaluasi",
+    "icon": "users"
+   },
+   "cards": [
+    {
+     "name": "Sudaryono",
+     "role": "Kepala Badan Gizi Nasional",
+     "score": 65,
+     "count": null,
+     "note": "Wajah utama MBG: prasmanan, CCTV-AI, bongkar yayasan calo, copot pejabat KPPG, dapur 3T. Sorotan: komentar soal siswa cuci ompreng.",
+     "kind": "tokoh",
+     "initials": null
+    },
+    {
+     "name": "Polri",
+     "role": "Polres/Polda di daerah",
+     "score": 56,
+     "count": null,
+     "note": "Memeriksa keamanan pangan SPPG (Cirebon, PPU), ikut menyalurkan MBG (Lingga), dan meluruskan hoaks Sidoarjo.",
+     "kind": "lembaga",
+     "initials": "POLRI"
+    },
+    {
+     "name": "Ombudsman RI",
+     "role": "Lembaga pengawas pelayanan publik",
+     "score": -71,
+     "count": null,
+     "note": "Mencatat 789 korban keracunan di Sumut sepanjang 2026; meminta BGN mengevaluasi KPPG Sumut–Aceh.",
+     "kind": "lembaga",
+     "initials": "ORI"
+    },
+    {
+     "name": "BPOM",
+     "role": "Badan Pengawas Obat dan Makanan",
+     "score": 57,
+     "count": null,
+     "note": "Memimpin pengawasan MBG di NTB dan menerbitkan aturan kemasan pangan; dikritik soal data kasus keracunan.",
+     "kind": "lembaga",
+     "initials": "BPOM"
+    },
+    {
+     "name": "Irma Suryani Chaniago",
+     "role": "Anggota Komisi IX DPR RI",
+     "score": -100,
+     "count": null,
+     "note": "Saat reses di Kalsel menyebut menu MBG \"tak berbumbu\" dan kurang disukai anak; minta evaluasi total.",
+     "kind": "tokoh",
+     "initials": null
+    },
+    {
+     "name": "Pemda",
+     "role": "Gubernur, bupati, wali kota, satgas MBG daerah",
+     "score": 75,
+     "count": null,
+     "note": "Meresmikan SPPG (232 dapur di Sumut), menggelar rakor evaluasi (Asahan), menegakkan SOP; sebagian menyoroti keracunan.",
+     "kind": "lembaga",
+     "initials": "PEMDA"
+    },
+    {
+     "name": "Kejaksaan",
+     "role": "Kejagung dan kejaksaan negeri",
+     "score": -15,
+     "count": null,
+     "note": "Kasus motor listrik BGN masuk tahap II (5 tersangka); kejari di daerah mengawal pelaksanaan MBG.",
+     "kind": "lembaga",
+     "initials": "KEJAGUNG"
+    },
+    {
+     "name": "BPK",
+     "role": "Badan Pemeriksa Keuangan",
+     "score": -14,
+     "count": null,
+     "note": "Temuan kelebihan dana di SPPG (Rp18,19 miliar) berujung suspend 91 SPPG; CNBC menyebut sisa dana Rp34 miliar.",
+     "kind": "lembaga",
+     "initials": "BPK"
+    },
+    {
+     "name": "Suahasil Nazara",
+     "role": "Menteri Keuangan (sebagaimana diberitakan)",
+     "score": 9,
+     "count": null,
+     "note": "Menilai pengelolaan MBG makin efisien; realisasi Rp153,2 triliun; pejabat Kemenkeu ditegur Menko Pangan.",
+     "kind": "tokoh",
+     "initials": null
+    },
+    {
+     "name": "JPPI",
+     "role": "Jaringan Pemantau Pendidikan Indonesia",
+     "score": -78,
+     "count": null,
+     "note": "Menagih putusan MK: MBG harus dipisah dari 20% anggaran pendidikan; mengingatkan risiko prasmanan.",
+     "kind": "lembaga",
+     "initials": "JPPI"
+    },
+    {
+     "name": "CORE Indonesia",
+     "role": "Lembaga riset ekonomi",
+     "score": -100,
+     "count": null,
+     "note": "Menilai dampak MBG \"belum nyata\" dan belum ada data tunggal kasus keracunan; minta evaluasi dampak.",
+     "kind": "lembaga",
+     "initials": "CORE"
+    },
+    {
+     "name": "DPR / Komisi IX",
+     "role": "Komisi IX DPR RI (mitra kerja BGN)",
+     "score": -21,
+     "count": null,
+     "note": "Komisi X minta anggaran MBG dievaluasi; Komisi IX menyoroti PJJ, menu, dan keracunan; mendorong SLHS.",
+     "kind": "lembaga",
+     "initials": "DPR"
+    },
+    {
+     "name": "Yahya Zaini",
+     "role": "Wakil Ketua Komisi IX DPR RI",
+     "score": -29,
+     "count": null,
+     "note": "Khawatir penghentian MBG saat PJJ karhutla mengganggu gizi; usul makanan diambil orang tua di sekolah.",
+     "kind": "tokoh",
+     "initials": null
+    },
+    {
+     "name": "Hashim Djojohadikusumo",
+     "role": "Utusan Khusus Presiden (Iklim & Energi)",
+     "score": 67,
+     "count": null,
+     "note": "Memaparkan MBG di hadapan peraih Nobel Ekonomi 2024 dan menekankan perannya bagi kualitas SDM.",
+     "kind": "tokoh",
+     "initials": null
+    },
+    {
+     "name": "Prabowo Subianto",
+     "role": "Presiden RI",
+     "score": -4,
+     "count": null,
+     "note": "Disebut dalam capaian dua tahun (57 juta penerima), survei Poltracking/PPI, sekaligus catatan kritis dua tahun.",
+     "kind": "tokoh",
+     "initials": null
+    },
+    {
+     "name": "Gibran Rakabuming Raka",
+     "role": "Wakil Presiden RI",
+     "score": 33,
+     "count": null,
+     "note": "Meninjau korban keracunan di Batang, meminta investigasi transparan dan pengobatan gratis bagi korban.",
+     "kind": "tokoh",
+     "initials": null
+    },
+    {
+     "name": "CELIOS",
+     "role": "Center of Economic and Law Studies",
+     "score": -100,
+     "count": null,
+     "note": "Survei: mayoritas ahli dan publik minta MBG dihentikan; peneliti menyorot dugaan percaloan mitra.",
+     "kind": "lembaga",
+     "initials": "CELIOS"
+    },
+    {
+     "name": "Rocky Gerung",
+     "role": "Akademisi, pengamat politik",
+     "score": 0,
+     "count": null,
+     "note": "Menyatakan dukungan pada MBG dan Kopdes; pernyataannya dibalas kritik P2G soal anggaran pendidikan.",
+     "kind": "tokoh",
+     "initials": null
+    },
+    {
+     "name": "Angga Raka Prabowo",
+     "role": "Wakil Menteri Komunikasi dan Digital",
+     "score": 100,
+     "count": null,
+     "note": "Meninjau MBG bagi anak berkebutuhan khusus dan mengapresiasi kolaborasi layanan berbasis digital.",
+     "kind": "tokoh",
+     "initials": null
+    }
+   ],
+   "footnote": "Angka besar = Score Narasi Positif berita yang menyebut tokoh/lembaga (30 hari). Jabatan sesuai pemberitaan. Kotak inisial = lembaga (tanpa foto).",
+   "intro": null,
+   "ref_page": 15
+  },
+  {
+   "type": "peta_kanal_media",
+   "header": {
+    "eyebrow": "PETA KANAL MEDIA",
+    "title": "Media publik dan Metro TV mendorong narasi pro; Tribunnews dan Suara.com paling kritis",
+    "icon": "globe-chat"
+   },
+   "intro": "Posisi logo: ke kanan = makin banyak memberitakan MBG; ke atas = makin pro. Garis putus-putus = median volume. Titik kecil = posisi tepat bila logo digeser agar tidak bertumpuk.",
+   "scatter": {
+    "x_label": "Jumlah berita MBG dalam 7 hari (skala log)",
+    "y_label": "Score Narasi Positif (positif − negatif, % berita)",
+    "x_scale": "log",
+    "x_min": 3.3,
+    "x_max": 60,
+    "x_ticks": [
+     4,
+     5,
+     10,
+     20,
+     40
+    ],
+    "y_min": -118,
+    "y_max": 118,
+    "y_ticks": [
+     -100,
+     -50,
+     0,
+     50,
+     100
+    ],
+    "median_x": 7,
+    "quadrants": {
+     "tl": "Volume kecil · cenderung pro",
+     "tr": "Volume besar · cenderung pro",
+     "bl": "Volume kecil · cenderung kontra",
+     "br": "Volume besar · cenderung kontra"
+    },
+    "points": [
+     {
+      "name": "Kompas.com",
+      "berita": 52,
+      "score": 12
+     },
+     {
+      "name": "ANTARA",
+      "berita": 36,
+      "score": 81
+     },
+     {
+      "name": "Tribunnews",
+      "berita": 33,
+      "score": -12
+     },
+     {
+      "name": "RRI",
+      "berita": 31,
+      "score": 65
+     },
+     {
+      "name": "detikcom",
+      "berita": 30,
+      "score": 33
+     },
+     {
+      "name": "iNews",
+      "berita": 23,
+      "score": 61
+     },
+     {
+      "name": "Jawa Pos",
+      "berita": 21,
+      "score": 10
+     },
+     {
+      "name": "Metro TV",
+      "berita": 16,
+      "score": 100
+     },
+     {
+      "name": "Pikiran Rakyat",
+      "berita": 15,
+      "score": 40
+     },
+     {
+      "name": "Warta Ekonomi",
+      "berita": 11,
+      "score": 18
+     },
+     {
+      "name": "InfoPublik",
+      "berita": 10,
+      "score": 90
+     },
+     {
+      "name": "Bisnis.com",
+      "berita": 9,
+      "score": 78
+     },
+     {
+      "name": "inilah.com",
+      "berita": 8,
+      "score": 62
+     },
+     {
+      "name": "chatnews.id",
+      "berita": 8,
+      "score": 75
+     },
+     {
+      "name": "Bloomberg Technoz",
+      "berita": 8,
+      "score": 62
+     },
+     {
+      "name": "Investortrust",
+      "berita": 7,
+      "score": 71
+     },
+     {
+      "name": "validnews.id",
+      "berita": 4,
+      "score": 100
+     },
+     {
+      "name": "CNN Indonesia",
+      "berita": 5,
+      "score": 100
+     },
+     {
+      "name": "VIVA",
+      "berita": 8,
+      "score": 100
+     },
+     {
+      "name": "lensahukum.co.id",
+      "berita": 5,
+      "score": 80
+     },
+     {
+      "name": "kumparan",
+      "berita": 4,
+      "score": 75
+     },
+     {
+      "name": "suaraindependentnews.id",
+      "berita": 8,
+      "score": 75
+     },
+     {
+      "name": "suarapemerintah.id",
+      "berita": 6,
+      "score": 50
+     },
+     {
+      "name": "ANTARA English",
+      "berita": 4,
+      "score": 50
+     },
+     {
+      "name": "Media Indonesia",
+      "berita": 5,
+      "score": 40
+     },
+     {
+      "name": "CNBC Indonesia",
+      "berita": 7,
+      "score": 14
+     },
+     {
+      "name": "Disway",
+      "berita": 4,
+      "score": 0
+     },
+     {
+      "name": "KompasTV",
+      "berita": 4,
+      "score": 0
+     },
+     {
+      "name": "Tutur",
+      "berita": 6,
+      "score": -17
+     },
+     {
+      "name": "IDN Times",
+      "berita": 8,
+      "score": -12
+     },
+     {
+      "name": "JPNN",
+      "berita": 4,
+      "score": -50
+     },
+     {
+      "name": "fajar.co.id",
+      "berita": 5,
+      "score": -60
+     },
+     {
+      "name": "Suara.com",
+      "berita": 6,
+      "score": -83
+     }
+    ]
+   },
+   "callouts": [
+    {
+     "tone": "pos",
+     "title": "Kanal pro (penguat narasi)",
+     "text": "Metro TV (+100), InfoPublik (+90), ANTARA (+81), RRI (+65), dan iNews (+61) banyak memuat rilis BGN dan Menko Pangan: prasmanan, CCTV-AI, dapur 3T, dan capaian dua tahun."
+    },
+    {
+     "tone": "neg",
+     "title": "Kanal kontra (perlu pendekatan)",
+     "text": "Tribunnews (−12) dan Suara.com (−83) paling kritis (motor listrik, keracunan, kritik dua tahun). Kompas.com (+12, volume terbesar), Jawa Pos (+10), dan Warta Ekonomi (+18) berimbang-kritis."
+    }
+   ],
+   "footnote": "Sumber: berita daring MBG 13–20 Okt 2026; media dengan sedikitnya empat berita. Situs pemerintah (.go.id) tidak dimasukkan. Logo: favicon situs resmi media dan Wikimedia Commons (kredit di halaman Sumber).",
+   "ref_page": 16
+  },
+  {
+   "type": "kanal_media_rincian",
+   "header": {
+    "eyebrow": "PETA KANAL MEDIA (RINCIAN)",
+    "title": "Media publik jauh lebih positif; media berbahasa Inggris paling kritis terhadap MBG",
+    "icon": "globe-chat"
+   },
+   "bars": {
+    "title": "16 MEDIA DENGAN BERITA MBG TERBANYAK",
+    "x_max": 60,
+    "x_step": 10,
+    "legend": {
+     "neg": "Negatif",
+     "neu": "Netral",
+     "pos": "Positif"
+    },
+    "rows": [
+     {
+      "name": "Kompas.com",
+      "pos": 22,
+      "neu": 14,
+      "neg": 16,
+      "score": 12
+     },
+     {
+      "name": "ANTARA",
+      "pos": 29,
+      "neu": 7,
+      "neg": 0,
+      "score": 81
+     },
+     {
+      "name": "Tribunnews",
+      "pos": 10,
+      "neu": 9,
+      "neg": 14,
+      "score": -12
+     },
+     {
+      "name": "RRI",
+      "pos": 22,
+      "neu": 7,
+      "neg": 2,
+      "score": 65
+     },
+     {
+      "name": "detikcom",
+      "pos": 14,
+      "neu": 12,
+      "neg": 4,
+      "score": 33
+     },
+     {
+      "name": "iNews",
+      "pos": 16,
+      "neu": 5,
+      "neg": 2,
+      "score": 61
+     },
+     {
+      "name": "Jawa Pos",
+      "pos": 10,
+      "neu": 3,
+      "neg": 8,
+      "score": 10
+     },
+     {
+      "name": "Metro TV",
+      "pos": 16,
+      "neu": 0,
+      "neg": 0,
+      "score": 100
+     },
+     {
+      "name": "Pikiran Rakyat",
+      "pos": 10,
+      "neu": 1,
+      "neg": 4,
+      "score": 40
+     },
+     {
+      "name": "Warta Ekonomi",
+      "pos": 6,
+      "neu": 1,
+      "neg": 4,
+      "score": 18
+     },
+     {
+      "name": "InfoPublik",
+      "pos": 9,
+      "neu": 1,
+      "neg": 0,
+      "score": 90
+     },
+     {
+      "name": "Bisnis.com",
+      "pos": 7,
+      "neu": 2,
+      "neg": 0,
+      "score": 78
+     },
+     {
+      "name": "inilah.com",
+      "pos": 5,
+      "neu": 3,
+      "neg": 0,
+      "score": 62
+     },
+     {
+      "name": "chatnews.id",
+      "pos": 7,
+      "neu": 0,
+      "neg": 1,
+      "score": 75
+     },
+     {
+      "name": "Bloomberg Technoz",
+      "pos": 6,
+      "neu": 1,
+      "neg": 1,
+      "score": 62
+     },
+     {
+      "name": "Investortrust",
+      "pos": 6,
+      "neu": 0,
+      "neg": 1,
+      "score": 71
+     }
+    ]
+   },
+   "jenis": {
+    "title": "SCORE NARASI POSITIF MENURUT JENIS MEDIA",
+    "rows": [
+     {
+      "label": "Media publik",
+      "sublabel": "ANTARA, RRI, TVRI, InfoPublik",
+      "pos": 76.0,
+      "neu": 21.6,
+      "neg": 2.4,
+      "score": 73
+     },
+     {
+      "label": "Media nasional swasta",
+      "sublabel": "Kompas, detikcom, Metro TV, CNN, dll.",
+      "pos": 55.2,
+      "neu": 21.9,
+      "neg": 22.9,
+      "score": 32
+     },
+     {
+      "label": "Media daerah dan lainnya",
+      "sublabel": "portal daerah dan situs berita lain",
+      "pos": 52.0,
+      "neu": 24.0,
+      "neg": 24.0,
+      "score": 28
+     },
+     {
+      "label": "Media berbahasa Inggris",
+      "sublabel": "The Jakarta Post, Jakarta Globe, ANN, dll. (30 hari)",
+      "pos": 29.6,
+      "neu": 26.0,
+      "neg": 44.4,
+      "score": -15
+     }
+    ],
+    "note": "Situs pemerintah (.go.id), termasuk Pemda, Polri, dan Ombudsman, juga aktif memberitakan MBG dengan Score Narasi Positif +69. Kanal ini tidak dimasukkan ke peta media agar perbandingan adil."
+   },
+   "perhatian": {
+    "title": "YANG PERLU DIPERHATIKAN",
+    "bullets": [
+     "Kompas.com (termasuk edisi regional) paling banyak memberitakan MBG; narasinya berimbang karena liputan rilis dan keracunan daerah sama-sama besar.",
+     "Tribunnews (jaringan daerah) dan Suara.com paling kritis: prioritaskan klarifikasi motor listrik dan keracunan ke kanal ini.",
+     "Media berbahasa Inggris membentuk citra internasional: siapkan bahan rilis berbahasa Inggris."
+    ]
+   },
+   "table": {
+    "title": "ISU MBG YANG PALING SERING DIANGKAT MEDIA UTAMA",
+    "columns": [
+     "Media",
+     "Score Narasi Positif",
+     "Sub-klaster terbanyak (porsi berita media tsb.)",
+     "Sub-klaster paling negatif"
+    ],
+    "rows": [
+     {
+      "media": "Kompas.com",
+      "score": 12,
+      "klaster_terbanyak": "Keracunan & Keamanan Pangan (19%), MBG Prasmanan (19%)",
+      "paling_negatif": "Keracunan & Keamanan Pangan"
+     },
+     {
+      "media": "ANTARA",
+      "score": 81,
+      "klaster_terbanyak": "MBG Prasmanan (28%), SPPG, Dapur & Mitra (17%)",
+      "paling_negatif": "Tidak ada berita negatif"
+     },
+     {
+      "media": "Tribunnews",
+      "score": -12,
+      "klaster_terbanyak": "Kritik, Politik & Opini Publik (24%), Sekolah, Data Penerima & PJJ (21%)",
+      "paling_negatif": "Kritik, Politik & Opini Publik"
+     },
+     {
+      "media": "RRI",
+      "score": 65,
+      "klaster_terbanyak": "SPPG, Dapur & Mitra (39%), Capaian & Dampak Gizi (13%)",
+      "paling_negatif": "SPPG, Dapur & Mitra"
+     },
+     {
+      "media": "detikcom",
+      "score": 33,
+      "klaster_terbanyak": "Pengawasan, Temuan BPK & Kasus Hukum (30%), Sekolah, Data Penerima & PJJ (20%)",
+      "paling_negatif": "Keracunan & Keamanan Pangan"
+     },
+     {
+      "media": "iNews",
+      "score": 61,
+      "klaster_terbanyak": "Capaian & Dampak Gizi (30%), MBG Prasmanan (17%)",
+      "paling_negatif": "Kritik, Politik & Opini Publik"
+     },
+     {
+      "media": "Jawa Pos",
+      "score": 10,
+      "klaster_terbanyak": "Pengawasan, Temuan BPK & Kasus Hukum (24%), Kritik, Politik & Opini Publik (19%)",
+      "paling_negatif": "Kritik, Politik & Opini Publik"
+     },
+     {
+      "media": "Metro TV",
+      "score": 100,
+      "klaster_terbanyak": "Pengawasan, Temuan BPK & Kasus Hukum (38%), Capaian & Dampak Gizi (19%)",
+      "paling_negatif": "Tidak ada berita negatif"
+     }
+    ]
+   },
+   "footnote": "Sumber: berita daring MBG 13–20 Okt 2026 (media berbahasa Inggris: 30 hari). Angka di ujung batang = Score Narasi Positif (% positif − % negatif).",
+   "intro": null,
+   "ref_page": 17
+  },
+  {
+   "type": "percakapan_medsos",
+   "header": {
+    "eyebrow": "PERCAKAPAN MEDIA SOSIAL",
+    "title": "Percakapan MBG naik lagi pada hari jadi dua tahun; unggahan terindeks didominasi kabar program, kritik datang dari akun warga",
+    "icon": "globe-chat"
+   },
+   "lede": "Volume unggahan MBG di media sosial naik sekitar 36% pada 19 Okt (±3,9 ribu unggahan) dibanding 18 Okt (±2,8 ribu), kembali ke level 15–16 Okt. Unggahan terindeks mesin pencari sebagian besar positif (69%), tetapi didominasi akun institusi dan media (Polri, media arus utama, SPPG). Kritik datang dari akun warga dan akun anonim: motor listrik terbengkalai, gaji/tunjangan guru dibandingkan dengan anggaran MBG, dan keracunan.",
+   "charts": [
+    {
+     "kind": "volume_harian",
+     "title": "Volume unggahan MBG per hari",
+     "bars": [
+      {
+       "label": "15 Okt",
+       "value": 3800,
+       "value_label": "3,8 rb",
+       "highlight": false
+      },
+      {
+       "label": "16 Okt",
+       "value": 4000,
+       "value_label": "4.0 rb",
+       "highlight": false
+      },
+      {
+       "label": "17 Okt",
+       "value": 3300,
+       "value_label": "3,3 rb",
+       "highlight": false
+      },
+      {
+       "label": "18 Okt",
+       "value": 2800,
+       "value_label": "2,8 rb",
+       "highlight": false
+      },
+      {
+       "label": "19 Okt",
+       "value": 3900,
+       "value_label": "3,9 rb",
+       "highlight": true
+      }
+     ],
+     "stack": {
+      "label": "Narasi unggahan terindeks",
+      "pos": 69,
+      "neu": 17,
+      "neg": 14
+     }
+    }
+   ],
+   "legend": {
+    "pos": "Positif",
+    "neu": "Netral",
+    "neg": "Negatif"
+   },
+   "side": {
+    "title": "VIRAL METER · YANG PALING RAMAI",
+    "bullets": [
+     "Motor trail listrik \"MBG\" di dekat tumpukan sampah: video warga diangkat media; BGN dan Kejagung menyatakan tidak terkait kasus BGN.",
+     "Prasmanan dan CCTV dapur: dibagikan luas oleh akun media dan institusi.",
+     "Anggaran pendidikan vs MBG: tunjangan guru yang belum cair dibandingkan dengan anggaran MBG."
+    ]
+   },
+   "themes": {
+    "title": "TEMA UNGGAHAN 19–20 OKTOBER",
+    "items": [
+     {
+      "tag": "Tata kelola",
+      "text": "Video tumpukan motor trail listrik yang diduga untuk MBG di area penuh sampah beredar; media mengutip unggahan warga.",
+      "metric": "Viral Meter: Tinggi",
+      "sentiment": "Negatif"
+     },
+     {
+      "tag": "Prasmanan",
+      "text": "Uji coba prasmanan di 66 SPPG dan siswa boleh tambah porsi dibagikan akun media arus utama.",
+      "metric": "Viral Meter: Sedang",
+      "sentiment": "Positif"
+     },
+     {
+      "tag": "Pengawasan",
+      "text": "Akun institusi membagikan uji coba CCTV di SPPG untuk memantau SOP penyajian MBG.",
+      "metric": "Viral Meter: Sedang",
+      "sentiment": "Positif"
+     },
+     {
+      "tag": "Anggaran",
+      "text": "Akun warga membandingkan tunjangan profesi guru yang belum cair dengan anggaran MBG.",
+      "metric": "Viral Meter: Sedang",
+      "sentiment": "Negatif"
+     },
+     {
+      "tag": "Program",
+      "text": "Puluhan akun kepolisian mengunggah teks seragam soal dukungan pembangunan 1.179 SPPG; interaksinya sangat rendah (umumnya 0–9 suka).",
+      "metric": "Viral Meter: Rendah",
+      "sentiment": "Positif"
+     },
+     {
+      "tag": "Kritik",
+      "text": "Survei CELIOS (87% pakar) diangkat kembali dalam evaluasi dua tahun.",
+      "metric": "Viral Meter: Rendah",
+      "sentiment": "Negatif"
+     }
+    ]
+   },
+   "notes": {
+    "title": "CATATAN UNTUK BAKOM DAN BGN",
+    "bullets": [
+     "Sebarkan klarifikasi visual singkat soal motor listrik (BGN dan Kejagung: bukan aset atau barang bukti kasus BGN), karena isu ini terus diangkat ulang.",
+     "Jawab perbandingan \"MBG vs tunjangan guru\" dengan data alokasi terpisah, bersama Kemenkeu dan Kemendikdasmen.",
+     "Amplifikasi berupa teks seragam dari akun institusi nyaris tanpa interaksi; kabar positif (prasmanan, CCTV dapur yang bisa diakses orang tua) perlu dikemas dalam format yang mudah dibagikan oleh akun warga dan penerima manfaat."
+    ]
+   },
+   "footnote": "Sumber: penghitung unggahan publik berbahasa Indonesia (hari = 07.00–07.00 WIB, 15–20 Okt) dan unggahan publik terindeks mesin pencari 19–20 Okt (dihimpun lewat Apify). Data interaksi hanya tersedia untuk sampel kecil unggahan; Viral Meter = penilaian kualitatif dari sebaran ulang oleh media dan interaksi yang tercatat.",
+   "intro": null,
+   "ref_page": 18
+  },
+  {
+   "type": "sebaran_daerah",
+   "header": {
+    "eyebrow": "ANALISIS TAMBAHAN · SEBARAN DAERAH",
+    "title": "Berita keracunan terpusat di Jawa Tengah dan Jawa Timur, disusul Jawa Barat, Sultra, dan Sumut; kasus besar juga terjadi di luar Jawa",
+    "icon": "search"
+   },
+   "chart": {
+    "title": "1 · SEBARAN BERITA KERACUNAN & KEAMANAN PANGAN PER PROVINSI (30 HARI)",
+    "x_label": "Jumlah berita (30 hari)",
+    "x_max": 28,
+    "x_ticks": [
+     0,
+     5,
+     10,
+     15,
+     20,
+     25
+    ],
+    "legend": {
+     "neg": "Negatif",
+     "neu": "Netral",
+     "pos": "Positif"
+    },
+    "rows": [
+     {
+      "label": "Jawa Tengah",
+      "pos": 2,
+      "neu": 9,
+      "neg": 15
+     },
+     {
+      "label": "Jawa Timur",
+      "pos": 4,
+      "neu": 3,
+      "neg": 11
+     },
+     {
+      "label": "Jawa Barat",
+      "pos": 3,
+      "neu": 0,
+      "neg": 14
+     },
+     {
+      "label": "Sumatera Utara",
+      "pos": 0,
+      "neu": 1,
+      "neg": 12
+     },
+     {
+      "label": "Sulawesi Tenggara",
+      "pos": 0,
+      "neu": 0,
+      "neg": 12
+     },
+     {
+      "label": "Sulawesi Selatan",
+      "pos": 2,
+      "neu": 1,
+      "neg": 4
+     },
+     {
+      "label": "Sulawesi Barat",
+      "pos": 0,
+      "neu": 0,
+      "neg": 3
+     },
+     {
+      "label": "Sumatera Barat",
+      "pos": 2,
+      "neu": 0,
+      "neg": 1
+     },
+     {
+      "label": "Kalimantan Timur",
+      "pos": 1,
+      "neu": 1,
+      "neg": 0
+     },
+     {
+      "label": "Kalimantan Selatan",
+      "pos": 0,
+      "neu": 0,
+      "neg": 2
+     },
+     {
+      "label": "Aceh",
+      "pos": 0,
+      "neu": 0,
+      "neg": 2
+     },
+     {
+      "label": "Papua",
+      "pos": 0,
+      "neu": 0,
+      "neg": 1
+     },
+     {
+      "label": "Banten",
+      "pos": 0,
+      "neu": 0,
+      "neg": 1
+     },
+     {
+      "label": "Bali",
+      "pos": 1,
+      "neu": 0,
+      "neg": 0
+     }
+    ]
+   },
+   "bullets": [
+    "Jawa Tengah dan Jawa Timur paling sering diberitakan, karena beberapa kasus terjadi berurutan (Batang, Pati, Blora; Mojokerto, Tulungagung, Trenggalek).",
+    "Jawa Tengah naik ke posisi teratas setelah penutupan permanen dapur Karangturi (Semarang) dan Bawang (Batang); Jawa Barat bertambah dengan temuan E. coli di Sukabumi.",
+    "Hampir semua berita per provinsi memuat narasi negatif; berita positif datang dari penindakan dan pengawasan oleh Pemda dan Polres.",
+    "Satu berita bisa menyebut lebih dari satu daerah; berita tanpa nama daerah tidak dihitung."
+   ],
+   "cases": {
+    "title": "KASUS YANG DIBERITAKAN · angka korban sesuai judul/isi berita",
+    "columns": [
+     "Provinsi",
+     "Lokasi dan skala kasus",
+     "Pekan berita",
+     "Sumber"
+    ],
+    "rows": [
+     {
+      "provinsi": "Sulawesi Tenggara",
+      "kasus": "Konawe Selatan (Angata): 144 korban, termasuk siswa SD–SMA dan satu balita; 18 siswa masih dirawat (19/10)",
+      "pekan": "14–20 Okt",
+      "sumber": "Kompas.com, detikcom, Suara Sultra"
+     },
+     {
+      "provinsi": "Jawa Barat",
+      "kasus": "Kab. Sukabumi (SMKN 1 Gunungguruh): 212 siswa-guru; Dinkes: air sumur dan alat makan SPPG positif E. coli (19/10); Indramayu: 143 siswa",
+      "pekan": "30 Sep–20 Okt",
+      "sumber": "detikcom, Kompas.com, Tribun Jabar"
+     },
+     {
+      "provinsi": "Jawa Tengah",
+      "kasus": "Batang: 717 orang; SPPG Bawang (Batang) dan Karangturi (Semarang) ditutup permanen (19/10); Pati (Cluwak): 55 santri",
+      "pekan": "30 Sep–20 Okt",
+      "sumber": "Kompas.com, ANTARA, Beritajateng"
+     },
+     {
+      "provinsi": "Sumatera Utara",
+      "kasus": "Medan: 17 murid SD (SPPG ditutup); Karo: temuan tiga bakteri; catatan Ombudsman: 789 korban dalam 8 insiden sepanjang 2026",
+      "pekan": "7–20 Okt",
+      "sumber": "detikcom, kumparan, IDN Times"
+     },
+     {
+      "provinsi": "Jawa Timur",
+      "kasus": "Mojokerto: 45 siswa SMP (SPPG Jabon); Tulungagung: hasil lab menemukan bakteri; Trenggalek",
+      "pekan": "7–20 Okt",
+      "sumber": "detikcom, Kompas.com"
+     },
+     {
+      "provinsi": "Sulawesi Selatan/Barat",
+      "kasus": "Toraja Utara: 74 siswa-guru; hasil lab BPOM negatif, keracunan disebut bukan akibat MBG (19/10); Mamasa: 21 siswa",
+      "pekan": "20 Sep–20 Okt",
+      "sumber": "detikcom, Kompas.com"
+     },
+     {
+      "provinsi": "Papua",
+      "kasus": "Kabupaten Jayapura: ratusan warga diduga keracunan; YLBHI meminta MBG di Papua dihentikan",
+      "pekan": "30 Sep–6 Okt",
+      "sumber": "ylbhi.or.id"
+     }
+    ]
+   },
+   "note": "Arti bagi komunikasi: pemberitaan keracunan bersifat lokal dan berantai (kasus → korban bertambah → dapur ditutup → hasil lab). Respons paling efektif adalah juru bicara daerah yang sigap, ditopang satu data nasional dari BGN.",
+   "footnote": "Sumber: berita daring 20 Sep–20 Okt 2026 pada sub-klaster Keracunan & Keamanan Pangan. Angka korban adalah angka yang diberitakan, bukan data resmi terverifikasi.",
+   "intro": null,
+   "ref_page": 19
+  },
+  {
+   "type": "pangsa_suara",
+   "header": {
+    "eyebrow": "ANALISIS TAMBAHAN · PANGSA SUARA",
+    "title": "BGN mendominasi suara; Kemenkes dan dinas kesehatan jarang tampil padahal isu keracunan menonjol",
+    "icon": "search"
+   },
+   "pangsa_suara": {
+    "title": "2 · PANGSA SUARA KEMENTERIAN/LEMBAGA DALAM BERITA MBG (7 HARI)",
+    "caption": "Persen sebutan · Score Narasi Positif",
+    "x_max": 400,
+    "x_step": 50,
+    "rows": [
+     {
+      "label": "BGN",
+      "pct": 57.2,
+      "score": 62,
+      "pos": 199,
+      "neu": 76,
+      "neg": 17
+     },
+     {
+      "label": "Istana/Presiden",
+      "pct": 18.1,
+      "score": 1,
+      "pos": 42,
+      "neu": 9,
+      "neg": 41
+     },
+     {
+      "label": "Pemerintah daerah",
+      "pct": 5.8,
+      "score": 80,
+      "pos": 24,
+      "neu": 6,
+      "neg": 0
+     },
+     {
+      "label": "DPR",
+      "pct": 4.9,
+      "score": -36,
+      "pos": 4,
+      "neu": 8,
+      "neg": 13
+     },
+     {
+      "label": "Kemenkes/Dinkes/Puskesmas",
+      "pct": 2.3,
+      "score": -33,
+      "pos": 2,
+      "neu": 4,
+      "neg": 6
+     },
+     {
+      "label": "Kejaksaan",
+      "pct": 2.1,
+      "score": 0,
+      "pos": 0,
+      "neu": 11,
+      "neg": 0
+     },
+     {
+      "label": "Kemenkeu",
+      "pct": 2.1,
+      "score": 0,
+      "pos": 4,
+      "neu": 3,
+      "neg": 4
+     },
+     {
+      "label": "TNI",
+      "pct": 1.6,
+      "score": 50,
+      "pos": 5,
+      "neu": 2,
+      "neg": 1
+     },
+     {
+      "label": "Polri",
+      "pct": 1.6,
+      "score": 50,
+      "pos": 4,
+      "neu": 4,
+      "neg": 0
+     },
+     {
+      "label": "BPK",
+      "pct": 1.2,
+      "score": 0,
+      "pos": 0,
+      "neu": 6,
+      "neg": 0
+     },
+     {
+      "label": "Ombudsman",
+      "pct": 0.8,
+      "score": -100,
+      "pos": 0,
+      "neu": 0,
+      "neg": 4
+     },
+     {
+      "label": "Satgas MBG",
+      "pct": 0.8,
+      "score": 50,
+      "pos": 2,
+      "neu": 2,
+      "neg": 0
+     },
+     {
+      "label": "Kemenag",
+      "pct": 0.8,
+      "score": 75,
+      "pos": 3,
+      "neu": 1,
+      "neg": 0
+     },
+     {
+      "label": "BPOM",
+      "pct": 0.6,
+      "score": 33,
+      "pos": 1,
+      "neu": 2,
+      "neg": 0
+     }
+    ],
+    "bullets": [
+     "BGN (termasuk Kepala BGN) muncul di 57,2% sebutan lembaga dengan Score Narasi Positif +62. Suara pemerintah tentang MBG hampir seluruhnya bertumpu pada satu lembaga.",
+     "Pemda (5,8%, +80) dan Polri (+50) menjadi penguat positif di daerah: peresmian SPPG, pengawasan SOP, distribusi.",
+     "DPR (4,9%) cenderung kritis (−36): Komisi X minta anggaran MBG dievaluasi, Komisi IX menyoroti PJJ dan keracunan.",
+     "Kemenkes/Dinkes/puskesmas hanya 2,3% dengan Score Narasi Positif −33: mereka muncul sebagai pelapor korban, bukan penjelas penanganan.",
+     "Ombudsman (−100) dan BPK (0) memberi sorotan pengawasan; BPOM (+33) relatif positif."
+    ]
+   },
+   "note": "Arti bagi komunikasi: libatkan Kemenkes/Dinkes dan BPOM sebagai juru bicara keamanan pangan agar penjelasan penanganan korban tidak hanya datang dari BGN; dorong Pemda menyampaikan perkembangan kasus di wilayahnya.",
+   "usulan": {
+    "title": "USULAN ANALISIS BERIKUTNYA",
+    "items": [
+     {
+      "title": "Peta kasus resmi",
+      "text": "Bandingkan kasus keracunan di media dengan data resmi BGN/Kemenkes per provinsi."
+     },
+     {
+      "title": "Pemantauan media sosial",
+      "text": "Lacak interaksi unggahan viral (motor listrik, MBG vs tunjangan guru) di media sosial dengan data interaksi lengkap."
+     },
+     {
+      "title": "Juru bicara vs kutipan",
+      "text": "Ukur seberapa sering tanggapan BGN muncul di berita negatif dan seberapa cepat."
+     },
+     {
+      "title": "Media internasional",
+      "text": "Pantau berkala Reuters, Bloomberg, ABC, dan media Asia untuk isu keracunan dan anggaran."
+     }
+    ]
+   },
+   "footnote": "Sumber: judul dan cuplikan berita daring MBG 13–20 Okt 2026. Pangsa suara dihitung dari sebutan nama lembaga; satu berita bisa menyebut lebih dari satu lembaga.",
+   "intro": null,
+   "ref_page": 20
+  },
+  {
+   "type": "rekomendasi",
+   "header": {
+    "eyebrow": "REKOMENDASI KOMUNIKASI BAKOM",
+    "title": "Rekomendasi per sub-klaster: prioritaskan keracunan, tata kelola, dan jawaban atas kritik evaluasi",
+    "icon": "flag"
+   },
+   "intro": "Versi lengkap dari kotak Arahan di halaman Ringkasan Eksekutif. Prioritas berdasarkan porsi berita negatif dan risiko berlanjutnya isu.",
+   "cards": [
+    {
+     "cluster": "Keracunan & Keamanan Pangan",
+     "priority": "Prioritas Tinggi",
+     "tujuan": "Menurunkan porsi berita negatif dan mencegah narasi \"MBG tidak aman\" meluas jelang tahun ketiga.",
+     "pesan_kunci": "Setiap kasus ditangani: korban dirawat tanpa biaya, dapur dihentikan, sampel diuji, hasil diumumkan (contoh: E. coli Sukabumi, dapur Semarang–Batang ditutup permanen, hasil lab negatif Toraja Utara).",
+     "kanal": "Kompas.com, detikcom, Kompas regional, media lokal Sultra/Jabar/Jateng; RRI dan ANTARA untuk rilis resmi.",
+     "juru_bicara": "Kepala BGN; Jubir BGN; Dinkes dan Satgas MBG daerah untuk detail lokal.",
+     "waktu": "Rilis rekap hari ini sebelum 12.00 WIB; pembaruan harian 16.00 WIB selama kasus aktif.",
+     "kpi": "Porsi berita negatif klaster ini turun; berita kasus memuat tanggapan BGN dalam hari yang sama."
+    },
+    {
+     "cluster": "Pengawasan, Temuan BPK & Kasus Hukum",
+     "priority": "Prioritas Tinggi",
+     "tujuan": "Menjaga kepercayaan bahwa BGN menindak tegas pelanggaran.",
+     "pesan_kunci": "Klarifikasi motor listrik bersama Kejagung; umumkan hasil sidang etik Korwil Purwakarta; jelaskan CCTV-AI tanpa pengadaan baru dan status 91 SPPG temuan BPK.",
+     "kanal": "CNBC Indonesia, detikcom, Metro TV, Kompas.com; konferensi pers singkat.",
+     "juru_bicara": "Kepala BGN; Inspektorat Utama BGN; Biro Hukum BGN.",
+     "waktu": "Pembaruan berkala tiap pekan; hasil sidang etik segera setelah diputuskan.",
+     "kpi": "Berita tindak lanjut lebih banyak daripada berita temuan baru."
+    },
+    {
+     "cluster": "Kritik, Politik & Opini Publik",
+     "priority": "Prioritas Tinggi",
+     "tujuan": "Menjawab catatan kritis dua tahun dengan data, bukan sanggahan.",
+     "pesan_kunci": "MBG terus dievaluasi; sampaikan jadwal kajian dampak (termasuk instrumen kajian dampak 10/10–15/11 yang diberitakan BBPMP Jatim) dan perbaikan yang sudah berjalan.",
+     "kanal": "Bloomberg Technoz, Kompas.com, Tempo, media daerah Kalbar/Kalimantan.",
+     "juru_bicara": "Kepala BGN; ahli gizi independen; Bakom untuk konteks kebijakan.",
+     "waktu": "Pernyataan sikap ≤ 48 jam; diskusi publik pekan ini.",
+     "kpi": "Lebih banyak berita kritik yang memuat tanggapan pemerintah."
+    },
+    {
+     "cluster": "Anggaran & Efisiensi",
+     "priority": "Prioritas Sedang",
+     "tujuan": "Meluruskan persepsi pemborosan dan polemik anggaran pendidikan.",
+     "pesan_kunci": "Rincian Rp15.000 per porsi (Rp10.000 bahan, Rp3.000 operasional, Rp2.000 insentif); realisasi Rp153,2 triliun (66,9% pagu); prasmanan tidak menambah anggaran.",
+     "kanal": "Bisnis.com, Kontan, CNBC Indonesia, Katadata; infografis Bakom.",
+     "juru_bicara": "Kemenkeu; Kepala BGN.",
+     "waktu": "Infografis pekan ini; menjelang pembahasan APBN 2027.",
+     "kpi": "Narasi klaster anggaran naik mendekati netral."
+    },
+    {
+     "cluster": "Sekolah, Data Penerima & PJJ",
+     "priority": "Prioritas Sedang",
+     "tujuan": "Mencegah kebingungan sekolah dan orang tua saat PJJ karhutla dan pembaruan data.",
+     "pesan_kunci": "Satu panduan: kapan distribusi dihentikan saat PJJ, opsi pengambilan di sekolah (usulan DPR) bila disetujui, dan cara sekolah memperbarui data dalam 1×24 jam.",
+     "kanal": "Kompas.com, detikcom, RRI daerah; grup sekolah dan dinas pendidikan.",
+     "juru_bicara": "BGN; Kemendikdasmen; dinas pendidikan daerah.",
+     "waktu": "≤ 48 jam, utamakan daerah terdampak asap.",
+     "kpi": "Berkurangnya berita \"MBG dihentikan\" tanpa penjelasan."
+    }
+   ],
+   "footnote": "Rekomendasi ini bahan pertimbangan pimpinan, bukan keputusan. KPI dipantau melalui pemantauan media harian berikutnya.",
+   "ref_page": 21
+  },
+  {
+   "type": "rekomendasi",
+   "header": {
+    "eyebrow": "REKOMENDASI KOMUNIKASI BAKOM (LANJUTAN)",
+    "title": "Rekomendasi lanjutan: jaga momentum prasmanan dan dapur 3T, perkuat bukti capaian dan manfaat ekonomi",
+    "icon": "flag"
+   },
+   "cards": [
+    {
+     "cluster": "MBG Prasmanan",
+     "priority": "Prioritas Sedang",
+     "tujuan": "Menjaga sambutan positif prasmanan sambil menjawab soal keamanan.",
+     "pesan_kunci": "Prasmanan berbasis persetujuan sekolah, pelatihan, dan batas waktu masak–santap; tampilkan hasil evaluasi uji coba.",
+     "kanal": "Kompas.com, ANTARA English, The Jakarta Post/ANN.",
+     "juru_bicara": "Kepala BGN; kepala sekolah uji coba; ahli keamanan pangan.",
+     "waktu": "Saat hasil evaluasi uji coba siap.",
+     "kpi": "Narasi positif tetap tinggi; kritik keamanan dijawab dalam berita yang sama."
+    },
+    {
+     "cluster": "SPPG, Dapur & Mitra",
+     "priority": "Prioritas Sedang",
+     "tujuan": "Menekan penipuan calon mitra dan persoalan izin dapur.",
+     "pesan_kunci": "Aktivasi SPPG hanya lewat jalur resmi; tidak ada pungutan; kanal pengaduan dan daftar SPPG resmi.",
+     "kanal": "RRI, media daerah, media sosial BGN dan Pemda.",
+     "juru_bicara": "Jubir BGN; Satgas MBG daerah.",
+     "waktu": "Imbauan ulang pekan ini.",
+     "kpi": "Laporan penipuan ditindaklanjuti; berita izin dapur menurun."
+    },
+    {
+     "cluster": "Capaian & Dampak Gizi",
+     "priority": "Prioritas Rendah",
+     "tujuan": "Membuat klaim capaian lebih dipercaya.",
+     "pesan_kunci": "Sertakan sumber data dan metode untuk klaim protein naik dan siswa lapar turun.",
+     "kanal": "Kompas.com, ANTARA, Metro TV.",
+     "juru_bicara": "BGN bersama peneliti/universitas.",
+     "waktu": "Bersama rilis kajian dampak.",
+     "kpi": "Klaim capaian dikutip tanpa disanggah."
+    },
+    {
+     "cluster": "Ekonomi Lokal (UMKM, Petani, Peternak)",
+     "priority": "Prioritas Rendah",
+     "tujuan": "Memperluas narasi manfaat ekonomi daerah.",
+     "pesan_kunci": "Kisah pemasok UMKM dan peternak susu lokal (wajib 80% mulai 1 November) dari berbagai provinsi.",
+     "kanal": "Media daerah, RRI, Bisnis.com.",
+     "juru_bicara": "Pemda, pelaku UMKM, peternak.",
+     "waktu": "Menjelang 1 November.",
+     "kpi": "Lebih banyak berita ekonomi lokal di media daerah."
+    },
+    {
+     "cluster": "Perluasan Sasaran (3B & Kelompok Khusus)",
+     "priority": "Prioritas Rendah",
+     "tujuan": "Memperkenalkan layanan MBG bagi ibu hamil, menyusui, balita, dan ABK.",
+     "pesan_kunci": "Cara mendapatkan MBG lewat posyandu dan panti; contoh dari Bangka, Mimika, dan Lingga.",
+     "kanal": "RRI, media daerah, kanal kesehatan ibu dan anak.",
+     "juru_bicara": "Kader posyandu, BKKBN/Dinkes daerah.",
+     "waktu": "Bertahap, pekan ini dan berikutnya.",
+     "kpi": "Bertambahnya berita positif 3B."
+    }
+   ],
+   "footnote": "Rekomendasi ini bahan pertimbangan pimpinan, bukan keputusan. KPI dipantau melalui pemantauan media harian berikutnya.",
+   "intro": null,
+   "ref_page": 22
+  },
+  {
+   "type": "sumber_tautan",
+   "header": {
+    "eyebrow": "SUMBER DAN TAUTAN",
+    "title": "Berita kunci yang diringkas dalam laporan ini",
+    "icon": "share"
+   },
+   "items": [
+    {
+     "no": 1,
+     "category": "Keracunan & Keamanan Pangan",
+     "title": "Bakteri E. coli Ditemukan di Peralatan Makan SPPG Sukabumi Diduga Penyebab Keracunan Massal MBG",
+     "url": null,
+     "url_note": "tautan berita (via Google News)"
+    },
+    {
+     "no": 2,
+     "category": "Keracunan & Keamanan Pangan",
+     "title": "Dugaan Keracunan MBG di Konsel: 144 Siswa Dirawat, Satu Orang Dirujuk ke RSUD",
+     "url": "https://regional.kompas.com/read/2026/10/15/174129878/dugaan-keracunan-mbg-di-konsel-144-siswa-dirawat-satu-orang-dirujuk-ke-rsud?page=all",
+     "url_note": null
+    },
+    {
+     "no": 3,
+     "category": "Keracunan & Keamanan Pangan",
+     "title": "Dinkes Sukabumi Beberkan Hasil Investigasi Keracunan MBG SMKN 1 Gunungguruh: Ada Bakteri E. Coli",
+     "url": "https://www.koran-gala.id/news/amp/58717779800/dinkes-sukabumi-beberkan-hasil-investigasi-keracunan-mbg-smkn-1-gunungguruh-ada-bakteri-e-coli",
+     "url_note": null
+    },
+    {
+     "no": 4,
+     "category": "Keracunan & Keamanan Pangan",
+     "title": "Sudah 789 Anak di Sumut Keracunan MBG, Ombudsman Minta BGN Evaluasi",
+     "url": "https://ombudsman.go.id/perwakilan/news/r/pwkmedia--sudah-789-anak-di-sumut-keracunan-mbg-ombudsman-minta-bgn-evaluasi",
+     "url_note": null
+    },
+    {
+     "no": 5,
+     "category": "MBG Prasmanan",
+     "title": "Zulhas: MBG Prasmanan Sudah Diuji Coba di 66 SPPG, Siswa Boleh Tambah Porsi",
+     "url": null,
+     "url_note": "tautan berita (via Google News)"
+    },
+    {
+     "no": 6,
+     "category": "SPPG, Dapur & Mitra",
+     "title": "Dua Tahun Prabowo-Gibran, 26.385 Dapur MBG Diklaim Layak Beroperasi",
+     "url": null,
+     "url_note": "tautan berita (via Google News)"
+    },
+    {
+     "no": 7,
+     "category": "SPPG, Dapur & Mitra",
+     "title": "BGN Ungkap Modus Penipuan Percepatan Pembukaan Dapur SPPG",
+     "url": "https://nasional.sindonews.com/read/1759479/13/bgn-ungkap-modus-penipuan-percepatan-pembukaan-dapur-sppg-1791774610",
+     "url_note": null
+    },
+    {
+     "no": 8,
+     "category": "SPPG, Dapur & Mitra",
+     "title": "Tangis 47 Ibu-Ibu Pecah di Sibolga! 11 Hari Kerja Tanpa Gaji, Dapur MBG Sibolga Hilir Disegel Relawan",
+     "url": "https://kantongberita.com/tangis-47-ibu-ibu-pecah-di-sibolga-11-hari-kerja-tanpa-gaji-dapur-mbg-sibolga-hilir-disegel-relawan/",
+     "url_note": null
+    },
+    {
+     "no": 9,
+     "category": "Pengawasan, Temuan BPK & Kasus Hukum",
+     "title": "Kepala SPPG Purwakarta Dicambuk, Sudaryono Dukung Proses Hukum",
+     "url": null,
+     "url_note": "tautan berita (via Google News)"
+    },
+    {
+     "no": 10,
+     "category": "Pengawasan, Temuan BPK & Kasus Hukum",
+     "title": "BGN Integrasikan CCTV dan AI di 70 Dapur MBG, Tekan Biaya Pengadaan",
+     "url": null,
+     "url_note": "tautan berita (via Google News)"
+    },
+    {
+     "no": 11,
+     "category": "Pengawasan, Temuan BPK & Kasus Hukum",
+     "title": "Viral Motor Listrik Tebengkalai Diduga untuk MBG, BGN: Bukan Milik Kami",
+     "url": null,
+     "url_note": "tautan berita (via Google News)"
+    },
+    {
+     "no": 12,
+     "category": "Pengawasan, Temuan BPK & Kasus Hukum",
+     "title": "Babak Baru 5 Tersangka Korupsi Pengadaan Motor Listrik BGN",
+     "url": "https://news.detik.com/berita/d-8701562/babak-baru-5-tersangka-korupsi-pengadaan-motor-listrik-bgn",
+     "url_note": null
+    },
+    {
+     "no": 13,
+     "category": "Anggaran & Efisiensi",
+     "title": "Realisasi Anggaran MBG Tembus Rp153,2 Triliun hingga September 2026",
+     "url": "https://ekonomi.bisnis.com/read/20261018/12/2013533/realisasi-anggaran-mbg-tembus-rp1532-triliun-hingga-september-2026",
+     "url_note": null
+    },
+    {
+     "no": 14,
+     "category": "Anggaran & Efisiensi",
+     "title": "Sudaryono Tak Masalah Anggaran BGN Dipangkas Rp 38 T: Kami Berusaha Efisien",
+     "url": "https://news.detik.com/berita/d-8706822/sudaryono-tak-masalah-anggaran-bgn-dipangkas-rp-38-t-kami-berusaha-efisien",
+     "url_note": null
+    },
+    {
+     "no": 15,
+     "category": "Anggaran & Efisiensi",
+     "title": "2 Tahun Pemerintahan Prabowo, Mayoritas Anggaran Pendidikan untuk MBG",
+     "url": "https://www.kompas.com/edu/read/2026/10/13/190040771/2-tahun-pemerintahan-prabowo-mayoritas-anggaran-pendidikan-untuk-mbg",
+     "url_note": null
+    },
+    {
+     "no": 16,
+     "category": "Sekolah, Data Penerima & PJJ",
+     "title": "Terdampak Kabut Asap Karhutla, MBG di Sumut-Aceh Dihentikan Sementara",
+     "url": null,
+     "url_note": "tautan berita (via Google News)"
+    },
+    {
+     "no": 17,
+     "category": "Capaian & Dampak Gizi",
+     "title": "Kepala BGN Klaim Konsumsi Protein Anak Naik Jadi 80 Persen Berkat Program MBG",
+     "url": "https://nasional.kompas.com/read/2026/10/14/10432901/kepala-bgn-klaim-konsumsi-protein-anak-naik-jadi-80-persen-berkat-program",
+     "url_note": null
+    },
+    {
+     "no": 18,
+     "category": "Capaian & Dampak Gizi",
+     "title": "2 Tahun Prabowo-Gibran, Program MBG Jangkau 57 Juta Penerima Manfaat",
+     "url": "https://www.metrotvnews.com/read/NrWCgMG0-2-tahun-prabowo-gibran-program-mbg-jangkau-57-juta-penerima-manfaat",
+     "url_note": null
+    },
+    {
+     "no": 19,
+     "category": "Ekonomi Lokal (UMKM, Petani, Peternak)",
+     "title": "BGN Wajibkan Susu MBG dari Peternak Lokal Mulai November",
+     "url": "https://finance.detik.com/berita-ekonomi-bisnis/d-8706384/bgn-wajibkan-susu-mbg-dari-peternak-lokal-mulai-november",
+     "url_note": null
+    },
+    {
+     "no": 20,
+     "category": "Ekonomi Lokal (UMKM, Petani, Peternak)",
+     "title": "MBG Libatkan 52 Ribu UMKM, Kepala BGN: Perkuat Perputaran Ekonomi Daerah",
+     "url": "https://rri.co.id/nasional/2819695/mbg-libatkan-52-ribu-umkm-kepala-bgn-perkuat-perputaran-ekonomi-daerah",
+     "url_note": null
+    },
+    {
+     "no": 21,
+     "category": "Kritik, Politik & Opini Publik",
+     "title": "Catatan Kritis Dua Tahun Prabowo-Gibran Berkuasa: Karhutla Hingga Kasus Keracunan MBG",
+     "url": null,
+     "url_note": "tautan berita (via Google News)"
+    },
+    {
+     "no": 22,
+     "category": "Kritik, Politik & Opini Publik",
+     "title": "Hasil Survei CELIOS Sebut Mayoritas Ahli dan Publik Minta Program Makan Bergizi Gratis Dihentikan",
+     "url": "https://radarbromo.jawapos.com/news/2610160023/hasil-survei-celios-sebut-mayoritas-ahli-dan-publik-minta-program-makan-bergizi-gratis-dihentikan",
+     "url_note": null
+    },
+    {
+     "no": 23,
+     "category": "Kritik, Politik & Opini Publik",
+     "title": "Ekonom Minta Program MBG Dievaluasi: Dampak Belum Nyata",
+     "url": "https://www.bloombergtechnoz.com/detail-news/124662/ekonom-minta-program-mbg-dievaluasi-dampak-belum-nyata",
+     "url_note": null
+    },
+    {
+     "no": 24,
+     "category": "Kritik, Politik & Opini Publik",
+     "title": "Survei PPI: Bansos dan MBG Jadi Faktor Utama Kepuasan Publik Terhadap Pemerintah",
+     "url": "https://www.metrotvnews.com/play/kWDCme54-survei-ppi-bansos-dan-mbg-jadi-faktor-utama-kepuasan-publik-terhadap-pemerintah",
+     "url_note": null
+    },
+    {
+     "no": 25,
+     "category": "Perluasan Sasaran (3B & Kelompok Khusus)",
+     "title": "BGN: 10 Juta MBG Tersalur ke Ibu Hamil, Menyusui dan Balita",
+     "url": null,
+     "url_note": "tautan berita (via Google News)"
+    },
+    {
+     "no": 26,
+     "category": "INT · Keracunan & Keamanan Pangan",
+     "title": "Deadly Ciputat blast put free meals safety under scrutiny",
+     "url": "https://www.thejakartapost.com/indonesia/2026/10/15/deadly-ciputat-blast-put-free-meals-safety-under-scrutiny",
+     "url_note": null
+    },
+    {
+     "no": 27,
+     "category": "INT · Keracunan & Keamanan Pangan",
+     "title": "Calls to halt Indonesia free meals program as student loses memory",
+     "url": "https://www.abc.net.au/news/2026-09-22/indonesias-free-meals-poisoning-under-scrutiny/107166892",
+     "url_note": null
+    },
+    {
+     "no": 28,
+     "category": "INT · MBG Prasmanan",
+     "title": "Indonesia’s free-meal buffet trial leaves safety risks unresolved",
+     "url": "https://asianews.network/indonesias-free-meal-buffet-trial-leaves-safety-risks-unresolved/",
+     "url_note": null
+    },
+    {
+     "no": 29,
+     "category": "INT · MBG Prasmanan",
+     "title": "Indonesia introduces buffet-style MBG meals to reduce food waste",
+     "url": "https://en.antaranews.com/news/436005/indonesia-introduces-buffet-style-mbg-meals-to-reduce-food-waste",
+     "url_note": null
+    },
+    {
+     "no": 30,
+     "category": "INT · Pengawasan, Temuan BPK & Kasus Hukum",
+     "title": "AGO Probes Alleged Fraud in $72 Million Free Meal Motorcycle Deal",
+     "url": "https://jakartaglobe.id/news/ago-probes-alleged-fraud-in-72-million-free-meal-motorcycle-deal",
+     "url_note": null
+    },
+    {
+     "no": 31,
+     "category": "INT · Anggaran & Efisiensi",
+     "title": "\"Indonesia Isn't That Rich\": Economists Question Universal Free Meal Program",
+     "url": "https://jakartaglobe.id/news/indonesia-isnt-that-rich-economists-question-universal-free-meal-program",
+     "url_note": null
+    }
+   ],
+   "footnote": "Seluruh berita diakses 19–20 Okt 2026. Daftar lengkap berita beserta tautan dan label narasi ada di berkas Excel pendamping.",
+   "intro": null,
+   "ref_page": 23
+  },
+  {
+   "type": "sumber_kredit",
+   "header": {
+    "eyebrow": "SUMBER DAN TAUTAN (LANJUTAN)",
+    "title": "Kredit foto, logo, dan data yang dipakai dalam laporan",
+    "icon": "share"
+   },
+   "photos": {
+    "title": "FOTO TOKOH · WIKIMEDIA COMMONS",
+    "items": [
+     {
+      "name": "Sudaryono",
+      "file": "Sudaryono, Wakil Menteri Pertanian (2025).png",
+      "license": "Public domain",
+      "author": "Kementerian Pertanian Republik Indonesia (Direktorat Jenderal Bidang Prasarana dan Sarana Pertanian",
+      "url": "https://commons.wikimedia.org/wiki/File:Sudaryono,_Wakil_Menteri_Pertanian_(2025).png"
+     },
+     {
+      "name": "Irma Suryani Chaniago",
+      "file": "Irma Suryani Chaniago Anggota Komisi IX DPR RI.jpg",
+      "license": "Public domain",
+      "author": "DPR RI",
+      "url": "https://commons.wikimedia.org/wiki/File:Irma_Suryani_Chaniago_Anggota_Komisi_IX_DPR_RI.jpg"
+     },
+     {
+      "name": "Suahasil Nazara",
+      "file": "Suahasil Nazara, Wakil Menteri Keuangan (2024).jpg",
+      "license": "Public domain",
+      "author": "Biro Pers, Media dan Informasi Sekretariat Presiden Republik Indonesia",
+      "url": "https://commons.wikimedia.org/wiki/File:Suahasil_Nazara,_Wakil_Menteri_Keuangan_(2024).jpg"
+     },
+     {
+      "name": "Yahya Zaini",
+      "file": "M. YAHYA ZAINI, S.H.jpg",
+      "license": "Public domain",
+      "author": "DPR RI",
+      "url": "https://commons.wikimedia.org/wiki/File:M._YAHYA_ZAINI,_S.H.jpg"
+     },
+     {
+      "name": "Hashim Djojohadikusumo",
+      "file": "Hashim Djojohadikusumo (2010s).jpg",
+      "license": "Public domain",
+      "author": "Lembaga Pendidikan Indonesia",
+      "url": "https://commons.wikimedia.org/wiki/File:Hashim_Djojohadikusumo_(2010s).jpg"
+     },
+     {
+      "name": "Prabowo Subianto",
+      "file": "Prabowo Subianto 2024 official portrait.jpg",
+      "license": "Public domain",
+      "author": "Darwis Triadi & Ministry of State Secretariat",
+      "url": "https://commons.wikimedia.org/wiki/File:Prabowo_Subianto_2024_official_portrait.jpg"
+     },
+     {
+      "name": "Gibran Rakabuming Raka",
+      "file": "Gibran Rakabuming 2024 official portrait.jpg",
+      "license": "Public domain",
+      "author": "Darwis Triadi & Ministry of State Secretariat",
+      "url": "https://commons.wikimedia.org/wiki/File:Gibran_Rakabuming_2024_official_portrait.jpg"
+     },
+     {
+      "name": "Rocky Gerung",
+      "file": "Rocky Gerung, Wantimpres (2026).jpg",
+      "license": "Public domain",
+      "author": "Wantimpres",
+      "url": "https://commons.wikimedia.org/wiki/File:Rocky_Gerung,_Wantimpres_(2026).jpg"
+     },
+     {
+      "name": "Angga Raka Prabowo",
+      "file": "Angga Raka Prabowo, Wakil Menteri Komunikasi dan Informatika (2024).png",
+      "license": "Public domain",
+      "author": "Directorate of Government Informatics Application Services, Ministry of Communication and Informatic",
+      "url": "https://commons.wikimedia.org/wiki/File:Angga_Raka_Prabowo,_Wakil_Menteri_Komunikasi_dan_Informatika_(2024).png"
+     }
+    ]
+   },
+   "logos": {
+    "title": "LOGO MEDIA",
+    "text": "Ikon/favicon diambil dari situs resmi masing-masing media pada 18–19 Okt 2026, hanya untuk identifikasi kanal. Dari Wikimedia Commons: rri: Logo Radio Republik Indonesia.jpg (CC BY-SA 4.0); mediaindonesia_w: Media Indonesia (2017).png (Public domain). Logo lain berupa favicon situs resmi media. Kompas.com, InfoPublik, dan inilah.com ditampilkan sebagai lencana teks."
+   },
+   "data": {
+    "title": "DATA DAN CATATAN",
+    "text": "Korpus 13–19 Okt 08.30 WIB berasal dari edisi 19 Okt (penelusuran mesin pencari berita 7 dan 30 hari, termasuk kata kunci berbahasa Inggris; isi berita kunci dibaca dari situs sumber). Pembaruan 19 Okt 08.30 – 20 Okt 07.00 WIB: 20 kata kunci MBG/BGN lewat Google News (tanggal terbit tepat), lalu disaring manual: agregator, situs pemerintah, sekolah, dan blog warga tidak dipakai. Penelusuran berita lewat Apify tidak mengembalikan hasil sehingga Google News dipakai sebagai cadangan. Ringkasan berita kunci baru (19–20 Okt) disusun dari judul dan cuplikan beberapa media yang memberitakan peristiwa yang sama. Percakapan media sosial: volume harian dari penghitung unggahan publik berbahasa Indonesia dan unggahan publik terindeks mesin pencari (dihimpun lewat Apify). Ikon seksi: paket ikon Envato yang juga dipakai Daily Brief. Logo Bakom: aset resmi Bakom."
+   },
+   "intro": null,
+   "footnote": null,
+   "ref_page": 24
+  }
+ ],
+ "accent": "teal"
+}

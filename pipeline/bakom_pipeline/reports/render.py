@@ -1,0 +1,102 @@
+"""Report data (JSON, docs/plans/2026-10-23-laporan-harian-otomatis.md) -> self-contained HTML -> A4 PDF.
+Each item of data['pages'] is exactly one A4 page rendered by templates/pages/<type>.html.j2; the cover is page 1."""
+import base64
+import logging
+import mimetypes
+from datetime import date as Date
+from functools import cache
+from pathlib import Path
+
+import jinja2
+
+log = logging.getLogger(__name__)
+HERE = Path(__file__).parent
+ASSETS = HERE / "assets"
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des")
+# Per kind: file name prefix, accent (rules, bars) and footer ({n} page, {total} pages, {date} = 20.10.2026).
+REPORTS = {
+    "daily": {"file": "Daily_Brief", "accent": "gold",
+              "footer": "BAKOM RI - Kedeputian I - Daily Brief - Halaman {n}"},
+    "media": {"file": "Media_Summary", "accent": "gold",
+              "footer": "BAKOM RI - Kedeputian I - Media Summary - Halaman {n} dari {total}"},
+    "mbg": {"file": "Media_Summary_MBG", "accent": "teal",
+            "footer": "BAKOM RI · Media Summary MBG/BGN - {date} · Halaman {n} dari {total}"},
+}
+
+
+def as_date(d: str | Date) -> Date:
+    return d if isinstance(d, Date) else Date.fromisoformat(d)
+
+
+def filename(kind: str, d: str | Date) -> str:
+    """Daily_Brief_Bakom_20Okt2026.pdf, Media_Summary_Bakom_..., Media_Summary_MBG_Bakom_..."""
+    d = as_date(d)
+    return f"{REPORTS[kind]['file']}_Bakom_{d.day}{MONTHS[d.month - 1]}{d.year}.pdf"
+
+
+@cache
+def data_uri(path: str) -> str:
+    """assets/<path> as a data: URI (fonts, seal, icons, cover, tokoh/, media/)."""
+    p = ASSETS / path
+    mime = mimetypes.guess_type(p.name)[0] or ("font/ttf" if p.suffix == ".ttf" else "application/octet-stream")
+    return f"data:{mime};base64,{base64.b64encode(p.read_bytes()).decode()}"
+
+
+def icon(name: str) -> str:
+    return data_uri(f"icons/{name}.svg")
+
+
+@cache
+def env() -> jinja2.Environment:
+    e = jinja2.Environment(loader=jinja2.FileSystemLoader(HERE / "templates"), autoescape=True,
+                           undefined=jinja2.StrictUndefined, trim_blocks=True, lstrip_blocks=True)
+    e.globals.update(asset=data_uri, icon=icon)
+    try:  # CHARTS agent's module; the reports render without it, only chart.* calls fail
+        from . import charts
+        e.globals["chart"] = charts
+    except ImportError:
+        pass
+    return e
+
+
+def render_html(kind: str, data: dict) -> str:
+    e = env()
+    for i, page in enumerate(data["pages"], 2):
+        try:
+            e.get_template(f"pages/{page['type']}.html.j2")
+        except jinja2.TemplateNotFound:
+            raise ValueError(f"halaman {i} ({page['type']!r}): template pages/{page['type']}.html.j2 tidak ada") from None
+    report = REPORTS[kind]
+    if isinstance(data.get("classification"), dict):  # fixture form {title, sub}; the sub line is fixed text
+        data = {**data, "classification": data["classification"]["title"]}
+    # A dict footer (fixture transcription detail) is ignored: the per-report format string drives all three footers.
+    custom = data.get("footer")
+    footer = (custom if isinstance(custom, str) else report["footer"]).replace("{date}", as_date(data["date"]).strftime("%d.%m.%Y"))
+    return e.get_template("base.html.j2").render(
+        kind=kind, data=data, accent=data.get("accent") or report["accent"], footer=footer,
+        total=len(data["pages"]) + 1)
+
+
+# Page numbers whose content area overflows (it is clipped: one data page = one A4 page).
+OVERFLOW_JS = """[...document.querySelectorAll('.page')].flatMap((p, i) => {
+  const c = p.querySelector('.content'); return c && c.scrollHeight > c.clientHeight + 1 ? [i + 1] : []; })"""
+
+
+def html_to_pdf(html: str, out_path: str | Path) -> Path:
+    """System Chrome (no Playwright browser download), A4, margin 0: the pages draw their own header and footer."""
+    from playwright.sync_api import sync_playwright
+
+    out = Path(out_path)
+    with sync_playwright() as p:
+        browser = p.chromium.launch(channel="chrome")
+        try:
+            page = browser.new_page()
+            page.set_content(html, wait_until="load")
+            page.evaluate("document.fonts.ready.then(() => true)")
+            if clipped := page.evaluate(OVERFLOW_JS):
+                log.warning("isi halaman %s terpotong (melebihi satu halaman A4)", ", ".join(map(str, clipped)))
+            page.pdf(path=str(out), format="A4", print_background=True, prefer_css_page_size=True,
+                     margin={"top": "0", "right": "0", "bottom": "0", "left": "0"})
+        finally:
+            browser.close()
+    return out

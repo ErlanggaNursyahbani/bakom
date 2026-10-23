@@ -1,0 +1,44 @@
+{#- Daily Brief p4: klaster topik per channel + tiga isu paling mendesak (docs/reports/daily-page-types.md). -#}
+{% import "_components.html.j2" as c %}
+{% set h = page.header %}
+{{ c.section_header(h.eyebrow, h.title, {"bulb": "lightbulb", "chart": "pie", "doc": "document"}.get(h.icon, h.icon)) }}
+<style>
+.kt-cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18pt; margin-top: 31.75pt; }
+.kt-col { display: flex; flex-direction: column; gap: 7.5pt; }
+.kt-col .bar-header { height: 21.2pt; margin-bottom: -1.3pt; font-size: 8.2pt; }
+.kt-col .card { flex: 1 1 auto; padding-bottom: 9.6pt; }
+.kt-text { margin: -3.1pt -1pt 0 0; line-height: 1.2; }
+.kt-title { margin-top: 14.9pt; font-size: 8.5pt; font-weight: 700; color: var(--gold-dark); }
+.kt-urgent { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 10.7pt; margin-top: 10.3pt; }
+.kt-issue { position: relative; border: 0.74pt solid var(--line); border-left: 0; padding: 5.9pt 4pt 14.5pt 11.5pt; }
+.kt-issue::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4.28pt; background: var(--bar); }
+.kt-head { display: grid; grid-template-columns: 81pt 66pt; height: 66.3pt; }
+.kt-head h4 { font-size: 9pt; line-height: 1.2; color: var(--navy); }
+.kt-head .chip { position: absolute; left: 11.5pt; top: 44.2pt; width: 57.6pt; }
+.kt-head .gauge { margin-top: 0.6pt; }
+.kt-head .gauge svg { width: 66pt; height: auto; }
+.kt-issue p { margin-right: 4pt; font-size: 8.4pt; line-height: 1.2; }
+</style>
+<div class="kt-cols">
+{% for col in page.columns %}
+  <div class="kt-col">
+    {{ c.bar_header(col.title) }}
+    {% for card in col.cards %}
+      {% call c.card(card.title, chip_label=card.sentiment) %}<div class="kt-text">{{ card.text }}</div>{% endcall %}
+    {% endfor %}
+  </div>
+{% endfor %}
+</div>
+<div class="kt-title">{{ page.urgent.title }}</div>
+<div class="kt-urgent">
+{% for it in page.urgent.issues %}
+  <div class="kt-issue" style="--bar: {{ {'tinggi': 'var(--red-hi)', 'sedang': 'var(--gold)', 'rendah': 'var(--grey)'}[it.tier] }}">
+    <div class="kt-head">
+      <h4>{{ it.label }}</h4>
+      {{ c.gauge(it.vm, it.tier, size=90, caption="Viral Meter") }}
+      {% if it.level %}{{ c.chip(it.level, big=true) }}{% endif %}
+    </div>
+    <p>{{ it.text }}</p>
+  </div>
+{% endfor %}
+</div>

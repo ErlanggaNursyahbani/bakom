@@ -198,3 +198,17 @@ Whole change `4663b29..HEAD` checked together: tsc, eslint `src`, vitest, `npm r
 - [ ] **e2e (Playwright) not run** for the v4.5 change (roles, /org, /isu profiling, /media analysis). The specs were updated for the new roles only. Run them against a `next start` on bakom_test before go-live.
 - [ ] **admin@test.com has ~120 live sessions in bakom_dev**, left by screenshot scripts logging in. They are harmless and expire under the session limits, but are noisy on `/admin/pengguna`.
 
+
+## Laporan harian: simpan, unduh, terbitkan, Lark, iMac (2026-10-23, integration)
+
+`021_generated_reports.sql` (applied to bakom_dev and bakom_test only), `pipeline/bakom_pipeline/reports/{store,deliver}.py`, `/laporan` "Laporan harian", Overview "Unduh Daily Brief", `/api/laporan-harian/{date|terbaru}/[kind]`, `deploy/imac/`.
+
+- [ ] **Neon needs migration 021 in the same deploy as this code**, or `/laporan` and Overview fail (missing table).
+- [ ] **Auto-publish (user decision 23 Okt)**: `run-daily.sh` sets `BAKOM_REPORTS_AUTO_PUBLISH=1`, so daily reports are stored `published` with `published_by` null and no audit entry (the hash-chained audit log is written by the web only; the pipeline run is in `pipeline_runs`). **Tarik** (`ajukan_laporan`: SA/AD/Analyst) returns one to draft, audited `report.withdraw`; Terbitkan/Tolak a draft stays SA/AD. "Buat ulang" is the runner (`run-daily.sh <date>` on the iMac after Tarik), not a button: the web cannot render PDFs on Vercel.
+- [ ] **Lark delivery = DM to Erlangga only** (open_id hardcoded in `reports/deliver.py`, sent `--as bot`). Checked with `--dry-run` only: whether the bot can DM him depends on the app's availability scope in Lark; verify with the first real run.
+- [ ] **Downloads need no MFA step-up** (unlike brief PDF/HTML): the request was easy client downloads and the file is the same one sent by Lark DM. Still `unduh_pdf`, Viewer published only, cross-site links bounce to /laporan, audited `report.download`.
+- [ ] **Signed-out API links get the proxy's 401 JSON**, not the login page (`src/proxy.ts` answers every `/api/*` without a cookie that way). The buttons are only shown to signed-in users; a shared link should point at `/laporan`.
+- [ ] **Vercel response size**: the PDF is streamed in 256 KB chunks; confirm on a preview deploy with a real 20-page PDF (> 4.5 MB) before go-live.
+- [ ] **Lark delivery sends reports published in the last 2 days only** (no backlog flood on the first run); a report published while `deliver` was down for longer stays dashboard-only.
+- [ ] **CLI hooks `report` and `deliver` are owned by cli.py (BASE)**; `run-daily.sh` and the launchd plists call them.
+- [x] **bakom_dev sample row**: `generated_reports` daily 2026-10-20 `Daily_Brief_Bakom_20Okt2026.pdf` (606-byte placeholder PDF, `data.sample` set), published, for UI checks. Delete it before copying anything to Neon.
