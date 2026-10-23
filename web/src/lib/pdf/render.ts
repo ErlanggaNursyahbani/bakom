@@ -80,3 +80,28 @@ export async function renderPdf({ url, headers, footerHtml }: RenderPdfInput): P
     }
   });
 }
+
+/** PDF of a self-contained HTML document (no scripts, no network: every request is blocked). */
+export async function renderHtmlPdf({ html, footerHtml }: { html: string; footerHtml: string }): Promise<Uint8Array> {
+  return withSlot(async () => {
+    const browser = await openBrowser();
+    try {
+      const context = await browser.newContext({ javaScriptEnabled: false });
+      await context.route("**/*", (route) => route.abort("blockedbyclient"));
+      const page = await context.newPage();
+      await page.setContent(html, { waitUntil: "load", timeout: 30_000 });
+      await page.emulateMedia({ media: "print" });
+      const pdf = await page.pdf({
+        format: "A4",
+        printBackground: true,
+        displayHeaderFooter: true,
+        headerTemplate: "<span></span>",
+        footerTemplate: footerHtml,
+        margin: { top: "14mm", bottom: "24mm", left: "14mm", right: "14mm" },
+      });
+      return new Uint8Array(pdf);
+    } finally {
+      await browser.close();
+    }
+  });
+}

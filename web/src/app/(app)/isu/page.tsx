@@ -1,262 +1,177 @@
-import Link from "next/link";
-import {
-  BlufCard,
-  EmptyState,
-  FallbackNote,
-  InterimSentimentNote,
-  KPI,
-  KPIRow,
-  LevelChip,
-  PageHeader,
-  PendingSentiment,
-  SectionPanel,
-  SourcePending,
-  Sparkline,
-  StatusChip,
-  StepTabs,
-  Table,
-  VmMeter,
-  type Column,
-} from "@/components/ui";
-import { ActorClassification, TopicRiskStep } from "@/components/issues/ActorPanels";
-import { actorsSentence, classifyActors, countStances, isStance, stanceByCluster } from "@/components/issues/actors";
-import { FilterBar } from "@/components/issues/FilterBar";
+import type { ReactNode } from "react";
+import { EmptyState, PageHeader, SectionPanel, SourcePending, StepTabs } from "@/components/ui";
+import { TopicRiskStep } from "@/components/issues/ActorPanels";
+import { ActorFilters, ActorTable, SnaMap } from "@/components/issues/ActorNetwork";
+import { filterActorDb, matchActor, parseProfileQuery } from "@/components/issues/actorDb";
+import { isStance, stanceByCluster } from "@/components/issues/actors";
 import { IssueDrawer } from "@/components/issues/IssueDrawer";
+import { IssueListStep } from "@/components/issues/IssueListStep";
 import { IsuPeriod } from "@/components/issues/IsuPeriod";
-import { Delta, IssueName, IssueStackList, Pct } from "@/components/issues/parts";
-import {
-  LEVEL_SEVERITY,
-  filterIssues,
-  isIssueKey,
-  hrefWith,
-  issuesMovesTakeaway,
-  parseIssueFilters,
-  sentimentInterim,
-  sentimentPending,
-  type IssueRow,
-} from "@/components/issues/model";
-import { auditView } from "@/lib/audit";
-import { requireUser } from "@/lib/auth";
-import { fmtDate, fmtNumber, fmtPercent } from "@/lib/format";
+import { hrefWith, isIssueKey } from "@/components/issues/model";
+import { ProfileMatchList, ProfileView } from "@/components/issues/ProfileView";
+import { ProfilingBox } from "@/components/issues/ProfilingBox";
+import { auditView, writeAudit } from "@/lib/audit";
+import { can, requireUser } from "@/lib/auth";
+import { fmtDate, fmtNumber } from "@/lib/format";
+import { fmtWindow } from "@/lib/live";
 import { first, type SearchParams } from "@/lib/page";
-import { latestEditionWith } from "@/lib/queries/editions";
+import { getActorProfile, loadActorData } from "@/lib/queries/actors";
 import { getIssueDetail, listIssueSnapshots, listVmHistory } from "@/lib/queries/issues";
-import { listStatements } from "@/lib/queries/people";
 import { resolvePageRange } from "@/lib/queries/range";
-import { editionDayLong } from "@/lib/running";
-import { getRunning } from "@/lib/edition";
+import { rangeLabel } from "@/lib/range";
 import { getViralConfig } from "@/lib/settings";
 
-const QUESTION = "Isu mana yang paling viral dan kenapa berubah?";
-/** Editions in the VM sparkline of each row. */
+/** Editions in the VM sparkline of each issue row. */
 const TREND_EDITIONS = 7;
 
 const STEPS = [
+  { value: "aktor", label: "Aktor & jaringan" },
   { value: "isu", label: "Daftar isu" },
-  { value: "aktor", label: "Klasifikasi aktor" },
   { value: "topik", label: "Topik × risiko" },
 ] as const;
 type Step = (typeof STEPS)[number]["value"];
 
 function parseStep(v: string | undefined): Step {
-  return STEPS.find((s) => s.value === v)?.value ?? "isu";
+  return STEPS.find((s) => s.value === v)?.value ?? "aktor";
 }
-
-/** Columns dropped when no issue of the edition has a value (e.g. pipeline editions before sentiment labels). */
-const OPTIONAL: Record<string, (r: IssueRow) => unknown> = {
-  kontra: (r) => r.kontraPct,
-  online: (r) => r.onlineShare,
-  social: (r) => r.socialShare,
-  level: (r) => r.level,
-  trigger: (r) => r.trigger,
-};
 
 // Owner: overview-issues
 export default async function IsuPage({ searchParams }: { searchParams: SearchParams }) {
   const user = await requireUser();
   const sp = await searchParams;
   const page = await resolvePageRange(sp);
-  if (page?.state.mode === "range") return <IsuPeriod page={page} sp={sp} question={QUESTION} />;
-  const date = page?.state.mode === "day" ? page.state.date : null;
-  if (!date) {
+  if (!page) {
     return (
       <>
-        <PageHeader eyebrow={QUESTION} title="Belum ada edisi." />
-        <EmptyState description="Daftar isu akan muncul setelah edisi pertama dimuat." />
+        <PageHeader eyebrow="Issue & Actor Discovery" title="Belum ada edisi." />
+        <EmptyState description="Aktor dan isu akan muncul setelah edisi pertama dimuat." />
       </>
     );
   }
-
-  const [rows, history, cfg, statementDate, running] = await Promise.all([
-    listIssueSnapshots(date),
-    listVmHistory(date, TREND_EDITIONS),
-    getViralConfig(),
-    latestEditionWith("statements", date),
-    getRunning(),
-  ]);
-  const filters = parseIssueFilters(sp);
-  const shown = filterIssues(rows, filters);
+  const day = page.state.mode === "day" ? page.state.date : null;
   const step = parseStep(first(sp.step));
+  const canProfile = can(user, "profiling_aktor");
+  const data = await loadActorData(page);
 
-  // Actor classification from the statement register (latest edition ≤ date that has one).
-  const statements = statementDate ? await listStatements(statementDate) : [];
-  const actors = classifyActors(statements);
-  const stances = countStances(actors);
-  const [sikap, cluster] = [first(sp.sikap), first(sp.topik)];
-  const actorFilters = {
-    stance: isStance(sikap) ? sikap : null,
-    cluster: cluster && actors.some((a) => a.clusters.includes(cluster)) ? cluster : null,
+  // Profiling (?q=): resolved against public actors only; every profile view is audited.
+  const rawQuery = first(sp.q)?.trim() ?? "";
+  const query = parseProfileQuery(rawQuery);
+  const match = canProfile && query ? matchActor(data.actors, query) : null;
+  const current = match?.kind === "found" ? match.actor : null;
+  const report = current ? await getActorProfile(data, current) : null;
+  if (match) {
+    await writeAudit({
+      actorId: user.id,
+      action: "actor.profile",
+      targetType: "actor",
+      targetId: current?.key ?? null,
+      // The typed text is not stored: it may be a private person's name.
+      meta: { d: page.span.to, result: match.kind },
+    });
+  }
+
+  const [issueParam, stanceParam] = [first(sp.isu), first(sp.sikap)];
+  const filters = {
+    issue: issueParam && data.issueLabel.has(issueParam) ? issueParam : null,
+    stance: isStance(stanceParam) ? stanceParam : null,
   };
-  const highRisk = rows.filter((r) => r.tier === "red").length;
-  const registerMeta = statementDate ? `Register pernyataan ${fmtDate(statementDate)}` : null;
-  const share = (n: number) => `${fmtPercent((n / actors.length) * 100, { digits: 0 })} dari aktor terpetakan`;
-  const stepHref = (patch: Record<string, string | null>) => hrefWith("/isu", sp, { item: null, ...patch });
+  const filtered = filterActorDb(data.actors, filters);
+  const snaHref = `${hrefWith("/isu", sp, current && !filtered.some((a) => a.key === current.key) ? { isu: null, sikap: null, step: null } : { step: null })}#sna`;
 
+  const kontra = data.actors.filter((a) => a.stance === "kontra").length;
+  const band = (["tinggi", "sedang"] as const).map((b) => ({ b, n: data.actors.filter((a) => a.risk?.band === b).length })).find((x) => x.n > 0);
+  const windowLabel = fmtWindow(data.window);
+  const registerLabel = data.registerDate ? `register pernyataan ${fmtDate(data.registerDate)}` : "register pernyataan (belum ada)";
+
+  // Issue steps keep the existing views: the one-day list + drawer, or the period table.
   const selected = first(sp.item);
-  const detail = isIssueKey(selected) ? await getIssueDetail(date, selected) : null;
-  if (detail) await auditView(user.id, `/isu/${detail.issue.key}`, { d: date, via: "drawer" });
+  const issueStep = day !== null && step !== "aktor";
+  const [rows, history, cfg, detail] = await Promise.all([
+    issueStep ? listIssueSnapshots(day) : [],
+    issueStep ? listVmHistory(day, TREND_EDITIONS) : new Map<string, (number | null)[]>(),
+    issueStep ? getViralConfig() : null,
+    // The Overview links to /isu?item=<key> without a step: the drawer opens on any step.
+    day && isIssueKey(selected) ? getIssueDetail(day, selected) : null,
+  ]);
+  if (detail && day) await auditView(user.id, `/isu/${detail.issue.key}`, { d: day, via: "drawer" });
 
-  const drawerHref = (r: IssueRow) => hrefWith("/isu", sp, { item: r.key });
-  const allColumns: Column<IssueRow>[] = [
-    { key: "isu", header: "Isu", render: (r) => <IssueName row={r} />, sortValue: (r) => r.label },
-    {
-      key: "vm",
-      header: "Viral Meter",
-      className: "min-w-52",
-      render: (r) => <VmMeter vm={r.vm} cfg={cfg} />,
-      sortValue: (r) => r.vm,
-    },
-    {
-      key: "tren",
-      header: "Tren",
-      className: "hidden lg:table-cell",
-      render: (r) => {
-        const vms = history.get(r.key) ?? [];
-        const known = vms.filter((v): v is number => v !== null);
-        return (
-          <Sparkline
-            values={vms}
-            domain={[0, 100]}
-            width={80}
-            height={24}
-            className="text-fg-muted"
-            label={
-              known.length >= 2
-                ? `VM ${fmtNumber(known.length)} edisi terakhir: ${fmtNumber(known[0], { digits: 0 })} ke ${fmtNumber(known[known.length - 1], { digits: 0 })}`
-                : "Tren belum tersedia"
-            }
-          />
-        );
-      },
-    },
-    { key: "delta", header: "Δ", align: "right", render: (r) => <Delta value={r.delta} />, sortValue: (r) => r.delta },
-    { key: "kontra", header: "Kontra", align: "right", render: (r) => <Pct value={r.kontraPct} />, sortValue: (r) => r.kontraPct },
-    { key: "online", header: "Daring", align: "right", className: "hidden lg:table-cell", render: (r) => <Pct value={r.onlineShare} />, sortValue: (r) => r.onlineShare },
-    { key: "social", header: "Medsos", align: "right", className: "hidden lg:table-cell", render: (r) => <Pct value={r.socialShare} />, sortValue: (r) => r.socialShare },
-    { key: "level", header: "Level", render: (r) => (r.level ? <LevelChip level={r.level} /> : <span className="text-fg-subtle">—</span>), sortValue: (r) => (r.level ? LEVEL_SEVERITY[r.level] : null) },
-    {
-      key: "trigger",
-      header: "Pemicu",
-      className: "hidden xl:table-cell max-w-[22rem]",
-      render: (r) => <span className="line-clamp-2 text-sm text-fg-muted">{r.trigger ?? "—"}</span>,
-    },
-  ];
-  const columns = allColumns.filter((c) => !OPTIONAL[c.key] || rows.some((r) => OPTIONAL[c.key](r) !== null));
+  let profileBody: ReactNode = null;
+  if (report) {
+    profileBody = <ProfileView report={report} sp={sp} snaHref={snaHref} registerDate={data.registerDate} />;
+  } else if (match && match.kind !== "found" && query) {
+    profileBody = <ProfileMatchList query={query} match={match} sp={sp} />;
+  } else if (canProfile && rawQuery && !query) {
+    profileBody = <p className="text-sm font-semibold text-negative-fg">Isi nama aktor/akun dulu (min. 2 huruf).</p>;
+  }
 
   return (
     <div className="space-y-6 md:space-y-8">
-      <BlufCard
-        eyebrow={`${QUESTION.replace("?", "")} · ${editionDayLong(date, running)}`}
-        title={issuesMovesTakeaway(rows)}
-        status={{
-          label: "Isu risiko tinggi",
-          value: fmtNumber(highRisk),
-          tone: highRisk > 0 ? "negative" : "default",
-          chip: <StatusChip tone="neutral">dari {fmtNumber(rows.length)} isu</StatusChip>,
-        }}
-        meta={registerMeta ?? undefined}
-      >
-        Diurutkan menurut Viral Meter; pilih isu untuk alasan perubahan, arahan, dan bukti.
-        {actors.length > 0 && ` ${actorsSentence(stances)}`}
-      </BlufCard>
+      <PageHeader
+        eyebrow={`Issue & Actor Discovery · ${rangeLabel(page.state)}`}
+        title={
+          data.actors.length > 0
+            ? `${fmtNumber(data.actors.length)} aktor terpetakan; ${fmtNumber(kontra)} KONTRA pemerintah${band ? `, ${fmtNumber(band.n)} berisiko ${band.b}` : ""}.`
+            : "Belum ada aktor terpetakan di periode ini."
+        }
+        description="Profiling satu aktor, database pejabat dan instansi dengan klasifikasi PRO/NETRAL/KONTRA, dan peta jaringan ke isu. Semua dari data asli: register pernyataan dan berita pipeline."
+        meta={`Sebutan berita ${windowLabel} · ${fmtNumber(data.scanned)} artikel dipindai · ${registerLabel}`}
+      />
 
-      {actors.length > 0 && (
-        <KPIRow>
-          <KPI label="Aktor terpetakan" value={actors.length} hint={`${fmtNumber(statements.length)} pernyataan di register`} href={stepHref({ step: "aktor", sikap: null })} />
-          <KPI label="KONTRA pemerintah" value={stances.kontra} tone="alert" hint={share(stances.kontra)} href={stepHref({ step: "aktor", sikap: "kontra" })} />
-          <KPI label="Netral / campuran" value={stances.netral} tone="gold" hint={share(stances.netral)} href={stepHref({ step: "aktor", sikap: "netral" })} />
-          <KPI label="PRO pemerintah" value={stances.pro} tone="positive" hint={share(stances.pro)} href={stepHref({ step: "aktor", sikap: "pro" })} />
-        </KPIRow>
-      )}
+      <div id="profiling" className="scroll-mt-24">
+        <SectionPanel
+          tone="cream"
+          title="Profiling aktor"
+          description="Nama pejabat, instansi, atau penutur register → Profiling Report 19 bagian dari data asli, dengan celah data yang jujur."
+        >
+          <ProfilingBox key={query ?? ""} initialQuery={query ?? ""} names={data.actors.map((a) => a.name)} canProfile={canProfile}>
+            {profileBody}
+          </ProfilingBox>
+        </SectionPanel>
+      </div>
 
-      <StepTabs label="Alur discovery" param="step" tabs={STEPS.map((t) => ({ ...t }))} />
-
-      {step === "isu" &&
-        (rows.length === 0 ? (
-          <EmptyState description="Edisi ini belum memuat data isu." />
-        ) : (
-          <div className="space-y-5">
-            <FilterBar rows={rows} filters={filters} query={sp} />
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-              <p className="text-sm text-fg-muted" aria-live="polite">
-                Menampilkan <span className="num font-semibold text-fg">{fmtNumber(shown.length)}</span> dari{" "}
-                <span className="num">{fmtNumber(rows.length)}</span> isu
-              </p>
-              {sentimentPending(rows) && (
-                <p className="flex flex-wrap items-center gap-2 text-sm text-fg-subtle">
-                  <PendingSentiment />
-                  Kontra dan level muncul setelah label sentimen (Jev) masuk.
-                </p>
-              )}
-              {sentimentInterim(rows) && <InterimSentimentNote />}
-            </div>
-            {shown.length === 0 ? (
-              <EmptyState
-                title="Tidak ada isu yang cocok"
-                description="Ubah atau hapus filter untuk melihat isu lain."
-                action={
-                  <Link href={hrefWith("/isu", sp, { level: null, tier: null, kind: null })} className="font-semibold text-fg underline">
-                    Hapus filter
-                  </Link>
-                }
-              />
-            ) : (
-              <>
-                <IssueStackList rows={shown} hrefFor={drawerHref} label="Daftar isu" className="md:hidden" />
-                <Table
-                  className="hidden md:block"
-                  caption="Daftar isu menurut Viral Meter"
-                  columns={columns}
-                  rows={shown}
-                  rowKey={(r) => r.key}
-                  rowHref={drawerHref}
-                  sort={first(sp.sort)}
-                />
-              </>
-            )}
-          </div>
-        ))}
+      <StepTabs label="Alur discovery" param="step" tabs={STEPS.map((t) => ({ ...t }))} defaultValue="aktor" />
 
       {step === "aktor" && (
         <>
-          <SectionPanel
-            title="Klasifikasi aktor · PRO vs KONTRA pemerintah"
-            description="Dari register pernyataan pejabat: sejalan = pro, menekan = kontra, perlu diselaraskan dan netral = netral/campuran. Sikap aktor = kelompok pernyataan terbanyak; seri dihitung netral/campuran."
-          >
-            <FallbackNote from={statementDate} date={date} className="mb-4" />
-            {actors.length > 0 ? (
-              <ActorClassification actors={actors} filters={actorFilters} sp={sp} sort={first(sp.urut) ?? null} />
-            ) : (
-              <EmptyState description="Belum ada register pernyataan untuk edisi ini atau sebelumnya, jadi aktor belum bisa diklasifikasikan." />
-            )}
-          </SectionPanel>
-          <SourcePending what="Social Network Analysis · jaringan antar aktor" note="Relasi amplifikasi dan reply antar akun belum dikumpulkan; peta jaringan tampil setelah sumbernya masuk." />
+          <div id="database" className="scroll-mt-24">
+            <SectionPanel
+              title="Database aktor"
+              description={`Pejabat dan instansi dari ${registerLabel} dan sebutan berita pipeline. Klasifikasi: sejalan = PRO, menekan = KONTRA, lainnya = NETRAL. Risiko = porsi KONTRA × volume sebutan.`}
+              meta={`${fmtNumber(filtered.length)} dari ${fmtNumber(data.actors.length)} aktor`}
+            >
+              <div className="space-y-4">
+                <ActorFilters actors={data.actors} filters={filters} sp={sp} />
+                <ActorTable rows={filtered} sp={sp} sort={first(sp.urut) ?? null} canProfile={canProfile} current={current?.key ?? null} />
+                <p className="meta">Pengaruh = artikel yang menyebut aktor · Relasi = isu terkait · Risiko tanpa pernyataan = belum dinilai</p>
+              </div>
+            </SectionPanel>
+          </div>
+          <div id="sna" className="scroll-mt-24">
+            <SectionPanel
+              title="Peta jaringan sosial (SNA)"
+              description="Aktor ↔ isu dari pernyataan register dan berita yang menyebut aktor pada isu itu. Mengikuti filter di atas."
+            >
+              <SnaMap actors={filtered} current={current?.key ?? null} sp={sp} canProfile={canProfile} kl={data.kl} />
+            </SectionPanel>
+          </div>
+          <SourcePending what="Relasi antar akun media sosial (amplifikasi, reply)" note="Konektor medsos menyimpan unggahan tanpa identitas akun, jadi jaringan antar akun belum bisa dipetakan." />
         </>
       )}
 
-      {step === "topik" && <TopicRiskStep rows={rows} clusters={stanceByCluster(statements)} registerMeta={registerMeta} />}
+      {step === "isu" && (day && cfg ? <IssueListStep rows={rows} history={history} cfg={cfg} sp={sp} /> : <IsuPeriod page={page} sp={sp} />)}
 
-      {detail && <IssueDrawer detail={detail} date={date} closeHref={hrefWith("/isu", sp, { item: null })} />}
+      {step === "topik" &&
+        (day ? (
+          <TopicRiskStep
+            rows={rows}
+            clusters={stanceByCluster(data.statements)}
+            registerMeta={data.registerDate ? `Register pernyataan ${fmtDate(data.registerDate)}` : null}
+          />
+        ) : (
+          <EmptyState description="Topik × risiko dihitung per hari. Pilih satu tanggal di bilah atas." />
+        ))}
+
+      {detail && day && <IssueDrawer detail={detail} date={day} closeHref={hrefWith("/isu", sp, { item: null })} />}
     </div>
   );
 }

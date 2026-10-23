@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { EmptyState, PageHeader, Table, TierChip, type Column } from "@/components/ui";
+import { EmptyState, SectionPanel, Table, TierChip, type Column } from "@/components/ui";
 import { fmtDate, fmtNumber } from "@/lib/format";
 import { first } from "@/lib/page";
 import { issueSeries, type IssueSeries, type PageRange } from "@/lib/queries/range";
-import { fmtCoverage, rangeDays, rangeLabel } from "@/lib/range";
+import { fmtCoverage, rangeDays } from "@/lib/range";
 import { FilterBar } from "./FilterBar";
 import { GapSparkline } from "./GapSparkline";
 import { filterIssues, hrefWith, parseIssueFilters, type FilterFields, type QueryState } from "./model";
@@ -15,8 +15,8 @@ type PeriodRow = IssueSeries & FilterFields;
 
 const num = (v: number | null) => <span className="num">{fmtNumber(v, { digits: 1 })}</span>;
 
-/** /isu in range mode: one row per issue with period aggregates. Callers ran requireUser(). */
-export async function IsuPeriod({ page, sp, question }: { page: PageRange; sp: QueryState; question: string }) {
+/** /isu "Daftar isu" step in range mode: one row per issue with period aggregates. Callers ran requireUser(). */
+export async function IsuPeriod({ page, sp }: { page: PageRange; sp: QueryState }) {
   const vm = await issueSeries(page.span);
   const days = rangeDays(page.span);
   const rows: PeriodRow[] = vm.issues.map((s) => ({ ...s, level: s.latest.level, tier: s.latest.tier, kind: null }));
@@ -76,14 +76,11 @@ export async function IsuPeriod({ page, sp, question }: { page: PageRange; sp: Q
   ];
 
   return (
-    <>
-      <PageHeader
-        eyebrow={`${question.replace("?", "")} · ${rangeLabel(page.state)}`}
-        title={periodMovesTakeaway(vm.issues, days.length)}
-        description="Diurutkan menurut rata-rata Viral Meter periode. Δ = VM hari terakhir − hari pertama yang ada datanya."
-        meta={fmtCoverage(page.coverage)}
-      />
-
+    <SectionPanel
+      title="Daftar isu"
+      description={`${periodMovesTakeaway(vm.issues, days.length)} Diurutkan menurut rata-rata Viral Meter periode. Δ = VM hari terakhir − hari pertama yang ada datanya.`}
+      meta={fmtCoverage(page.coverage)}
+    >
       {rows.length === 0 ? (
         <EmptyState description="Belum ada snapshot Viral Meter di periode ini. Pilih periode lain di bilah atas." />
       ) : (
@@ -137,6 +134,6 @@ export async function IsuPeriod({ page, sp, question }: { page: PageRange; sp: Q
           )}
         </div>
       )}
-    </>
+    </SectionPanel>
   );
 }
