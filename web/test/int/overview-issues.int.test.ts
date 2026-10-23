@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { requireEnv } from "../../scripts/env";
 import { createSql } from "@/lib/db-core";
 import { getIssueDetail, listIssueSnapshots } from "@/lib/queries/issues";
-import { SCORE_NARASI_SERIES, getOverview } from "@/lib/queries/overview";
+import { SCORE_NARASI_SERIES, getCriticalIssueNotes, getOverview } from "@/lib/queries/overview";
 
 /** Fixtures live on 2001-01-0x dates and `zz-oi-` keys so they never collide with other suites. */
 const sql = createSql(requireEnv("TEST_DATABASE_URL"), { max: 2 });
@@ -62,6 +62,7 @@ beforeAll(async () => {
     { editionDate: D2, issueKey: A, priority: "P1", action: "Arahan alpha", actors: ["Bakom"], product: "daily", kind: "arahan_ringkas", sortOrder: 1 },
     { editionDate: D2, issueKey: B, priority: "P2", action: "Bukan P1", product: "daily", kind: "arahan_isu", sortOrder: 2 },
     { editionDate: D2, issueKey: A, priority: "P1", action: "Arahan MS", product: "media_summary", kind: "arahan_ringkas", sortOrder: 1 },
+    { editionDate: D2, issueKey: A, priority: "P2", action: "Arahan alpha.", product: "daily", kind: "usulan_agenda", sortOrder: 3 },
   ]);
   await insert("series", [
     { seriesKey: SCORE_NARASI_SERIES, ts: new Date("2001-01-01T00:00:00+07:00"), value: 16 },
@@ -101,7 +102,7 @@ describe("listIssueSnapshots", () => {
 });
 
 describe("getOverview", () => {
-  it("assembles edition, Score Narasi (no future points), Arahan P1 and previous Siaga count", async () => {
+  it("assembles edition, Score Narasi (no future points), Arahan P1 and VM comparability", async () => {
     const ov = await getOverview(D2, sql);
     expect(ov).not.toBeNull();
     expect(ov!.edition).toMatchObject({ headline: "Alpha naik ke Siaga.", statusLevel: "siaga" });
@@ -109,13 +110,41 @@ describe("getOverview", () => {
     expect(ov!.scoreNarasi).toEqual({ value: 11, delta: -5, day: D2, stale: false });
     expect(ov!.arahan.map((a) => a.action)).toEqual(["Arahan alpha"]);
     expect(ov!.arahan[0]).toMatchObject({ issueKey: A, issueLabel: "Alpha", actors: ["Bakom"] });
-    expect(ov!.prevAttentionCount).toBe(1);
+    // Both fixtures are curated editions (no pipeline provenance): their VMs are comparable.
+    expect(ov!.prevComparable).toBe(true);
     expect(ov!.dailyBriefId).toBeNull();
   });
 
-  it("returns null for a missing edition and no previous count on the first edition", async () => {
+  it("returns null for a missing edition", async () => {
     expect(await getOverview("2001-01-09", sql)).toBeNull();
-    expect((await getOverview(D1, sql))!.prevAttentionCount).toBeNull();
+  });
+
+  it("marks VMs as not comparable when the previous edition came from the other method", async () => {
+    await sql`update editions set provenance = ${sql.json({ pipeline: "viral-meter" })} where date = ${D1}`;
+    try {
+      expect((await getOverview(D2, sql))!.prevComparable).toBe(false);
+    } finally {
+      await sql`update editions set provenance = null where date = ${D1}`;
+    }
+  });
+});
+
+describe("getCriticalIssueNotes", () => {
+  it("returns curated analysis and per-issue recommendations, daily first, repeats dropped, capped per issue", async () => {
+    const n = await getCriticalIssueNotes(D2, [A, B], 3, sql);
+    expect(n.analysis[A]).toEqual(["Analisis 1"]);
+    expect(n.analysis[B]).toEqual([]);
+    expect(n.recs[A].map((r) => [r.action, r.product, r.editionDate])).toEqual([
+      ["Arahan alpha", "daily", D2],
+      ["Arahan MS", "media_summary", D2],
+    ]);
+    expect(n.recs[B].map((r) => r.action)).toEqual(["Bukan P1"]);
+    expect((await getCriticalIssueNotes(D2, [A], 1, sql)).recs[A]).toHaveLength(1);
+  });
+
+  it("takes each issue's latest recommendations on or before the date and nothing for no keys", async () => {
+    expect((await getCriticalIssueNotes(D1, [A], 3, sql)).recs[A]).toBeUndefined();
+    expect(await getCriticalIssueNotes(D2, [], 3, sql)).toEqual({ analysis: {}, recs: {} });
   });
 });
 
@@ -131,7 +160,7 @@ describe("getIssueDetail", () => {
       { date: D1, vm: 60, level: "waspada" },
       { date: D2, vm: 80.5, level: "siaga" },
     ]);
-    expect(d!.recommendations.map((r) => r.action)).toEqual(["Arahan alpha", "Arahan MS"]);
+    expect(d!.recommendations.map((r) => r.action)).toEqual(["Arahan alpha", "Arahan alpha.", "Arahan MS"]);
     expect(d!.articles.map((a) => a.title)).toEqual(["Dalam jendela"]);
     expect(d!.statements.map((s) => s.no)).toEqual([2, 3, 1]);
     expect(d!.statementCounts).toEqual({ sejalan: 1, perlu_diselaraskan: 0, menekan: 1, netral: 1 });

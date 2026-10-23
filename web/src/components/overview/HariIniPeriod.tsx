@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { BlufCard, Card, EmptyState, KPI, KPIRow, Reveal } from "@/components/ui";
+import { Suspense } from "react";
+import { BlufCard, Card, EmptyState, KPI, KPIRow, Reveal, Skeleton } from "@/components/ui";
 import { hrefWith, type QueryState } from "@/components/issues/model";
 import { periodIssueHref, periodTakeaway, reachedTinggi, topRiser } from "@/components/issues/period";
 import { fmtDate, fmtDateTime, fmtNumber, fmtSigned } from "@/lib/format";
+import { first } from "@/lib/page";
 import { latestEditionWith } from "@/lib/queries/editions";
 import { getOverview } from "@/lib/queries/overview";
 import { articleStats, editionsIn, issueSeries, type PageRange } from "@/lib/queries/range";
@@ -11,6 +13,7 @@ import { coverage, fmtCoverage, rangeDays, rangeLabel, rangeQuery, type Coverage
 import { getViralConfig } from "@/lib/settings";
 import { ArahanList } from "./ArahanList";
 import { ArticleBars } from "./ArticleBars";
+import { GeoSection } from "./Sections";
 import { VmHeatmap } from "./VmHeatmap";
 
 const HL = { negative: "hl-negative", gold: "hl-gold" } as const;
@@ -79,6 +82,17 @@ export async function HariIniPeriod({ page, sp }: { page: PageRange; sp: QuerySt
           hint={`${fmtNumber(curated)} edisi kurasi · ${fmtNumber(eds.length - curated)} pipeline`}
         />
       </KPIRow>
+
+      <div className="mb-6 md:mb-8">
+        <Suspense fallback={<Skeleton className="h-[32rem] w-full rounded-[var(--radius-lg)]" />}>
+          <GeoSection
+            win={page.window}
+            hot={vm.issues}
+            initialLayer={first(sp.peta)}
+            issueHrefs={Object.fromEntries(vm.issues.map((s) => [s.key, periodIssueHref(s.key, sp)]))}
+          />
+        </Suspense>
+      </div>
 
       <Reveal className="grid gap-4 *:min-w-0 lg:grid-cols-12">
         <Card

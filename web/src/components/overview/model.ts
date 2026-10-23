@@ -37,13 +37,58 @@ export function seriesKpi(points: readonly SeriesPoint[], editionDate: string): 
   };
 }
 
-/** Δ count vs the previous edition; null when there is no previous edition. */
-export function countDelta(now: number, prev: number | null): number | null {
-  return prev === null ? null : now - prev;
-}
-
 /** "Mensesneg · Kepala Bakom · Polri" (empty → null). */
 export function fmtActors(actors: readonly string[] | null | undefined): string | null {
   const clean = (actors ?? []).map((a) => a.trim()).filter(Boolean);
   return clean.length ? clean.join(" · ") : null;
+}
+
+export interface Shares {
+  positif: number;
+  netral: number;
+  negatif: number;
+  /** Labelled articles (the denominator). */
+  labelled: number;
+}
+
+/** Labelled share per sentiment, whole %, summing to 100 (largest remainder); null when nothing is labelled. */
+export function sentimentShares(c: { positif: number; netral: number; negatif: number }): Shares | null {
+  const labelled = c.positif + c.netral + c.negatif;
+  if (labelled === 0) return null;
+  const keys = ["positif", "netral", "negatif"] as const;
+  const raw = keys.map((k) => (c[k] / labelled) * 100);
+  const floor = raw.map(Math.floor);
+  let left = 100 - floor.reduce((a, b) => a + b, 0);
+  const order = raw.map((v, i) => ({ i, rem: v - floor[i] })).sort((a, b) => b.rem - a.rem);
+  const out = [...floor];
+  for (const { i } of order) {
+    if (left <= 0) break;
+    out[i] += 1;
+    left -= 1;
+  }
+  return { positif: out[0], netral: out[1], negatif: out[2], labelled };
+}
+
+/** First sentence of a finding ("…; " or "…. "), the whole text when there is no sentence end. Decimals stay intact. */
+export function firstSentence(text: string): string {
+  const m = text.trim().match(/^([\s\S]+?[.;!?])(?=\s|$)/);
+  return (m ? m[1] : text.trim()).replace(/;$/, ".");
+}
+
+/** "Salin" text of the Arahan: one line each, "1. [timing] action (actors)". */
+export function arahanCopyText(items: readonly { timing: string | null; action: string; actors: readonly string[] }[]): string {
+  return items
+    .map((a, i) => {
+      const who = (a.actors ?? []).map((x) => x.trim()).filter(Boolean).join(", ");
+      return `${i + 1}. ${a.timing ? `[${a.timing}] ` : ""}${a.action}${who ? ` (${who})` : ""}`;
+    })
+    .join("\n");
+}
+
+/**
+ * Org matrix source of a Daily Brief recommendation: the short Daily Brief directive is the matrix's own "arahan"
+ * row (same id, so a card here and its row there are one action); every other one is an "isu" recommendation.
+ */
+export function assignSource(r: { product: string; kind: string }): "arahan" | "isu" {
+  return r.product === "daily" && r.kind === "arahan_ringkas" ? "arahan" : "isu";
 }

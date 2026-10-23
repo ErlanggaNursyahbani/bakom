@@ -105,7 +105,7 @@ Every module page under `(app)` follows the same order; leave out what has no da
 
 1. **Opener**: `BlufCard` (dashboard modules: Command Overview, President Watch, K/L Watch) or `PageHeader` (lists, editors, admin). One h1 per page. The top bar already shows the module name; don't repeat it as the h1.
 2. **Numbers**: one `KPIRow` of ≤ 4 `KPI`s with tones/tiers (VM → `tier`).
-3. **Flow** (optional): `StepTabs` when the page is a sequence of views (e.g. Daily Brief Lite).
+3. **Flow** (optional): `StepTabs` when the page is a sequence of views. Command Overview no longer uses it: it follows the v4.3 reading order (BLUF → peta provinsi → Viral Meter teratas → Temuan kunci → Isu kritis tabs → Arahan → collapsible "Detail" `<details>` panels with "Buka semua").
 4. **Panels**: `SectionPanel`s in a 2-column grid on desktop (`grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]`, main left, actions/arahan right), one column below 1024. Prioritised actions (P1–P3) go in a `tone="cream"` panel with filled P-chips.
 5. **Evidence**: tables / drawers with provenance in `.meta`.
 6. **No source** → `SourcePending` in place of the panel body, or leave the section out.
@@ -121,6 +121,7 @@ Gaps: sections `space-y-6` (`md:space-y-8`); cards in a grid `gap-4`. Wrap group
 - **Sequential** `--seq-1..6`: one blue ramp.
 - Axes: 12px `.num` ticks `--fg-subtle`, horizontal grid `--chart-grid`, no axis lines; percent and VM axes fixed 0–100. Tooltips `bg-surface-2` + `shadow-2`. No pies, donuts, gauges, 3D or dual axes.
 - Every chart has a text alternative, a skeleton, an error state with retry, and "Belum ada data" when empty.
+- **Peta provinsi** (`overview/ProvinceMap`, Command Overview): choropleth of article counts in the sequential blue ramp (`--seq-1` = no article, the busiest band always `--seq-6`); bands are relative to the busiest province of the layer (1 and 10/25/50/75 %) and the legend prints their ranges. Sentiment is never a fill: net is written next to each count (n<10 not concluded). Neighbouring land `--line` at half opacity. Rank markers 1–5 are drawn in screen pixels (12px mono) and pushed apart with leader lines; below 600px map width only the "Provinsi paling disorot" list carries ranks.
 - **Peta prioritas** (`programs/PriorityMap`, /program): the one exception to fixed axes. Net is symmetric (±50, widened in steps of 10 to fit), VM 25–95 widened to the data; gold dashed watch line at `tierGoldMin` labelled "VM 55 · ambang pantau"; top quadrants tinted `--negative-soft` / `--positive-soft`; marks = tinted circle + hue ring by net (±10 bands). Drawn at the container's real width (names placed without collisions, leader lines when moved); below 700px numbered bubbles + numbered legend, the same `#` as the table.
 
 ## 9. Interaction states

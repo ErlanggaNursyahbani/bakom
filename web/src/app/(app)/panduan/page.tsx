@@ -232,10 +232,13 @@ export default async function PanduanPage() {
               tercetak. Di edisi kurasi nilainya dari brief Bakom; di edisi pipeline dari label sikap per berita (minimal{" "}
               <span className="num">3</span> berita berlabel per hari).
             </IndexCard>
-            <IndexCard term="Skor peta provinsi">
-              Jumlah berita pipeline di jendela edisi (D−1 07.00 s.d. D 07.00 WIB) yang menyebut nama provinsi di judul atau
-              cuplikan, ditampilkan bersama net sentimen berita yang berlabel. Satu berita bisa menyebut beberapa provinsi. Skor
-              provinsi dari tulisan analis tidak dicampur ke angka ini.
+            <IndexCard term="Skor peta provinsi" id="skor-provinsi">
+              Jumlah berita pipeline di jendela edisi (D−1 07.00 s.d. D 07.00 WIB; pada rentang tanggal, seluruh jendela
+              periode) yang menyebut nama provinsi, ibu kota atau kota/kabupaten besarnya di judul atau cuplikan (dateline
+              kantor berita seperti &quot;JAKARTA –&quot; tidak dihitung), ditampilkan bersama net sentimen berita yang berlabel
+              (di bawah <span className="num">10</span> berita berlabel tidak disimpulkan). Satu berita bisa menyebut beberapa
+              provinsi. Warna peta mengikuti jumlah berita relatif terhadap provinsi tersibuk di layer itu. Skor provinsi dari
+              tulisan analis tidak dicampur ke angka ini.
             </IndexCard>
             <IndexCard term="Risiko instansi (K/L Watch)">
               <span className="font-semibold text-fg">Tinggi</span> bila Viral Meter K/L di atas {n(cfg.tierRedMin)} atau ada pernyataan
@@ -313,9 +316,9 @@ export default async function PanduanPage() {
   );
 }
 
-function IndexCard({ term, children }: { term: string; children: ReactNode }) {
+function IndexCard({ term, id, children }: { term: string; id?: string; children: ReactNode }) {
   return (
-    <div>
+    <div id={id} className={id ? "scroll-mt-28" : undefined}>
       <dt className="font-display font-extrabold text-fg">{term}</dt>
       <dd className="mt-1 text-sm text-fg-muted">{children}</dd>
     </div>

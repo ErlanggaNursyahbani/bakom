@@ -8,7 +8,6 @@ import {
   InterimSentimentNote,
   LevelChip,
   SectionPanel,
-  SourcePending,
   Table,
   VmMeter,
   type Column,
@@ -24,7 +23,7 @@ import {
   type QueryState,
 } from "@/components/issues/model";
 import { KeyArticles } from "@/components/media/KeyArticles";
-import { fmtDate, fmtNumber } from "@/lib/format";
+import { fmtDate, fmtNumber, fmtSigned } from "@/lib/format";
 import { fmtWindow, type LiveWindow } from "@/lib/live";
 import { first } from "@/lib/page";
 import { listLiveByIssue, type OutletVolume } from "@/lib/queries/live";
@@ -34,11 +33,12 @@ import { issueSeries } from "@/lib/queries/range";
 import { addDays, rangeDays } from "@/lib/range";
 import type { ViralConfig } from "@/lib/viral";
 import { ArahanItems } from "./ArahanList";
-import { sentimentShares, type Step } from "./steps";
+import { sentimentShares } from "./model";
 import { VmHeatmap } from "./VmHeatmap";
 import { VmRankChart } from "./VmRankChart";
 
-export interface StepContext {
+/** What every Detail panel of Command Overview needs. Callers ran requireUser(). */
+export interface DetailContext {
   date: string;
   sp: QueryState;
   ov: Overview;
@@ -53,29 +53,7 @@ const OUTLETS = 8;
 const LIVE_ISSUES = 5;
 const KEY_ARTICLES = 8;
 
-/** The active "Alur Daily Brief Lite" step. Only that step's data is queried. Callers ran requireUser(). */
-export function StepPanel({ step, ctx }: { step: Step; ctx: StepContext }) {
-  switch (step) {
-    case "ringkasan":
-      return <SummaryStep ctx={ctx} />;
-    case "media":
-      return <MediaStep ctx={ctx} />;
-    case "peta":
-      return <MapStep ctx={ctx} />;
-    case "sentimen":
-      return <SentimentStep ctx={ctx} />;
-    case "tabel":
-      return <TableStep ctx={ctx} />;
-    case "analisis":
-      return <AnalysisStep ctx={ctx} />;
-    case "meter":
-      return <MeterStep ctx={ctx} />;
-    case "bukti":
-      return <EvidenceStep ctx={ctx} />;
-  }
-}
-
-function IssuesLink({ ctx, label = "Semua isu" }: { ctx: StepContext; label?: string }) {
+function IssuesLink({ ctx, label = "Semua isu" }: { ctx: DetailContext; label?: string }) {
   return (
     <Link
       href={hrefWith("/isu", {}, { d: ctx.date })}
@@ -89,7 +67,7 @@ function IssuesLink({ ctx, label = "Semua isu" }: { ctx: StepContext; label?: st
 
 /* 1 ---------- Ringkasan eksekutif ---------- */
 
-function SummaryStep({ ctx }: { ctx: StepContext }) {
+export function SummaryStep({ ctx }: { ctx: DetailContext }) {
   const { notes, dailyBriefId } = ctx.ov;
   const has = notes && (notes.summary || notes.findings.length > 0);
   return (
@@ -145,7 +123,7 @@ function SummaryStep({ ctx }: { ctx: StepContext }) {
 
 /* 2 ---------- Media monitoring ---------- */
 
-async function MediaStep({ ctx }: { ctx: StepContext }) {
+export async function MediaStep({ ctx }: { ctx: DetailContext }) {
   const { volume, win } = ctx;
   const groups = volume.total ? (await listLiveByIssue(win, 2)).slice(0, LIVE_ISSUES) : [];
   return (
@@ -195,7 +173,7 @@ async function MediaStep({ ctx }: { ctx: StepContext }) {
 
 /* 3 ---------- Peta isu · Viral Meter ---------- */
 
-async function MapStep({ ctx }: { ctx: StepContext }) {
+export async function MapStep({ ctx }: { ctx: DetailContext }) {
   const { date, ov, cfg } = ctx;
   const span = { from: addDays(date, -(HEAT_DAYS - 1)), to: date };
   const vm = await issueSeries(span);
@@ -235,8 +213,9 @@ const SENTIMENT_PARTS = [
   { key: "negatif", label: "Negatif", fill: "var(--negative)", ink: "text-negative-fg" },
 ] as const;
 
-async function SentimentStep({ ctx }: { ctx: StepContext }) {
+export async function SentimentStep({ ctx }: { ctx: DetailContext }) {
   const counts = await articleSentiment(ctx.win);
+  const score = ctx.ov.scoreNarasi;
   const shares = sentimentShares(counts);
   const rows = ctx.ov.issues
     .filter((r) => r.kontraPct !== null || r.proPct !== null)
@@ -253,6 +232,14 @@ async function SentimentStep({ ctx }: { ctx: StepContext }) {
         meta={`Pipeline · ${fmtWindow(ctx.win)}`}
       >
         {counts.interim > 0 && <InterimSentimentNote className="mb-4" />}
+        {score.value !== null && (
+          <p className="mb-4 text-sm text-fg-muted">
+            Score Narasi berita daring (% positif − % negatif, Media Summary):{" "}
+            <span className="num font-bold text-accent-fg">{fmtSigned(score.value, { digits: Number.isInteger(score.value) ? 0 : 1 })}</span>
+            {score.delta !== null && <span className="num"> ({fmtSigned(score.delta, { digits: 1 })} dari titik sebelumnya)</span>}
+            {score.stale && score.day && <span> · data per {fmtDate(score.day)}</span>}
+          </p>
+        )}
         {shares ? (
           <figure>
             <div
@@ -323,7 +310,7 @@ async function SentimentStep({ ctx }: { ctx: StepContext }) {
 
 /* 5 ---------- Tabel isu ---------- */
 
-function TableStep({ ctx }: { ctx: StepContext }) {
+export function TableStep({ ctx }: { ctx: DetailContext }) {
   const { issues } = ctx.ov;
   const drawerHref = (r: IssueRow) => hrefWith("/", ctx.sp, { isu: r.key });
   const base: Column<IssueRow>[] = [
@@ -376,7 +363,7 @@ const REC_GROUPS = [
   { kind: "usulan_agenda", title: "Usulan agenda", note: "Agenda komunikasi yang diusulkan untuk hari-hari berikut." },
 ] as const;
 
-async function AnalysisStep({ ctx }: { ctx: StepContext }) {
+export async function AnalysisStep({ ctx }: { ctx: DetailContext }) {
   const recs = await listDailyRecommendations(ctx.date);
   const groups = REC_GROUPS.map((g) => ({ ...g, items: recs.items.filter((r) => r.kind === g.kind) })).filter((g) => g.items.length);
   return (
@@ -403,7 +390,7 @@ async function AnalysisStep({ ctx }: { ctx: StepContext }) {
 
 /* 7 ---------- Meter detail ---------- */
 
-function MeterStep({ ctx }: { ctx: StepContext }) {
+export function MeterStep({ ctx }: { ctx: DetailContext }) {
   const rows = ctx.ov.issues.filter((r) => r.vm !== null).sort((a, b) => b.vm! - a.vm!);
   return (
     <SectionPanel
@@ -437,10 +424,9 @@ function MeterStep({ ctx }: { ctx: StepContext }) {
 
 /* 8 ---------- Bukti ---------- */
 
-async function EvidenceStep({ ctx }: { ctx: StepContext }) {
+export async function EvidenceStep({ ctx }: { ctx: DetailContext }) {
   const articles = (await listKeyArticles(ctx.date)).slice(0, KEY_ARTICLES);
   return (
-    <div className="space-y-4">
       <SectionPanel
         title="Bukti terbaru"
         description="Artikel kunci kurasi (31 hari s.d. edisi), terbaru dulu, dengan sumber aslinya."
@@ -456,7 +442,5 @@ async function EvidenceStep({ ctx }: { ctx: StepContext }) {
       >
         <KeyArticles articles={articles} empty="Belum ada artikel kunci kurasi sampai edisi ini." />
       </SectionPanel>
-      <SourcePending what="Sebaran isu dan sentimen per provinsi (geo-spasial)" />
-    </div>
   );
 }

@@ -2,7 +2,7 @@ import "server-only";
 import { sql as defaultSql, type Sql } from "@/lib/db";
 import type { LiveWindow } from "@/lib/live";
 import type { Level } from "@/lib/viral";
-import { isAttentionLevel, type IssueRow, type Provenance } from "@/components/issues/model";
+import type { IssueRow, Provenance } from "@/components/issues/model";
 import { seriesKpi, type SeriesKpi, type SeriesPoint } from "@/components/overview/model";
 import { latestEditionWith } from "./editions";
 import { listIssueSnapshots } from "./issues";
@@ -50,14 +50,17 @@ export interface Overview {
   edition: OverviewEdition;
   notes: EditionNotes | null;
   issues: IssueRow[];
-  /** Siaga/Krisis count of the previous edition; null when there is none. */
-  prevAttentionCount: number | null;
   scoreNarasi: SeriesKpi;
   arahan: Arahan[];
   /** Edition the Arahan P1 come from (latest one ≤ the selected edition that has them); null when none has. */
   arahanDate: string | null;
   /** The edition's daily brief (any status), for the header link. */
   dailyBriefId: string | null;
+  /**
+   * False when the previous edition was made by the other method (curated PDF vs pipeline Viral Meter): their VMs
+   * are not comparable, so a Δ from the previous edition's VM is not shown (a printed vm_prev still is).
+   */
+  prevComparable: boolean;
 }
 
 /** Everything Hari Ini shows for one edition; null when the edition does not exist. */
@@ -71,11 +74,8 @@ export async function getOverview(date: string, db: Sql = defaultSql): Promise<O
     latestEditionWith("arahan", date, db),
     latestEditionWith("findings", date, db),
   ]);
-  const [issues, prev, points, arahan, brief, notes] = await Promise.all([
+  const [issues, points, arahan, brief, notes, kinds] = await Promise.all([
     listIssueSnapshots(date, db),
-    db<{ level: Level | null }[]>`
-      select level from issue_snapshots
-      where edition_date = (select max(date) from editions where date < ${date})`,
     db<SeriesPoint[]>`
       select ts, value from series
       where series_key = ${SCORE_NARASI_SERIES}
@@ -94,17 +94,74 @@ export async function getOverview(date: string, db: Sql = defaultSql): Promise<O
       order by (status = 'published') desc, created_at desc limit 1`,
     db<(Omit<EditionNotes, "findings"> & { findings: unknown })[]>`
       select date, summary, findings, provenance from editions where date = ${notesDate}`,
+    db<{ pipeline: boolean }[]>`
+      select provenance ? 'pipeline' as pipeline from editions
+      where date = ${date} or date = (select max(date) from editions where date < ${date})`,
   ]);
 
   return {
     edition: { ...edition, findings: parseFindings(edition.findings) },
     issues,
-    prevAttentionCount: prev.length ? prev.filter((r) => isAttentionLevel(r.level)).length : null,
     scoreNarasi: seriesKpi(points, date),
     arahan,
     arahanDate,
     notes: notes[0] ? { ...notes[0], findings: parseFindings(notes[0].findings) } : null,
     dailyBriefId: brief[0]?.id ?? null,
+    prevComparable: kinds.length < 2 || kinds[0].pipeline === kinds[1].pipeline,
+  };
+}
+
+/** A Daily Brief recommendation linked to one issue, from that issue's latest edition ≤ the selected one. */
+export interface IssueRecommendation extends Arahan {
+  kind: string;
+  product: string;
+  editionDate: string;
+}
+
+export interface CriticalIssueNotes {
+  /** Curated analysis bullets of the selected edition's snapshot (empty on pipeline editions). */
+  analysis: Record<string, string[]>;
+  /** Up to `perIssue` recommendations per issue: daily per-issue directive first, then the short arahan, agenda, other products. */
+  recs: Record<string, IssueRecommendation[]>;
+}
+
+/** Characters of an action compared to drop a recommendation that repeats another one of the same issue. */
+const OPENING = 40;
+
+/** Analysis and recommendations behind "Isu kritis" for `keys` on `date`. */
+export async function getCriticalIssueNotes(
+  date: string,
+  keys: readonly string[],
+  perIssue: number,
+  db: Sql = defaultSql,
+): Promise<CriticalIssueNotes> {
+  if (keys.length === 0) return { analysis: {}, recs: {} };
+  const [snaps, recs] = await Promise.all([
+    db<{ issueKey: string; analysis: unknown }[]>`
+      select issue_key, analysis from issue_snapshots where edition_date = ${date} and issue_key = any(${keys})`,
+    db<IssueRecommendation[]>`
+      select r.id, r.kind, r.product, r.edition_date, r.issue_key, coalesce(i.short_name, i.name) as issue_label,
+             r.priority, r.timing, r.action, r.actors, r.provenance
+      from recommendations r join issues i on i.key = r.issue_key
+      where r.issue_key = any(${keys})
+        and r.edition_date = (select max(x.edition_date) from recommendations x
+                              where x.issue_key = r.issue_key and x.edition_date <= ${date})
+      order by r.issue_key, (r.product = 'daily') desc,
+               case r.kind when 'arahan_isu' then 0 when 'arahan_ringkas' then 1 when 'usulan_agenda' then 2 else 3 end,
+               r.priority, r.sort_order, r.id`,
+  ]);
+  // The daily per-issue directive and the agenda often open with the same sentence: show it once.
+  const opening = (r: IssueRecommendation) => r.action.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().slice(0, OPENING);
+  const byIssue: Record<string, IssueRecommendation[]> = {};
+  for (const r of recs) {
+    const list = (byIssue[r.issueKey!] ??= []);
+    if (list.length < perIssue && !list.some((x) => opening(x) === opening(r))) list.push(r);
+  }
+  return {
+    analysis: Object.fromEntries(
+      snaps.map((s) => [s.issueKey, Array.isArray(s.analysis) ? s.analysis.filter((a): a is string => typeof a === "string" && a.trim() !== "") : []]),
+    ),
+    recs: byIssue,
   };
 }
 
