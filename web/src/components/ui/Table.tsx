@@ -87,7 +87,8 @@ export function Table<T>({
   const cellPad = dense ? "px-3 py-2" : "px-4 py-3.5";
 
   return (
-    <div className={cn("overflow-auto rounded-[var(--radius-lg)] border border-line bg-surface", maxHeightClass, className)}>
+    // relative: sr-only cell text (position:absolute) must be clipped by this scroller, not widen the page.
+    <div className={cn("relative overflow-auto rounded-[var(--radius-lg)] border border-line bg-surface", maxHeightClass, className)}>
       <table className={cn("w-full border-collapse", dense ? "text-sm" : "text-base")}>
         <caption className="sr-only">{caption}</caption>
         <thead className="sticky top-0 z-10 bg-surface shadow-[inset_0_-1px_0_var(--line-strong)]">
