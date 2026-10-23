@@ -2,7 +2,7 @@ import "server-only";
 import { sql } from "@/lib/db";
 import type { DayValue } from "@/components/media/model";
 import type { LiveWindow } from "@/lib/live";
-import type { ProgramRow, RecommendationRow } from "@/components/programs/model";
+import type { ProgramIssue, ProgramRow, RecommendationRow } from "@/components/programs/model";
 
 /** Column list as a fragment (a function so the pool is only created on first use). */
 const programColumns = () => sql`
@@ -12,6 +12,20 @@ const programColumns = () => sql`
 /** Every program with its linked issue (for the range-mode Viral Meter trend), by name. */
 export async function listAllPrograms(): Promise<{ key: string; name: string; issueKey: string | null }[]> {
   return sql`select key, name, issue_key from programs order by name`;
+}
+
+/**
+ * Every program with its linked issue's snapshot on `date` (VM, level, pro/kontra and the labelled-article count
+ * behind them); the snapshot fields are null when the issue has none that day. For the priority map.
+ */
+export async function listProgramIssues(date: string): Promise<ProgramIssue[]> {
+  return sql<ProgramIssue[]>`
+    select p.key, p.name, p.issue_key, i.name as issue_name, s.vm, s.pro_pct, s.kontra_pct, s.level,
+           case when s.provenance->>'labelled' ~ '^[0-9]+$' then (s.provenance->>'labelled')::int end as labelled
+    from programs p
+    left join issues i on i.key = p.issue_key
+    left join issue_snapshots s on s.issue_key = p.issue_key and s.edition_date = ${date}
+    order by p.name`;
 }
 
 /** Programs with a snapshot in the edition. */

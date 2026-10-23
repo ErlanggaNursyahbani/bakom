@@ -13,7 +13,10 @@ export interface SparklineProps {
 
 /** Tiny trend line, pure SVG, colored by `currentColor` (set text-* on className). */
 export function Sparkline({ values, width = 96, height = 28, domain, label, className }: SparklineProps) {
-  const pts = values.map((v, i) => ({ v, i })).filter((p): p is { v: number; i: number } => p.v !== null);
+  // Gaps (null, or a missing/NaN entry in a sparse series) are skipped, never drawn as NaN.
+  const pts = values
+    .map((v, i) => ({ v, i }))
+    .filter((p): p is { v: number; i: number } => typeof p.v === "number" && Number.isFinite(p.v));
   if (pts.length < 2) {
     return <span className={cn("text-xs text-fg-subtle", className)}>—</span>;
   }

@@ -246,3 +246,104 @@ export function programsBody(rows: readonly ProgramRow[]): string {
   const head = top ? `VM tertinggi: ${shortName(top.name)} (${fmtNumber(top.vm, { digits: 1 })}).` : "Viral Meter program belum ada data.";
   return `${head} Ukuran pro/kontra media sosial baru ada untuk ${fmtNumber(social)} dari ${fmtNumber(rows.length)} program.`;
 }
+
+// ---------------------------------------------------------------- sample rule (old COMINT "sampel <10")
+
+/** Fewer labelled items than this: the pro/kontra split is not concluded (old COMINT rule, same as the pipeline). */
+export const MIN_SAMPLE = 10;
+
+export type SplitReading = { kind: "ok"; split: Split; n: number | null } | { kind: "small"; n: number | null } | { kind: "none" };
+
+const SMALL_NOTE = /sedikit/i;
+
+/**
+ * Old COMINT rule "sampel <10, tidak disimpulkan". `n` = labelled items behind the split when known (pipeline);
+ * the curated briefs print no n, but say so in `note` ("percakapan sangat sedikit") when the sample was too small.
+ */
+export function readSplit(pro: number | null, kontra: number | null, n: number | null, note: string | null = null): SplitReading {
+  if (n !== null && n < MIN_SAMPLE) return { kind: "small", n };
+  const split = proKontraSplit(pro, kontra);
+  if (split) return { kind: "ok", split, n };
+  if (note && SMALL_NOTE.test(note)) return { kind: "small", n };
+  return { kind: "none" };
+}
+
+// ---------------------------------------------------------------- priority map + portfolio table
+
+/** A program with its linked issue's snapshot on one edition (all null when the issue has none that day). */
+export interface ProgramIssue {
+  key: string;
+  name: string;
+  issueKey: string | null;
+  issueName: string | null;
+  vm: number | null;
+  proPct: number | null;
+  kontraPct: number | null;
+  level: Level | null;
+  /** Labelled articles behind pro/kontra (pipeline provenance). */
+  labelled: number | null;
+}
+
+/** "kurasi" = the edition's curated program cards (net = media sosial); "pipeline" = the linked issue's snapshot. */
+export type PortfolioSource = "kurasi" | "pipeline";
+
+export interface PortfolioRow {
+  key: string;
+  name: string;
+  issueKey: string | null;
+  issueName: string | null;
+  vm: number | null;
+  /** Pro minus kontra, −100..100 (rounded). */
+  net: number | null;
+  /** Why `net` is missing: sample too small, or not measured. */
+  netGap: "small" | "none" | null;
+  level: Level | null;
+  /** Map/table number: VM rank, highest first (programs without VM last, by name). */
+  no: number;
+}
+
+function numbered(rows: Omit<PortfolioRow, "no">[]): PortfolioRow[] {
+  return [...rows]
+    .sort((a, b) => (b.vm ?? -1) - (a.vm ?? -1) || a.name.localeCompare(b.name, "id"))
+    .map((r, i) => ({ ...r, no: i + 1 }));
+}
+
+const gapOf = (r: SplitReading): PortfolioRow["netGap"] => (r.kind === "ok" ? null : r.kind);
+
+/**
+ * Every program, numbered by VM. Curated: VM, level and social pro/kontra from the edition's program cards.
+ * Pipeline: the linked issue's VM, level and news pro/kontra (net = pro − kontra; neutral articles count in n).
+ */
+export function portfolioRows(source: PortfolioSource, all: readonly ProgramIssue[], curated: readonly ProgramRow[] = []): PortfolioRow[] {
+  const cards = new Map(curated.map((p) => [p.key, p]));
+  return numbered(
+    all.map((p) => {
+      const base = { key: p.key, name: p.name, issueKey: p.issueKey, issueName: p.issueName };
+      if (source === "kurasi") {
+        const c = cards.get(p.key);
+        const r = readSplit(c?.socialPro ?? null, c?.socialKontra ?? null, null, c?.socialNote ?? null);
+        return { ...base, vm: c?.vm ?? null, net: r.kind === "ok" ? Math.round(r.split.pro - r.split.kontra) : null, netGap: gapOf(r), level: c?.level ?? null };
+      }
+      const r = readSplit(p.proPct, p.kontraPct, p.labelled);
+      const net = r.kind === "ok" && p.proPct !== null && p.kontraPct !== null ? Math.round(p.proPct - p.kontraPct) : null;
+      return { ...base, vm: p.vm, net, netGap: gapOf(r), level: p.level };
+    }),
+  );
+}
+
+export type Risk = "tinggi" | "sedang" | "rendah";
+
+/**
+ * Risk read off the map, nothing else: kontra above the watch line = tinggi (prioritas respons), kontra below it =
+ * sedang (pantau), pro or balanced = rendah. null without both values.
+ */
+export function portfolioRisk(vm: number | null, net: number | null, watch: number): Risk | null {
+  if (vm === null || net === null) return null;
+  if (net >= 0) return "rendah";
+  return vm > watch ? "tinggi" : "sedang";
+}
+
+/** Mark colour band: pro from +10, kontra from −10, berimbang between. */
+export function netTone(net: number): "positive" | "negative" | "neutral" {
+  return net >= 10 ? "positive" : net <= -10 ? "negative" : "neutral";
+}

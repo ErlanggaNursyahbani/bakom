@@ -121,6 +121,7 @@ Gaps: sections `space-y-6` (`md:space-y-8`); cards in a grid `gap-4`. Wrap group
 - **Sequential** `--seq-1..6`: one blue ramp.
 - Axes: 12px `.num` ticks `--fg-subtle`, horizontal grid `--chart-grid`, no axis lines; percent and VM axes fixed 0–100. Tooltips `bg-surface-2` + `shadow-2`. No pies, donuts, gauges, 3D or dual axes.
 - Every chart has a text alternative, a skeleton, an error state with retry, and "Belum ada data" when empty.
+- **Peta prioritas** (`programs/PriorityMap`, /program): the one exception to fixed axes. Net is symmetric (±50, widened in steps of 10 to fit), VM 25–95 widened to the data; gold dashed watch line at `tierGoldMin` labelled "VM 55 · ambang pantau"; top quadrants tinted `--negative-soft` / `--positive-soft`; marks = tinted circle + hue ring by net (±10 bands). Drawn at the container's real width (names placed without collisions, leader lines when moved); below 700px numbered bubbles + numbered legend, the same `#` as the table.
 
 ## 9. Interaction states
 

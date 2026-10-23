@@ -11,8 +11,13 @@ import {
   programsTakeaway,
   rankProgramVm,
   rankPrograms,
+  netTone,
+  portfolioRisk,
+  portfolioRows,
+  readSplit,
   socialNet,
   verdictSentiment,
+  type ProgramIssue,
   type ProgramRow,
   type RecommendationRow,
 } from "./model";
@@ -210,5 +215,73 @@ describe("programsBody", () => {
       prog({ name: "Danantara", vm: null }),
     ];
     expect(programsBody(rows)).toBe("VM tertinggi: MBG (71,7). Ukuran pro/kontra media sosial baru ada untuk 1 dari 3 program.");
+  });
+});
+
+describe("readSplit (sampel <10, tidak disimpulkan)", () => {
+  it("does not conclude below 10 labelled items, even with percentages", () => {
+    expect(readSplit(60, 40, 7)).toEqual({ kind: "small", n: 7 });
+  });
+
+  it("reads the split from 10 items, or when n is unknown", () => {
+    expect(readSplit(60, 40, 10)).toEqual({ kind: "ok", split: { pro: 60, kontra: 40 }, n: 10 });
+    expect(readSplit(29, 71, null).kind).toBe("ok");
+  });
+
+  it("treats the brief's 'percakapan sangat sedikit' as a small sample, other gaps as not measured", () => {
+    expect(readSplit(null, null, null, "percakapan sangat sedikit")).toEqual({ kind: "small", n: null });
+    expect(readSplit(null, null, null, null)).toEqual({ kind: "none" });
+  });
+});
+
+function issue(over: Partial<ProgramIssue>): ProgramIssue {
+  return { key: "p", name: "Program", issueKey: "i", issueName: "Isu", vm: null, proPct: null, kontraPct: null, level: null, labelled: null, ...over };
+}
+
+describe("portfolioRows", () => {
+  const all = [
+    issue({ key: "a", name: "Alpha", vm: 40, proPct: 50, kontraPct: 10, labelled: 20, level: "waspada" }),
+    issue({ key: "b", name: "Beta", vm: 80, proPct: 20, kontraPct: 60, labelled: 7 }),
+    issue({ key: "c", name: "Gamma (GM)", vm: null }),
+  ];
+
+  it("pipeline: linked-issue VM and net = pro − kontra, numbered by VM, small samples not concluded", () => {
+    const rows = portfolioRows("pipeline", all);
+    expect(rows.map((r) => [r.key, r.no, r.vm, r.net, r.netGap])).toEqual([
+      ["b", 1, 80, null, "small"],
+      ["a", 2, 40, 40, null],
+      ["c", 3, null, null, "none"],
+    ]);
+    expect(rows[1].level).toBe("waspada");
+  });
+
+  it("kurasi: VM, level and social net from the edition's cards, ignoring the issue snapshot", () => {
+    const cards = [
+      prog({ key: "a", name: "Alpha", vm: 66.3, level: "siaga", socialPro: 29, socialKontra: 71 }),
+      prog({ key: "b", name: "Beta", vm: 50, socialNote: "percakapan sangat sedikit" }),
+    ];
+    const rows = portfolioRows("kurasi", all, cards);
+    expect(rows.map((r) => [r.key, r.no, r.vm, r.net, r.netGap, r.level])).toEqual([
+      ["a", 1, 66.3, -42, null, "siaga"],
+      ["b", 2, 50, null, "small", null],
+      ["c", 3, null, null, "none", null],
+    ]);
+  });
+});
+
+describe("portfolioRisk", () => {
+  it("reads risk off the map quadrant", () => {
+    expect(portfolioRisk(70, -20, 55)).toBe("tinggi");
+    expect(portfolioRisk(40, -20, 55)).toBe("sedang");
+    expect(portfolioRisk(55, -20, 55)).toBe("sedang");
+    expect(portfolioRisk(90, 0, 55)).toBe("rendah");
+    expect(portfolioRisk(null, -20, 55)).toBeNull();
+    expect(portfolioRisk(70, null, 55)).toBeNull();
+  });
+});
+
+describe("netTone", () => {
+  it("bands at ±10", () => {
+    expect([netTone(10), netTone(9), netTone(-9), netTone(-10)]).toEqual(["positive", "neutral", "neutral", "negative"]);
   });
 });

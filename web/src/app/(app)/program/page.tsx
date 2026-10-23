@@ -9,8 +9,10 @@ import {
   programsBody,
   programsRangeTakeaway,
   programsTakeaway,
+  portfolioRows,
   rankProgramVm,
   rankPrograms,
+  type PortfolioSource,
   type ProgramRow,
 } from "@/components/programs/model";
 import { withParams } from "@/components/people/url";
@@ -19,7 +21,13 @@ import { fmtNumber } from "@/lib/format";
 import { first, type SearchParams } from "@/lib/page";
 import { latestEditionWith } from "@/lib/queries/editions";
 import { getLiveWindow } from "@/lib/queries/live";
-import { countIssueArticles, latestProgramEdition, listAllPrograms, listPrograms } from "@/lib/queries/programs";
+import {
+  countIssueArticles,
+  latestProgramEdition,
+  listAllPrograms,
+  listProgramIssues,
+  listPrograms,
+} from "@/lib/queries/programs";
 import { listVmHistory } from "@/lib/queries/issues";
 import { issueSeries, resolvePageRange, type PageRange } from "@/lib/queries/range";
 import { addDays, coverage, fmtCoverage, fmtSpan, rangeDays, rangeLabel, rangeParams } from "@/lib/range";
@@ -75,13 +83,18 @@ export default async function ProgramPage({ searchParams }: { searchParams: Sear
   const date = page?.state.date ?? null;
   // Program cards fall back to the latest edition that has them.
   const progDate = date ? await latestEditionWith("program_snapshots", date) : null;
-  const [programs, cfg, history, running] = await Promise.all([
+  const [programs, issues, cfg, history, running] = await Promise.all([
     progDate ? listPrograms(progDate) : Promise.resolve([]),
+    date ? listProgramIssues(date) : Promise.resolve([]),
     getViralConfig(),
     date ? listVmHistory(date, TREND_EDITIONS) : Promise.resolve(undefined),
     getRunning(),
   ]);
-  if (!date || !progDate || programs.length === 0) {
+  const hasCards = !!progDate && programs.length > 0;
+  // The map uses the edition's own curated cards; on a pipeline edition, the linked issues' snapshots of that day.
+  const source: PortfolioSource =
+    progDate === date || !issues.some((p) => p.vm !== null) ? "kurasi" : "pipeline";
+  if (!date || (!hasCards && source === "kurasi")) {
     return (
       <>
         <PageHeader eyebrow={QUESTION} title="Program prioritas" />
@@ -93,11 +106,32 @@ export default async function ProgramPage({ searchParams }: { searchParams: Sear
   // "Berita 7 hari": the linked issues' pipeline articles over the 7 news days ending at the selected edition.
   const win = await getLiveWindow(date);
   const articles = await countIssueArticles(
-    programs.flatMap((p) => (p.issueKey ? [p.issueKey] : [])),
+    issues.flatMap((p) => (p.issueKey ? [p.issueKey] : [])),
     { from: new Date(`${addDays(date, -ARTICLE_DAYS)}T07:00:00+07:00`), to: win.to },
   );
   const href = (key: string) => withParams(`/program/${encodeURIComponent(key)}`, { d: date });
   const urgent = programs.filter((p) => p.level === "siaga" || p.level === "krisis").length;
+  const portfolio = (
+    <Portfolio
+      rows={portfolioRows(source, issues, programs)}
+      source={source}
+      asOf={source === "pipeline" ? date : (progDate ?? date)}
+      cfg={cfg}
+      href={href}
+      articles={articles}
+      sort={first(sp.urut) ?? null}
+    />
+  );
+
+  if (!hasCards) {
+    return (
+      <div className="space-y-6 md:space-y-8">
+        <PageHeader eyebrow={QUESTION} title="Program prioritas" />
+        <EditionEmpty what="Kartu program prioritas" date={date} latest={await latestProgramEdition()} path="/program" />
+        {portfolio}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 md:space-y-8">
@@ -119,7 +153,7 @@ export default async function ProgramPage({ searchParams }: { searchParams: Sear
 
       <ProgramCards programs={programs} cfg={cfg} history={history} href={href} />
 
-      <Portfolio programs={programs} cfg={cfg} href={href} articles={articles} sort={first(sp.urut) ?? null} />
+      {portfolio}
     </div>
   );
 }

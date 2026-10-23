@@ -23,8 +23,10 @@ import { StackedBar } from "@/components/programs/StackedBar";
 import {
   parseNewsSentiment,
   parseSubtopics,
-  proKontraSplit,
+  MIN_SAMPLE,
   programTakeaway,
+  readSplit,
+  type SplitReading,
   verdictSentiment,
 } from "@/components/programs/model";
 import { auditView } from "@/lib/audit";
@@ -33,7 +35,13 @@ import { fmtDate, fmtNumber, fmtSigned } from "@/lib/format";
 import type { Params, SearchParams } from "@/lib/page";
 import { latestEditionWith } from "@/lib/queries/editions";
 import { getLiveWindow } from "@/lib/queries/live";
-import { countIssueArticles, getProgram, getProgramScoreSeries, listProgramRecommendations } from "@/lib/queries/programs";
+import {
+  countIssueArticles,
+  getProgram,
+  getProgramScoreSeries,
+  listProgramIssues,
+  listProgramRecommendations,
+} from "@/lib/queries/programs";
 import { resolvePageRange } from "@/lib/queries/range";
 import { getViralConfig } from "@/lib/settings";
 import { TIER_LABEL, tierOf } from "@/lib/viral";
@@ -63,7 +71,7 @@ export default async function ProgramKeyPage({ params, searchParams }: { params:
   await auditView(user.id, `/program/${program.key}`, { d: date });
 
   const win = await getLiveWindow(date);
-  const [recs, trend, cfg, articles] = await Promise.all([
+  const [recs, trend, cfg, articles, issues] = await Promise.all([
     recDate ? listProgramRecommendations(recDate, program.issueKey) : Promise.resolve([]),
     getProgramScoreSeries(date, program.key, TREND_DAYS),
     getViralConfig(),
@@ -71,9 +79,15 @@ export default async function ProgramKeyPage({ params, searchParams }: { params:
       from: new Date(`${addDays(date, -TREND_DAYS)}T07:00:00+07:00`),
       to: win.to,
     }),
+    listProgramIssues(date),
   ]);
   const tier = tierOf(program.vm, cfg);
-  const split = proKontraSplit(program.socialPro, program.socialKontra);
+  // Old COMINT rule "sampel <10, tidak disimpulkan" on both splits (curated briefs print no n, only the note).
+  const social = readSplit(program.socialPro, program.socialKontra, null, program.socialNote);
+  const split = social.kind === "ok" ? social.split : null;
+  // Only a pipeline snapshot carries a labelled count; a curated issue snapshot repeats the brief's numbers.
+  const linked = issues.find((p) => p.key === program.key && p.labelled !== null) ?? null;
+  const labelled = linked ? readSplit(linked.proPct, linked.kontraPct, linked.labelled) : null;
   const news = parseNewsSentiment(program.newsSentiment);
   const subtopics = parseSubtopics(program.subtopics);
   const verdict = verdictSentiment(program.newsVerdict);
@@ -134,7 +148,13 @@ export default async function ProgramKeyPage({ params, searchParams }: { params:
           unit="%"
           digits={0}
           tone={split && split.kontra > 50 ? "alert" : "default"}
-          hint={split ? "dari komentar dan unggahan berlabel" : (program.socialNote ?? "Belum terukur")}
+          hint={
+            split
+              ? "dari komentar dan unggahan berlabel"
+              : social.kind === "small"
+                ? "Sampel terlalu kecil, tidak disimpulkan"
+                : (program.socialNote ?? "Belum terukur")
+          }
         />
         <KPI
           label="Berita 7 hari"
@@ -184,7 +204,7 @@ export default async function ProgramKeyPage({ params, searchParams }: { params:
                   ]}
                 />
               ) : (
-                <EmptyState description={program.socialNote ? `Belum terukur: ${program.socialNote}.` : undefined} />
+                <SmallSample reading={social} note={program.socialNote} />
               )}
               {split && program.socialNote && <p className="mt-3 text-sm text-fg-muted">{program.socialNote}</p>}
             </Card>
@@ -244,6 +264,35 @@ export default async function ProgramKeyPage({ params, searchParams }: { params:
                   description={program.newsVerdict ? "Vonis ada, rincian persentase sentimen berita belum." : undefined}
                 />
               )}
+              {linked && labelled && (
+                <div className="mt-5 border-t border-line pt-4">
+                  <h3 className="mb-2 font-display text-sm font-extrabold text-fg">
+                    Artikel berlabel pipeline · {fmtDate(date, "d MMM")}
+                  </h3>
+                  {labelled.kind === "ok" && linked.proPct !== null && linked.kontraPct !== null ? (
+                    <>
+                      <StackedBar
+                        label="Artikel berlabel pipeline"
+                        segments={[
+                          { key: "pro", label: "Pro", value: linked.proPct, color: "var(--positive)" },
+                          {
+                            key: "neu",
+                            label: "Netral",
+                            value: Math.max(0, 100 - linked.proPct - linked.kontraPct),
+                            color: "var(--neutral)",
+                          },
+                          { key: "kontra", label: "Kontra", value: linked.kontraPct, color: "var(--negative)" },
+                        ]}
+                      />
+                      {linked.labelled !== null && (
+                        <p className="meta mt-2">n = {fmtNumber(linked.labelled)} artikel berlabel · isu terkait</p>
+                      )}
+                    </>
+                  ) : (
+                    <SmallSample reading={labelled} note={null} />
+                  )}
+                </div>
+              )}
             </Card>
           </div>
 
@@ -295,5 +344,18 @@ export default async function ProgramKeyPage({ params, searchParams }: { params:
         </>
       )}
     </>
+  );
+}
+
+/** Why a pro/kontra split is not shown: "sampel <10, tidak disimpulkan" (with n when known), else not measured. */
+function SmallSample({ reading, note }: { reading: SplitReading; note: string | null }) {
+  if (reading.kind !== "small") return <EmptyState description={note ? `Belum terukur: ${note}.` : undefined} />;
+  return (
+    <p className="rounded-[var(--radius-md)] border border-dashed border-line-strong px-4 py-3 text-sm text-fg-muted">
+      <span className="font-semibold text-fg">
+        {reading.n !== null ? `Sampel ${fmtNumber(reading.n)} (<${MIN_SAMPLE})` : "Sampel terlalu kecil"}, tidak disimpulkan.
+      </span>
+      {note && <span className="block text-fg-subtle">Catatan brief: {note}.</span>}
+    </p>
   );
 }
