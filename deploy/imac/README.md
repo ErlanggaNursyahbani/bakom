@@ -25,6 +25,25 @@ Laporan harian**, dan `deliver` mengirim ketiga PDF + satu baris teks ke DM Lark
 (`delivered_at`). Laporan yang keliru: Analyst/Admin menekan **Tarik** (kembali jadi draf, Viewer tidak melihatnya,
 tercatat di audit log), lalu buat ulang dengan `run-daily.sh <tanggal>` (lihat langkah 9) atau Admin menerbitkannya lagi.
 
+## 0. Instalasi satu perintah (disarankan)
+
+Di Terminal iMac (akun `imac`), setelah `gh` terpasang dan login (`brew install gh && gh auth login`; repo privat,
+jadi `curl | bash` tidak bisa):
+
+```bash
+[ -d ~/bakom ] || gh repo clone ErlanggaNursyahbani/bakom ~/bakom; bash ~/bakom/deploy/imac/install.sh
+```
+
+`install.sh` aman dijalankan berulang. Ia mengecek prasyarat (git, Python 3.12+, Chrome, zona waktu WIB, login
+otomatis, `pmset`), lalu `git pull` (bila repo berubah, versi terbaru installer dijalankan ulang otomatis), membuat
+`pipeline/.venv` + `pip install -e pipeline`, menanyakan item Keychain langkah 4 yang belum ada (input tersembunyi),
+mengecek `claude -p` dan `lark-cli doctor`, menjalankan uji mandiri baca-saja (Daily Brief kemarin dari Neon, tanpa
+narasi, tanpa `--store`, ke `/tmp/bakom-selftest-<tanggal>`), lalu memasang ketiga tugas launchd **setelah konfirmasi
+`ya`** (`com.bakom.feed` langsung menulis ke Neon, jadi laptop harus sudah berhenti; lihat langkah 7). Di akhir ada
+ringkasan OK / yang masih harus dilakukan; ulangi perintah yang sama setelah membereskannya.
+`--dry-run` mencetak langkah tanpa mengubah apa pun dan tanpa menyentuh Keychain; `--yes` memasang launchd tanpa
+bertanya. Langkah 1–6 di bawah adalah versi manual dari hal yang sama.
+
 ## 1. Prasyarat (sekali)
 
 ```bash
