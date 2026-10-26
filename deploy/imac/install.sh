@@ -65,7 +65,7 @@ else
 fi
 
 PY=""
-for cand in python3.14 python3.13 python3.12 python3; do
+for cand in python3.12 python3.13 python3.14 python3; do
   p="$(command -v "$cand" 2>/dev/null)" || continue
   if "$p" -c 'import sys; sys.exit(sys.version_info < (3, 12))' 2>/dev/null; then PY="$p"; break; fi
 done
