@@ -9,8 +9,10 @@ from pathlib import Path
 
 import psycopg
 
-# Erlangga Nursyahbani. The only recipient. open_id is per Lark app: this one is his id in the app of the iMac lark-cli.
-RECIPIENT = "ou_0094adf591157817e419499a11fd9adb"
+# Erlangga Nursyahbani. The only recipient. His open_id in the Lark app of lark-cli profile PROFILE (open_ids are per app).
+RECIPIENT = "ou_989d73560ede804cbf02b174937aa627"
+# lark-cli profile of that app, set up beside the iMac's other lark-cli logins by deploy/imac/lark-profile.sh.
+PROFILE = "bakom"
 # Reports published longer ago than this stay on the dashboard only (no backlog flood on first run).
 RECENT_DAYS = 2
 SEND_TIMEOUT_S = 120
@@ -21,7 +23,7 @@ def lark_send(args: list[str], key: str, cwd: Path | None = None) -> None:
     """One message to RECIPIENT; args = ["--text", "..."] or ["--file", "<name in cwd>"] (lark-cli rejects
     absolute paths)."""
     done = subprocess.run(
-        ["lark-cli", "im", "+messages-send", "--as", "bot", "--user-id", RECIPIENT, *args, "--idempotency-key", key],
+        ["lark-cli", "im", "+messages-send", "--as", "bot", "--user-id", RECIPIENT, *args, "--idempotency-key", key, "--profile", PROFILE],
         cwd=cwd, capture_output=True, text=True, timeout=SEND_TIMEOUT_S,
     )
     if done.returncode != 0:

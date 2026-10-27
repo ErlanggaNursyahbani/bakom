@@ -98,7 +98,7 @@ def test_deliver_dms_only_the_fixed_recipient_once_per_report(con, monkeypatch):
     assert out["sent"] == ["Daily_Brief_Bakom_20Okt2026.pdf"] and len(calls) == 2
     for cmd, _cwd, _body in calls:
         assert cmd[:5] == ["lark-cli", "im", "+messages-send", "--as", "bot"]
-        assert cmd[5:7] == ["--user-id", "ou_0094adf591157817e419499a11fd9adb"] and "--chat-id" not in cmd
+        assert cmd[5:7] == ["--user-id", "ou_989d73560ede804cbf02b174937aa627"] and "--chat-id" not in cmd
         key = cmd[cmd.index("--idempotency-key") + 1]
         assert len(key) <= 50
     assert calls[0][0][7:9] == ["--text", "Laporan harian Bakom 20-10-2026: Daily Brief (PDF terlampir)."]
