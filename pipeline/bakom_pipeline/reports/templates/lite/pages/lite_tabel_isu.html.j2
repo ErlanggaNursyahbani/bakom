@@ -8,7 +8,7 @@
       <td class="no">{{ r.no }}</td>
       <td class="isu">{{ r.isu }}</td>
       <td>{{ r.ringkasan }}</td>
-      <td class="nara">{% for n in r.narasumber %}<div class="who"><b>{{ n.name }}</b>"{{ n.quote }}"</div>{% endfor %}</td>
+      <td class="nara">{% for n in r.narasumber %}<div class="who"><b>{{ n.name }}</b>"{{ n.quote }}"</div>{% else %}<span class="pending">Sumber belum terhubung</span>{% endfor %}</td>
       <td class="src">{% for s in r.sumber %}<a href="{{ s.url }}">{{ s.text }}</a>{% endfor %}</td>
       <td class="score"><div class="gauge">{{ chart.gauge(r.vm, size=70)|safe }}</div>
         <div class="score-lines">Viral Meter <b class="{{ m.tier(r.vm) }}">{{ chart.num(r.vm) }}</b><br>MAS <b>{{ m.score(r.mas) }}</b><br>
