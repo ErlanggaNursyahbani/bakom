@@ -3886,6 +3886,489 @@
     }
    ],
    "footnote": "Urut dari penurunan terbesar. Warna sel: hijau = cenderung pro (+20 ke atas), abu-abu = berimbang, merah = cenderung kontra (−10 ke bawah). Sumber: judul berita daring 30 Jul – 26 Okt 2026 (pagi) dari agregator berita publik, maks. 40 judul per tokoh per pekan; Bulan 1 = 30 Jul–28 Agu, Bulan 2 = 29 Agu–27 Sep, Bulan 3 = 28 Sep–26 Okt; pekan terakhir (22–26 Okt) masih berjalan. MAS (Media Agenda Score) tokoh = intensi redaksi judul berita yang menyebut jabatan/nama tokoh, berbobot jenis media; −100 kontra s.d. +100 pro pemerintah. * = indikatif (judul sedikit). Reaksi warganet, PRS (Public Reaction Score), dan skor gabungan PTS (Perception Total Score) untuk tokoh yang sama ada di halaman PTS pada akhir bagian ini."
+  },
+  {
+   "type": "tokoh_mingguan",
+   "ref_page": 16,
+   "header": {
+    "eyebrow": "PETA TOKOH 3 BULAN · 30 JUL – 26 OKT 2026",
+    "title": "Penurunan MAS (Media Agenda Score) mingguan dipicu peristiwa yang dapat ditunjuk: sorotan pejabat Bakom, polemik ijazah, IHSG anjlok, karhutla, dan pengusutan KPK",
+    "icon": "users"
+   },
+   "intro": "Pita abu-abu = berimbang (−10 s.d. +20). Titik berongga = pekan indikatif (judul sedikit). Label = peristiwa pemicu pada pekan itu. Sumbu: awal pekan (Kamis); pekan pertama dihitung mulai 30 Jul, pekan terakhir 22–26 Okt masih berjalan.",
+   "x_labels": {
+    "0": "30 Jul",
+    "3": "20 Agu",
+    "8": "24 Sep",
+    "12": "22 Okt"
+   },
+   "panels": [
+    {
+     "title": "Kepala Bakom",
+     "points": [
+      {
+       "v": 0,
+       "hollow": true
+      },
+      {
+       "v": 33.5
+      },
+      {
+       "v": -17,
+       "hollow": true
+      },
+      {
+       "v": 10
+      },
+      {
+       "v": 20
+      },
+      {
+       "v": 3
+      },
+      {
+       "v": 20
+      },
+      {
+       "v": 33,
+       "hollow": true
+      },
+      {
+       "v": -10
+      },
+      {
+       "v": -3
+      },
+      {
+       "v": -10
+      },
+      {
+       "v": 2
+      },
+      {
+       "v": -5
+      }
+     ],
+     "annotations": [
+      {
+       "i": 8,
+       "text": "Sorotan gaya hidup\npejabat Bakom",
+       "above": false
+      },
+      {
+       "i": 10,
+       "text": "Ucapan asap &\noksigen disorot",
+       "above": false
+      },
+      {
+       "i": 12,
+       "text": "\"Buka pintu\nkritik\"",
+       "above": true
+      }
+     ]
+    },
+    {
+     "title": "Wapres",
+     "points": [
+      {
+       "v": -18
+      },
+      {
+       "v": -12
+      },
+      {
+       "v": 0
+      },
+      {
+       "v": 18
+      },
+      {
+       "v": 7
+      },
+      {
+       "v": -5
+      },
+      {
+       "v": -18
+      },
+      {
+       "v": -43
+      },
+      {
+       "v": -18
+      },
+      {
+       "v": -25
+      },
+      {
+       "v": -22
+      },
+      {
+       "v": -27
+      },
+      {
+       "v": -30
+      }
+     ],
+     "annotations": [
+      {
+       "i": 0,
+       "text": "Desakan mundur\n& isu ijazah",
+       "above": false
+      },
+      {
+       "i": 7,
+       "text": "Gugatan syarat\npendidikan di MK",
+       "above": false
+      },
+      {
+       "i": 12,
+       "text": "150 guru besar\ndesak mundur",
+       "above": false
+      }
+     ]
+    },
+    {
+     "title": "Menhut",
+     "points": [
+      {
+       "v": 5
+      },
+      {
+       "v": 13
+      },
+      {
+       "v": 20
+      },
+      {
+       "v": 17
+      },
+      {
+       "v": 7
+      },
+      {
+       "v": 5
+      },
+      {
+       "v": 20
+      },
+      {
+       "v": -3
+      },
+      {
+       "v": 0
+      },
+      {
+       "v": 5
+      },
+      {
+       "v": 0
+      },
+      {
+       "v": -20
+      },
+      {
+       "v": 5
+      }
+     ],
+     "annotations": [
+      {
+       "i": 9,
+       "text": "Desakan mundur\n(karhutla meluas)",
+       "above": false
+      },
+      {
+       "i": 11,
+       "text": "Survei \"menteri\nterburuk\"",
+       "above": true
+      }
+     ]
+    },
+    {
+     "title": "Menteri ATR/BPN",
+     "points": [
+      {
+       "v": -3
+      },
+      {
+       "v": 30
+      },
+      {
+       "v": 15
+      },
+      {
+       "v": -3,
+       "hollow": true
+      },
+      {
+       "v": -7
+      },
+      {
+       "v": 7
+      },
+      {
+       "v": 28
+      },
+      {
+       "v": -20
+      },
+      {
+       "v": -18
+      },
+      {
+       "v": 0
+      },
+      {
+       "v": 7
+      },
+      {
+       "v": 0
+      },
+      {
+       "v": -9
+      }
+     ],
+     "annotations": [
+      {
+       "i": 7,
+       "text": "Desakan periksa &\ncopot (suap HGB)",
+       "above": false
+      },
+      {
+       "i": 12,
+       "text": "Dua kali tak hadiri\npanggilan KPK",
+       "above": false
+      }
+     ]
+    },
+    {
+     "title": "Menteri ESDM",
+     "points": [
+      {
+       "v": -6
+      },
+      {
+       "v": 35
+      },
+      {
+       "v": 23
+      },
+      {
+       "v": 18
+      },
+      {
+       "v": 10
+      },
+      {
+       "v": 3
+      },
+      {
+       "v": 18
+      },
+      {
+       "v": 10
+      },
+      {
+       "v": 20
+      },
+      {
+       "v": 10
+      },
+      {
+       "v": -5
+      },
+      {
+       "v": 10
+      },
+      {
+       "v": 22
+      }
+     ],
+     "annotations": [
+      {
+       "i": 10,
+       "text": "BBM langka & survei\n\"menteri terburuk\"",
+       "above": false
+      },
+      {
+       "i": 12,
+       "text": "Kilang Balikpapan 99%,\nstok BBM aman",
+       "above": true
+      }
+     ]
+    },
+    {
+     "title": "Kapolri",
+     "points": [
+      {
+       "v": 17
+      },
+      {
+       "v": 15
+      },
+      {
+       "v": 33
+      },
+      {
+       "v": 7
+      },
+      {
+       "v": 7
+      },
+      {
+       "v": 15
+      },
+      {
+       "v": 22
+      },
+      {
+       "v": 25
+      },
+      {
+       "v": 26,
+       "hollow": true
+      },
+      {
+       "v": 17
+      },
+      {
+       "v": 22
+      },
+      {
+       "v": 8
+      },
+      {
+       "v": 25
+      }
+     ],
+     "annotations": [
+      {
+       "i": 3,
+       "text": "Masa jabatan\ndigugat ke MK",
+       "above": false
+      },
+      {
+       "i": 9,
+       "text": "Suyudi dilantik\n(1 Okt)",
+       "above": false
+      },
+      {
+       "i": 12,
+       "text": "11 korporasi tersangka\nkarhutla",
+       "above": true
+      }
+     ]
+    },
+    {
+     "title": "Kepala BGN",
+     "points": [
+      {
+       "v": 7
+      },
+      {
+       "v": 3
+      },
+      {
+       "v": -13
+      },
+      {
+       "v": -8
+      },
+      {
+       "v": 13
+      },
+      {
+       "v": -12
+      },
+      {
+       "v": -5
+      },
+      {
+       "v": -8
+      },
+      {
+       "v": 32,
+       "hollow": true
+      },
+      {
+       "v": 15
+      },
+      {
+       "v": 30
+      },
+      {
+       "v": 20
+      },
+      {
+       "v": 7
+      }
+     ],
+     "annotations": [
+      {
+       "i": 5,
+       "text": "Tuding guru &\nwartawan",
+       "above": false
+      },
+      {
+       "i": 9,
+       "text": "Klaim protein anak\nnaik, SPPG 3T",
+       "above": true
+      }
+     ]
+    },
+    {
+     "title": "Seskab",
+     "points": [
+      {
+       "v": -2
+      },
+      {
+       "v": 20
+      },
+      {
+       "v": 2
+      },
+      {
+       "v": 13
+      },
+      {
+       "v": -7
+      },
+      {
+       "v": -15
+      },
+      {
+       "v": 0
+      },
+      {
+       "v": 7
+      },
+      {
+       "v": 5
+      },
+      {
+       "v": 5
+      },
+      {
+       "v": 23
+      },
+      {
+       "v": 68
+      },
+      {
+       "v": 17
+      }
+     ],
+     "annotations": [
+      {
+       "i": 11,
+       "text": "Survei: Seskab\nterpopuler",
+       "above": true
+      }
+     ]
+    }
+   ],
+   "footnote": "Sumber: judul berita daring 30 Jul – 26 Okt 2026 (pagi) dari agregator berita publik, maks. 40 judul per tokoh per pekan; Bulan 1 = 30 Jul–28 Agu, Bulan 2 = 29 Agu–27 Sep, Bulan 3 = 28 Sep–26 Okt; pekan terakhir (22–26 Okt) masih berjalan. MAS (Media Agenda Score) tokoh = intensi redaksi judul berita yang menyebut jabatan/nama tokoh, berbobot jenis media; −100 kontra s.d. +100 pro pemerintah. * = indikatif (judul sedikit). Reaksi warganet, PRS (Public Reaction Score), dan skor gabungan PTS (Perception Total Score) untuk tokoh yang sama ada di halaman PTS pada akhir bagian ini."
   }
  ]
 }

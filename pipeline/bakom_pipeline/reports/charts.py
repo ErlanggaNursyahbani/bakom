@@ -978,3 +978,39 @@ def _label_cost(box, c, others, bubbles, fixed):
         if oseg and _seg_box(oseg, box):
             cost += 400
     return cost
+
+
+def line_band(panel, width=300, height=150):
+    """Weekly MAS line for one tokoh (Media v2 p16): grey band = berimbang (−10..+20), dots by tone, hollow =
+    indicative week, annotations in white boxes above/below their point with a leader.
+    panel = {title, points: [{v, hollow?}], x_labels: {index: label}, annotations: [{i, text, above?}], ymin?, ymax?}."""
+    pts = panel.get("points") or []
+    if not pts:
+        return _empty(width, height, panel.get("title", ""))
+    lo, hi = panel.get("ymin", -50), panel.get("ymax", 50)
+    x0, x1, y0, y1 = 28, width - 8, 30, height - 20
+    sx = lambda i: x0 + i / max(len(pts) - 1, 1) * (x1 - x0)
+    sy = lambda v: y1 - (max(lo, min(v, hi)) - lo) / (hi - lo) * (y1 - y0)
+    body = [_t(2, 8, panel.get("title", ""), 8.5, NAVY, weight=800),
+            _r(x0, sy(20), x1 - x0, sy(-10) - sy(20), "#EEF1F5")]
+    for t in range(lo, hi + 1, 25):
+        body += [_l(x0, sy(t), x1, sy(t), GRID if t else AXIS, 0.6), _t(x0 - 6, sy(t), _tick(t), 6.5, MUTED, "end")]
+    for i, lab in (panel.get("x_labels") or {}).items():
+        body.append(_t(sx(int(i)), y1 + 11, lab, 6.5, MUTED, "middle"))
+    body.append(f'<polyline points="{" ".join(f"{_f(sx(i))},{_f(sy(p["v"]))}" for i, p in enumerate(pts))}" '
+                f'fill="none" stroke="{NAVY}" stroke-width="1.6"/>')
+    for i, p in enumerate(pts):
+        c = TONE_MARK[tone(p["v"])]
+        fill = "#fff" if p.get("hollow") else c
+        body.append(f'<circle cx="{_f(sx(i))}" cy="{_f(sy(p["v"]))}" r="3.1" fill="{fill}" stroke="{c}" stroke-width="1.3"/>')
+    for a in panel.get("annotations", ()):
+        i, text = a["i"], a["text"]
+        lines = text.split("\n")
+        w, h = max(tw(ln, 6.2) for ln in lines) + 8, len(lines) * 7.6 + 4
+        px, py = sx(i), sy(pts[i]["v"])
+        bx = min(max(px - w / 2, x0), x1 - w)
+        by = py - 12 - h if a.get("above") else py + 12
+        body += [_l(px, py + (-4 if a.get("above") else 4), px, by + (h if a.get("above") else 0), MUTED, 0.6),
+                 _r(bx, by, w, h, "#fff", 2, f' stroke="{AXIS}" stroke-width="0.6"'),
+                 _t(bx + w / 2, by + h / 2, text, 6.2, INK, "middle")]
+    return _svg(width, height, body, panel.get("title", ""))

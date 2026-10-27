@@ -306,12 +306,30 @@ p15 = {"type": "tokoh_bulanan", "ref_page": 15,
        "rows": [{"jabatan": j, "holder": h, "m1": a[0], "ind1": a[1], "m2": b[0], "ind2": b[1], "m3": c[0], "ind3": c[1], "trigger": t, **({"delta": x[0]} if x else {})} for j, h, a, b, c, t, *x in R15],
        "footnote": "Urut dari penurunan terbesar. Warna sel: hijau = cenderung pro (+20 ke atas), abu-abu = berimbang, merah = cenderung kontra (−10 ke bawah). " + FN3}
 
+W16 = [  # tokoh, weekly MAS (h = hollow/indikatif), annotations (index, text, above?) — read off the reference
+    ("Kepala Bakom", [(0, 1), 33.5, (-17, 1), 10, 20, 3, 20, (33, 1), -10, -3, -10, 2, -5], [(8, "Sorotan gaya hidup\npejabat Bakom", 0), (10, "Ucapan asap &\noksigen disorot", 0), (12, "\"Buka pintu\nkritik\"", 1)]),
+    ("Wapres", [-18, -12, 0, 18, 7, -5, -18, -43, -18, -25, -22, -27, -30], [(0, "Desakan mundur\n& isu ijazah", 0), (7, "Gugatan syarat\npendidikan di MK", 0), (12, "150 guru besar\ndesak mundur", 0)]),
+    ("Menhut", [5, 13, 20, 17, 7, 5, 20, -3, 0, 5, 0, -20, 5], [(9, "Desakan mundur\n(karhutla meluas)", 0), (11, "Survei \"menteri\nterburuk\"", 1)]),
+    ("Menteri ATR/BPN", [-3, 30, 15, (-3, 1), -7, 7, 28, -20, -18, 0, 7, 0, -9], [(7, "Desakan periksa &\ncopot (suap HGB)", 0), (12, "Dua kali tak hadiri\npanggilan KPK", 0)]),
+    ("Menteri ESDM", [-6, 35, 23, 18, 10, 3, 18, 10, 20, 10, -5, 10, 22], [(10, "BBM langka & survei\n\"menteri terburuk\"", 0), (12, "Kilang Balikpapan 99%,\nstok BBM aman", 1)]),
+    ("Kapolri", [17, 15, 33, 7, 7, 15, 22, 25, (26, 1), 17, 22, 8, 25], [(3, "Masa jabatan\ndigugat ke MK", 0), (9, "Suyudi dilantik\n(1 Okt)", 0), (12, "11 korporasi tersangka\nkarhutla", 1)]),
+    ("Kepala BGN", [7, 3, -13, -8, 13, -12, -5, -8, (32, 1), 15, 30, 20, 7], [(5, "Tuding guru &\nwartawan", 0), (9, "Klaim protein anak\nnaik, SPPG 3T", 1)]),
+    ("Seskab", [-2, 20, 2, 13, -7, -15, 0, 7, 5, 5, 23, 68, 17], [(11, "Survei: Seskab\nterpopuler", 1)]),
+]
+pt16 = lambda v: {"v": v[0], "hollow": True} if isinstance(v, tuple) else {"v": v}
+p16 = {"type": "tokoh_mingguan", "ref_page": 16,
+       "header": H("PETA TOKOH 3 BULAN · 30 JUL – 26 OKT 2026", "Penurunan MAS (Media Agenda Score) mingguan dipicu peristiwa yang dapat ditunjuk: sorotan pejabat Bakom, polemik ijazah, IHSG anjlok, karhutla, dan pengusutan KPK", "users"),
+       "intro": "Pita abu-abu = berimbang (−10 s.d. +20). Titik berongga = pekan indikatif (judul sedikit). Label = peristiwa pemicu pada pekan itu. Sumbu: awal pekan (Kamis); pekan pertama dihitung mulai 30 Jul, pekan terakhir 22–26 Okt masih berjalan.",
+       "x_labels": {"0": "30 Jul", "3": "20 Agu", "8": "24 Sep", "12": "22 Okt"},
+       "panels": [{"title": t, "points": [pt16(v) for v in vals], "annotations": [{"i": i, "text": x, "above": bool(a)} for i, x, a in ann]} for t, vals, ann in W16],
+       "footnote": FN3}
+
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 def parsed(name):  # pages parsed from the reference text by parse_*.py (scratch helpers)
     return json.load(open(os.path.join(HERE, name), encoding="utf-8"))
 
-PAGES = [p2, p3, p4] + parsed("ms_p5_9.json") + [p10, p11, p12, p13, p14, p15]
+PAGES = [p2, p3, p4] + parsed("ms_p5_9.json") + [p10, p11, p12, p13, p14, p15, p16]
 
 data = {
     "kind": "media_v2", "date": "2026-10-26", "date_label": "Senin, 26 Oktober 2026", "data_as_of": "26 Okt 2026, 06.30 WIB",
