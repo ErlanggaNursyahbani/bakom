@@ -27,7 +27,7 @@
     {% elif t.kind == "lembaga" %}<div class="tr-av box" style="font-size: {{ 8 if ini|length <= 4 else [6.5, 41.6 / ini|length]|min }}pt">{{ ini }}</div>
     {% else %}<div class="tr-av">{{ ini }}</div>{% endif %}
     <div class="tr-body">
-      <div class="tr-top"><h4>{{ t.name }}</h4><span class="tr-score">{{ chart.signed(t.score) }}</span></div>
+      <div class="tr-top"><h4>{{ t.name }}</h4><span class="tr-score">{{ page.score_label ~ " " if page.score_label is defined }}{{ chart.signed(t.score) }}</span></div>
       <div class="tr-sub"><span class="tr-role">{{ t.role }}</span>{% if t.count is not none %}<span class="tr-count">{{ t.count }} berita</span>{% endif %}</div>
       <p class="tr-note">{{ t.note }}</p>
     </div>

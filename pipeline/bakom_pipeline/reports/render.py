@@ -63,6 +63,10 @@ def env() -> jinja2.Environment:
         e.globals["chart"] = charts
     except ImportError:
         pass
+    # Portraits and outlet logos (assets.py): the templates fall back to initials when this is missing,
+    # which is how every portrait went missing until it was registered here.
+    from . import assets
+    e.globals["assets"] = assets
     return e
 
 

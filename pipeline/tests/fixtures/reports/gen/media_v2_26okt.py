@@ -1,6 +1,7 @@
 """Writes pipeline/tests/fixtures/reports/media_v2_26okt.json: the 26 Okt 2026 Media Summary v2 reference,
 transcribed (text verbatim; bar splits on p3 read off the chart). Built page by page; see PAGES at the bottom."""
 import json
+import re
 import sys
 
 READ = ("Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; "
@@ -153,12 +154,86 @@ p11 = {"type": "linimasa_per_klaster", "ref_page": 11,
                    "annotations": [{"index": i, "text": t} for i, t in ann]} for l, m, y, ser, ann in PANELS],
        "footnote": "Sumber: berita daring 19–26 Okt 2026 (\"26p\" = 26 Okt pagi). Skala sumbu tiap panel berbeda; \"MAS 7 hari\" = Media Agenda Score isu selama 19–26 Okt; isu bervolume sangat kecil tetap ditampilkan. " + READ}
 
+def slug(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+# p12: node centres read off the 130 dpi reference (crop offset 40, 258 px; page 1076 x 1520 px)
+pg = lambda x, y: (round((x + 40) / 1076, 3), round((y + 258) / 1520, 3))
+TOKOH12 = [  # name, label, crop x, y, berita, MAS, initials
+    ("Prabowo Subianto", "Prabowo Subianto", 497, 490, 290, 11.9, None),
+    ("Sufmi Dasco Ahmad", "Sufmi Dasco Ahmad", 437, 135, 23, -8.2, None),
+    ("Andi Amran Sulaiman", "Amran Sulaiman", 628, 150, 18, 28.1, None),
+    ("Suyudi Ario Seto", "Suyudi Ario Seto", 262, 210, 64, 15.1, None),
+    ("Raja Juli Antoni", "Raja Juli Antoni", 783, 270, 14, -28.3, None),
+    ("Nusron Wahid", "Nusron Wahid", 152, 365, 14, -43.1, None),
+    ("Suahasil Nazara", "Suahasil Nazara", 862, 435, 11, 30.0, None),
+    ("Saifullah Yusuf", "Saifullah Yusuf", 133, 555, 17, 81.4, "SY"),
+    ("Natalius Pigai", "Natalius Pigai", 843, 628, 8, -32.1, None),
+    ("Bahlil Lahadalia", "Bahlil Lahadalia", 210, 730, 82, 8.8, None),
+    ("Gibran Rakabuming Raka", "Gibran Rakabuming", 731, 770, 133, -34.6, None),
+    ("Denny Indrayana", "Denny Indrayana", 366, 840, 5, -46.7, None),
+    ("Joko Widodo", "Joko Widodo", 557, 860, 26, -35.2, None),
+]
+ISU12 = [  # label, crop x, y, berita, MAS
+    ("Narkoba & Judi Online", 390, 310, 127, -0.3), ("RI–Singapura", 497, 282, 149, 26.7), ("Karhutla & Kabut Asap", 604, 310, 182, -13.2),
+    ("Korupsi & Hukum", 312, 388, 150, -4.0), ("Sidang Kabinet & 2 Tahun", 682, 388, 186, 23.7), ("Program MBG", 284, 495, 165, -11.5),
+    ("IHSG, MSCI & Rupiah", 710, 495, 271, 17.3), ("Sekolah Rakyat", 312, 602, 99, 34.5), ("Ijazah Wapres", 682, 602, 130, -39.0),
+    ("Kopdes & Gaji ASN", 390, 680, 88, 12.0), ("Kekeringan, Banjir & Longsor", 497, 708, 92, -14.6), ("BBM & Hilirisasi", 604, 680, 226, 26.5),
+]
+EDGES12 = [  # tokoh, isu, weight (line thickness read off the reference)
+    *[("Prabowo Subianto", i, w) for i, w in [("Sidang Kabinet & 2 Tahun", 5), ("IHSG, MSCI & Rupiah", 3), ("Program MBG", 3), ("BBM & Hilirisasi", 3),
+      ("Ijazah Wapres", 3), ("Korupsi & Hukum", 2), ("Narkoba & Judi Online", 2), ("RI–Singapura", 2), ("Karhutla & Kabut Asap", 2),
+      ("Kopdes & Gaji ASN", 2), ("Sekolah Rakyat", 2), ("Kekeringan, Banjir & Longsor", 2)]],
+    ("Sufmi Dasco Ahmad", "Narkoba & Judi Online", 3), ("Sufmi Dasco Ahmad", "Karhutla & Kabut Asap", 1),
+    ("Andi Amran Sulaiman", "Sidang Kabinet & 2 Tahun", 1), ("Suyudi Ario Seto", "Narkoba & Judi Online", 4), ("Suyudi Ario Seto", "Korupsi & Hukum", 2),
+    ("Suyudi Ario Seto", "RI–Singapura", 1), ("Raja Juli Antoni", "Sidang Kabinet & 2 Tahun", 1), ("Nusron Wahid", "Korupsi & Hukum", 1),
+    ("Suahasil Nazara", "Sidang Kabinet & 2 Tahun", 1), ("Suahasil Nazara", "IHSG, MSCI & Rupiah", 1), ("Saifullah Yusuf", "Sekolah Rakyat", 2),
+    ("Saifullah Yusuf", "Program MBG", 1), ("Natalius Pigai", "Sidang Kabinet & 2 Tahun", 1), ("Bahlil Lahadalia", "BBM & Hilirisasi", 4),
+    ("Bahlil Lahadalia", "RI–Singapura", 3), ("Bahlil Lahadalia", "Kopdes & Gaji ASN", 1), ("Gibran Rakabuming Raka", "Ijazah Wapres", 4),
+    ("Gibran Rakabuming Raka", "Sidang Kabinet & 2 Tahun", 1), ("Denny Indrayana", "Ijazah Wapres", 1), ("Joko Widodo", "Ijazah Wapres", 3),
+    ("Joko Widodo", "BBM & Hilirisasi", 1),
+]
+tone = lambda v: "pos" if v >= 20 else ("neg" if v <= -10 else "neu")
+mas_of = {n: m for n, _, _, _, _, m, _ in TOKOH12}
+p12 = {"type": "peta_tokoh", "ref_page": 12,
+       "header": H("PETA TOKOH", "Presiden menjadi simpul hampir semua isu; judul tentang Kapolri dan Mensos cenderung pro, Wapres serta menteri bernilai rendah di survei cenderung kontra", "users"),
+       "intro": "Garis menghubungkan tokoh dengan isu tempat ia disebut (12 isu terbesar); garis makin tebal bila makin sering. Warna bingkai tokoh dan lingkaran isu mengikuti MAS: hijau = judul cenderung pro (+20 ke atas), abu-abu = berimbang, merah = cenderung kontra (−10 ke bawah).",
+       "network": {"cluster_value": "count",
+                   "nodes": [{"id": slug(n), "kind": "tokoh", "name": n, "label": lab, "sublabel": None, "count": c, "value": None, "score": m,
+                              "initials": ini, "x": pg(x, y)[0], "y": pg(x, y)[1], "hub": n == "Prabowo Subianto"} for n, lab, x, y, c, m, ini in TOKOH12]
+                            + [{"id": "k-" + slug(l), "kind": "klaster", "name": l, "label": l, "sublabel": None, "count": None, "value": c, "score": m,
+                                "initials": None, "x": pg(x, y)[0], "y": pg(x, y)[1], "hub": False} for l, x, y, c, m in ISU12],
+                   "edges": [{"source": slug(t), "target": "k-" + slug(i), "weight": w, "tone": tone(mas_of[t])} for t, i, w in EDGES12]},
+       "footnote": "Sumber: berita daring 48 jam. MAS tokoh = intensi redaksi judul berita yang menyebut nama tokoh, bukan sikap tokoh itu sendiri. Foto: Wikimedia Commons (kredit di halaman Sumber); inisial = foto tidak tersedia."}
+
+CARDS13 = [  # name, role, MAS, berita, note
+    ("Prabowo Subianto", "Presiden RI", 11.9, 290, "Survei IPO 66% puas; akui MBG banyak kekurangan; ekonomi 5,45%; target kredit rakyat Rp400 T."),
+    ("Gibran Rakabuming Raka", "Wakil Presiden RI", -34.6, 133, "PKS–PDIP bahas ijazah di DPR; desakan mundur guru besar; dukung santri digital."),
+    ("Bahlil Lahadalia", "Menteri ESDM / Ketum Golkar", 8.8, 82, "Stok BBM aman, Pertalite 16–18 hari; pangkas ekspor gas ke Singapura 31 BBTUD."),
+    ("Suyudi Ario Seto", "Kapolri", 15.1, 64, "Ungkap 1,16 ton ketamin (Rp3,48 T) dan lab sabu Aceh; korporasi karhutla tersangka."),
+    ("Joko Widodo", "Presiden ke-7 RI", -35.2, 26, "Sebut polemik ijazah Wapres \"operasi politik\"."),
+    ("Sufmi Dasco Ahmad", "Wakil Ketua DPR", -8.2, 23, "Apresiasi pengungkapan 1,16 ton ketamin oleh Polri."),
+    ("Andi Amran Sulaiman", "Menteri Pertanian", 28.1, 18, "Menteri berkinerja terbaik versi survei IPO; stok beras rekor."),
+    ("Saifullah Yusuf", "Menteri Sosial", 81.4, 17, "Setahun Sekolah Rakyat, 100 gedung diresmikan; peluang bansos warga terdampak asap."),
+    ("Raja Juli Antoni", "Menteri Kehutanan", -28.3, 14, "Menteri berkinerja terburuk versi survei IPO; diusulkan diganti di tengah karhutla."),
+    ("Nusron Wahid", "Menteri ATR/BPN", -43.1, 14, "Dua kali tak penuhi panggilan KPK; pengamat usul diganti."),
+    ("Suahasil Nazara", "Menteri Keuangan", 30.0, 11, "Gaji ASN tetap ke rekening, bukan lewat Kopdes."),
+    ("Natalius Pigai", "Menteri HAM", -32.1, 8, "Masuk daftar menteri berkinerja terburuk (IPO, Matriks Politik)."),
+    ("Denny Indrayana", "Pakar hukum tata negara", -46.7, 5, "Kritik terkait isu ijazah dan konstitusi."),
+]
+p13 = {"type": "tokoh_rincian", "ref_page": 13,
+       "header": H("PETA TOKOH (RINCIAN)", "Pejabat yang membawa penegakan hukum, bansos, dan investasi diberitakan pro; survei kinerja menteri dan polemik ijazah membuat judul kontra", "users"),
+       "intro": None, "score_label": "MAS",
+       "cards": [{"name": n, "role": r, "score": m, "count": c, "note": t, "kind": "tokoh", "initials": "SY" if n == "Saifullah Yusuf" else None} for n, r, m, c, t in CARDS13],
+       "footnote": "Angka MAS = Media Agenda Score judul berita yang menyebut tokoh (48 jam). Jabatan sesuai pemberitaan. Inisial = foto tidak tersedia. " + READ}
+
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 def parsed(name):  # pages parsed from the reference text by parse_*.py (scratch helpers)
     return json.load(open(os.path.join(HERE, name), encoding="utf-8"))
 
-PAGES = [p2, p3, p4] + parsed("ms_p5_9.json") + [p10, p11]
+PAGES = [p2, p3, p4] + parsed("ms_p5_9.json") + [p10, p11, p12, p13]
 
 data = {
     "kind": "media_v2", "date": "2026-10-26", "date_label": "Senin, 26 Oktober 2026", "data_as_of": "26 Okt 2026, 06.30 WIB",

@@ -2280,6 +2280,703 @@
     }
    ],
    "footnote": "Sumber: berita daring 19–26 Okt 2026 (\"26p\" = 26 Okt pagi). Skala sumbu tiap panel berbeda; \"MAS 7 hari\" = Media Agenda Score isu selama 19–26 Okt; isu bervolume sangat kecil tetap ditampilkan. Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
+  },
+  {
+   "type": "peta_tokoh",
+   "ref_page": 12,
+   "header": {
+    "eyebrow": "PETA TOKOH",
+    "title": "Presiden menjadi simpul hampir semua isu; judul tentang Kapolri dan Mensos cenderung pro, Wapres serta menteri bernilai rendah di survei cenderung kontra",
+    "icon": "users"
+   },
+   "intro": "Garis menghubungkan tokoh dengan isu tempat ia disebut (12 isu terbesar); garis makin tebal bila makin sering. Warna bingkai tokoh dan lingkaran isu mengikuti MAS: hijau = judul cenderung pro (+20 ke atas), abu-abu = berimbang, merah = cenderung kontra (−10 ke bawah).",
+   "network": {
+    "cluster_value": "count",
+    "nodes": [
+     {
+      "id": "prabowo-subianto",
+      "kind": "tokoh",
+      "name": "Prabowo Subianto",
+      "label": "Prabowo Subianto",
+      "sublabel": null,
+      "count": 290,
+      "value": null,
+      "score": 11.9,
+      "initials": null,
+      "x": 0.499,
+      "y": 0.492,
+      "hub": true
+     },
+     {
+      "id": "sufmi-dasco-ahmad",
+      "kind": "tokoh",
+      "name": "Sufmi Dasco Ahmad",
+      "label": "Sufmi Dasco Ahmad",
+      "sublabel": null,
+      "count": 23,
+      "value": null,
+      "score": -8.2,
+      "initials": null,
+      "x": 0.443,
+      "y": 0.259,
+      "hub": false
+     },
+     {
+      "id": "andi-amran-sulaiman",
+      "kind": "tokoh",
+      "name": "Andi Amran Sulaiman",
+      "label": "Amran Sulaiman",
+      "sublabel": null,
+      "count": 18,
+      "value": null,
+      "score": 28.1,
+      "initials": null,
+      "x": 0.621,
+      "y": 0.268,
+      "hub": false
+     },
+     {
+      "id": "suyudi-ario-seto",
+      "kind": "tokoh",
+      "name": "Suyudi Ario Seto",
+      "label": "Suyudi Ario Seto",
+      "sublabel": null,
+      "count": 64,
+      "value": null,
+      "score": 15.1,
+      "initials": null,
+      "x": 0.281,
+      "y": 0.308,
+      "hub": false
+     },
+     {
+      "id": "raja-juli-antoni",
+      "kind": "tokoh",
+      "name": "Raja Juli Antoni",
+      "label": "Raja Juli Antoni",
+      "sublabel": null,
+      "count": 14,
+      "value": null,
+      "score": -28.3,
+      "initials": null,
+      "x": 0.765,
+      "y": 0.347,
+      "hub": false
+     },
+     {
+      "id": "nusron-wahid",
+      "kind": "tokoh",
+      "name": "Nusron Wahid",
+      "label": "Nusron Wahid",
+      "sublabel": null,
+      "count": 14,
+      "value": null,
+      "score": -43.1,
+      "initials": null,
+      "x": 0.178,
+      "y": 0.41,
+      "hub": false
+     },
+     {
+      "id": "suahasil-nazara",
+      "kind": "tokoh",
+      "name": "Suahasil Nazara",
+      "label": "Suahasil Nazara",
+      "sublabel": null,
+      "count": 11,
+      "value": null,
+      "score": 30.0,
+      "initials": null,
+      "x": 0.838,
+      "y": 0.456,
+      "hub": false
+     },
+     {
+      "id": "saifullah-yusuf",
+      "kind": "tokoh",
+      "name": "Saifullah Yusuf",
+      "label": "Saifullah Yusuf",
+      "sublabel": null,
+      "count": 17,
+      "value": null,
+      "score": 81.4,
+      "initials": "SY",
+      "x": 0.161,
+      "y": 0.535,
+      "hub": false
+     },
+     {
+      "id": "natalius-pigai",
+      "kind": "tokoh",
+      "name": "Natalius Pigai",
+      "label": "Natalius Pigai",
+      "sublabel": null,
+      "count": 8,
+      "value": null,
+      "score": -32.1,
+      "initials": null,
+      "x": 0.821,
+      "y": 0.583,
+      "hub": false
+     },
+     {
+      "id": "bahlil-lahadalia",
+      "kind": "tokoh",
+      "name": "Bahlil Lahadalia",
+      "label": "Bahlil Lahadalia",
+      "sublabel": null,
+      "count": 82,
+      "value": null,
+      "score": 8.8,
+      "initials": null,
+      "x": 0.232,
+      "y": 0.65,
+      "hub": false
+     },
+     {
+      "id": "gibran-rakabuming-raka",
+      "kind": "tokoh",
+      "name": "Gibran Rakabuming Raka",
+      "label": "Gibran Rakabuming",
+      "sublabel": null,
+      "count": 133,
+      "value": null,
+      "score": -34.6,
+      "initials": null,
+      "x": 0.717,
+      "y": 0.676,
+      "hub": false
+     },
+     {
+      "id": "denny-indrayana",
+      "kind": "tokoh",
+      "name": "Denny Indrayana",
+      "label": "Denny Indrayana",
+      "sublabel": null,
+      "count": 5,
+      "value": null,
+      "score": -46.7,
+      "initials": null,
+      "x": 0.377,
+      "y": 0.722,
+      "hub": false
+     },
+     {
+      "id": "joko-widodo",
+      "kind": "tokoh",
+      "name": "Joko Widodo",
+      "label": "Joko Widodo",
+      "sublabel": null,
+      "count": 26,
+      "value": null,
+      "score": -35.2,
+      "initials": null,
+      "x": 0.555,
+      "y": 0.736,
+      "hub": false
+     },
+     {
+      "id": "k-narkoba-judi-online",
+      "kind": "klaster",
+      "name": "Narkoba & Judi Online",
+      "label": "Narkoba & Judi Online",
+      "sublabel": null,
+      "count": null,
+      "value": 127,
+      "score": -0.3,
+      "initials": null,
+      "x": 0.4,
+      "y": 0.374,
+      "hub": false
+     },
+     {
+      "id": "k-ri-singapura",
+      "kind": "klaster",
+      "name": "RI–Singapura",
+      "label": "RI–Singapura",
+      "sublabel": null,
+      "count": null,
+      "value": 149,
+      "score": 26.7,
+      "initials": null,
+      "x": 0.499,
+      "y": 0.355,
+      "hub": false
+     },
+     {
+      "id": "k-karhutla-kabut-asap",
+      "kind": "klaster",
+      "name": "Karhutla & Kabut Asap",
+      "label": "Karhutla & Kabut Asap",
+      "sublabel": null,
+      "count": null,
+      "value": 182,
+      "score": -13.2,
+      "initials": null,
+      "x": 0.599,
+      "y": 0.374,
+      "hub": false
+     },
+     {
+      "id": "k-korupsi-hukum",
+      "kind": "klaster",
+      "name": "Korupsi & Hukum",
+      "label": "Korupsi & Hukum",
+      "sublabel": null,
+      "count": null,
+      "value": 150,
+      "score": -4.0,
+      "initials": null,
+      "x": 0.327,
+      "y": 0.425,
+      "hub": false
+     },
+     {
+      "id": "k-sidang-kabinet-2-tahun",
+      "kind": "klaster",
+      "name": "Sidang Kabinet & 2 Tahun",
+      "label": "Sidang Kabinet & 2 Tahun",
+      "sublabel": null,
+      "count": null,
+      "value": 186,
+      "score": 23.7,
+      "initials": null,
+      "x": 0.671,
+      "y": 0.425,
+      "hub": false
+     },
+     {
+      "id": "k-program-mbg",
+      "kind": "klaster",
+      "name": "Program MBG",
+      "label": "Program MBG",
+      "sublabel": null,
+      "count": null,
+      "value": 165,
+      "score": -11.5,
+      "initials": null,
+      "x": 0.301,
+      "y": 0.495,
+      "hub": false
+     },
+     {
+      "id": "k-ihsg-msci-rupiah",
+      "kind": "klaster",
+      "name": "IHSG, MSCI & Rupiah",
+      "label": "IHSG, MSCI & Rupiah",
+      "sublabel": null,
+      "count": null,
+      "value": 271,
+      "score": 17.3,
+      "initials": null,
+      "x": 0.697,
+      "y": 0.495,
+      "hub": false
+     },
+     {
+      "id": "k-sekolah-rakyat",
+      "kind": "klaster",
+      "name": "Sekolah Rakyat",
+      "label": "Sekolah Rakyat",
+      "sublabel": null,
+      "count": null,
+      "value": 99,
+      "score": 34.5,
+      "initials": null,
+      "x": 0.327,
+      "y": 0.566,
+      "hub": false
+     },
+     {
+      "id": "k-ijazah-wapres",
+      "kind": "klaster",
+      "name": "Ijazah Wapres",
+      "label": "Ijazah Wapres",
+      "sublabel": null,
+      "count": null,
+      "value": 130,
+      "score": -39.0,
+      "initials": null,
+      "x": 0.671,
+      "y": 0.566,
+      "hub": false
+     },
+     {
+      "id": "k-kopdes-gaji-asn",
+      "kind": "klaster",
+      "name": "Kopdes & Gaji ASN",
+      "label": "Kopdes & Gaji ASN",
+      "sublabel": null,
+      "count": null,
+      "value": 88,
+      "score": 12.0,
+      "initials": null,
+      "x": 0.4,
+      "y": 0.617,
+      "hub": false
+     },
+     {
+      "id": "k-kekeringan-banjir-longsor",
+      "kind": "klaster",
+      "name": "Kekeringan, Banjir & Longsor",
+      "label": "Kekeringan, Banjir & Longsor",
+      "sublabel": null,
+      "count": null,
+      "value": 92,
+      "score": -14.6,
+      "initials": null,
+      "x": 0.499,
+      "y": 0.636,
+      "hub": false
+     },
+     {
+      "id": "k-bbm-hilirisasi",
+      "kind": "klaster",
+      "name": "BBM & Hilirisasi",
+      "label": "BBM & Hilirisasi",
+      "sublabel": null,
+      "count": null,
+      "value": 226,
+      "score": 26.5,
+      "initials": null,
+      "x": 0.599,
+      "y": 0.617,
+      "hub": false
+     }
+    ],
+    "edges": [
+     {
+      "source": "prabowo-subianto",
+      "target": "k-sidang-kabinet-2-tahun",
+      "weight": 5,
+      "tone": "neu"
+     },
+     {
+      "source": "prabowo-subianto",
+      "target": "k-ihsg-msci-rupiah",
+      "weight": 3,
+      "tone": "neu"
+     },
+     {
+      "source": "prabowo-subianto",
+      "target": "k-program-mbg",
+      "weight": 3,
+      "tone": "neu"
+     },
+     {
+      "source": "prabowo-subianto",
+      "target": "k-bbm-hilirisasi",
+      "weight": 3,
+      "tone": "neu"
+     },
+     {
+      "source": "prabowo-subianto",
+      "target": "k-ijazah-wapres",
+      "weight": 3,
+      "tone": "neu"
+     },
+     {
+      "source": "prabowo-subianto",
+      "target": "k-korupsi-hukum",
+      "weight": 2,
+      "tone": "neu"
+     },
+     {
+      "source": "prabowo-subianto",
+      "target": "k-narkoba-judi-online",
+      "weight": 2,
+      "tone": "neu"
+     },
+     {
+      "source": "prabowo-subianto",
+      "target": "k-ri-singapura",
+      "weight": 2,
+      "tone": "neu"
+     },
+     {
+      "source": "prabowo-subianto",
+      "target": "k-karhutla-kabut-asap",
+      "weight": 2,
+      "tone": "neu"
+     },
+     {
+      "source": "prabowo-subianto",
+      "target": "k-kopdes-gaji-asn",
+      "weight": 2,
+      "tone": "neu"
+     },
+     {
+      "source": "prabowo-subianto",
+      "target": "k-sekolah-rakyat",
+      "weight": 2,
+      "tone": "neu"
+     },
+     {
+      "source": "prabowo-subianto",
+      "target": "k-kekeringan-banjir-longsor",
+      "weight": 2,
+      "tone": "neu"
+     },
+     {
+      "source": "sufmi-dasco-ahmad",
+      "target": "k-narkoba-judi-online",
+      "weight": 3,
+      "tone": "neu"
+     },
+     {
+      "source": "sufmi-dasco-ahmad",
+      "target": "k-karhutla-kabut-asap",
+      "weight": 1,
+      "tone": "neu"
+     },
+     {
+      "source": "andi-amran-sulaiman",
+      "target": "k-sidang-kabinet-2-tahun",
+      "weight": 1,
+      "tone": "pos"
+     },
+     {
+      "source": "suyudi-ario-seto",
+      "target": "k-narkoba-judi-online",
+      "weight": 4,
+      "tone": "neu"
+     },
+     {
+      "source": "suyudi-ario-seto",
+      "target": "k-korupsi-hukum",
+      "weight": 2,
+      "tone": "neu"
+     },
+     {
+      "source": "suyudi-ario-seto",
+      "target": "k-ri-singapura",
+      "weight": 1,
+      "tone": "neu"
+     },
+     {
+      "source": "raja-juli-antoni",
+      "target": "k-sidang-kabinet-2-tahun",
+      "weight": 1,
+      "tone": "neg"
+     },
+     {
+      "source": "nusron-wahid",
+      "target": "k-korupsi-hukum",
+      "weight": 1,
+      "tone": "neg"
+     },
+     {
+      "source": "suahasil-nazara",
+      "target": "k-sidang-kabinet-2-tahun",
+      "weight": 1,
+      "tone": "pos"
+     },
+     {
+      "source": "suahasil-nazara",
+      "target": "k-ihsg-msci-rupiah",
+      "weight": 1,
+      "tone": "pos"
+     },
+     {
+      "source": "saifullah-yusuf",
+      "target": "k-sekolah-rakyat",
+      "weight": 2,
+      "tone": "pos"
+     },
+     {
+      "source": "saifullah-yusuf",
+      "target": "k-program-mbg",
+      "weight": 1,
+      "tone": "pos"
+     },
+     {
+      "source": "natalius-pigai",
+      "target": "k-sidang-kabinet-2-tahun",
+      "weight": 1,
+      "tone": "neg"
+     },
+     {
+      "source": "bahlil-lahadalia",
+      "target": "k-bbm-hilirisasi",
+      "weight": 4,
+      "tone": "neu"
+     },
+     {
+      "source": "bahlil-lahadalia",
+      "target": "k-ri-singapura",
+      "weight": 3,
+      "tone": "neu"
+     },
+     {
+      "source": "bahlil-lahadalia",
+      "target": "k-kopdes-gaji-asn",
+      "weight": 1,
+      "tone": "neu"
+     },
+     {
+      "source": "gibran-rakabuming-raka",
+      "target": "k-ijazah-wapres",
+      "weight": 4,
+      "tone": "neg"
+     },
+     {
+      "source": "gibran-rakabuming-raka",
+      "target": "k-sidang-kabinet-2-tahun",
+      "weight": 1,
+      "tone": "neg"
+     },
+     {
+      "source": "denny-indrayana",
+      "target": "k-ijazah-wapres",
+      "weight": 1,
+      "tone": "neg"
+     },
+     {
+      "source": "joko-widodo",
+      "target": "k-ijazah-wapres",
+      "weight": 3,
+      "tone": "neg"
+     },
+     {
+      "source": "joko-widodo",
+      "target": "k-bbm-hilirisasi",
+      "weight": 1,
+      "tone": "neg"
+     }
+    ]
+   },
+   "footnote": "Sumber: berita daring 48 jam. MAS tokoh = intensi redaksi judul berita yang menyebut nama tokoh, bukan sikap tokoh itu sendiri. Foto: Wikimedia Commons (kredit di halaman Sumber); inisial = foto tidak tersedia."
+  },
+  {
+   "type": "tokoh_rincian",
+   "ref_page": 13,
+   "header": {
+    "eyebrow": "PETA TOKOH (RINCIAN)",
+    "title": "Pejabat yang membawa penegakan hukum, bansos, dan investasi diberitakan pro; survei kinerja menteri dan polemik ijazah membuat judul kontra",
+    "icon": "users"
+   },
+   "intro": null,
+   "score_label": "MAS",
+   "cards": [
+    {
+     "name": "Prabowo Subianto",
+     "role": "Presiden RI",
+     "score": 11.9,
+     "count": 290,
+     "note": "Survei IPO 66% puas; akui MBG banyak kekurangan; ekonomi 5,45%; target kredit rakyat Rp400 T.",
+     "kind": "tokoh",
+     "initials": null
+    },
+    {
+     "name": "Gibran Rakabuming Raka",
+     "role": "Wakil Presiden RI",
+     "score": -34.6,
+     "count": 133,
+     "note": "PKS–PDIP bahas ijazah di DPR; desakan mundur guru besar; dukung santri digital.",
+     "kind": "tokoh",
+     "initials": null
+    },
+    {
+     "name": "Bahlil Lahadalia",
+     "role": "Menteri ESDM / Ketum Golkar",
+     "score": 8.8,
+     "count": 82,
+     "note": "Stok BBM aman, Pertalite 16–18 hari; pangkas ekspor gas ke Singapura 31 BBTUD.",
+     "kind": "tokoh",
+     "initials": null
+    },
+    {
+     "name": "Suyudi Ario Seto",
+     "role": "Kapolri",
+     "score": 15.1,
+     "count": 64,
+     "note": "Ungkap 1,16 ton ketamin (Rp3,48 T) dan lab sabu Aceh; korporasi karhutla tersangka.",
+     "kind": "tokoh",
+     "initials": null
+    },
+    {
+     "name": "Joko Widodo",
+     "role": "Presiden ke-7 RI",
+     "score": -35.2,
+     "count": 26,
+     "note": "Sebut polemik ijazah Wapres \"operasi politik\".",
+     "kind": "tokoh",
+     "initials": null
+    },
+    {
+     "name": "Sufmi Dasco Ahmad",
+     "role": "Wakil Ketua DPR",
+     "score": -8.2,
+     "count": 23,
+     "note": "Apresiasi pengungkapan 1,16 ton ketamin oleh Polri.",
+     "kind": "tokoh",
+     "initials": null
+    },
+    {
+     "name": "Andi Amran Sulaiman",
+     "role": "Menteri Pertanian",
+     "score": 28.1,
+     "count": 18,
+     "note": "Menteri berkinerja terbaik versi survei IPO; stok beras rekor.",
+     "kind": "tokoh",
+     "initials": null
+    },
+    {
+     "name": "Saifullah Yusuf",
+     "role": "Menteri Sosial",
+     "score": 81.4,
+     "count": 17,
+     "note": "Setahun Sekolah Rakyat, 100 gedung diresmikan; peluang bansos warga terdampak asap.",
+     "kind": "tokoh",
+     "initials": "SY"
+    },
+    {
+     "name": "Raja Juli Antoni",
+     "role": "Menteri Kehutanan",
+     "score": -28.3,
+     "count": 14,
+     "note": "Menteri berkinerja terburuk versi survei IPO; diusulkan diganti di tengah karhutla.",
+     "kind": "tokoh",
+     "initials": null
+    },
+    {
+     "name": "Nusron Wahid",
+     "role": "Menteri ATR/BPN",
+     "score": -43.1,
+     "count": 14,
+     "note": "Dua kali tak penuhi panggilan KPK; pengamat usul diganti.",
+     "kind": "tokoh",
+     "initials": null
+    },
+    {
+     "name": "Suahasil Nazara",
+     "role": "Menteri Keuangan",
+     "score": 30.0,
+     "count": 11,
+     "note": "Gaji ASN tetap ke rekening, bukan lewat Kopdes.",
+     "kind": "tokoh",
+     "initials": null
+    },
+    {
+     "name": "Natalius Pigai",
+     "role": "Menteri HAM",
+     "score": -32.1,
+     "count": 8,
+     "note": "Masuk daftar menteri berkinerja terburuk (IPO, Matriks Politik).",
+     "kind": "tokoh",
+     "initials": null
+    },
+    {
+     "name": "Denny Indrayana",
+     "role": "Pakar hukum tata negara",
+     "score": -46.7,
+     "count": 5,
+     "note": "Kritik terkait isu ijazah dan konstitusi.",
+     "kind": "tokoh",
+     "initials": null
+    }
+   ],
+   "footnote": "Angka MAS = Media Agenda Score judul berita yang menyebut tokoh (48 jam). Jabatan sesuai pemberitaan. Inisial = foto tidak tersedia. Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
   }
  ]
 }
