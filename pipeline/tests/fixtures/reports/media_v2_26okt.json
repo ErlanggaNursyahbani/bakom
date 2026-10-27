@@ -2977,6 +2977,699 @@
     }
    ],
    "footnote": "Angka MAS = Media Agenda Score judul berita yang menyebut tokoh (48 jam). Jabatan sesuai pemberitaan. Inisial = foto tidak tersedia. Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
+  },
+  {
+   "type": "peta_tokoh",
+   "ref_page": 14,
+   "header": {
+    "eyebrow": "PETA TOKOH 3 BULAN · 30 JUL – 26 OKT 2026",
+    "title": "Tiga bulan terakhir Presiden tetap simpul utama; Wapres terikat pada klaster ijazah yang paling kontra, korupsi dan karhutla mengikat banyak menteri",
+    "icon": "users"
+   },
+   "lede": "Selama 30 Juli – 26 Oktober 2026, judul berita yang menyebut 16 pejabat pemerintah rata-rata ditulis pro, tetapi arahnya berbeda tajam antartokoh. Presiden tetap pro (+18,7 → +18,9). 6 tokoh turun 7 poin atau lebih dari bulan pertama ke bulan ketiga; terdalam CEO Danantara (31,4 poin), Wapres (21,8 poin), dan Kepala Bakom (17,6 poin). Setiap penurunan tajam dipicu peristiwa yang bisa ditunjuk: sorotan pejabat Bakom, polemik ijazah, anjloknya IHSG, karhutla yang meluas, atau pengusutan KPK.",
+   "intro": "Lingkaran dalam = klaster isu (angka = MAS klaster). Lingkaran luar = tokoh; warna bingkai = MAS tokoh selama 3 bulan. Garis makin tebal bila tokoh makin sering disebut di klaster itu; warna garis = MAS judul tokoh di klaster tersebut: hijau = cenderung pro (+20 ke atas), abu-abu = berimbang, merah = cenderung kontra (−10 ke bawah).",
+   "bullets_bottom": 54,
+   "network": {
+    "cluster_value": "score",
+    "compact": true,
+    "nodes": [
+     {
+      "id": "seskab",
+      "kind": "tokoh",
+      "name": "Teddy Indra Wijaya",
+      "label": "Seskab",
+      "sublabel": "MAS +12,2",
+      "count": null,
+      "value": null,
+      "score": 12.2,
+      "initials": null,
+      "x": 0.421,
+      "y": 0.36,
+      "hub": false
+     },
+     {
+      "id": "kepala-bakom",
+      "kind": "tokoh",
+      "name": "(jabatan) Kepala Bakom",
+      "label": "Kepala Bakom",
+      "sublabel": "MAS +1,8",
+      "count": null,
+      "value": null,
+      "score": 1.8,
+      "initials": "KB",
+      "x": 0.577,
+      "y": 0.36,
+      "hub": false
+     },
+     {
+      "id": "mensesneg",
+      "kind": "tokoh",
+      "name": "(jabatan) Mensesneg",
+      "label": "Mensesneg",
+      "sublabel": "MAS +13,3",
+      "count": null,
+      "value": null,
+      "score": 13.3,
+      "initials": "MSN",
+      "x": 0.278,
+      "y": 0.393,
+      "hub": false
+     },
+     {
+      "id": "menteri-atr",
+      "kind": "tokoh",
+      "name": "Nusron Wahid",
+      "label": "Menteri ATR/BPN",
+      "sublabel": "MAS +1,4",
+      "count": null,
+      "value": null,
+      "score": 1.4,
+      "initials": null,
+      "x": 0.72,
+      "y": 0.393,
+      "hub": false
+     },
+     {
+      "id": "menkop",
+      "kind": "tokoh",
+      "name": "(jabatan) Menkop",
+      "label": "Menkop",
+      "sublabel": "MAS +23,0",
+      "count": null,
+      "value": null,
+      "score": 23.0,
+      "initials": "MKP",
+      "x": 0.173,
+      "y": 0.454,
+      "hub": false
+     },
+     {
+      "id": "kapolri",
+      "kind": "tokoh",
+      "name": "(jabatan) Kapolri",
+      "label": "Kapolri",
+      "sublabel": "MAS +17,8",
+      "count": null,
+      "value": null,
+      "score": 17.8,
+      "initials": "KP",
+      "x": 0.825,
+      "y": 0.454,
+      "hub": false
+     },
+     {
+      "id": "menteri-esdm",
+      "kind": "tokoh",
+      "name": "Bahlil Lahadalia",
+      "label": "Menteri ESDM",
+      "sublabel": "MAS +13,6",
+      "count": null,
+      "value": null,
+      "score": 13.6,
+      "initials": null,
+      "x": 0.125,
+      "y": 0.532,
+      "hub": false
+     },
+     {
+      "id": "menhut",
+      "kind": "tokoh",
+      "name": "Raja Juli Antoni",
+      "label": "Menhut",
+      "sublabel": "MAS +5,6",
+      "count": null,
+      "value": null,
+      "score": 5.6,
+      "initials": null,
+      "x": 0.874,
+      "y": 0.532,
+      "hub": false
+     },
+     {
+      "id": "mentan",
+      "kind": "tokoh",
+      "name": "Andi Amran Sulaiman",
+      "label": "Mentan",
+      "sublabel": "MAS +25,3",
+      "count": null,
+      "value": null,
+      "score": 25.3,
+      "initials": null,
+      "x": 0.141,
+      "y": 0.613,
+      "hub": false
+     },
+     {
+      "id": "wapres",
+      "kind": "tokoh",
+      "name": "Gibran Rakabuming Raka",
+      "label": "Wapres",
+      "sublabel": "MAS −15,5",
+      "count": null,
+      "value": null,
+      "score": -15.5,
+      "initials": null,
+      "x": 0.857,
+      "y": 0.613,
+      "hub": false
+     },
+     {
+      "id": "ceo-danantara",
+      "kind": "tokoh",
+      "name": "Rosan Roeslani",
+      "label": "CEO Danantara",
+      "sublabel": "MAS +14,9",
+      "count": null,
+      "value": null,
+      "score": 14.9,
+      "initials": null,
+      "x": 0.219,
+      "y": 0.685,
+      "hub": false
+     },
+     {
+      "id": "kepala-bgn",
+      "kind": "tokoh",
+      "name": "(jabatan) Kepala BGN",
+      "label": "Kepala BGN",
+      "sublabel": "MAS +2,5",
+      "count": null,
+      "value": null,
+      "score": 2.5,
+      "initials": "BGN",
+      "x": 0.779,
+      "y": 0.685,
+      "hub": false
+     },
+     {
+      "id": "menkeu",
+      "kind": "tokoh",
+      "name": "(jabatan) Menkeu",
+      "label": "Menkeu",
+      "sublabel": "MAS +16,0",
+      "count": null,
+      "value": null,
+      "score": 16.0,
+      "initials": "MK",
+      "x": 0.346,
+      "y": 0.733,
+      "hub": false
+     },
+     {
+      "id": "menkes",
+      "kind": "tokoh",
+      "name": "Budi Gunadi Sadikin",
+      "label": "Menkes",
+      "sublabel": "MAS +3,5",
+      "count": null,
+      "value": null,
+      "score": 3.5,
+      "initials": null,
+      "x": 0.651,
+      "y": 0.733,
+      "hub": false
+     },
+     {
+      "id": "mensos",
+      "kind": "tokoh",
+      "name": "(jabatan) Mensos",
+      "label": "Mensos",
+      "sublabel": "MAS +18,1",
+      "count": null,
+      "value": null,
+      "score": 18.1,
+      "initials": "MS",
+      "x": 0.499,
+      "y": 0.75,
+      "hub": false
+     },
+     {
+      "id": "presiden",
+      "kind": "tokoh",
+      "name": "Prabowo Subianto",
+      "label": "Presiden",
+      "sublabel": "MAS +14,7",
+      "count": null,
+      "value": null,
+      "score": 14.7,
+      "initials": null,
+      "x": 0.499,
+      "y": 0.553,
+      "hub": true
+     },
+     {
+      "id": "k-istana",
+      "kind": "klaster",
+      "name": "Presiden, Istana & Kabinet",
+      "label": "Presiden, Istana & Kabinet",
+      "sublabel": null,
+      "count": null,
+      "value": 3.3,
+      "score": 3.3,
+      "initials": null,
+      "x": 0.499,
+      "y": 0.433,
+      "hub": false
+     },
+     {
+      "id": "k-kopdes",
+      "kind": "klaster",
+      "name": "Kopdes Merah Putih",
+      "label": "Kopdes Merah Putih",
+      "sublabel": null,
+      "count": null,
+      "value": 23.9,
+      "score": 23.9,
+      "initials": null,
+      "x": 0.405,
+      "y": 0.445,
+      "hub": false
+     },
+     {
+      "id": "k-evaluasi",
+      "kind": "klaster",
+      "name": "Evaluasi 2 Tahun & Survei",
+      "label": "Evaluasi 2 Tahun & Survei",
+      "sublabel": null,
+      "count": null,
+      "value": 29.4,
+      "score": 29.4,
+      "initials": null,
+      "x": 0.593,
+      "y": 0.445,
+      "hub": false
+     },
+     {
+      "id": "k-pangan",
+      "kind": "klaster",
+      "name": "Pangan & Swasembada",
+      "label": "Pangan & Swasembada",
+      "sublabel": null,
+      "count": null,
+      "value": 25.6,
+      "score": 25.6,
+      "initials": null,
+      "x": 0.331,
+      "y": 0.478,
+      "hub": false
+     },
+     {
+      "id": "k-korupsi",
+      "kind": "klaster",
+      "name": "Korupsi & Penegakan Hukum",
+      "label": "Korupsi & Penegakan Hukum",
+      "sublabel": null,
+      "count": null,
+      "value": 9.1,
+      "score": 9.1,
+      "initials": null,
+      "x": 0.667,
+      "y": 0.478,
+      "hub": false
+     },
+     {
+      "id": "k-bbm",
+      "kind": "klaster",
+      "name": "BBM & Energi",
+      "label": "BBM & Energi",
+      "sublabel": null,
+      "count": null,
+      "value": 16.7,
+      "score": 16.7,
+      "initials": null,
+      "x": 0.289,
+      "y": 0.526,
+      "hub": false
+     },
+     {
+      "id": "k-karhutla",
+      "kind": "klaster",
+      "name": "Karhutla & Bencana",
+      "label": "Karhutla & Bencana",
+      "sublabel": null,
+      "count": null,
+      "value": 13.7,
+      "score": 13.7,
+      "initials": null,
+      "x": 0.709,
+      "y": 0.526,
+      "hub": false
+     },
+     {
+      "id": "k-hilirisasi",
+      "kind": "klaster",
+      "name": "Hilirisasi & Investasi",
+      "label": "Hilirisasi & Investasi",
+      "sublabel": null,
+      "count": null,
+      "value": 34.5,
+      "score": 34.5,
+      "initials": null,
+      "x": 0.296,
+      "y": 0.58,
+      "hub": false
+     },
+     {
+      "id": "k-ijazah",
+      "kind": "klaster",
+      "name": "Wapres Gibran",
+      "label": "Wapres Gibran",
+      "sublabel": null,
+      "count": null,
+      "value": -17.6,
+      "score": -17.6,
+      "initials": null,
+      "x": 0.709,
+      "y": 0.58,
+      "hub": false
+     },
+     {
+      "id": "k-ihsg",
+      "kind": "klaster",
+      "name": "IHSG, MSCI & Danantara",
+      "label": "IHSG, MSCI & Danantara",
+      "sublabel": null,
+      "count": null,
+      "value": 3.2,
+      "score": 3.2,
+      "initials": null,
+      "x": 0.331,
+      "y": 0.627,
+      "hub": false
+     },
+     {
+      "id": "k-mbg",
+      "kind": "klaster",
+      "name": "Makan Bergizi Gratis",
+      "label": "Makan Bergizi Gratis",
+      "sublabel": null,
+      "count": null,
+      "value": 3.5,
+      "score": 3.5,
+      "initials": null,
+      "x": 0.667,
+      "y": 0.627,
+      "hub": false
+     },
+     {
+      "id": "k-fiskal",
+      "kind": "klaster",
+      "name": "Fiskal & Ekonomi",
+      "label": "Fiskal & Ekonomi",
+      "sublabel": null,
+      "count": null,
+      "value": 18.3,
+      "score": 18.3,
+      "initials": null,
+      "x": 0.405,
+      "y": 0.661,
+      "hub": false
+     },
+     {
+      "id": "k-layanan",
+      "kind": "klaster",
+      "name": "Layanan Dasar (SR, CKG, Rumah)",
+      "label": "Layanan Dasar (SR, CKG, Rumah)",
+      "sublabel": null,
+      "count": null,
+      "value": 8.6,
+      "score": 8.6,
+      "initials": null,
+      "x": 0.593,
+      "y": 0.661,
+      "hub": false
+     },
+     {
+      "id": "k-bansos",
+      "kind": "klaster",
+      "name": "Bansos & Perlindungan Sosial",
+      "label": "Bansos & Perlindungan Sosial",
+      "sublabel": null,
+      "count": null,
+      "value": 22.8,
+      "score": 22.8,
+      "initials": null,
+      "x": 0.499,
+      "y": 0.672,
+      "hub": false
+     }
+    ],
+    "edges": [
+     {
+      "source": "presiden",
+      "target": "k-istana",
+      "weight": 4,
+      "tone": "neu"
+     },
+     {
+      "source": "presiden",
+      "target": "k-evaluasi",
+      "weight": 2,
+      "tone": "pos"
+     },
+     {
+      "source": "presiden",
+      "target": "k-korupsi",
+      "weight": 2,
+      "tone": "neu"
+     },
+     {
+      "source": "presiden",
+      "target": "k-karhutla",
+      "weight": 2,
+      "tone": "neu"
+     },
+     {
+      "source": "presiden",
+      "target": "k-mbg",
+      "weight": 2,
+      "tone": "neu"
+     },
+     {
+      "source": "presiden",
+      "target": "k-fiskal",
+      "weight": 2,
+      "tone": "neu"
+     },
+     {
+      "source": "presiden",
+      "target": "k-layanan",
+      "weight": 2,
+      "tone": "neu"
+     },
+     {
+      "source": "presiden",
+      "target": "k-bansos",
+      "weight": 1,
+      "tone": "pos"
+     },
+     {
+      "source": "presiden",
+      "target": "k-pangan",
+      "weight": 1,
+      "tone": "pos"
+     },
+     {
+      "source": "presiden",
+      "target": "k-bbm",
+      "weight": 1,
+      "tone": "neu"
+     },
+     {
+      "source": "presiden",
+      "target": "k-kopdes",
+      "weight": 1,
+      "tone": "pos"
+     },
+     {
+      "source": "presiden",
+      "target": "k-hilirisasi",
+      "weight": 1,
+      "tone": "pos"
+     },
+     {
+      "source": "presiden",
+      "target": "k-ihsg",
+      "weight": 1,
+      "tone": "neu"
+     },
+     {
+      "source": "presiden",
+      "target": "k-ijazah",
+      "weight": 1,
+      "tone": "neg"
+     },
+     {
+      "source": "seskab",
+      "target": "k-istana",
+      "weight": 4,
+      "tone": "neu"
+     },
+     {
+      "source": "seskab",
+      "target": "k-evaluasi",
+      "weight": 2,
+      "tone": "pos"
+     },
+     {
+      "source": "seskab",
+      "target": "k-karhutla",
+      "weight": 2,
+      "tone": "neu"
+     },
+     {
+      "source": "kepala-bakom",
+      "target": "k-istana",
+      "weight": 2,
+      "tone": "neu"
+     },
+     {
+      "source": "kepala-bakom",
+      "target": "k-evaluasi",
+      "weight": 2,
+      "tone": "pos"
+     },
+     {
+      "source": "mensesneg",
+      "target": "k-istana",
+      "weight": 4,
+      "tone": "neu"
+     },
+     {
+      "source": "mensesneg",
+      "target": "k-karhutla",
+      "weight": 1,
+      "tone": "neu"
+     },
+     {
+      "source": "menteri-atr",
+      "target": "k-korupsi",
+      "weight": 4,
+      "tone": "neu"
+     },
+     {
+      "source": "menkop",
+      "target": "k-kopdes",
+      "weight": 5,
+      "tone": "pos"
+     },
+     {
+      "source": "kapolri",
+      "target": "k-korupsi",
+      "weight": 4,
+      "tone": "neu"
+     },
+     {
+      "source": "kapolri",
+      "target": "k-karhutla",
+      "weight": 1,
+      "tone": "neu"
+     },
+     {
+      "source": "menteri-esdm",
+      "target": "k-bbm",
+      "weight": 5,
+      "tone": "neu"
+     },
+     {
+      "source": "menteri-esdm",
+      "target": "k-hilirisasi",
+      "weight": 2,
+      "tone": "pos"
+     },
+     {
+      "source": "menhut",
+      "target": "k-karhutla",
+      "weight": 5,
+      "tone": "neu"
+     },
+     {
+      "source": "menhut",
+      "target": "k-korupsi",
+      "weight": 1,
+      "tone": "neg"
+     },
+     {
+      "source": "mentan",
+      "target": "k-pangan",
+      "weight": 6,
+      "tone": "pos"
+     },
+     {
+      "source": "wapres",
+      "target": "k-ijazah",
+      "weight": 6,
+      "tone": "neg"
+     },
+     {
+      "source": "ceo-danantara",
+      "target": "k-ihsg",
+      "weight": 3,
+      "tone": "neu"
+     },
+     {
+      "source": "kepala-bgn",
+      "target": "k-mbg",
+      "weight": 4,
+      "tone": "neu"
+     },
+     {
+      "source": "menkeu",
+      "target": "k-fiskal",
+      "weight": 4,
+      "tone": "neu"
+     },
+     {
+      "source": "menkeu",
+      "target": "k-ihsg",
+      "weight": 1,
+      "tone": "neu"
+     },
+     {
+      "source": "menkes",
+      "target": "k-layanan",
+      "weight": 4,
+      "tone": "neu"
+     },
+     {
+      "source": "menkes",
+      "target": "k-karhutla",
+      "weight": 1,
+      "tone": "neu"
+     },
+     {
+      "source": "mensos",
+      "target": "k-bansos",
+      "weight": 4,
+      "tone": "neu"
+     },
+     {
+      "source": "mensos",
+      "target": "k-layanan",
+      "weight": 2,
+      "tone": "neu"
+     }
+    ]
+   },
+   "bullets": [
+    {
+     "lead": "Presiden",
+     "text": "terhubung ke 12 klaster dengan volume judul terbesar; porsi terbesar di Istana & Kabinet (53%)."
+    },
+    {
+     "lead": "Wapres",
+     "text": "87% judulnya di klaster ijazah/jabatan dengan MAS −17,3; garis merah paling tebal di peta."
+    },
+    {
+     "lead": "Korupsi & Penegakan Hukum",
+     "text": "mengikat Kapolri, Menteri ATR/BPN, dan Menhut; MAS klaster +9,1."
+    },
+    {
+     "lead": "Karhutla & Bencana",
+     "text": "mengikat Menhut, Menkes, Seskab, dan Mensesneg; MAS klaster +13,7, ditopang judul operasi pemadaman."
+    }
+   ],
+   "footnote": "Klaster 3 bulan sama dengan 12 klaster Media Summary edisi pagi (belum dipetakan ulang ke 19 isu), ditambah Fiskal & Ekonomi serta Bansos untuk rentang 3 bulan. Inisial = jabatan berganti pemegang dalam periode ini atau foto tidak tersedia. Foto: Wikimedia Commons (kredit di halaman Sumber). Sumber: judul berita daring 30 Jul – 26 Okt 2026 (pagi) dari agregator berita publik, maks. 40 judul per tokoh per pekan; Bulan 1 = 30 Jul–28 Agu, Bulan 2 = 29 Agu–27 Sep, Bulan 3 = 28 Sep–26 Okt; pekan terakhir (22–26 Okt) masih berjalan. MAS (Media Agenda Score) tokoh = intensi redaksi judul berita yang menyebut jabatan/nama tokoh, berbobot jenis media; −100 kontra s.d. +100 pro pemerintah. * = indikatif (judul sedikit). Reaksi warganet, PRS (Public Reaction Score), dan skor gabungan PTS (Perception Total Score) untuk tokoh yang sama ada di halaman PTS pada akhir bagian ini."
   }
  ]
 }

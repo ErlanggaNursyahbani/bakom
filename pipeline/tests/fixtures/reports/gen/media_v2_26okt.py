@@ -228,12 +228,61 @@ p13 = {"type": "tokoh_rincian", "ref_page": 13,
        "cards": [{"name": n, "role": r, "score": m, "count": c, "note": t, "kind": "tokoh", "initials": "SY" if n == "Saifullah Yusuf" else None} for n, r, m, c, t in CARDS13],
        "footnote": "Angka MAS = Media Agenda Score judul berita yang menyebut tokoh (48 jam). Jabatan sesuai pemberitaan. Inisial = foto tidak tersedia. " + READ}
 
+# p14: page px at 130 dpi (1076 x 1520) -> 0..1 of the page
+pp = lambda x, y: (round(x / 1076, 3), round(y / 1520, 3))
+T14 = [  # id, label, photo name (None = initials), initials, x, y, MAS 3 bulan
+    ("seskab", "Seskab", "Teddy Indra Wijaya", None, 453, 547, 12.2), ("kepala-bakom", "Kepala Bakom", None, "KB", 621, 547, 1.8),
+    ("mensesneg", "Mensesneg", None, "MSN", 299, 598, 13.3), ("menteri-atr", "Menteri ATR/BPN", "Nusron Wahid", None, 775, 598, 1.4),
+    ("menkop", "Menkop", None, "MKP", 186, 690, 23.0), ("kapolri", "Kapolri", None, "KP", 888, 690, 17.8),
+    ("menteri-esdm", "Menteri ESDM", "Bahlil Lahadalia", None, 134, 808, 13.6), ("menhut", "Menhut", "Raja Juli Antoni", None, 940, 808, 5.6),
+    ("mentan", "Mentan", "Andi Amran Sulaiman", None, 152, 932, 25.3), ("wapres", "Wapres", "Gibran Rakabuming Raka", None, 922, 932, -15.5),
+    ("ceo-danantara", "CEO Danantara", "Rosan Roeslani", None, 236, 1041, 14.9), ("kepala-bgn", "Kepala BGN", None, "BGN", 838, 1041, 2.5),
+    ("menkeu", "Menkeu", None, "MK", 372, 1114, 16.0), ("menkes", "Menkes", "Budi Gunadi Sadikin", None, 701, 1114, 3.5),
+    ("mensos", "Mensos", None, "MS", 537, 1140, 18.1), ("presiden", "Presiden", "Prabowo Subianto", None, 537, 840, 14.7),
+]
+K14 = [  # id, label, x, y, MAS klaster
+    ("istana", "Presiden, Istana & Kabinet", 537, 658, 3.3), ("kopdes", "Kopdes Merah Putih", 436, 676, 23.9),
+    ("evaluasi", "Evaluasi 2 Tahun & Survei", 638, 676, 29.4), ("pangan", "Pangan & Swasembada", 356, 727, 25.6),
+    ("korupsi", "Korupsi & Penegakan Hukum", 718, 727, 9.1), ("bbm", "BBM & Energi", 311, 800, 16.7),
+    ("karhutla", "Karhutla & Bencana", 763, 800, 13.7), ("hilirisasi", "Hilirisasi & Investasi", 318, 881, 34.5),
+    ("ijazah", "Wapres Gibran", 763, 881, -17.6), ("ihsg", "IHSG, MSCI & Danantara", 356, 953, 3.2),
+    ("mbg", "Makan Bergizi Gratis", 718, 953, 3.5), ("fiskal", "Fiskal & Ekonomi", 436, 1004, 18.3),
+    ("layanan", "Layanan Dasar (SR, CKG, Rumah)", 638, 1004, 8.6), ("bansos", "Bansos & Perlindungan Sosial", 537, 1022, 22.8),
+]
+E14 = [("presiden", k, w, t) for k, w, t in [("istana", 4, "neu"), ("evaluasi", 2, "pos"), ("korupsi", 2, "neu"), ("karhutla", 2, "neu"), ("mbg", 2, "neu"),
+       ("fiskal", 2, "neu"), ("layanan", 2, "neu"), ("bansos", 1, "pos"), ("pangan", 1, "pos"), ("bbm", 1, "neu"), ("kopdes", 1, "pos"),
+       ("hilirisasi", 1, "pos"), ("ihsg", 1, "neu"), ("ijazah", 1, "neg")]] + [
+    ("seskab", "istana", 4, "neu"), ("seskab", "evaluasi", 2, "pos"), ("seskab", "karhutla", 2, "neu"), ("kepala-bakom", "istana", 2, "neu"),
+    ("kepala-bakom", "evaluasi", 2, "pos"), ("mensesneg", "istana", 4, "neu"), ("mensesneg", "karhutla", 1, "neu"), ("menteri-atr", "korupsi", 4, "neu"),
+    ("menkop", "kopdes", 5, "pos"), ("kapolri", "korupsi", 4, "neu"), ("kapolri", "karhutla", 1, "neu"), ("menteri-esdm", "bbm", 5, "neu"),
+    ("menteri-esdm", "hilirisasi", 2, "pos"), ("menhut", "karhutla", 5, "neu"), ("menhut", "korupsi", 1, "neg"), ("mentan", "pangan", 6, "pos"),
+    ("wapres", "ijazah", 6, "neg"), ("ceo-danantara", "ihsg", 3, "neu"), ("kepala-bgn", "mbg", 4, "neu"), ("menkeu", "fiskal", 4, "neu"),
+    ("menkeu", "ihsg", 1, "neu"), ("menkes", "layanan", 4, "neu"), ("menkes", "karhutla", 1, "neu"), ("mensos", "bansos", 4, "neu"),
+    ("mensos", "layanan", 2, "neu")]
+p14 = {"type": "peta_tokoh", "ref_page": 14,
+       "header": H("PETA TOKOH 3 BULAN · 30 JUL – 26 OKT 2026", "Tiga bulan terakhir Presiden tetap simpul utama; Wapres terikat pada klaster ijazah yang paling kontra, korupsi dan karhutla mengikat banyak menteri", "users"),
+       "lede": "Selama 30 Juli – 26 Oktober 2026, judul berita yang menyebut 16 pejabat pemerintah rata-rata ditulis pro, tetapi arahnya berbeda tajam antartokoh. Presiden tetap pro (+18,7 → +18,9). 6 tokoh turun 7 poin atau lebih dari bulan pertama ke bulan ketiga; terdalam CEO Danantara (31,4 poin), Wapres (21,8 poin), dan Kepala Bakom (17,6 poin). Setiap penurunan tajam dipicu peristiwa yang bisa ditunjuk: sorotan pejabat Bakom, polemik ijazah, anjloknya IHSG, karhutla yang meluas, atau pengusutan KPK.",
+       "intro": "Lingkaran dalam = klaster isu (angka = MAS klaster). Lingkaran luar = tokoh; warna bingkai = MAS tokoh selama 3 bulan. Garis makin tebal bila tokoh makin sering disebut di klaster itu; warna garis = MAS judul tokoh di klaster tersebut: hijau = cenderung pro (+20 ke atas), abu-abu = berimbang, merah = cenderung kontra (−10 ke bawah).",
+       "bullets_bottom": 54,
+       "network": {"cluster_value": "score", "compact": True,
+                   "nodes": [{"id": i, "kind": "tokoh", "name": photo or f"(jabatan) {lab}", "label": lab, "sublabel": "MAS " + ("+" if m > 0 else "−") + f"{abs(m):.1f}".replace(".", ","),
+                              "count": None, "value": None, "score": m, "initials": ini, "x": pp(x, y)[0], "y": pp(x, y)[1], "hub": i == "presiden"}
+                             for i, lab, photo, ini, x, y, m in T14]
+                            + [{"id": "k-" + i, "kind": "klaster", "name": l, "label": l, "sublabel": None, "count": None, "value": m, "score": m,
+                                "initials": None, "x": pp(x, y)[0], "y": pp(x, y)[1], "hub": False} for i, l, x, y, m in K14],
+                   "edges": [{"source": a, "target": "k-" + b, "weight": w, "tone": t} for a, b, w, t in E14]},
+       "bullets": [{"lead": "Presiden", "text": "terhubung ke 12 klaster dengan volume judul terbesar; porsi terbesar di Istana & Kabinet (53%)."},
+                   {"lead": "Wapres", "text": "87% judulnya di klaster ijazah/jabatan dengan MAS −17,3; garis merah paling tebal di peta."},
+                   {"lead": "Korupsi & Penegakan Hukum", "text": "mengikat Kapolri, Menteri ATR/BPN, dan Menhut; MAS klaster +9,1."},
+                   {"lead": "Karhutla & Bencana", "text": "mengikat Menhut, Menkes, Seskab, dan Mensesneg; MAS klaster +13,7, ditopang judul operasi pemadaman."}],
+       "footnote": "Klaster 3 bulan sama dengan 12 klaster Media Summary edisi pagi (belum dipetakan ulang ke 19 isu), ditambah Fiskal & Ekonomi serta Bansos untuk rentang 3 bulan. Inisial = jabatan berganti pemegang dalam periode ini atau foto tidak tersedia. Foto: Wikimedia Commons (kredit di halaman Sumber). Sumber: judul berita daring 30 Jul – 26 Okt 2026 (pagi) dari agregator berita publik, maks. 40 judul per tokoh per pekan; Bulan 1 = 30 Jul–28 Agu, Bulan 2 = 29 Agu–27 Sep, Bulan 3 = 28 Sep–26 Okt; pekan terakhir (22–26 Okt) masih berjalan. MAS (Media Agenda Score) tokoh = intensi redaksi judul berita yang menyebut jabatan/nama tokoh, berbobot jenis media; −100 kontra s.d. +100 pro pemerintah. * = indikatif (judul sedikit). Reaksi warganet, PRS (Public Reaction Score), dan skor gabungan PTS (Perception Total Score) untuk tokoh yang sama ada di halaman PTS pada akhir bagian ini."}
+
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 def parsed(name):  # pages parsed from the reference text by parse_*.py (scratch helpers)
     return json.load(open(os.path.join(HERE, name), encoding="utf-8"))
 
-PAGES = [p2, p3, p4] + parsed("ms_p5_9.json") + [p10, p11, p12, p13]
+PAGES = [p2, p3, p4] + parsed("ms_p5_9.json") + [p10, p11, p12, p13, p14]
 
 data = {
     "kind": "media_v2", "date": "2026-10-26", "date_label": "Senin, 26 Oktober 2026", "data_as_of": "26 Okt 2026, 06.30 WIB",
