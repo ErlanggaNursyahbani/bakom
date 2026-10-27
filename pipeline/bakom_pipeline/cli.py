@@ -10,6 +10,8 @@ import sys
 import time
 from datetime import datetime
 
+import psycopg
+
 from . import apify, backfill, db, ingest, label, realtime, retention, score
 from .config import WIB, now_utc, parse_since
 from .issues import ISSUES
@@ -62,6 +64,18 @@ def mark_stale_runs(con) -> int:
     ).rowcount
 
 
+def _revive(con):
+    """Return `con` if it still answers, else a fresh connection holding the run lock again."""
+    try:
+        con.execute("select 1")
+        return con
+    except psycopg.OperationalError:
+        log.warning("koneksi database terputus selama langkah panjang; menyambung ulang")
+        fresh = db.connect()
+        take_lock(fresh)
+        return fresh
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     since = parse_since(args.since)
     steps = [s.strip() for s in args.steps.split(",") if s.strip()]
@@ -82,8 +96,12 @@ def cmd_run(args: argparse.Namespace) -> int:
             keys = hot_issue_keys(con)
             results.append(db.track(writer, "ingest", meta, lambda: ingest.run(writer, since, keys)))
         if "label" in steps:
+            con = _revive(con)  # the ingest can outlast Neon's idle timeout
+            writer = None if args.dry_run else con
             results.append(db.track(writer, "label", meta, lambda: label.run(con, dry_run=args.dry_run, limit=args.limit)))
         if "score" in steps:
+            con = _revive(con)
+            writer = None if args.dry_run else con
             results.append(db.track(writer, "score", meta, lambda: score.run(con, dry_run=args.dry_run)))
     finally:
         con.close()
