@@ -341,7 +341,51 @@ prof = lambda n, eyebrow: {"type": "tokoh_profil", "ref_page": n, "header": H(ey
 p18 = prof(18, "PETA TOKOH 3 BULAN · 30 JUL – 26 OKT 2026 · PROFIL")
 p19 = prof(19, "PETA TOKOH 3 BULAN · 30 JUL – 26 OKT 2026 · PROFIL")
 
-PAGES = [p2, p3, p4] + parsed("ms_p5_9.json") + [p10, p11, p12, p13, p14, p15, p16, p17, p18, p19]
+A20 = [  # tokoh, kondisi, arahan, prioritas
+    ("Kepala Bakom", "Turun tajam: dari penyampai capaian menjadi pihak yang disorot.", "Tuntaskan klarifikasi soal pejabat yang disorot dan anggaran iklan dengan data. Hindari analogi atau candaan dalam isu bencana; kembalikan Bakom ke peran penyampai data lintas kementerian.", True),
+    ("Wapres", "Satu-satunya tokoh dengan MAS negatif di ketiga bulan dan terus turun; nyaris seluruh judul soal ijazah.", "Satu pintu jawaban hukum lewat kuasa hukum atau Setwapres, tanpa komentar pejabat lain. Ganti agenda dengan kerja lapangan terukur (pemulihan bencana, pemagangan, UMKM muda) dan rilis data kunjungan setiap pekan.", True),
+    ("Menhut", "Turun tajam; desakan mundur mengikuti meluasnya karhutla.", "Pantau dan laporkan titik panas, luas terbakar, dan penegakan hukum korporasi setiap hari. Hadirkan Menhut di lokasi bersama BNPB; jawab kritik dengan angka, bukan pembelaan.", True),
+    ("Menteri ATR/BPN", "Berbalik kontra sejak kasus suap HGB.", "Pisahkan pesan proses hukum (hormati KPK, tidak intervensi) dari pesan layanan. Siapkan rilis angka layanan pertanahan dan langkah bersih-bersih internal, disampaikan juru bicara kementerian, bukan menteri.", False),
+    ("Menteri ESDM", "Turun karena BBM langka dan survei kinerja.", "Umumkan stok BBM per daerah secara rutin dan jadwal normalisasi di titik langka. Jawab soal rangkap jabatan dengan pembagian tugas yang jelas; dorong peresmian proyek gas sebagai bukti kerja.", False),
+    ("CEO Danantara", "Penurunan terdalam tiga bulan; jatuh ke berimbang setelah IHSG anjlok.", "Satu narasi stabilisasi pasar bersama OJK, BEI, dan Kemenkeu. Hindari diksi yang terdengar meremehkan kerugian investor; tonjolkan langkah konkret dan data investasi.", False),
+    ("Kepala BGN", "Pulih ke pro pada Oktober.", "Pertahankan dengan data keamanan pangan dan penanganan setiap kasus keracunan dalam 24 jam. Hindari menyalahkan guru, wartawan, atau pengkritik.", False),
+    ("Menkeu", "Turun saat pergantian menteri, lalu pulih.", "Jaga konsistensi pesan fiskal (defisit, belanja, gaji ASN) dan luruskan cepat hoaks tentang menteri lama dan baru.", False),
+    ("Presiden & Seskab", "Presiden turun di bulan kedua lalu pulih; Seskab naik tajam sebagai penyampai instruksi.", "Teruskan pola pengumuman kebijakan lewat Seskab. Siapkan jawaban untuk \"rapor merah 2 tahun\" dengan capaian per program.", False),
+    ("Kapolri", "Stabil di kisaran +18 melewati pergantian Kapolri.", "Amplifikasi program 100 hari dan respons cepat atas laporan warga; jaga netralitas dalam laporan terkait Wapres.", False),
+]
+p20 = {"type": "tokoh_arahan", "ref_page": 20,
+       "header": H("PETA TOKOH 3 BULAN · 30 JUL – 26 OKT 2026 · ARAHAN", "Prioritas komunikasi dua pekan ke depan: Kepala Bakom, Wapres, dan Menhut; momentum Kepala BGN, Seskab, dan Kapolri dijaga", "users"),
+       "columns": ["Tokoh", "Kondisi narasi 3 bulan", "Arahan"],
+       "rows": [{"tokoh": a, "kondisi": b, "arahan": c, "priority": d} for a, b, c, d in A20],
+       "footnote": "Krem = prioritas utama. Arahan disusun dari pola pemberitaan 3 bulan; uji ulang dengan pemantauan harian. Reaksi warganet, PRS (Public Reaction Score), dan skor gabungan PTS (Perception Total Score) untuk tokoh yang sama ada di halaman PTS pada akhir bagian ini."}
+
+def _v(tok):
+    return [float(tok.rstrip("*").replace("−", "-").replace(",", ".").replace("+", "")), tok.endswith("*")]
+ROWS21 = """Wapres −11,9 −33,2 −21,8 −16,2 −12,7 −28,2
+Menhut +7,5 −44,8 −15,0 −11,6* −9,2 −11,6*
+Menteri ATR/BPN +2,5 −35,2 −9,6 +2,0 −5,1* −17,7
+Kepala Bakom +6,7 −36,0 −9,0 +0,1 −3,6 −10,5
+Presiden +16,0 −29,2 −3,2 −0,8 +2,3 −5,5
+Kepala BGN +3,9 −16,2 −2,2 −5,0* −7,6 +11,7*
+Menkes +2,8 +0,7 +2,0 −0,5* +5,0* +1,7*
+Menkeu +17,7 −20,5 +4,1 +16,5 −2,6 +0,9
+Menteri ESDM +14,7 −17,1 +4,4 +14,4 +5,8 −2,9
+Kapolri +17,9 −16,3 +7,1 +14,6 −1,8* +9,8
+Kepala Danantara +12,7 −12,5* +7,3* +8,8* +17,1* +1,0*
+Menkop +21,8 −20,4 +7,9 +3,7 +10,0* +12,7*
+Mensesneg +7,3 +13,5* +8,4* +9,0* +2,6* +11,8*
+Seskab +11,1 +10,1* +10,9* +8,7* −3,8* +23,0*
+Mentan +22,1 +9,9 +17,4 +8,4* +25,6* +15,6*
+Mensos +18,5 +17,2* +18,3* +20,6* +22,7* +10,7*"""
+p21 = {"type": "tokoh_pts", "ref_page": 21,
+       "header": H("PETA TOKOH 3 BULAN · PTS (PERCEPTION TOTAL SCORE)", "Gabungan media dan warganet: Wapres paling rendah, disusul Menhut dan Menteri ATR/BPN; Mensos dan Mentan paling positif", "users"),
+       "lede": "PTS (Perception Total Score) menggabungkan arah pemberitaan media, MAS (Media Agenda Score), dan reaksi warganet di media sosial, PRS (Public Reaction Score), dengan bobot setara. Selama 23 Juli – 23 Oktober 2026, arah pemberitaan media umumnya berimbang hingga pro (MAS positif untuk 15 dari 16 tokoh), tetapi warganet jauh lebih kritis: PRS 11 dari 16 tokoh negatif. Akibatnya PTS sebagian besar tokoh berada di zona berimbang. PTS terendah ada pada Wapres (−21,8), Menhut (−15,0), dan Menteri ATR/BPN (−9,6).",
+       "columns": ["Tokoh (jabatan)", "MAS media", "PRS warganet", "PTS 3 bulan", "PTS 23 Jul–22 Agu", "PTS 23 Agu–22 Sep", "PTS 23 Sep–23 Okt"],
+       "rows": [{"tokoh": " ".join(t[:-6]), "values": [_v(x) for x in t[-6:]]} for t in (ln.split() for ln in ROWS21.strip().splitlines())],
+       "reading_note": "Cara membaca: PTS = ½ MAS + ½ PRS; bila komentar warganet tipis, bobot PRS diturunkan sebanding kecukupan data dan nilai ditandai * (indikatif). Hijau = pro (≥ +20 tua, ≥ +10 muda), merah = kontra (≤ −20 tua, ≤ −10 muda), abu-abu = berimbang. Jabatan dibaca sebagai pemegang jabatan selama periode; Menkeu mencakup pergantian pejabat dalam periode ini.",
+       "footnote": "Sumber: judul berita daring dan unggahan serta komentar publik 23 Jul – 23 Okt 2026 yang menyebut jabatan/nama tokoh; komentar dibaca dan diberi label satu per satu (pro/kontra/netral; tidak relevan, spam, dan unggahan terkoordinasi dibuang). Hitungan PTS dari edisi Peta Tokoh 3 Bulan 23 Okt (belum diperbarui hari ini). * = indikatif."}
+
+PAGES = [p2, p3, p4] + parsed("ms_p5_9.json") + [p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20, p21]
 
 data = {
     "kind": "media_v2", "date": "2026-10-26", "date_label": "Senin, 26 Oktober 2026", "data_as_of": "26 Okt 2026, 06.30 WIB",

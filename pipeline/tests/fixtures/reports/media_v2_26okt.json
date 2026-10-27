@@ -5207,6 +5207,570 @@
     }
    ],
    "footnote": "Profil = rangkuman 3 bulan dari judul berita. Label Pro/Kontra = intensi redaksi judul terhadap pemerintah (klasifikasi otomatis, kamus bersama laporan harian); \"buka berita\" = tautan ke sumber. Sumber: judul berita daring 30 Jul – 26 Okt 2026 (pagi) dari agregator berita publik, maks. 40 judul per tokoh per pekan; Bulan 1 = 30 Jul–28 Agu, Bulan 2 = 29 Agu–27 Sep, Bulan 3 = 28 Sep–26 Okt; pekan terakhir (22–26 Okt) masih berjalan. MAS (Media Agenda Score) tokoh = intensi redaksi judul berita yang menyebut jabatan/nama tokoh, berbobot jenis media; −100 kontra s.d. +100 pro pemerintah. * = indikatif (judul sedikit)."
+  },
+  {
+   "type": "tokoh_arahan",
+   "ref_page": 20,
+   "header": {
+    "eyebrow": "PETA TOKOH 3 BULAN · 30 JUL – 26 OKT 2026 · ARAHAN",
+    "title": "Prioritas komunikasi dua pekan ke depan: Kepala Bakom, Wapres, dan Menhut; momentum Kepala BGN, Seskab, dan Kapolri dijaga",
+    "icon": "users"
+   },
+   "columns": [
+    "Tokoh",
+    "Kondisi narasi 3 bulan",
+    "Arahan"
+   ],
+   "rows": [
+    {
+     "tokoh": "Kepala Bakom",
+     "kondisi": "Turun tajam: dari penyampai capaian menjadi pihak yang disorot.",
+     "arahan": "Tuntaskan klarifikasi soal pejabat yang disorot dan anggaran iklan dengan data. Hindari analogi atau candaan dalam isu bencana; kembalikan Bakom ke peran penyampai data lintas kementerian.",
+     "priority": true
+    },
+    {
+     "tokoh": "Wapres",
+     "kondisi": "Satu-satunya tokoh dengan MAS negatif di ketiga bulan dan terus turun; nyaris seluruh judul soal ijazah.",
+     "arahan": "Satu pintu jawaban hukum lewat kuasa hukum atau Setwapres, tanpa komentar pejabat lain. Ganti agenda dengan kerja lapangan terukur (pemulihan bencana, pemagangan, UMKM muda) dan rilis data kunjungan setiap pekan.",
+     "priority": true
+    },
+    {
+     "tokoh": "Menhut",
+     "kondisi": "Turun tajam; desakan mundur mengikuti meluasnya karhutla.",
+     "arahan": "Pantau dan laporkan titik panas, luas terbakar, dan penegakan hukum korporasi setiap hari. Hadirkan Menhut di lokasi bersama BNPB; jawab kritik dengan angka, bukan pembelaan.",
+     "priority": true
+    },
+    {
+     "tokoh": "Menteri ATR/BPN",
+     "kondisi": "Berbalik kontra sejak kasus suap HGB.",
+     "arahan": "Pisahkan pesan proses hukum (hormati KPK, tidak intervensi) dari pesan layanan. Siapkan rilis angka layanan pertanahan dan langkah bersih-bersih internal, disampaikan juru bicara kementerian, bukan menteri.",
+     "priority": false
+    },
+    {
+     "tokoh": "Menteri ESDM",
+     "kondisi": "Turun karena BBM langka dan survei kinerja.",
+     "arahan": "Umumkan stok BBM per daerah secara rutin dan jadwal normalisasi di titik langka. Jawab soal rangkap jabatan dengan pembagian tugas yang jelas; dorong peresmian proyek gas sebagai bukti kerja.",
+     "priority": false
+    },
+    {
+     "tokoh": "CEO Danantara",
+     "kondisi": "Penurunan terdalam tiga bulan; jatuh ke berimbang setelah IHSG anjlok.",
+     "arahan": "Satu narasi stabilisasi pasar bersama OJK, BEI, dan Kemenkeu. Hindari diksi yang terdengar meremehkan kerugian investor; tonjolkan langkah konkret dan data investasi.",
+     "priority": false
+    },
+    {
+     "tokoh": "Kepala BGN",
+     "kondisi": "Pulih ke pro pada Oktober.",
+     "arahan": "Pertahankan dengan data keamanan pangan dan penanganan setiap kasus keracunan dalam 24 jam. Hindari menyalahkan guru, wartawan, atau pengkritik.",
+     "priority": false
+    },
+    {
+     "tokoh": "Menkeu",
+     "kondisi": "Turun saat pergantian menteri, lalu pulih.",
+     "arahan": "Jaga konsistensi pesan fiskal (defisit, belanja, gaji ASN) dan luruskan cepat hoaks tentang menteri lama dan baru.",
+     "priority": false
+    },
+    {
+     "tokoh": "Presiden & Seskab",
+     "kondisi": "Presiden turun di bulan kedua lalu pulih; Seskab naik tajam sebagai penyampai instruksi.",
+     "arahan": "Teruskan pola pengumuman kebijakan lewat Seskab. Siapkan jawaban untuk \"rapor merah 2 tahun\" dengan capaian per program.",
+     "priority": false
+    },
+    {
+     "tokoh": "Kapolri",
+     "kondisi": "Stabil di kisaran +18 melewati pergantian Kapolri.",
+     "arahan": "Amplifikasi program 100 hari dan respons cepat atas laporan warga; jaga netralitas dalam laporan terkait Wapres.",
+     "priority": false
+    }
+   ],
+   "footnote": "Krem = prioritas utama. Arahan disusun dari pola pemberitaan 3 bulan; uji ulang dengan pemantauan harian. Reaksi warganet, PRS (Public Reaction Score), dan skor gabungan PTS (Perception Total Score) untuk tokoh yang sama ada di halaman PTS pada akhir bagian ini."
+  },
+  {
+   "type": "tokoh_pts",
+   "ref_page": 21,
+   "header": {
+    "eyebrow": "PETA TOKOH 3 BULAN · PTS (PERCEPTION TOTAL SCORE)",
+    "title": "Gabungan media dan warganet: Wapres paling rendah, disusul Menhut dan Menteri ATR/BPN; Mensos dan Mentan paling positif",
+    "icon": "users"
+   },
+   "lede": "PTS (Perception Total Score) menggabungkan arah pemberitaan media, MAS (Media Agenda Score), dan reaksi warganet di media sosial, PRS (Public Reaction Score), dengan bobot setara. Selama 23 Juli – 23 Oktober 2026, arah pemberitaan media umumnya berimbang hingga pro (MAS positif untuk 15 dari 16 tokoh), tetapi warganet jauh lebih kritis: PRS 11 dari 16 tokoh negatif. Akibatnya PTS sebagian besar tokoh berada di zona berimbang. PTS terendah ada pada Wapres (−21,8), Menhut (−15,0), dan Menteri ATR/BPN (−9,6).",
+   "columns": [
+    "Tokoh (jabatan)",
+    "MAS media",
+    "PRS warganet",
+    "PTS 3 bulan",
+    "PTS 23 Jul–22 Agu",
+    "PTS 23 Agu–22 Sep",
+    "PTS 23 Sep–23 Okt"
+   ],
+   "rows": [
+    {
+     "tokoh": "Wapres",
+     "values": [
+      [
+       -11.9,
+       false
+      ],
+      [
+       -33.2,
+       false
+      ],
+      [
+       -21.8,
+       false
+      ],
+      [
+       -16.2,
+       false
+      ],
+      [
+       -12.7,
+       false
+      ],
+      [
+       -28.2,
+       false
+      ]
+     ]
+    },
+    {
+     "tokoh": "Menhut",
+     "values": [
+      [
+       7.5,
+       false
+      ],
+      [
+       -44.8,
+       false
+      ],
+      [
+       -15.0,
+       false
+      ],
+      [
+       -11.6,
+       true
+      ],
+      [
+       -9.2,
+       false
+      ],
+      [
+       -11.6,
+       true
+      ]
+     ]
+    },
+    {
+     "tokoh": "Menteri ATR/BPN",
+     "values": [
+      [
+       2.5,
+       false
+      ],
+      [
+       -35.2,
+       false
+      ],
+      [
+       -9.6,
+       false
+      ],
+      [
+       2.0,
+       false
+      ],
+      [
+       -5.1,
+       true
+      ],
+      [
+       -17.7,
+       false
+      ]
+     ]
+    },
+    {
+     "tokoh": "Kepala Bakom",
+     "values": [
+      [
+       6.7,
+       false
+      ],
+      [
+       -36.0,
+       false
+      ],
+      [
+       -9.0,
+       false
+      ],
+      [
+       0.1,
+       false
+      ],
+      [
+       -3.6,
+       false
+      ],
+      [
+       -10.5,
+       false
+      ]
+     ]
+    },
+    {
+     "tokoh": "Presiden",
+     "values": [
+      [
+       16.0,
+       false
+      ],
+      [
+       -29.2,
+       false
+      ],
+      [
+       -3.2,
+       false
+      ],
+      [
+       -0.8,
+       false
+      ],
+      [
+       2.3,
+       false
+      ],
+      [
+       -5.5,
+       false
+      ]
+     ]
+    },
+    {
+     "tokoh": "Kepala BGN",
+     "values": [
+      [
+       3.9,
+       false
+      ],
+      [
+       -16.2,
+       false
+      ],
+      [
+       -2.2,
+       false
+      ],
+      [
+       -5.0,
+       true
+      ],
+      [
+       -7.6,
+       false
+      ],
+      [
+       11.7,
+       true
+      ]
+     ]
+    },
+    {
+     "tokoh": "Menkes",
+     "values": [
+      [
+       2.8,
+       false
+      ],
+      [
+       0.7,
+       false
+      ],
+      [
+       2.0,
+       false
+      ],
+      [
+       -0.5,
+       true
+      ],
+      [
+       5.0,
+       true
+      ],
+      [
+       1.7,
+       true
+      ]
+     ]
+    },
+    {
+     "tokoh": "Menkeu",
+     "values": [
+      [
+       17.7,
+       false
+      ],
+      [
+       -20.5,
+       false
+      ],
+      [
+       4.1,
+       false
+      ],
+      [
+       16.5,
+       false
+      ],
+      [
+       -2.6,
+       false
+      ],
+      [
+       0.9,
+       false
+      ]
+     ]
+    },
+    {
+     "tokoh": "Menteri ESDM",
+     "values": [
+      [
+       14.7,
+       false
+      ],
+      [
+       -17.1,
+       false
+      ],
+      [
+       4.4,
+       false
+      ],
+      [
+       14.4,
+       false
+      ],
+      [
+       5.8,
+       false
+      ],
+      [
+       -2.9,
+       false
+      ]
+     ]
+    },
+    {
+     "tokoh": "Kapolri",
+     "values": [
+      [
+       17.9,
+       false
+      ],
+      [
+       -16.3,
+       false
+      ],
+      [
+       7.1,
+       false
+      ],
+      [
+       14.6,
+       false
+      ],
+      [
+       -1.8,
+       true
+      ],
+      [
+       9.8,
+       false
+      ]
+     ]
+    },
+    {
+     "tokoh": "Kepala Danantara",
+     "values": [
+      [
+       12.7,
+       false
+      ],
+      [
+       -12.5,
+       true
+      ],
+      [
+       7.3,
+       true
+      ],
+      [
+       8.8,
+       true
+      ],
+      [
+       17.1,
+       true
+      ],
+      [
+       1.0,
+       true
+      ]
+     ]
+    },
+    {
+     "tokoh": "Menkop",
+     "values": [
+      [
+       21.8,
+       false
+      ],
+      [
+       -20.4,
+       false
+      ],
+      [
+       7.9,
+       false
+      ],
+      [
+       3.7,
+       false
+      ],
+      [
+       10.0,
+       true
+      ],
+      [
+       12.7,
+       true
+      ]
+     ]
+    },
+    {
+     "tokoh": "Mensesneg",
+     "values": [
+      [
+       7.3,
+       false
+      ],
+      [
+       13.5,
+       true
+      ],
+      [
+       8.4,
+       true
+      ],
+      [
+       9.0,
+       true
+      ],
+      [
+       2.6,
+       true
+      ],
+      [
+       11.8,
+       true
+      ]
+     ]
+    },
+    {
+     "tokoh": "Seskab",
+     "values": [
+      [
+       11.1,
+       false
+      ],
+      [
+       10.1,
+       true
+      ],
+      [
+       10.9,
+       true
+      ],
+      [
+       8.7,
+       true
+      ],
+      [
+       -3.8,
+       true
+      ],
+      [
+       23.0,
+       true
+      ]
+     ]
+    },
+    {
+     "tokoh": "Mentan",
+     "values": [
+      [
+       22.1,
+       false
+      ],
+      [
+       9.9,
+       false
+      ],
+      [
+       17.4,
+       false
+      ],
+      [
+       8.4,
+       true
+      ],
+      [
+       25.6,
+       true
+      ],
+      [
+       15.6,
+       true
+      ]
+     ]
+    },
+    {
+     "tokoh": "Mensos",
+     "values": [
+      [
+       18.5,
+       false
+      ],
+      [
+       17.2,
+       true
+      ],
+      [
+       18.3,
+       true
+      ],
+      [
+       20.6,
+       true
+      ],
+      [
+       22.7,
+       true
+      ],
+      [
+       10.7,
+       true
+      ]
+     ]
+    }
+   ],
+   "reading_note": "Cara membaca: PTS = ½ MAS + ½ PRS; bila komentar warganet tipis, bobot PRS diturunkan sebanding kecukupan data dan nilai ditandai * (indikatif). Hijau = pro (≥ +20 tua, ≥ +10 muda), merah = kontra (≤ −20 tua, ≤ −10 muda), abu-abu = berimbang. Jabatan dibaca sebagai pemegang jabatan selama periode; Menkeu mencakup pergantian pejabat dalam periode ini.",
+   "footnote": "Sumber: judul berita daring dan unggahan serta komentar publik 23 Jul – 23 Okt 2026 yang menyebut jabatan/nama tokoh; komentar dibaca dan diberi label satu per satu (pro/kontra/netral; tidak relevan, spam, dan unggahan terkoordinasi dibuang). Hitungan PTS dari edisi Peta Tokoh 3 Bulan 23 Okt (belum diperbarui hari ini). * = indikatif."
   }
  ]
 }
