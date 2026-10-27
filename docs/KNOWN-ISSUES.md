@@ -224,7 +224,7 @@ Whole change `4663b29..HEAD` checked together: tsc, eslint `src`, vitest, `npm r
 
 `pipeline/bakom_pipeline/reports/media_sync.py`, `media-sync` CLI, `report --kind media|mbg --store` hook, migration `022_pipeline_media_sync.sql` (`series.provenance`, pipeline-role grants on `clusters`, `outlet_stats`, `media_outlets`).
 
-- [ ] **Neon needs migration 022 before the sync can write** (`series.provenance`). Until then every `media-sync` run row is `failed` (UndefinedColumn) and `report --store` still stores the PDF and exits 0. Then backfill: `neon-env.sh pipeline/run-with-keys.sh media-sync --days 7` (21–27 Okt).
+- [x] **Neon needs migration 022 before the sync can write** (`series.provenance`). Until then every `media-sync` run row is `failed` (UndefinedColumn) and `report --store` still stores the PDF and exits 0. Then backfill: `neon-env.sh pipeline/run-with-keys.sh media-sync --days 7` (21–27 Okt).
 - [ ] **`web/scripts/seed.ts` (foundation) should reset `provenance = null` in its `series` upsert**, so a curated reload of a day the pipeline already wrote takes that point back for good. Today the value is overwritten but the point keeps the pipeline mark, and the next sync would replace it again.
 - [ ] **`mbg-volume-medsos-harian` mixes scales**: the curated 15–19 Okt points are a social-listening tool's counts (thousands), the pipeline's are Apify posts per day (tens). A 7-day window that spans 20 Okt shows the jump.
 - [ ] **Pipeline clusters and outlets carry no PDF page**, so the cluster drawer shows no "Sumber: …" line; key articles stay curated-only (`articles.cluster_key` is not set by the pipeline).

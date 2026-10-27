@@ -1,0 +1,31 @@
+<style>
+.pb-cols { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 16pt; height: 262pt; }
+.pb-head { color: #fff; font-size: 9pt; font-weight: 700; padding: 6pt 10pt; margin-bottom: 8pt; }
+.pb-item { padding: 7pt 10pt 9pt; margin-bottom: 7pt; font-size: 8.6pt; min-height: 50pt; }
+.pb-item h4 { font-size: 9pt; margin-bottom: 2pt; }
+.t-teal .pb-head { background: var(--teal); } .t-teal .pb-item { background: var(--teal-soft); } .t-teal h4 { color: var(--green); }
+.t-red .pb-head { background: var(--red); } .t-red .pb-item { background: var(--red-soft); } .t-red h4 { color: var(--red); }
+.t-gold .pb-head { background: var(--gold-dark); } .t-gold .pb-item { background: var(--gold-soft); } .t-gold h4 { color: var(--gold-dark); }
+.pb-scores { margin-top: 10pt; }
+.pb-top { display: flex; align-items: center; gap: 10pt; }
+.pb-top .label { flex: 1; font-size: 7.6pt; }
+.pb-chip { position: relative; border: 0.6pt solid var(--line); padding: 3pt 8pt 3pt 10pt; font-size: 7pt; }
+.pb-chip::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3pt; background: var(--red); }
+.pb-chip b { color: var(--red); font-size: 9pt; margin: 0 4pt; }
+.pb-chip small { color: var(--muted); }
+.pb-cards { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 16pt; margin-top: 6pt; }
+.pb-card { background: var(--mist); border: 0.6pt solid var(--line); padding: 6pt 10pt; height: 60pt; }
+.pb-card b { color: var(--navy); font-size: 10pt; } .pb-card b span { color: var(--red); }
+.pb-card small { display: block; color: var(--muted); font-size: 7.4pt; }
+</style>
+<div class="pb-cols">
+{% for col in page.columns %}
+  <div class="t-{{ col.tone }}"><div class="pb-head">{{ col.label }}</div>
+    {% for it in col["items"] %}<div class="pb-item"><h4>{{ it.title }}</h4><p>{{ it.text }}</p></div>{% endfor %}</div>
+{% endfor %}
+</div>
+<div class="pb-scores">
+  <div class="pb-top"><span class="label">{{ page.scores.title }}</span>
+    {% for c in page.scores.chips %}<span class="pb-chip">{{ c.label }}<b>{{ c.value }}</b><small>{{ c.note }}</small></span>{% endfor %}</div>
+  <div class="pb-cards">{% for c in page.scores.cards %}<div class="pb-card"><b>{{ c.who }} <span>{{ c.value }}</span></b><small>{{ c.note }}</small></div>{% endfor %}</div>
+</div>

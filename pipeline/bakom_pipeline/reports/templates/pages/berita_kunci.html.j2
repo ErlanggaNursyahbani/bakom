@@ -36,7 +36,7 @@
   <article class="bk-art" style="--bar: {{ c.tone(a.sentiment) }}">
     <h4>{{ a.title }}</h4>
     <ul>{% for b in a.bullets %}<li>{{ b }}</li>{% endfor %}</ul>
-    <p class="bk-meta">Tanggal: {{ a.date[8:10] }}.{{ a.date[5:7] }}.{{ a.date[:4] }} | <b>Sentimen: {{ a.sentiment }}</b> | Sumber: {{ a.source }}
+    <p class="bk-meta">Tanggal: {{ a.date[8:10] }}.{{ a.date[5:7] }}.{{ a.date[:4] }} | <b>{{ page.sentiment_label if page.sentiment_label is defined else "Sentimen" }}: {{ a.sentiment }}</b> | Sumber: {{ a.source }}
       {%- if a.author %} | Penulis: {{ a.author }}{% endif %}{% if a.editor %} | Editor: {{ a.editor }}{% endif %} | {{ page.category_label }}: {{ a.category }}</p>
   </article>
   {% endfor %}

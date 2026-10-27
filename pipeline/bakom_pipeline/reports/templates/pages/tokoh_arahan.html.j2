@@ -1,0 +1,16 @@
+{#- Media v2 p20: arahan per tokoh; priority rows on a cream fill. -#}
+{% import "_components.html.j2" as c %}
+<style>
+.ta { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 4pt; }
+.ta th { background: var(--navy); color: #fff; font-size: 7.6pt; text-align: left; padding: 5pt 6pt; }
+.ta td { font-size: 7.8pt; line-height: 1.4; padding: 8.5pt 6pt 12pt; border-bottom: 0.5pt solid var(--line); vertical-align: top; }
+.ta .who { font-weight: 700; color: var(--navy); font-size: 8pt; }
+.ta .kondisi { color: var(--muted); }
+.ta tr.prio td { background: var(--beige); }
+</style>
+{{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
+<table class="ta">
+  <colgroup><col style="width: 82pt"><col style="width: 140pt"><col></colgroup>
+  <thead><tr>{% for h in page.columns %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for r in page.rows %}<tr class="{{ 'prio' if r.priority }}"><td class="who">{{ r.tokoh }}</td><td class="kondisi">{{ r.kondisi }}</td><td>{{ r.arahan }}</td></tr>{% endfor %}</tbody>
+</table>

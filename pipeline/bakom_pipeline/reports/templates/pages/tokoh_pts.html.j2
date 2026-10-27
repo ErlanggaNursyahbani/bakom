@@ -1,0 +1,30 @@
+{#- Media v2 p21: PTS (½ MAS + ½ PRS) per tokoh: 3-month MAS, PRS, PTS and PTS per month. Cell shade: ≥ +20 / ≥ +10
+    green, ≤ −20 / ≤ −10 red, else grey; None (PRS not connected yet) = "—". -#}
+{% import "_components.html.j2" as c %}
+<style>
+.pts { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 10pt; }
+.pts th { background: var(--navy); color: #fff; font-size: 7.4pt; padding: 5pt; text-align: center; line-height: 1.25; }
+.pts th:first-child { text-align: left; }
+.pts td { font-size: 8.2pt; padding: 7.6pt 5pt; border-bottom: 0.5pt solid var(--line); text-align: center; font-weight: 700; }
+.pts td.who { text-align: left; color: var(--navy); }
+.pts .g2 { background: #C9E4DF; color: var(--green); } .pts .g1 { background: #E3F0EE; color: var(--green); }
+.pts .r2 { background: #F6CFCB; color: var(--red); } .pts .r1 { background: #FBE9E7; color: var(--red); }
+.pts .n0 { color: #6B7685; }
+.pts td.text { background: none; font-weight: 600; }
+.page-tokoh_pts .note { margin-top: 12pt; }
+</style>
+{% macro shade(v) %}{{ 'n0' if v is none else 'g2' if v >= 20 else 'g1' if v >= 10 else 'r2' if v <= -20 else 'r1' if v <= -10 else 'n0' }}{% endmacro %}
+{{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
+{{ c.callout(page.lede) }}
+<table class="pts">
+  <colgroup><col style="width: 106pt"><col><col><col style="width: 62pt"><col><col><col></colgroup>
+  <thead><tr>{% for h in page.columns %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for r in page.rows %}
+    <tr><td class="who">{{ r.tokoh }}</td>
+    {#- only the 3-month PTS column is shaded; the others carry the colour in the text -#}
+    {% for v in r["values"] %}<td class="{{ shade(v[0]) }}{{ ' text' if loop.index0 != 2 }}">{{ chart.score_text(v[0], v[1]) }}</td>{% endfor %}</tr>
+  {% endfor %}
+  </tbody>
+</table>
+{{ c.note(page.reading_note) }}

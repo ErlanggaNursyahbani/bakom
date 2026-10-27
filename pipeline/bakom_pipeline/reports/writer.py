@@ -16,12 +16,14 @@ import re
 import shutil
 import subprocess
 import tempfile
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 log = logging.getLogger(__name__)
 TIMEOUT_S = 900
 BATCH = 40  # fields per claude call; batches run in parallel (Daily ~180 fields -> 5 calls): output-bound, so smaller is faster
 T = 95  # header.title
+TL = 110  # Daily Brief Lite page title
+TP = 90  # Peta Pejabat slide title (one line)
 # Per page type: narrative field (dotted path, * = every list item) -> max characters. Applies to daily, media, mbg.
 FIELDS = {
     "_cover": {"cover.lede": 300},
@@ -57,6 +59,40 @@ FIELDS = {
     "pangsa_suara": {"header.title": T, "pangsa_suara.bullets.*": 160, "note": 240},
     "rekomendasi": {"header.title": T, "intro": 200, "cards.*.tujuan": 140, "cards.*.pesan_kunci": 170,
                     "cards.*.kpi": 130},
+    # Daily Brief Lite (26 Okt reference): the page title sits at page["title"] (long titles shrink to fit, hence TL);
+    # limits are the reference's longest texts, so each page stays on one sheet.
+    "_cover_daily_lite": {"cover.lede": 400},
+    "lite_ringkasan": {"title": TL, "intinya": 480, "temuan.*.text": 260, "arahan.items.*.text": 130},
+    "lite_media": {"title": TL, "side.lead": 150, "side.bullets.*.text": 230},
+    "lite_viral_meter": {"title": TL, "changes.*.text": 170},
+    "lite_kuadran": {"title": TL, "posisi.*.text": 230},
+    "lite_sentimen": {"title": TL, "subjects.*.positives.*": 110, "subjects.*.negatives.*": 110},
+    "lite_tabel_isu": {"title": TL, "rows.*.isu": 75, "rows.*.ringkasan": 350},
+    "lite_tabel_ringkas": {"title": TL, "rows.*.ringkasan": 190},
+    "lite_isu_kritis": {"headline": 120, "analisis.*": 300, "rekomendasi.*": 200},
+    # Peta Pernyataan Pejabat (16:9 slides): the title is one line on the slide (TP); limits ≈ 110% of the reference's
+    # longest text. Statement paraphrases and citizen comments are evidence, not narrative: they are never rewritten.
+    "_cover_pejabat": {"cover.lede": 350},
+    "pj_ringkasan": {"title": TP, "context.text": 370, "points.*.text": 200, "arahan.items.*.text": 100},
+    "pj_perubahan": {"title": TP, "columns.*.items.*.text": 100},
+    "pj_vm": {"title": TP}, "pj_kuadran": {"title": TP}, "pj_komentar": {"title": TP}, "pj_pts": {"title": TP},
+    "pj_posisi": {"title": TP, "rows.*.catatan": 80},
+    "pj_daftar": {"title": TP, "rows.*.inti": 100},
+    "pj_pernyataan": {"title": TP, "cards.*.positif": 90, "cards.*.negatif": 130, "cards.*.arahan": 130},
+    "pj_respons": {"title": TP, "tuntutan.*": 120, "kontra.*.text": 100, "replies.*": 130, "do": 160, "dont": 120, "bingkai": 100},
+    "pj_klaster": {"title": TP, "clusters.*.items.*": 90},
+    "pj_angka": {"title": TP, "arahan": 180},
+    "pj_mas": {"title": TP, "findings.*": 140, "conclusion": 160},
+    "pj_arahan": {"title": TP, "rows.*.arahan": 130},
+    # Media Summary v2 (26 Okt reference): new page types; shared types use their entries above.
+    "tokoh_bulanan": {"header.title": TL, "rows.*.trigger": 110},
+    "tokoh_mingguan": {"header.title": TL},
+    "tokoh_klaster": {"header.title": TL, "notes.*.text": 260},
+    "tokoh_profil": {"header.title": TL, "cards.*.text": 640},
+    "tokoh_arahan": {"header.title": TL, "rows.*.kondisi": 120, "rows.*.arahan": 260},
+    "tokoh_pts": {"header.title": TL, "lede": 520},
+    "medsos_skor": {"header.title": TL, "lede": 520, "viral.text": 200},
+    "medsos_lanjutan": {"header.title": TL, "after": 260, "notes.*": 300},
 }
 BRIEF = """Kamu penulis laporan Kedeputian I Badan Komunikasi Pemerintah RI (Bakom) untuk pimpinan. Tulis ulang setiap
 teks di "fields" (kunci = path, "asli" = teks deterministik, "tentang" = isu/klaster/kartu yang dimaksud, "maks" =
@@ -72,8 +108,18 @@ Cara menulis:
   data), dan kanal; berangkat dari apa yang sedang diberitakan.
 - Label topik ("topics.*.label") adalah frasa topik pendek (bukan judul berita yang dipotong), mis. "Antrean BBM
   subsidi di Sulteng" atau "Target investasi Danantara"; tanpa "…".
-- Nada unggahan media sosial belum diukur: jangan menyebut unggahan positif/negatif/pro/kontra; boleh menyebut isi
+- Nada unggahan dan komentar media sosial hanya boleh disebut bila "data" memuat skornya (PRS atau persentase
+  komentar pro/kontra). Tanpa itu, jangan menyebut unggahan positif/negatif/pro/kontra; boleh menyebut isi
   unggahan, tayangan, dan suka.
+
+Pembaca: Presiden, menteri, pimpinan lembaga, dan staf mereka. Mereka membaca cepat dan bukan analis data.
+- Kalimat pendek (paling banyak sekitar 25 kata), satu gagasan per kalimat, kata sehari-hari. Hindari istilah
+  asing bila ada padanan umum (interaksi, bukan engagement; tren naik, bukan spike).
+- Singkatan skor ditulis lengkap pada penyebutan pertama di tiap teks: PRS (Public Reaction Score), MAS (Media
+  Agenda Score). Viral Meter tidak disingkat. Singkatan lembaga dan program yang umum (MBG, BPJS, DPR, K/L) boleh.
+- Angka selalu dengan satuan atau pembanding (196 unggahan, kemarin 28; Rp31 triliun), bukan angka telanjang.
+- Arahan dan rekomendasi dimulai dari siapa yang bertindak dan kapan, lalu apa yang dilakukan; satu indikator
+  keberhasilan yang bisa dicek.
 
 Contoh gaya (diparafrasekan dari laporan rujukan; faktanya JANGAN dipakai):
 - Judul: "Media menyorot pasar saham dan capaian program; warganet ramai soal asap dan survei"
@@ -89,10 +135,34 @@ Aturan keras:
    4.406 untuk 4406). Jangan menghitung angka baru (selisih, kelipatan, pembulatan).
 3. Jangan mengubah kutipan judul atau unggahan bila mengutip; kutipan ditulis dalam tanda kutip “…”.
 4. Jangan melebihi "maks" karakter. Bila teks berisi "Sumber belum terhubung", pertahankan frasa itu.
+5. Pertahankan penanda dalam teks: **tebal** tetap di sekitar frasa kunci, dan nomor sumber ^1,2^ tetap menempel
+   pada fakta yang sama.
 Keluaran: HANYA satu objek JSON {"<path>": "<teks baru>"} untuk path di "fields"."""
 # Data keys that are drawing detail, not facts for the narrative (left out of the prompt to keep it small).
 NOT_FACTS = {"image", "url", "t", "series", "nodes", "edges", "points", "x_ticks", "y_ticks", "icon", "eyebrow"}
 _NUM = re.compile(r"\d+(?:[.,]\d+)*")
+
+
+# Analisis Topik pages are block lists (templates/topik/_blocks.html.j2), so its fields are found by walking the blocks:
+# per block type the text pattern and a cap of about 110% of the reference's longest text. A rewrite may also not grow
+# past 110% of its own draft, since the builder sized each page to one sheet. Tables, quotes, chart captions and
+# sources are evidence and are never rewritten.
+TOPIK_BLOCKS = {"p": ("text", 500), "callout": ("text", 420), "bullets": ("items.*", 330), "numbered": ("items.*", 185),
+                "kpis": ("items.*.text", 140), "cards": ("items.*.text", 200), "boxes": ("items.*.items.*", 120)}
+TOPIK_PAGE = {"title": 96, "lede": 365}
+
+
+def _topik_blocks(blocks, prefix: list[str]):
+    """(path, cap) for every rewritable text inside a block list, through nested cols."""
+    for i, b in enumerate(blocks):
+        here = prefix + [str(i)]
+        if b.get("t") == "cols":
+            for j, col in enumerate(b.get("columns") or []):
+                yield from _topik_blocks(col, here + ["columns", str(j)])
+        elif b.get("t") in TOPIK_BLOCKS:
+            pat, cap = TOPIK_BLOCKS[b["t"]]
+            for p in _expand(b, pat.split("."), []):
+                yield here + p, cap
 
 
 def _get(obj, path: list[str]):
@@ -128,18 +198,47 @@ def _about(obj, path: list[str]) -> str | None:
     return best
 
 
+# Per report kind: longer limits where that edition's pages carry longer text (about 10% above the reference's
+# longest field). Keys: page type -> pattern -> limit; "*" = every page type, "_cover" = the cover.
+KIND_LIMITS = {
+    "media_v2": {
+        "*": {"header.title": 190},
+        "_cover": {"cover.lede": 490},
+        "ringkasan_eksekutif": {"lede": 1090, "temuan_kunci.*.text": 430},
+        "peta_sentimen": {"overall.bullets.*": 245},
+        "linimasa_7hari": {"note": 500},
+        "peta_tokoh": {"intro": 370},
+        "tokoh_bulanan": {"rows.*.trigger": 125},
+        "peta_kanal_media": {"callouts.*.text": 275},
+        "kanal_media_rincian": {"jenis.note": 245},
+        "analisis_tambahan": {"kata_pembingkai.note": 390, "pangsa_suara.bullets.*": 285},
+    },
+}
+
+
 def fields(data: dict) -> dict[str, dict]:
     """{'pages.0.summary': {asli, maks, tentang}, ...}: the narrative fields of the report."""
     out = {}
 
-    def add(root, pat, limit, prefix):
+    extra = KIND_LIMITS.get(data.get("kind"), {})
+
+    def add(root, pat, limit, prefix, ptype="_cover"):
+        limit = max(limit, extra.get(ptype, {}).get(pat, 0), extra.get("*", {}).get(pat, 0) if ptype != "_cover" else 0)
         for p in _expand(root, pat.split("."), []):
             out[".".join(prefix + p)] = {"asli": _get(root, p), "maks": limit, "tentang": _about(root, p)}
-    for pat, limit in FIELDS["_cover"].items():
+    for pat, limit in FIELDS.get(f"_cover_{data.get('kind')}", FIELDS["_cover"]).items():
         add(data, pat, limit, [])
+    if data.get("kind") == "topik":
+        for n, page in enumerate(data["pages"]):
+            spots = [([k], cap) for k, cap in TOPIK_PAGE.items() if isinstance(page.get(k), str) and page[k]]
+            for path, cap in spots + list(_topik_blocks(page.get("blocks") or [], ["blocks"])):
+                asli = _get(page, path)
+                out[".".join(["pages", str(n)] + path)] = {"asli": asli, "maks": min(cap, int(len(asli) * 1.1) + 10),
+                                                         "tentang": page.get("title") or page.get("label")}
+        return out
     for n, page in enumerate(data["pages"]):
         for pat, limit in FIELDS.get(page["type"], {}).items():
-            add(page, pat, limit, ["pages", str(n)])
+            add(page, pat, limit, ["pages", str(n)], page["type"])
     return out
 
 
@@ -222,12 +321,15 @@ def _set(data: dict, path: str, value: str) -> None:
         parent[parts[-1]] = value
 
 
-def write(data: dict) -> dict:
-    """Rewrite the narrative fields with Claude Code when available; mark data['narrative_source']."""
+def write(data: dict, on_progress=None) -> dict:
+    """Rewrite the narrative fields with Claude Code when available; mark data['narrative_source'].
+    on_progress(done, total) is called as each batch returns (the report worker's progress bar)."""
     sources = data.pop("_sumber", None) or []
     data["narrative_source"] = "template"
     todo = fields(data)
     if not todo or shutil.which("claude") is None:
+        if on_progress:
+            on_progress(1, 1)
         return data
     facts, paths = _facts(data), list(todo)
     size = -(-len(paths) // -(-len(paths) // BATCH))
@@ -241,8 +343,12 @@ def write(data: dict) -> dict:
             log.warning("narasi Claude Code gagal untuk %d field, pakai teks deterministik: %s", len(chunk), err)
             return {}
     chunks = [paths[k:k + size] for k in range(0, len(paths), size)]
+    answer = {}
     with ThreadPoolExecutor(len(chunks)) as pool:
-        answer = {k: v for part in pool.map(ask, chunks) for k, v in part.items()}
+        for done, fut in enumerate(as_completed([pool.submit(ask, c) for c in chunks]), 1):
+            answer.update(fut.result())
+            if on_progress:
+                on_progress(done, len(chunks))
     allowed = allowed_numbers(data) | allowed_numbers(sources)
     applied = dropped = 0
     for path, text in answer.items():
@@ -254,7 +360,7 @@ def write(data: dict) -> dict:
             log.warning("%s tetap deterministik (%s): %r", path, "terlalu panjang" if fitted is None else
                         "angka tidak ada di data", text[:120])
             continue
-        _set(data, path, fitted.rstrip(".") if path.endswith("header.title") else fitted)
+        _set(data, path, fitted.rstrip(".") if path.endswith(("title", "headline")) else fitted)
         applied += 1
     log.info("narasi Claude Code: %d dari %d field ditulis ulang, %d dibuang penjaga", applied, len(todo), dropped)
     if applied:

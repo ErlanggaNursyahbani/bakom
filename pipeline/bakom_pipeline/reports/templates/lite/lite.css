@@ -1,0 +1,190 @@
+/* Daily Brief Lite, A4 landscape (841.9 × 595.3pt). Sizes in pt measured from the 26 Okt 2026 reference
+   (pdftotext -bbox: font size = box height / 1.364 for Nunito). The coloured side bars copy the client's reference
+   document (report PDFs only, as in docs/plans/2026-10-23-laporan-harian-otomatis.md). */
+:root {
+  --navy: #112A4F; --ink: #1E2A3A; --muted: #5B6676; --line: #D5DCE5; --mist: #EEF1F6; --zebra: #F4F6F9;
+  --gold: #B8912F; --gold-dark: #9A6F12; --gold-hi: #E2C77A; --beige: #F7F1E3; --teal: #2E8B84; --teal-hi: #9FD3CC;
+  --green: #1F7A6E; --red: #C8231A; --grey: #8A94A6; --pink: #FCE4E4; --class-ink: #B4231B; --head-class: #F2C6C4;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #fff; }
+body { font-family: Nunito, sans-serif; color: var(--ink); font-size: 9.3pt; line-height: 1.2;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+b, strong, h1, h2, h3, h4 { font-weight: 700; }
+.page { position: relative; width: 297mm; height: 210mm; overflow: hidden; break-after: page; background: #fff; }
+.page:last-child { break-after: auto; }
+.seal { background: url("{{ asset('seal/bakom-seal.png') }}") center / contain no-repeat; }
+.pos { color: var(--green); } .neg { color: var(--red); } .neu { color: var(--muted); }
+
+/* cover */
+.cover { background: #102A4E; color: #fff; }
+.cover-edge { position: absolute; left: 0; top: 0; bottom: 0; width: 14.4pt; background: var(--gold); }
+.cover-seal { position: absolute; left: 62pt; top: 49pt; width: 92pt; height: 92pt; }
+.cover-org { position: absolute; left: 162pt; top: 64pt; font-size: 10pt; line-height: 1; }
+.cover-org b { display: block; color: var(--gold-hi); }
+.cover-org span { display: block; margin-top: 10pt; color: #C9D3E0; }
+.cover-main { position: absolute; left: 65pt; top: 183pt; width: 700pt; }
+.cover-rule { width: 65pt; height: 5pt; background: var(--gold); }
+.cover-title { margin-top: 18pt; font-size: 39pt; line-height: 1.1; }
+.cover-date { margin-top: 18pt; font-size: 16.5pt; color: var(--gold-hi); font-weight: 700; }
+.cover-lede { margin-top: 30pt; max-width: 690pt; font-size: 12.6pt; line-height: 1.38; color: #E8EDF4; }
+.cover-data { position: absolute; left: 65pt; top: 471pt; width: 331pt; height: 44pt; background: var(--gold);
+  padding: 6pt 11pt; line-height: 1.25; }
+.cover-data b { display: block; font-size: 9.8pt; }
+.cover-data span { display: block; font-size: 7.4pt; color: #FBF4E2; }
+.cover-class { position: absolute; left: 619pt; top: 471pt; width: 158pt; height: 44pt; background: var(--pink);
+  text-align: center; padding-top: 7pt; color: var(--class-ink); line-height: 1.25; }
+.cover-class b { display: block; font-size: 9pt; }
+.cover-class span { display: block; font-size: 7pt; }
+
+/* inner frame */
+.head { position: absolute; left: 0; top: 0; width: 100%; height: 47pt; background: var(--navy); border-bottom: 2.6pt solid var(--gold); }
+.head .seal { position: absolute; left: 36pt; top: 6pt; width: 31pt; height: 31pt; }
+.head-title { position: absolute; left: 75.6pt; top: 8pt; font-size: 13.1pt; font-weight: 700; color: #fff; line-height: 1.2; }
+.head-date { position: absolute; left: 75.6pt; top: 26pt; font-size: 8.6pt; font-weight: 700; color: var(--gold-hi); line-height: 1.2; }
+.head-class { position: absolute; right: 36pt; top: 15pt; font-size: 8.1pt; font-weight: 700; color: var(--head-class); line-height: 1.2; }
+.eyebrow { position: absolute; left: 36pt; top: 58pt; font-size: 8.6pt; font-weight: 700; color: var(--gold-dark); text-transform: uppercase; }
+.title { position: absolute; left: 36pt; right: 36pt; top: 71pt; font-size: 17.2pt; line-height: 1.2; color: var(--navy); white-space: nowrap; }
+.title.long { font-size: 15.1pt; top: 72pt; }
+.content { position: absolute; left: 36pt; right: 36pt; top: 104pt; bottom: 72pt; overflow: hidden; }
+.footnote { position: absolute; left: 36pt; right: 36pt; bottom: 50pt; font-size: 6.9pt; line-height: 1.19; color: var(--muted); }
+.foot { position: absolute; left: 36pt; right: 36pt; top: 550pt; border-top: 2pt solid #E6E9EE; padding-top: 6pt;
+  display: flex; justify-content: space-between; font-size: 7.6pt; color: var(--muted); }
+
+/* shared blocks; charts.py sizes are CSS px, so charts are scaled to their column here */
+.chart svg { display: block; width: 100%; height: auto; }
+.label { font-size: 8.6pt; font-weight: 700; color: var(--gold-dark); text-transform: uppercase; }
+.bar { position: relative; }
+.bar::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4pt; background: var(--gold); }
+.reading { background: var(--mist); padding: 11pt 14pt 13pt; }
+.reading h4 { font-size: 10.1pt; color: var(--navy); margin-bottom: 9pt; }
+.reading p { font-size: 8.6pt; line-height: 1.19; }
+.reading .key { margin-top: 6pt; font-weight: 700; }
+.tri { color: var(--gold); margin-right: 2pt; }
+.bullets p { font-size: 9.1pt; line-height: 1.19; }
+.bullets p + p { margin-top: 13pt; }
+.bullets b { color: var(--navy); }
+.k-krisis { color: #D22B22; } .k-amplifikasi { color: var(--teal); } .k-pantau { color: var(--grey); } .k-peluang { color: var(--gold); }
+
+/* p2 ringkasan */
+.intinya { background: var(--beige); padding: 9pt 14pt 12pt 15pt; font-size: 10.5pt; line-height: 1.19; }
+.rk-cols { display: grid; grid-template-columns: 1fr 300pt; column-gap: 30pt; margin-top: 18pt; }
+.temuan { margin-top: 8pt; }
+.temuan li { list-style: none; display: grid; grid-template-columns: 30pt 1fr; padding: 13pt 0 12pt; border-bottom: 1.2pt solid #E1E5EB; }
+.temuan li:last-child { border-bottom: 0; }
+.num { width: 16pt; height: 16pt; border-radius: 50%; background: var(--navy); color: #fff; font-size: 8.4pt; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; }
+.temuan p { font-size: 9.9pt; line-height: 1.19; }
+.temuan b { color: var(--navy); }
+.arahan { background: var(--navy); color: #fff; padding: 12pt 12pt 10pt 18pt; margin-top: 2pt; }
+.arahan > b { display: block; font-size: 9.6pt; color: var(--gold-hi); margin-bottom: 9pt; }
+.arahan li { list-style: none; display: grid; grid-template-columns: 27pt 1fr; padding: 3pt 0; }
+.arahan .num { background: var(--gold); width: 16pt; height: 16pt; }
+.arahan .when { font-size: 8.9pt; font-weight: 700; color: var(--gold-hi); }
+.arahan .text { font-size: 9.5pt; line-height: 1.19; margin-top: 3pt; }
+.arahan .who { font-size: 8.5pt; font-weight: 700; color: var(--teal-hi); margin-top: 2pt; }
+
+/* p3 media */
+.md-cols { display: grid; grid-template-columns: 1fr 1fr 186pt; column-gap: 18pt; }
+.md-panel { min-width: 0; }
+.md-panel + .md-panel { padding-left: 12pt; border-left: 1.5pt solid #EEF0F3; }
+.md-head { background: var(--navy); color: #fff; font-size: 9.5pt; font-weight: 700; padding: 5pt 9pt; }
+.md-donut svg { width: 100pt; height: auto; }
+.md-donut { display: grid; grid-template-columns: 100pt 1fr; column-gap: 10pt; align-items: center; margin-top: 10pt; }
+.legend { list-style: none; font-size: 7.5pt; }
+.legend li { display: flex; align-items: center; gap: 4pt; line-height: 1.5; }
+.legend i { width: 7.5pt; height: 7.5pt; flex: none; }
+.legend b { color: var(--navy); }
+.legend span { color: var(--muted); }
+.md-sub { font-size: 9.3pt; font-weight: 700; color: var(--navy); margin: 12pt 0 6pt; }
+.md-side { background: var(--mist); border-top: 3.5pt solid var(--gold); padding: 12pt 11pt; }
+.md-side .lead { font-size: 9.5pt; font-weight: 700; color: var(--navy); line-height: 1.19; margin-bottom: 22pt; }
+.md-side .bullets p { font-size: 9.3pt; }
+.md-side .bullets p + p { margin-top: 18pt; }
+.md-caption { text-align: center; font-size: 8.1pt; color: var(--muted); margin-top: 6pt; grid-column: 1 / 3; }
+
+/* p4 viral meter, p5 quadrant */
+.vm-cols { display: grid; grid-template-columns: 1fr 280pt; column-gap: 30pt; }
+.vm-reading { display: grid; grid-template-columns: 70pt 1fr; column-gap: 8pt; align-items: start; }
+.vm-reading p { grid-column: 1 / 3; margin-top: 6pt; }
+.vm-changes { margin-top: 30pt; }
+.vm-changes .label { margin-bottom: 9pt; }
+.vm-changes .bullets p + p { margin-top: 20pt; }
+.q-cols { display: grid; grid-template-columns: 1fr 232pt; column-gap: 26pt; }
+.q-note { margin-top: 6pt; font-size: 7.6pt; line-height: 1.3; color: var(--muted); }
+.q-side .reading { padding-left: 18pt; }
+.q-side .reading p { font-size: 8.5pt; }
+.q-side .label { margin: 30pt 0 9pt; }
+.q-side .bullets p { font-size: 9pt; }
+
+/* p6 sentimen */
+.sn-cols { display: grid; grid-template-columns: 1fr 1fr; }
+.sn-col { padding: 0 6pt; }
+.sn-col + .sn-col { border-left: 2pt solid #E6E9EE; padding-left: 20pt; }
+.sn-col h3 { text-align: center; font-size: 9.6pt; color: var(--navy); }
+.sn-top svg { width: 130pt; height: auto; }
+.sn-top { display: grid; grid-template-columns: 130pt 1fr; column-gap: 26pt; align-items: center; margin-top: 16pt; }
+.sn-legend p { display: flex; align-items: center; gap: 7pt; font-size: 12.1pt; font-weight: 700; color: var(--navy); }
+.sn-legend p + p { margin-top: 10pt; }
+.sn-legend i { width: 12pt; height: 12pt; }
+.sn-legend .n { font-size: 9.6pt; font-weight: 400; color: var(--muted); }
+.sn-split { margin-top: 14pt; font-size: 7.9pt; color: var(--muted); line-height: 1.2; }
+.sn-list h4 { font-size: 11.1pt; margin: 22pt 0 8pt; }
+.sn-list li { list-style: none; font-size: 9.9pt; line-height: 1.19; padding-left: 12pt; position: relative; margin-bottom: 9pt; }
+.sn-list li::before { content: "•"; position: absolute; left: 2pt; }
+.sn-list .pos li::before { color: var(--green); } .sn-list .neg li::before { color: var(--red); }
+
+/* p7-10 tables (content width 769.9pt) */
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th { background: var(--navy); color: #fff; font-size: 8.9pt; font-weight: 700; padding: 6pt 5pt; text-align: center;
+  border: 0.6pt solid #2C4366; line-height: 1.15; }
+td { border: 0.6pt solid var(--line); padding: 5.5pt 4.5pt; vertical-align: top; font-size: 9.3pt; line-height: 1.19; }
+/* Siaga & Waspada table rows share the page height, as in the reference */
+.page-lite_tabel_isu table { height: 100%; }
+.page-lite_tabel_isu .content { bottom: 82pt; }
+tbody tr:nth-child(even) td { background: var(--zebra); }
+td.no { text-align: center; font-size: 11pt; font-weight: 700; color: var(--navy); }
+td.isu { font-weight: 700; color: var(--navy); font-size: 10.1pt; line-height: 1.19; }
+td.nara { font-size: 9pt; }
+.who + .who { margin-top: 6pt; }
+.who b { display: block; color: var(--navy); }
+td.src a { display: block; color: #1A3FD6; font-size: 7.1pt; line-height: 1.0; word-break: break-all; }
+td.src a + a { margin-top: 6pt; }
+td.score { text-align: center; padding: 4pt 2pt; }
+td.score svg { width: 52pt; height: auto; }
+.score-lines { font-size: 8.3pt; line-height: 1.2; }
+.score-lines b { font-weight: 800; }
+.stance { font-size: 7.1pt; font-weight: 400; color: var(--muted); line-height: 1.2; }
+.stance.kontra { color: var(--red); }
+td.val { text-align: center; font-weight: 800; font-size: 9.6pt; }
+.t-tinggi { color: var(--red); } .t-sedang { color: var(--gold); } .t-rendah { color: var(--grey); }
+.lite-table-small td { font-size: 8.7pt; padding: 5pt 6pt; }
+.lite-table-small td.isu { font-size: 9.1pt; }
+.lite-table-small .stance { font-size: 6.9pt; }
+
+/* p11-18 isu kritis */
+.kr { border: 0.8pt solid var(--line); }
+.kr-head { display: grid; grid-template-columns: 126pt 1fr 190pt; background: var(--navy); border-bottom: 3pt solid var(--gold); min-height: 76pt; }
+.kr-head .lab { display: flex; align-items: center; padding: 0 11pt; font-size: 13.1pt; font-weight: 700; color: var(--gold-hi);
+  border-right: 0.6pt solid #2C4366; }
+.kr-head h3 { display: flex; align-items: center; padding: 8pt 14pt; font-size: 15.1pt; line-height: 1.19; color: #fff; }
+.kr-gauge { display: grid; grid-template-columns: 72pt 1fr; align-items: center; column-gap: 4pt; padding-right: 8pt; }
+.kr-gauge svg { width: 72pt; height: auto; }
+.kr-scores { font-size: 6.9pt; color: #C9D3E0; line-height: 1.2; }
+.kr-scores b { display: block; font-size: 9.1pt; color: var(--teal-hi); margin-bottom: 3pt; }
+.kr-row { display: grid; grid-template-columns: 126pt 1fr; border-top: 0.8pt solid var(--line); }
+.kr-row .lab { position: relative; display: flex; align-items: center; background: var(--mist); padding: 0 13pt;
+  font-size: 12.6pt; font-weight: 700; color: var(--navy); line-height: 1.19; }
+.kr-row .lab::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3pt; background: var(--teal); }
+.kr-row.rek .lab::before { background: var(--gold); }
+.kr-row ul, .kr-row ol { padding: 14pt 18pt 14pt 34pt; font-size: 11.7pt; line-height: 1.2; }
+.kr-row li + li { margin-top: 12pt; }
+.kr-row ul li::marker { color: var(--teal); }
+.kr-row ol li::marker { color: var(--gold); font-weight: 800; }
+.pending { font-style: italic; font-weight: 400; color: var(--muted); }
+
+/* On screen only (the /laporan preview iframe): pages as separate sheets. Print (the PDF) is unchanged. */
+@media screen {
+  html, body { background: #D9DFE7; }
+  .page { margin: 0 auto 14px; box-shadow: 0 1px 4px rgba(17, 42, 79, 0.25); }
+}

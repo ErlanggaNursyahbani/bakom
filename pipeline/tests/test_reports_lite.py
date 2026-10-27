@@ -1,0 +1,140 @@
+"""Daily Brief Lite (26 Okt 2026 reference): the fixture is the contract between the templates and the DB builder."""
+import copy
+import json
+from pathlib import Path
+
+from bakom_pipeline.reports import render
+
+FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "reports" / "daily_lite_26okt.json").read_text(encoding="utf-8"))
+# Page order of Daily_Brief_Bakom_26Okt2026_Lite_v2.pdf after the cover.
+REFERENCE_ORDER = (["lite_ringkasan", "lite_media", "lite_viral_meter", "lite_kuadran", "lite_sentimen"]
+                   + ["lite_tabel_isu"] * 3 + ["lite_tabel_ringkas"] + ["lite_isu_kritis"] * 8)
+
+
+def test_filename():
+    assert render.filename("daily_lite", "2026-10-26") == "Daily_Brief_Bakom_26Okt2026_Lite.pdf"
+
+
+def test_fixture_follows_reference_order():
+    assert [p["type"] for p in FIXTURE["pages"]] == REFERENCE_ORDER
+
+
+def test_render_is_landscape_and_self_contained():
+    html = render.render_html("daily_lite", FIXTURE)
+    assert html.count('<section class="page') == 18
+    assert "size: A4 landscape" in html
+    assert "BAKOM RI · Kedeputian I · Daily Brief Lite · Halaman 18" in html
+    assert "Data per 26 Okt 2026, 06.15 WIB" in html
+    assert "src=\"http" not in html and "url(http" not in html
+    assert "PRS (Public Reaction Score): −100 kontra" in html  # quadrant on PRS
+    assert "belum terhubung" not in html
+
+
+def test_without_comment_data_falls_back_to_mas():
+    """Apify off or out of credits: no PRS anywhere, the quadrant runs on MAS with a note, PRS cells say so."""
+    data = copy.deepcopy(FIXTURE)
+    for page in data["pages"]:
+        if page["type"] == "lite_kuadran":
+            page["axis"] = "mas"
+        for item in [page, *page.get("rows", [])]:
+            if "prs" in item:
+                item["prs"] = None
+    html = render.render_html("daily_lite", data)
+    assert "MAS (Media Agenda Score): −100 kontra" in html
+    assert "data komentar warga untuk PRS belum tersedia" in html
+    assert html.count('title="PRS belum terhubung">—') == 10 + 9  # Siaga & Waspada rows, ringkas rows
+    assert html.count(">belum terhubung<") == 8  # isu kritis headers
+
+
+def test_reference_text_fits_the_writer_limits():
+    """Every narrative field of the reference fits its length limit, so a rewrite of the same size is kept."""
+    from bakom_pipeline.reports import writer
+
+    f = writer.fields(FIXTURE)
+    assert len(f) > 100
+    assert [k for k, v in f.items() if len(v["asli"]) > v["maks"]] == []
+
+
+# ---------------------------------------------------------------------------- DB builder (build_daily_lite.compose, no DB)
+
+def _edition(n_issues=19):
+    """A synthetic closed edition: n issues, a few articles and posts each, in the shapes build_common returns."""
+    from datetime import date, datetime, timedelta
+
+    from bakom_pipeline.config import WIB
+
+    end = datetime(2026, 10, 26, 7, tzinfo=WIB)
+    meta, snaps, rows, posts = {}, [], [], []
+    for k in range(n_issues):
+        key = f"isu-{k}"
+        meta[key] = {"key": key, "name": f"Isu nomor {k}", "short": f"Isu {k}", "kind": "isu",
+                     "responsible_kl": ["Kemenkes"] if k % 2 else None}
+        vm = 85.0 - 2.5 * k
+        snaps.append({"key": key, "vm": vm, "vm_prev": None if k == 3 else vm - 4 + k % 5, "kontra": 20.0 + k,
+                      "pro": 30.0, "tier": "tinggi" if vm > 72 else "sedang" if vm >= 55 else "rendah",
+                      "level": "Siaga" if k == 1 else "Waspada", "articles": 3, "outlets": 3})
+        for j, (sent, stance) in enumerate([("positif", 0.6), ("negatif", -0.8), ("netral", 0.0)]):
+            rows.append({"id": 10 * k + j, "title": f"Judul {j} tentang isu {k}", "url": f"https://media{j}.id/{k}",
+                         "outlet": f"Media {j}", "published_at": end - timedelta(hours=j + 1), "snippet": "cuplikan",
+                         "lang": "id", "sentiment": sent, "stance": stance - k / 40, "issue_key": key, "source": "rss"})
+        posts.append({"platform": "tiktok", "url": f"https://tt/{k}", "text": f"unggahan isu {k}", "author_handle": "a",
+                      "published_at": end - timedelta(hours=2), "likes": 10 * k, "comments": 0, "shares": 0,
+                      "views": 100 * k, "issue_key": key, "hashtags": []})
+    pres = [r for r in rows if r["id"] % 10 == 0]
+    return {"day": date(2026, 10, 26), "end": end, "start": end - timedelta(hours=24), "meta": meta, "rows": rows,
+            "snaps": snaps, "posts": posts, "weights": {"media 0": 0.5, "media 1": 0.3, "media 2": 0.2},
+            "formula": "VM = 17,7 + 82,4 × (indeks viral + momentum)", "presiden": pres, "bakom": []}
+
+
+def _keys(a, b, path=""):
+    """Paths where a's dict keys differ from b's (lists: first items)."""
+    if isinstance(b, dict) and isinstance(a, dict):
+        out = [path] if set(a) != set(b) else []
+        return out + [p for k in b if k in a for p in _keys(a[k], b[k], f"{path}.{k}")]
+    if isinstance(b, list) and isinstance(a, list) and a and b:
+        return _keys(a[0], b[0], path + "[0]")
+    return []
+
+
+def test_builder_matches_the_fixture_contract():
+    from bakom_pipeline.reports import build_daily_lite, writer
+
+    data = build_daily_lite.compose(_edition())
+    assert data.pop("_sumber")
+    assert [p["type"] for p in data["pages"]] == REFERENCE_ORDER
+    assert _keys(data, FIXTURE) == []
+    assert [path for a, b in zip(data["pages"], FIXTURE["pages"]) for path in _keys(a, b, a["type"])] == []
+    sentimen = next(p for p in data["pages"] if p["type"] == "lite_sentimen")
+    assert [s["social"] for s in sentimen["subjects"]] == [None, None]  # until social tone is labelled
+    assert [k for k, v in writer.fields(data).items() if len(v["asli"]) > v["maks"]] == []
+
+
+def test_builder_without_prs_runs_the_quadrant_on_mas_and_keeps_prs_out_of_the_text():
+    from bakom_pipeline.reports import build_daily_lite
+
+    data = build_daily_lite.compose(_edition())
+    quad = next(p for p in data["pages"] if p["type"] == "lite_kuadran")
+    assert quad["axis"] == "mas" and all(isinstance(p["x"], float) for p in quad["points"])
+    rows = [r for p in data["pages"] for r in p.get("rows", [])]
+    assert rows and all(r["prs"] is None and r["prs_indicative"] is False for r in rows)
+    assert not any("PRS" in t for p in data["pages"] for t in [p["title"], p.get("intinya", ""), *p.get("analisis", [])])
+    levels = [r["level"] for r in rows]
+    assert levels[1] == "Siaga" and levels[-1] == "Pantau"  # VM 37,5 < 55
+    html = render.render_html("daily_lite", data)
+    assert html.count('<section class="page') == 18
+    assert "MAS (Media Agenda Score): −100 kontra" in html and "Media Sosial: belum terhubung" in html
+
+
+def test_stance_words_follow_mas():
+    from bakom_pipeline.reports.build_daily_lite import _stance
+
+    assert [_stance(v) for v in (None, -30, -10, -9, 9, 10, 30)] == [
+        None, "kontra kuat", "cenderung kontra", "berimbang", "berimbang", "cenderung pro", "pro kuat"]
+
+
+def test_topic_bars_draw_untoned_rows_grey_without_legend():
+    from bakom_pipeline.reports import charts
+
+    svg = charts.topic_bars([{"label": "Karhutla", "pct": 19.5, "pos": None, "neu": None, "neg": None}])
+    assert "19,5%" in svg and "Positif" not in svg
+    assert "Positif" in charts.topic_bars([{"label": "MBG", "pct": 7.6, "pos": 19, "neu": 58, "neg": 23}])

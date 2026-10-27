@@ -12,6 +12,7 @@ import { downloadName } from "@/lib/reports/html";
 import { PRINT_TOKEN_HEADER, signPrintToken } from "@/lib/reports/tokens";
 import { reportLabel } from "@/lib/reports/quick";
 import { serveDaily } from "@/lib/reports/daily-route";
+import { serveGenerated } from "@/lib/reports/generate-route";
 import { canView } from "@/lib/reports/workflow";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +32,8 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     const tanggal = q.get("tanggal") ?? "terbaru";
     return serveDaily(req, q.get("jenis") ?? "", tanggal === "terbaru" ? null : tanggal);
   }
+  // On-demand reports from "Generate laporan": /api/laporan/generate/pdf?job=<id>
+  if (rawId === "generate") return serveGenerated(req, "pdf");
   // Relative Location keeps the host the browser used (req.url may name another host, which loses the cookie).
   const go = (path: string) => new NextResponse(null, { status: 303, headers: { Location: path } });
   if (!UUID.test(rawId)) return NextResponse.json({ error: "Brief tidak ditemukan" }, { status: 404 });

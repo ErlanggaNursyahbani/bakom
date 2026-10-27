@@ -15,6 +15,9 @@
 .ak-tbl .neu { color: #6B7685; }
 .page-analisis_klaster .intro { margin: -2.3pt 0 {{ "13.8pt" if kind == "mbg" else "16.3pt" }}; }
 .ak-total { margin-top: 12pt; }
+/* Media v2: 20 rows (19 isu + isu lain) in the space of 12 klaster */
+.kind-media_v2 .ak-tbl td { padding: 2.2pt 4pt 2.6pt; line-height: 1.27; }
+.kind-media_v2 .ak-tbl .text { font-size: 7.1pt; }
 .ak-total-title { font-size: 8pt; color: var(--gold-dark); }
 .ak-total table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 7.9pt; text-align: center; }
 .ak-total th { background: var(--teal); color: #fff; font-size: 8pt; line-height: 1.37; padding: 2.6pt 0 13.1pt; vertical-align: top; }
@@ -25,17 +28,29 @@
 {% set c1 = "115.5pt" if kind == "mbg" else "111.5pt" %}
 {{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
 {% if page.intro %}{{ c.intro(page.intro) }}{% endif %}
+{#- Media v2 (26 Okt): one row per isu with PRS (reaksi publik) and MAS (judul berita) instead of one score. -#}
+{% set v2 = page.clusters and page.clusters[0].mas is defined %}
 <table class="ak-tbl">
+  {% if v2 %}
+  <colgroup><col style="width: 104pt"><col style="width: 34pt"><col style="width: 36pt"><col style="width: 36pt"><col style="width: 152pt"><col></colgroup>
+  {% else %}
   <colgroup><col style="width: {{ c1 }}"><col style="width: 39.5pt"><col style="width: 39.6pt"><col style="width: 160.4pt"><col></colgroup>
+  {% endif %}
   <thead><tr>{% for h in page.columns %}<th>{{ h }}</th>{% endfor %}</tr></thead>
   <tbody>
   {% for k in page.clusters %}
     <tr><td class="label">{{ k.label }}</td><td class="num">{{ chart.pct(k.porsi) }}</td>
+      {% if v2 %}
+      <td class="num {{ chart.tone(k.prs or 0) }}">{{ chart.score_text(k.prs, k.prs_indicative) }}</td>
+      <td class="num {{ chart.tone(k.mas) }}">{{ chart.score_text(k.mas) }}</td>
+      {% else %}
       <td class="num {{ chart.tone(k.score) }}">{{ chart.signed(k.score) }}</td>
+      {% endif %}
       <td class="text">{{ k.narasi_positif }}</td><td class="text">{{ k.narasi_kritis }}</td></tr>
   {% endfor %}
   </tbody>
 </table>
+{% if page.total is defined and page.total %}
 {% set t = page.total %}
 <div class="ak-total">
   <h3 class="ak-total-title">{{ t.title }}</h3>
@@ -46,3 +61,4 @@
       <td>{{ chart.signed(t.score) }}</td></tr></tbody>
   </table>
 </div>
+{% endif %}

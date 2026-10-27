@@ -1,0 +1,18 @@
+{% import "lite/_m.html.j2" as m %}
+<table class="lite-table-small">
+  <colgroup><col style="width: 29pt"><col style="width: 122pt"><col style="width: 348pt"><col style="width: 62pt"><col style="width: 58pt"><col style="width: 67pt"><col></colgroup>
+  <thead><tr><th>No</th><th>Isu</th><th>Ringkasan</th><th>Viral Meter</th><th>MAS</th><th>PRS</th><th>Sumber</th></tr></thead>
+  <tbody>
+  {% for r in page.rows %}
+    <tr>
+      <td class="no">{{ r.no }}</td>
+      <td class="isu">{{ r.isu }}</td>
+      <td>{{ r.ringkasan }}</td>
+      <td class="val {{ m.tier(r.vm) }}">{{ chart.num(r.vm) }}</td>
+      <td class="val">{{ m.score(r.mas) }}</td>
+      <td class="val">{{ m.score(r.prs, r.prs_indicative) }}{{ m.stance(r.stance, r.level) }}</td>
+      <td class="src"><a href="{{ r.sumber.url }}">{{ r.sumber.text }}</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>

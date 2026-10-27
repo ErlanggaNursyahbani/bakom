@@ -1,0 +1,20 @@
+<div class="md-cols">
+{% for panel in page.panels %}
+  <div class="md-panel">
+    <div class="md-head">{{ panel.title }}</div>
+    <div class="md-donut">
+      {{ chart.share_donut(panel.donut, panel.center, panel.center_sub)|safe }}
+      <ul class="legend">
+      {% for d in panel.donut %}<li><i style="background: {{ chart.CATEGORY[loop.index0 % 10] }}"></i><b>{{ d.label }}</b><span>{{ chart.pct(d.pct) }}</span></li>{% endfor %}
+      </ul>
+    </div>
+    <div class="md-sub">{{ panel.bars_title }}</div>
+    <div class="chart">{{ chart.topic_bars(panel.bars)|safe }}</div>
+  </div>
+{% endfor %}
+  <div class="md-side">
+    <p class="lead">{{ page.side.lead }}</p>
+    <div class="bullets">{% for b in page.side.bullets %}<p><span class="tri">▸</span><b>{{ b.label }}</b> {{ b.text }}</p>{% endfor %}</div>
+  </div>
+  <p class="md-caption">{{ page.caption }}</p>
+</div>

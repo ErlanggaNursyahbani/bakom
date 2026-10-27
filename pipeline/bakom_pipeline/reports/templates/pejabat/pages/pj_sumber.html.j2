@@ -1,0 +1,6 @@
+<style>
+.sb { columns: 2; column-gap: 30pt; font-size: 9.2pt; } .sb p { margin-bottom: 4pt; break-inside: avoid; } .sb a { color: #1A3FD6; }
+.sb-data { position: absolute; left: 0; right: 0; bottom: 0; font-size: 7.8pt; } .sb-data b { color: var(--navy); }
+</style>
+<div class="sb">{% for it in page["items"] %}<p>#{{ it.no }} · {{ it.outlet }} · <a href="{{ it.url }}">{{ it.text }}</a> ↗</p>{% endfor %}</div>
+<p class="sb-data"><b>Data:</b> {{ page.data.replace("Data: ", "") }}</p>

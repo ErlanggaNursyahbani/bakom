@@ -1,0 +1,19 @@
+{% import "lite/_m.html.j2" as m %}
+<table>
+  <colgroup><col style="width: 29pt"><col style="width: 111pt"><col style="width: 216pt"><col style="width: 198pt"><col style="width: 126pt"><col></colgroup>
+  <thead><tr><th>No</th><th>Isu</th><th>Ringkasan</th><th>Narasumber</th><th>Sumber</th><th>Viral Meter · MAS · PRS</th></tr></thead>
+  <tbody>
+  {% for r in page.rows %}
+    <tr>
+      <td class="no">{{ r.no }}</td>
+      <td class="isu">{{ r.isu }}</td>
+      <td>{{ r.ringkasan }}</td>
+      <td class="nara">{% for n in r.narasumber %}<div class="who"><b>{{ n.name }}</b>"{{ n.quote }}"</div>{% else %}<span class="pending">Sumber belum terhubung</span>{% endfor %}</td>
+      <td class="src">{% for s in r.sumber %}<a href="{{ s.url }}">{{ s.text }}</a>{% endfor %}</td>
+      <td class="score"><div class="gauge">{{ chart.gauge(r.vm, size=70)|safe }}</div>
+        <div class="score-lines">Viral Meter <b class="{{ m.tier(r.vm) }}">{{ chart.num(r.vm) }}</b><br>MAS <b>{{ m.score(r.mas) }}</b><br>
+          PRS <b>{{ m.score(r.prs, r.prs_indicative) }}</b></div>{{ m.stance(r.stance, r.level) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>

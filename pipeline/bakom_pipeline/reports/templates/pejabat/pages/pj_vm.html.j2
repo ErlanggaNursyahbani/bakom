@@ -1,0 +1,17 @@
+{% import "pejabat/_m.html.j2" as m %}
+<style>
+.vm-cols { display: grid; grid-template-columns: 1fr 446pt; column-gap: 26pt; }
+.vm-cap { font-size: 7pt; color: var(--muted); margin-top: 8pt; }
+.vm-tbl table.pj td { padding: 2.2pt 6pt; font-size: 7.1pt; } .vm-tbl table.pj th { padding: 3.4pt 6pt; font-size: 7.4pt; }
+.vm-tbl .label { margin-bottom: 5pt; }
+.vm-note { font-size: 7pt; margin-top: 6pt; }
+</style>
+<div class="vm-cols">
+  <div><div class="chart">{{ chart.vm_bars(page.bars, "", width=360)|safe }}</div><p class="vm-cap">{{ page.bars_note }}</p></div>
+  <div class="vm-tbl"><div class="label">{{ page.table_title }}</div>
+    <table class="pj"><colgroup><col style="width: 150pt"><col><col><col><col></colgroup>
+      <thead><tr>{% for h in page.columns %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for r in page.rows %}<tr><td class="b{{ ' gold-name' if r.new }}">{{ r.pejabat }}</td><td>{{ m.score(r.komentar) }}</td><td>{{ m.score(r.prs) }}</td>
+        <td>{{ m.score(r.mas) }}</td><td class="{{ 'neg' if r.vm.v > 72 }}">{{ chart.num(r.vm.v) }}{{ '*' if r.vm.ind }}</td></tr>{% endfor %}</tbody></table>
+    <p class="vm-note"><b>Bacaan:</b> {{ page.table_note.replace("Bacaan: ", "") }}</p></div>
+</div>

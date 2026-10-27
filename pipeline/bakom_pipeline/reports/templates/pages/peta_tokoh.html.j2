@@ -22,8 +22,23 @@
 .pt-klaster { border-radius: 50%; background: var(--tone); color: #fff; font-size: 9.5pt; font-weight: 700; }
 .pt-klaster.score { font-size: 8.1pt; }
 .pt-klaster .pt-label { width: 84pt; margin-top: 3pt; line-height: 1.28; text-wrap: balance; }
+/* Media v2 p14 (3 bulan): beige lede box above the caption, ▸ bullets in two columns at the foot of the page */
+.page-peta_tokoh .callout { margin-bottom: 11pt; font-size: 8.6pt; line-height: 1.32; }
+.pt-bullets { position: absolute; left: 0; right: 0; bottom: var(--pt-foot, 0pt); display: grid; grid-template-columns: 1fr 1fr; column-gap: 22pt;
+  row-gap: 9pt; font-size: 8.6pt; line-height: 1.3; }
+.pt-bullets b { color: var(--navy); }
+.pt-bullets .tri { color: var(--gold); margin-right: 3pt; }
+/* compact network (16 tokoh around 14 klaster on Media v2 p14): smaller nodes and labels, as in the reference */
+.pt-net.compact .pt-tokoh { width: 30pt; height: 30pt; border-width: 3pt; font-size: 9pt; }
+.pt-net.compact .pt-tokoh.hub { width: 42pt; height: 42pt; border-width: 3.6pt; }
+.pt-net.compact .pt-label { width: 84pt; font-size: 6.4pt; line-height: 1.35; }
+.pt-net.compact .pt-label small { font-size: 6pt; }
+.pt-net.compact .pt-tokoh .pt-label { margin-top: 3pt; }
+.pt-net.compact .pt-klaster { font-size: 6.8pt; }
+.pt-net.compact .pt-klaster .pt-label { width: 60pt; font-size: 5.4pt; margin-top: 1.5pt; line-height: 1.2; }
 </style>
 {{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
+{% if page.lede is defined and page.lede %}{{ c.callout(page.lede) }}{% endif %}
 {{ c.intro(page.intro) }}
 {% set net = page.network %}
 {% set W, H = 595.28, 841.89 %}
@@ -32,7 +47,8 @@
 {% set at = {} %}{% for n in net.nodes %}{% set _ = at.update({n.id: n}) %}{% endfor %}
 {% set clusters = net.nodes | selectattr("kind", "equalto", "klaster") | list %}
 {% set max_v = clusters | map(attribute="value") | map("abs") | max if clusters else 1 %}
-<div class="pt-net">
+{% set compact = net.compact is defined and net.compact %}
+<div class="pt-net{{ ' compact' if compact }}">
   <svg viewBox="39.53 76.9 515.77 696.99" width="100%" height="100%" aria-hidden="true">
   {% for e in net.edges | sort(attribute="weight") if e.source in at and e.target in at %}
     {% set a, b = at[e.source], at[e.target] %}
@@ -43,7 +59,7 @@
   {% for n in net.nodes %}
   {% set pos = "left: %.2fpt; top: %.2fpt; --tone: %s"|format(n.x * W - 39.53, n.y * H - 76.9, TONE[chart.tone(n.score)]) %}
   {% if n.kind == "klaster" %}
-    {% set r = 12 + 12 * ((n.value|abs) / max_v) ** 0.5 if net.cluster_value == "count" else 20.6 %}
+    {% set r = 12 + 12 * ((n.value|abs) / max_v) ** 0.5 if net.cluster_value == "count" else (15.5 if compact else 20.6) %}
     <div class="pt-node pt-klaster {{ net.cluster_value }}" style="{{ pos }}; width: {{ 2 * r }}pt; height: {{ 2 * r }}pt">
       {{ n.value if net.cluster_value == "count" else chart.signed(n.value) }}<div class="pt-label">{{ n.label }}</div></div>
   {% elif n.kind == "lembaga" %}
@@ -52,7 +68,10 @@
     {% set photo = assets.tokoh_photo(n.name) if assets is defined else none %}
     <div class="pt-node pt-tokoh{{ ' hub' if n.hub }}" style="{{ pos }}">
       {% if photo %}<img src="{{ photo }}" alt="">{% else %}{{ n.initials or chart.initials(n.name) }}{% endif %}
-      <div class="pt-label">{{ n.label }}{% if n.count is not none %}<small>{{ n.count }} berita</small>{% endif %}</div></div>
+      <div class="pt-label">{{ n.label }}{% if n.count is not none %}<small>{{ n.count }} berita</small>{% elif n.sublabel %}<small style="color: {{ TONE[chart.tone(n.score)] if n.score|abs >= 20 else '' }}">{{ n.sublabel }}</small>{% endif %}</div></div>
   {% endif %}
   {% endfor %}
 </div>
+{% if page.bullets is defined and page.bullets %}
+<div class="pt-bullets" style="--pt-foot: {{ page.bullets_bottom if page.bullets_bottom is defined else 0 }}pt">{% for b in page.bullets %}<p><span class="tri">▸</span><b>{{ b.lead }}</b> {{ b.text }}</p>{% endfor %}</div>
+{% endif %}

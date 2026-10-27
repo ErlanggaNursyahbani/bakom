@@ -1,8 +1,9 @@
 """python -m bakom_pipeline run [--since 24h] [--dry-run] [--steps ingest,label,score] | backfill [--days 7] [--dry-run]
 | rescore [--dry-run] | label-oneshot FILE [--dry-run] | realtime | search | freeze | retention | status | serve
 | apify --platform tiktok|instagram|x|facebook|youtube|threads --max-items N [--since 24h] [--dry-run]  (locked, see apify.py)
-| report --kind daily|media|mbg [--date YYYY-MM-DD] [--fixture PATH] [--out DIR] [--store] [--html-only]
-| media-sync (--date YYYY-MM-DD | --days N) [--kind media|mbg]   (/media dashboard rows, see reports/media_sync.py)"""
+| report --kind daily|media|mbg|daily_lite|media_v2|pejabat [--date YYYY-MM-DD] [--issue KEY] [--fixture PATH] [--out DIR] [--store] [--html-only]
+| media-sync (--date YYYY-MM-DD | --days N) [--kind media|mbg]   (/media dashboard rows, see reports/media_sync.py)
+| worker [--once]"""
 import argparse
 import json
 import logging
@@ -310,27 +311,38 @@ def cmd_deliver(args: argparse.Namespace) -> int:
 
 def cmd_report(args: argparse.Namespace) -> int:
     """Render one report to <out>/<filename>.pdf (or .html). --fixture renders that JSON as is; otherwise the
-    data is built from the DB (reports/build_daily.py, build_media.py) and --store saves the PDF as a draft."""
+    data is built from the DB (reports/build_daily.py, build_media.py, build_daily_lite.py) and --store saves the PDF as a draft."""
     import importlib
 
     from .reports import render
 
     if args.store and (args.fixture or args.html_only):
         raise SystemExit("--store hanya untuk laporan yang dibangun dari DB (tanpa --fixture dan --html-only)")
+    if args.store and args.kind not in ("daily", "media", "mbg"):  # Laporan v2 lives in report_jobs (the worker)
+        raise SystemExit("--store hanya untuk daily, media, mbg; laporan v2 disimpan lewat Generate di /laporan")
     day = args.date or datetime.now(WIB).date().isoformat()
     con = None
+    builder = {"daily": "daily", "media": "media", "mbg": "media", "daily_lite": "daily_lite", "media_v2": "media_v2",
+               "pejabat": "pejabat", "topik": "topik"}.get(args.kind)
     if args.fixture:
         with open(args.fixture, encoding="utf-8") as f:
             data = json.load(f)
+    elif builder is None:
+        raise SystemExit(f"--kind {args.kind} belum punya builder dari DB; pakai --fixture")
     else:
-        module = importlib.import_module(f".reports.build_{'daily' if args.kind == 'daily' else 'media'}", __package__)
+        module = importlib.import_module(f".reports.build_{builder}", __package__)
         con = db.connect()
     try:
         if con is not None:
-            data = getattr(module, f"build_{args.kind}")(con, day)
+            if args.kind in ("daily_lite", "media_v2", "pejabat", "topik"):  # Laporan v2, then narasi as in the worker
+                from .reports import writer
+
+                data = writer.write(module.build(con, day, {"issue": args.issue, "request": args.request or ""}))
+            else:  # build_daily/build_media run the writer themselves
+                data = getattr(module, f"build_{args.kind}")(con, day)
         html = render.render_html(args.kind, data)
         os.makedirs(args.out, exist_ok=True)
-        name = render.filename(args.kind, data.get("date", day))
+        name = render.filename(args.kind, data.get("date", day), (data.get("params") or {}).get("issue"))
         if args.html_only:
             path = os.path.join(args.out, name.removesuffix(".pdf") + ".html")
             with open(path, "w", encoding="utf-8") as f:
@@ -380,6 +392,18 @@ def cmd_media_sync(args: argparse.Namespace) -> int:
         results = media_sync_locked(con, dates, kinds)
     print(json.dumps(results, indent=1, ensure_ascii=False, default=str))
     return 0 if all(r["status"] == "ok" for r in results) else 1
+
+def cmd_worker(args: argparse.Namespace) -> int:
+    """Work the on-demand report queue of /laporan (report_jobs); --once stops when it is empty."""
+    from .reports import worker
+
+    try:
+        n = worker.loop(db.connect(), once=args.once)  # loop closes the connection it ends with
+    except psycopg.errors.UndefinedTable as exc:  # exit; launchd restarts it after ThrottleInterval, no hot loop
+        log.error("tabel antrean laporan belum ada (jalankan migrasi 023_report_jobs di database ini): %s", exc)
+        return 1
+    print(json.dumps({"jobs": n}))
+    return 0
 
 
 def cmd_serve(_args: argparse.Namespace) -> int:
@@ -458,12 +482,14 @@ def main(argv: list[str] | None = None) -> int:
     af.add_argument("--since", default="24h", help="jendela unggahan, mis. 24h, 7d (default 24h)")
     af.add_argument("--dry-run", action="store_true", help="cetak aktor, input, jendela dan estimasi biaya; tanpa memanggil Apify")
     af.set_defaults(func=cmd_apify)
-    rp = sub.add_parser("report", help="render laporan PDF (Daily Brief, Media Summary, Media Summary MBG/BGN)")
-    rp.add_argument("--kind", required=True, choices=["daily", "media", "mbg"])
+    rp = sub.add_parser("report", help="render laporan PDF (Daily Brief, Media Summary, Media Summary MBG/BGN, Daily Brief Lite)")
+    rp.add_argument("--kind", required=True, choices=["daily", "media", "mbg", "daily_lite", "media_v2", "pejabat", "topik"])
     rp.add_argument("--date", help="tanggal edisi YYYY-MM-DD (default hari ini WIB)")
     rp.add_argument("--fixture", help="render JSON ini apa adanya, tanpa DB")
+    rp.add_argument("--issue", help="kunci isu aktif (--kind pejabat), mis. karhutla")
     rp.add_argument("--out", default=".", help="folder keluaran (default folder kerja)")
     rp.add_argument("--store", action="store_true", help="simpan PDF sebagai draft di generated_reports (tanpa --fixture)")
+    rp.add_argument("--request", help="topik Analisis Topik (teks bebas, maks 200 karakter; --kind topik)")
     rp.add_argument("--html-only", action="store_true", help="tulis HTML saja, tanpa Chrome")
     rp.set_defaults(func=cmd_report)
     ms = sub.add_parser("media-sync", help="tulis baris dasbor /media (klaster, media, seri harian) edisi pipeline, tanpa PDF")
@@ -471,6 +497,10 @@ def main(argv: list[str] | None = None) -> int:
     ms.add_argument("--days", type=int, help=f"N edisi terakhir s.d. hari ini WIB (1..{MAX_BACKFILL_DAYS})")
     ms.add_argument("--kind", choices=["media", "mbg"], help="satu cakupan saja (default keduanya)")
     ms.set_defaults(func=cmd_media_sync)
+
+    wk = sub.add_parser("worker", help="kerjakan antrean laporan Generate di /laporan (report_jobs), berulang")
+    wk.add_argument("--once", action="store_true", help="berhenti saat antrean kosong")
+    wk.set_defaults(func=cmd_worker)
     sub.add_parser("deliver", help="kirim laporan terbit yang belum terkirim ke DM Lark Erlangga").set_defaults(
         func=cmd_deliver)
     sub.add_parser("serve", help="Prefect 3 runner: realtime, pencarian, freeze 07.00, retensi 02.30 (WIB)").set_defaults(

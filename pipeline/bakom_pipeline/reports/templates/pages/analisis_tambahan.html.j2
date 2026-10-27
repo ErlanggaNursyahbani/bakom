@@ -6,6 +6,8 @@
 .at-frame { display: grid; grid-template-columns: 1fr 1fr; margin: 27pt 0 20pt; }
 /* frame_bars has fixed type sizes: drawn at 299px and scaled to the 258pt half (fonts closer to the reference) */
 .at-frame svg { display: block; width: 258pt; height: auto; }
+/* Media v2: longer note and bullets than the 20 Okt page */
+.kind-media_v2 .at-frame { margin: 12pt 0 10pt; }
 </style>
 {% set kp = page.kata_pembingkai %}
 {{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}

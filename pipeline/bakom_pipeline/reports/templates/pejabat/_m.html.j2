@@ -1,0 +1,5 @@
+{#- Helpers for Peta Pejabat slides. arah(): statement direction chip; tone(): text colour of a score cell. -#}
+{% macro arah_cls(a) %}{{ 'menekan' if a.startswith('Menekan') else ('sejalan' if a == 'Sejalan' else 'selaras') }}{% endmacro %}
+{% macro arah(a) %}<span class="arah {{ arah_cls(a) }}">{{ a }}</span>{% endmacro %}
+{% macro tone(v) %}{{ '' if v is none else ('pos' if v >= 10 else ('neg' if v <= -10 else '')) }}{% endmacro %}
+{% macro score(c) %}{% if c.v is none %}–{% else %}<span class="{{ tone(c.v) }}">{{ '±0,0' if c.v == 0 else chart.snum(c.v) }}{{ '*' if c.ind }}</span>{% endif %}{% endmacro %}

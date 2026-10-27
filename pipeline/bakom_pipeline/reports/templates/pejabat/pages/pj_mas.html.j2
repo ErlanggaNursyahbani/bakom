@@ -1,0 +1,17 @@
+<style>
+.ma-cols { display: grid; grid-template-columns: 1fr 300pt; column-gap: 26pt; }
+.ma-side { background: var(--mist); padding: 10pt 14pt; height: 384pt; font-size: 8pt; }
+.ma-side h4 { color: var(--gold-dark); font-size: 9.4pt; margin: 0 0 3pt; } .ma-side h4 + p, .ma-side p + h4 { margin-top: 0; }
+.ma-side p { margin-bottom: 8pt; } .ma-side .ccl { font-weight: 700; color: var(--navy); }
+</style>
+{% set pts = [] %}
+{% for p in page.points %}{% set _ = pts.append({"x": p.mas, "y": p.vm, "r": 3 + 7 * (p.judul / 76) ** 0.5, "label": p.label, "style": "filled"}) %}{% endfor %}
+<div class="ma-cols">
+  <div class="chart">{{ chart.scatter_labels(pts, page.x_range|default((-60, 80)), (0, 105), width=600, height=410,
+      quadrants={"tl": ("Kritis & viral", "#FBE6E4", "#C8231A"), "tr": ("Penguat & viral", "#E3F0EE", "#1F7A6E"),
+                 "bl": ("Kritis, jangkauan terbatas", "#F5EEDF", "#9A6F12"), "br": ("Penguat, jangkauan terbatas", "#EEF1F5", "#5B6676")},
+      median_y=page.median_vm, median_label=page.median_label, x_label="MAS (Media Agenda Score): −100 kritis s.d. +100 mendukung pemerintah",
+      y_label="Viral Meter kanal (estimasi dari volume judul)")|safe }}</div>
+  <div class="ma-side"><h4>{{ page.reading.title }}</h4><p>{{ page.reading.text }}</p><h4>{{ page.findings_title }}</h4>
+    {% for f in page.findings %}<p>{{ f }}</p>{% endfor %}<p class="ccl">{{ page.conclusion }}</p></div>
+</div>

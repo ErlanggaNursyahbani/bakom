@@ -11,7 +11,7 @@
 .l7-chart svg { display: block; width: 480pt; height: auto; }
 </style>
 <div style="margin-top: -2.3pt; height: 19.9pt">{{ c.intro(page.intro) }}</div>
-<div class="l7-chart">{{ chart.bars_with_line(page.chart.days, width=480, height=216, line_title=page.chart.line_label)|safe }}</div>
+<div class="l7-chart">{{ chart.bars_with_line(page.chart.days, width=480, height=216, line_title=page.chart.line_label, legend=page.chart.legend)|safe }}</div>
 {{ c.eyebrow(page.triggers_title) }}
 <div style="margin-top: 5.5pt">{{ c.timeline(page.triggers) }}</div>
 <div style="margin-top: 10.1pt">{{ c.note(page.note) }}</div>

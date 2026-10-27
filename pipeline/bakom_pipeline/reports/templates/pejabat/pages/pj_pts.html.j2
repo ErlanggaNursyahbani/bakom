@@ -1,0 +1,20 @@
+<style>
+.pt-cols { display: grid; grid-template-columns: 1fr 446pt; column-gap: 20pt; }
+table.pj.pt-t td { padding: 2.1pt 6pt; font-size: 7.1pt; } table.pj.pt-t th { padding: 3.4pt 6pt; font-size: 7.4pt; }
+.pt-t td.prev { color: var(--muted); } .pt-note { font-size: 7pt; margin-top: 5pt; } .pt-note b { color: var(--gold-dark); }
+.pt-axis { text-align: center; font-size: 7.4pt; margin-top: 2pt; }
+</style>
+{% set bars = [] %}
+{% for r in page.rows %}{% set _ = bars.append({"label": r.pejabat ~ " (" ~ r.initials ~ ")", "value": r.pts, "indicative": r.pts_ind, "gold": r.new}) %}{% endfor %}
+<div class="pt-cols">
+  <div><div class="chart">{{ chart.diverging_values(bars, width=410)|safe }}</div><p class="pt-axis">{{ page.axis_label }}</p></div>
+  <div><table class="pj pt-t"><colgroup><col style="width: 140pt"><col><col><col><col><col></colgroup>
+    <thead><tr>{% for h in page.columns %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for r in page.rows %}{% set t = 'pos' if r.pts >= 10 else ('neg' if r.pts <= -10 else '') %}
+      <tr><td class="b{{ ' gold-name' if r.new }}">{{ r.pejabat }}</td>
+        <td class="{{ 'pos' if r.mas >= 10 else ('neg' if r.mas <= -10 else '') }}">{{ '±0,0' if r.mas == 0 else chart.snum(r.mas) }}</td>
+        {% if r.prs is none %}<td>—</td>{% else %}<td class="{{ 'pos' if r.prs >= 10 else ('neg' if r.prs <= -10 else '') }}">{{ '±0,0' if r.prs == 0 else chart.snum(r.prs) }}</td>{% endif %}
+        <td>{{ r.bobot }}</td><td class="b {{ t }}">{{ '±0,0' if r.pts == 0 else chart.snum(r.pts) }}{{ '*' if r.pts_ind }}</td>
+        <td class="prev">{% if r.prev is none %}–{% else %}{{ '±0,0' if r.prev == 0 else chart.snum(r.prev) }}{{ '*' if r.prev_ind }}{% endif %}</td></tr>{% endfor %}</tbody></table>
+    <p class="pt-note"><b>Cara membaca:</b> {{ page.note.replace("Cara membaca: ", "") }}</p></div>
+</div>

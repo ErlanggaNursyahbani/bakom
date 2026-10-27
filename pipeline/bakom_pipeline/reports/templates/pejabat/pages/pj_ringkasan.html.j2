@@ -1,0 +1,15 @@
+<style>
+.rk-ctx { margin-bottom: 14pt; } .rk-ctx p { font-size: 9pt; }
+.rk-cols { display: grid; grid-template-columns: 1fr 296pt; column-gap: 20pt; }
+.rk-pts { display: flex; flex-direction: column; justify-content: space-between; height: 290pt; }
+.rk-pt { display: grid; grid-template-columns: 26pt 1fr; align-items: start; font-size: 9.4pt; }
+.rk-pt b { color: var(--navy); }
+.rk-ar { height: 290pt; } .rk-ar ol { list-style: none; font-size: 9.3pt; } .rk-ar li + li { margin-top: 7pt; }
+.rk-ar li b { color: #fff; }
+</style>
+<div class="box-side rk-ctx"><h4>{{ page.context.title }}</h4><p>{{ page.context.text }}</p></div>
+<div class="rk-cols">
+  <div class="rk-pts">{% for p in page.points %}<div class="rk-pt"><span class="num-dot">{{ loop.index }}</span><p><b>{{ p.lead }}</b> {{ p.text }}</p></div>{% endfor %}</div>
+  <div class="navybox rk-ar"><h4>{{ page.arahan.title }}</h4>
+    <ol>{% for a in page.arahan["items"] %}<li><b>{{ loop.index }}.</b> {% if a.lead %}<b>{{ a.lead }}</b> {% endif %}{{ a.text }}</li>{% endfor %}</ol></div>
+</div>

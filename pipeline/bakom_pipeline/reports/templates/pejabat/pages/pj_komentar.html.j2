@@ -1,0 +1,33 @@
+<style>
+.km-trig { margin-bottom: 10pt; font-size: 8.2pt; }
+.km-cols { display: grid; grid-template-columns: 1fr 446pt; column-gap: 26pt; }
+.km-bars { margin-top: 6pt; } .km-bar { display: grid; grid-template-columns: 170pt 1fr; align-items: center; height: 30pt; font-size: 8.6pt; }
+.km-bar .lab { text-align: right; padding-right: 8pt; border-right: 1pt solid var(--ink); height: 100%; display: flex; align-items: center; justify-content: flex-end; }
+.km-bar .val { display: flex; align-items: center; gap: 4pt; font-size: 7.6pt; }
+.km-bar i { display: block; height: 16pt; }
+.km-bar.kontra i { background: var(--red); } .km-bar.kontra-soft i { background: #E3877F; } .km-bar.pro i { background: var(--teal); }
+.km-split { display: flex; height: 18pt; margin-top: 6pt; } .km-split i:nth-child(1) { background: var(--red); } .km-split i:nth-child(2) { background: #C9D0DA; } .km-split i:nth-child(3) { background: var(--green); }
+.km-sl { font-size: 8.6pt; margin-top: 4pt; } .km-pro { font-size: 8.4pt; margin-top: 6pt; } .km-pro b { color: var(--green); }
+.km-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt; margin-top: 4pt; }
+.km-c { position: relative; border: 0.6pt solid var(--line); padding: 6pt 8pt 6pt 11pt; height: 94pt; display: flex; flex-direction: column; font-size: 8.8pt; }
+.km-c::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3pt; background: var(--red); }
+.km-c small { font-size: 6.8pt; color: var(--muted); } .km-c small b { color: var(--red); }
+.km-c p { margin-top: 4pt; } .km-c u { margin-top: auto; font-size: 6.6pt; color: #1A3FD6; }
+</style>
+<div class="box-side beige km-trig"><b>Pernyataan pemicu:</b> {{ page.trigger }}</div>
+{% if page.clusters %}
+<div class="km-cols">
+  <div><div class="label">KLUSTER TEMA KOMENTAR (% komentar · total suka)</div>
+    {% set mx = page.clusters | map(attribute="pct") | max %}
+    <div class="km-bars">{% for k in page.clusters %}<div class="km-bar {{ k.tone }}"><span class="lab">{{ k.label }}</span>
+      <span class="val"><i style="width: {{ (k.pct / mx * 150)|round(1) }}pt"></i>{{ chart.pct(k.pct) }} · {{ k.likes }} suka</span></div>{% endfor %}</div>
+    <div class="label" style="margin-top: 12pt">PRO vs KONTRA</div>
+    {% set s = page.split %}
+    <div class="km-split"><i style="width: {{ s.kontra }}%"></i><i style="width: {{ s.netral }}%"></i><i style="width: {{ s.pro }}%"></i></div>
+    <p class="km-sl"><b class="neg">Kontra {{ chart.pct(s.kontra) }}</b> · Netral {{ chart.pct(s.netral) }} · <b class="pos">Pro {{ chart.pct(s.pro) }}</b> · <b>skor komentar {{ chart.snum(s.skor) }}</b></p>
+    <p class="km-pro"><b>Suara pro teratas:</b> {{ page.pro_quote }}</p></div>
+  <div><div class="label">KOMENTAR TERATAS (urut suka)</div>
+    <div class="km-grid">{% for c in page.comments %}<div class="km-c"><small><b>♥ {{ c.likes }} suka</b> · {{ c.replies }} balasan · {{ c.when }}</small>
+      <p>"{{ c.text }}"</p><u>buka balasan ↗</u></div>{% endfor %}</div></div>
+</div>
+{% else %}<div class="pending">{{ page.pending }}</div>{% endif %}

@@ -1,0 +1,35 @@
+<!doctype html>
+{#- Analisis Topik: A4 portrait, one sheet per data.pages item, the cover included (page 1). Pages are lists of
+    blocks (_blocks.html.j2) because every topic needs a different mix of text, tables and charts. Frame after
+    the STRAT4POLICY custom-topic samples, in Bakom colours: navy header band, numbered section badge,
+    navy footer band. Sizes in CSS px on a 794 × 1123 sheet. -#}
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>{{ data.title }} · {{ data.short_title }} · {{ data.date_label }}</title>
+<style>
+{% for w, name in [(400, "Regular"), (600, "SemiBold"), (700, "Bold"), (800, "ExtraBold")] %}
+@font-face { font-family: Nunito; src: url("{{ asset('fonts/Nunito-' ~ name ~ '.ttf') }}") format("truetype"); font-weight: {{ w }}; }
+{% endfor %}
+@page { size: A4; margin: 0; }
+{% include "topik/topik.css" %}
+</style>
+</head>
+<body class="kind-{{ kind }}">
+{% for page in data.pages %}
+{% set n = loop.index %}
+<section class="page page-{{ page.type }}">
+  <header class="head">
+    <div class="brand"><span class="seal"></span><b>BAKOM RI</b><span class="brand-sub">Analisis Topik</span></div>
+    <div class="head-right">{% if page.cover is defined and page.cover %}{{ page.eyebrow }}{% else %}{{ page.no }} {{ page.label }} · HAL. {{ n }}{% endif %}</div>
+  </header>
+  {% include "topik/pages/" ~ page.type ~ ".html.j2" %}
+  <footer class="foot">
+    <span class="foot-brand">BAKOM RI · Kedeputian I</span>
+    <span class="foot-mid">{{ data.short_title }} · Analisis per {{ data.data_as_of }} · {{ data.classification|capitalize }}</span>
+    <span class="foot-n">{{ footer.format(n=n, total=total) }}</span>
+  </footer>
+</section>
+{% endfor %}
+</body>
+</html>

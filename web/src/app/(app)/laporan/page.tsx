@@ -2,17 +2,22 @@ import type { Metadata } from "next";
 import { CircleAlert } from "lucide-react";
 import { BriefInbox } from "@/components/reports/BriefInbox";
 import { DailyReports } from "@/components/reports/DailyReports";
+import { GeneratePreview, type PreviewJob } from "@/components/reports/GeneratePreview";
+import { GenerateReports } from "@/components/reports/GenerateReports";
 import { PeriodPanel } from "@/components/reports/PeriodPanel";
 import { QuickReports } from "@/components/reports/QuickReports";
 import { TopicReport } from "@/components/reports/TopicReport";
 import { PageHeader, SectionPanel, Tabs } from "@/components/ui";
 import { can, requireUser } from "@/lib/auth";
+import { fmtDate } from "@/lib/format";
 import { first, type SearchParams } from "@/lib/page";
 import { listDailyReports } from "@/lib/queries/daily-reports";
 import { listIssuesOn } from "@/lib/queries/quick-reports";
 import { editionsIn, resolvePageRange } from "@/lib/queries/range";
+import { getReportJob, listReportJobs } from "@/lib/queries/report-jobs";
 import { countBriefs, listBriefs } from "@/lib/queries/reports";
 import { canReviewDaily, canWithdrawDaily, groupByDate } from "@/lib/reports/daily";
+import { canReviewJob, canSeeJob, canSubmitJob, specOf } from "@/lib/reports/generate";
 import { isQuickId } from "@/lib/reports/quick";
 import { TOPIC_MAX } from "@/lib/reports/topic";
 import { STATUS_TABS, parseStatusTab } from "@/lib/reports/workflow";
@@ -27,6 +32,7 @@ const GALAT = {
   kosong: "Edisi ini belum punya data untuk laporan itu; draf tidak dibuat. Pilih tanggal lain di bilah atas.",
   topik: "Tulis permintaan 3–200 karakter, mis. “sentimen karhutla 19 okt”.",
   periode: "Pilih periode (3, 7, 30 hari atau rentang) di bilah atas; laporan periode tidak dibuat.",
+  belum: "Template laporan itu belum tersedia.",
   "periode-kosong": "Tidak ada edisi dalam periode itu; laporan periode tidak dibuat.",
 } as const;
 
@@ -41,13 +47,35 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
   const user = await requireUser();
   const sp = await searchParams;
   const tab = parseStatusTab(first(sp.tab));
-  const [counts, rows, page, fourEyes, daily] = await Promise.all([
+  const reviewer = can(user, "setujui_terbitkan_laporan");
+  const laporan = Number(first(sp.laporan));
+  const [counts, rows, page, fourEyes, daily, jobs, picked] = await Promise.all([
     countBriefs(user),
     listBriefs(tab, user),
     resolvePageRange(sp),
     getSetting("four_eyes"),
     listDailyReports(user),
+    listReportJobs(user, reviewer),
+    Number.isInteger(laporan) && laporan > 0 ? getReportJob(laporan) : Promise.resolve(null),
   ]);
+  const job = picked && canSeeJob(user, picked) ? picked : null;
+  const preview: PreviewJob | null = job && {
+    id: job.id,
+    kind: job.kind,
+    title: `${specOf(job.kind).label} · ${fmtDate(job.editionDate)}`,
+    status: job.status,
+    stage: job.stage,
+    progress: job.progress,
+    error: job.error,
+    filename: job.filename,
+    sizeBytes: job.sizeBytes,
+    summary: job.summary,
+    sample: job.sample,
+    narrativeSource: job.narrativeSource,
+    publication: job.publication,
+    canSubmit: canSubmitJob(user, job),
+    canReview: canReviewJob(user, job),
+  };
   // Generate cepat and Report Topik use the selected day, or the range's last day.
   const edition = page?.span.to ?? null;
   const drafter = can(user, "buat_draf_laporan");
@@ -76,6 +104,13 @@ export default async function LaporanPage({ searchParams }: { searchParams: Sear
           <CircleAlert aria-hidden className="size-4 shrink-0" /> {GALAT[galat as keyof typeof GALAT]}
         </p>
       )}
+
+      <section id="generate" aria-label="Generate laporan" className="mb-8 grid scroll-mt-28 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+        <GenerateReports date={edition} issues={issues} jobs={jobs} selected={job?.id ?? null} userId={user.id} drafter={drafter} />
+        <SectionPanel title="Pratinjau" description="Laporan tampil di sini setelah selesai disusun.">
+          <GeneratePreview job={preview} />
+        </SectionPanel>
+      </section>
 
       <DailyReports
         days={groupByDate(daily)}

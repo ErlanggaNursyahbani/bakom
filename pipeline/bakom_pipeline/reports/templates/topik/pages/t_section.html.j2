@@ -1,0 +1,6 @@
+{#- Section page: numbered badge + title (none on a continuation page), then blocks. -#}
+{% import "topik/_blocks.html.j2" as b %}
+<main class="content">
+  {% if page.title %}<h2 class="sec-title"><span class="badge">{{ page.no }}</span>{{ page.title }}</h2>{% endif %}
+  {{ b.blocks(page.blocks, 726) }}
+</main>

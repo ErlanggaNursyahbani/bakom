@@ -35,7 +35,7 @@
 {#- {title, caption, x_max, x_step, rows: [{label, pct, score, pos, neu, neg}], bullets} -#}
 {% macro pangsa_suara(b) %}
 {% set rows = [] %}
-{% for r in b.rows %}{% set _ = rows.append(dict(r, end=chart.pct(r.pct) ~ " · " ~ chart.signed(r.score), end_tone=chart.tone(r.score))) %}{% endfor %}
+{% for r in b.rows %}{% set _ = rows.append(dict(r, end=chart.pct(r.pct) ~ " · " ~ (b.score_prefix if b.score_prefix is defined else "") ~ chart.signed(r.score), end_tone=chart.tone(r.score))) %}{% endfor %}
 {# the reference draws every pangsa chart with the same plot height (205px), whatever the row count #}
 {% set pitch = 205 / (rows | length or 1) %}
 {{ c.eyebrow(b.title) }}

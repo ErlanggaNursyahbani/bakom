@@ -1,0 +1,20 @@
+<div class="intinya bar">{{ page.intinya }}</div>
+<div class="rk-cols">
+  <div>
+    <div class="label">TEMUAN KUNCI</div>
+    <ol class="temuan">
+    {% for t in page.temuan %}
+      <li><span class="num">{{ loop.index }}</span><p><b>{{ t.label }} ·</b> {{ t.text }}</p></li>
+    {% endfor %}
+    </ol>
+  </div>
+  <div class="arahan bar">
+    <b>{{ page.arahan.title }}</b>
+    <ol>
+    {% for a in page.arahan["items"] %}
+      <li><span class="num">{{ loop.index }}</span><div><div class="when">{{ a.when }}</div><div class="text">{{ a.text }}</div>
+        <div class="who">{{ a.owners|join(' · ') }}</div></div></li>
+    {% endfor %}
+    </ol>
+  </div>
+</div>
