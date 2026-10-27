@@ -21,6 +21,7 @@ log = logging.getLogger(__name__)
 TIMEOUT_S = 900
 BATCH = 100  # fields per claude call; batches run in parallel (Daily ~180 fields -> 2 calls)
 T = 95  # header.title
+TL = 110  # Daily Brief Lite page title
 # Per page type: narrative field (dotted path, * = every list item) -> max characters. Applies to daily, media, mbg.
 FIELDS = {
     "_cover": {"cover.lede": 300},
@@ -56,6 +57,17 @@ FIELDS = {
     "pangsa_suara": {"header.title": T, "pangsa_suara.bullets.*": 160, "note": 240},
     "rekomendasi": {"header.title": T, "intro": 200, "cards.*.tujuan": 140, "cards.*.pesan_kunci": 170,
                     "cards.*.kpi": 130},
+    # Daily Brief Lite (26 Okt reference): the page title sits at page["title"] (long titles shrink to fit, hence TL);
+    # limits are the reference's longest texts, so each page stays on one sheet.
+    "_cover_daily_lite": {"cover.lede": 400},
+    "lite_ringkasan": {"title": TL, "intinya": 480, "temuan.*.text": 260, "arahan.items.*.text": 130},
+    "lite_media": {"title": TL, "side.lead": 150, "side.bullets.*.text": 230},
+    "lite_viral_meter": {"title": TL, "changes.*.text": 170},
+    "lite_kuadran": {"title": TL, "posisi.*.text": 230},
+    "lite_sentimen": {"title": TL, "subjects.*.positives.*": 110, "subjects.*.negatives.*": 110},
+    "lite_tabel_isu": {"title": TL, "rows.*.isu": 75, "rows.*.ringkasan": 350},
+    "lite_tabel_ringkas": {"title": TL, "rows.*.ringkasan": 190},
+    "lite_isu_kritis": {"headline": 120, "analisis.*": 300, "rekomendasi.*": 200},
 }
 BRIEF = """Kamu penulis laporan Kedeputian I Badan Komunikasi Pemerintah RI (Bakom) untuk pimpinan. Tulis ulang setiap
 teks di "fields" (kunci = path, "asli" = teks deterministik, "tentang" = isu/klaster/kartu yang dimaksud, "maks" =
@@ -71,8 +83,18 @@ Cara menulis:
   data), dan kanal; berangkat dari apa yang sedang diberitakan.
 - Label topik ("topics.*.label") adalah frasa topik pendek (bukan judul berita yang dipotong), mis. "Antrean BBM
   subsidi di Sulteng" atau "Target investasi Danantara"; tanpa "…".
-- Nada unggahan media sosial belum diukur: jangan menyebut unggahan positif/negatif/pro/kontra; boleh menyebut isi
+- Nada unggahan dan komentar media sosial hanya boleh disebut bila "data" memuat skornya (PRS atau persentase
+  komentar pro/kontra). Tanpa itu, jangan menyebut unggahan positif/negatif/pro/kontra; boleh menyebut isi
   unggahan, tayangan, dan suka.
+
+Pembaca: Presiden, menteri, pimpinan lembaga, dan staf mereka. Mereka membaca cepat dan bukan analis data.
+- Kalimat pendek (paling banyak sekitar 25 kata), satu gagasan per kalimat, kata sehari-hari. Hindari istilah
+  asing bila ada padanan umum (interaksi, bukan engagement; tren naik, bukan spike).
+- Singkatan skor ditulis lengkap pada penyebutan pertama di tiap teks: PRS (Public Reaction Score), MAS (Media
+  Agenda Score). Viral Meter tidak disingkat. Singkatan lembaga dan program yang umum (MBG, BPJS, DPR, K/L) boleh.
+- Angka selalu dengan satuan atau pembanding (196 unggahan, kemarin 28; Rp31 triliun), bukan angka telanjang.
+- Arahan dan rekomendasi dimulai dari siapa yang bertindak dan kapan, lalu apa yang dilakukan; satu indikator
+  keberhasilan yang bisa dicek.
 
 Contoh gaya (diparafrasekan dari laporan rujukan; faktanya JANGAN dipakai):
 - Judul: "Media menyorot pasar saham dan capaian program; warganet ramai soal asap dan survei"
@@ -134,7 +156,7 @@ def fields(data: dict) -> dict[str, dict]:
     def add(root, pat, limit, prefix):
         for p in _expand(root, pat.split("."), []):
             out[".".join(prefix + p)] = {"asli": _get(root, p), "maks": limit, "tentang": _about(root, p)}
-    for pat, limit in FIELDS["_cover"].items():
+    for pat, limit in FIELDS.get(f"_cover_{data.get('kind')}", FIELDS["_cover"]).items():
         add(data, pat, limit, [])
     for n, page in enumerate(data["pages"]):
         for pat, limit in FIELDS.get(page["type"], {}).items():

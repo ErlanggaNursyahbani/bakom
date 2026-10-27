@@ -1,0 +1,47 @@
+<!doctype html>
+{#- Daily Brief Lite: A4 landscape, one page per data.pages item (templates lite/pages/<type>.html.j2), cover first.
+    Layout and sizes (pt) measured from the 26 Okt 2026 reference PDF. -#}
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>{{ data.title }} · {{ data.date_label }}</title>
+<style>
+{% for w, name in [(400, "Regular"), (600, "SemiBold"), (700, "Bold"), (800, "ExtraBold")] %}
+@font-face { font-family: Nunito; src: url("{{ asset('fonts/Nunito-' ~ name ~ '.ttf') }}") format("truetype"); font-weight: {{ w }}; }
+{% endfor %}
+@page { size: A4 landscape; margin: 0; }
+{% include "lite/lite.css" %}
+</style>
+</head>
+<body class="kind-{{ kind }}">
+{% set cover = data.cover %}
+<section class="page cover">
+  <div class="cover-edge"></div>
+  <div class="seal cover-seal" role="img" aria-label="Badan Komunikasi Pemerintah Republik Indonesia"></div>
+  <div class="cover-org"><b>BADAN KOMUNIKASI PEMERINTAH RI</b><span>Kedeputian I — Monitoring &amp; Narasi</span></div>
+  <div class="cover-main">
+    <div class="cover-rule"></div>
+    <h1 class="cover-title">{{ data.title }}</h1>
+    <div class="cover-date">{{ data.date_label }}</div>
+    <p class="cover-lede">{{ cover.lede }}</p>
+  </div>
+  <div class="cover-data"><b>{{ cover.data_label }}</b><span>{{ cover.data_note }}</span></div>
+  <div class="cover-class"><b>{{ data.classification }}</b><span>Tidak untuk disebarluaskan</span></div>
+</section>
+{% for page in data.pages %}
+<section class="page page-{{ page.type }}">
+  <header class="head">
+    <div class="seal"></div>
+    <div class="head-title">{{ data.title }}</div>
+    <div class="head-date">{{ data.date_label }}</div>
+    <div class="head-class">{{ data.classification }} · Tidak untuk disebarluaskan</div>
+  </header>
+  <div class="eyebrow">{{ page.eyebrow }}</div>
+  <h2 class="title{{ ' long' if page.title|length > 90 }}">{{ page.title }}</h2>
+  <main class="content">{% include "lite/pages/" ~ page.type ~ ".html.j2" %}</main>
+  {% if page.footnote is defined and page.footnote %}<p class="footnote">{{ page.footnote }}</p>{% endif %}
+  <footer class="foot"><span>{{ footer.format(n=loop.index + 1, total=total) }}</span><span>Data per {{ data.data_as_of }}</span></footer>
+</section>
+{% endfor %}
+</body>
+</html>

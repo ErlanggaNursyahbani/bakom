@@ -1,0 +1,7 @@
+{#- Score helpers for Daily Brief Lite. A score is MAS or PRS (−100..+100); PRS None = no comment data yet
+    (Apify off or out of credits): an em dash in table cells (the builder's footnote says why), "belum terhubung" in
+    the isu kritis header. -#}
+{% macro tone(v) %}{{ 'neu' if v is none else ('pos' if v >= 10 else ('neg' if v <= -10 else 'neu')) }}{% endmacro %}
+{% macro score(v, indicative=false) %}{% if v is none %}<span class="pending" title="PRS belum terhubung">—</span>{% else %}<span class="{{ tone(v) }}">{{ chart.snum(v) }}{{ '*' if indicative }}</span>{% endif %}{% endmacro %}
+{% macro stance(s, level) %}<div class="stance{{ ' kontra' if s and 'kontra' in s }}">{{ s ~ ' · ' if s }}{{ level }}</div>{% endmacro %}
+{% macro tier(v) %}t-{{ chart.tier_of(v) }}{% endmacro %}

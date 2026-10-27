@@ -1,7 +1,7 @@
 """python -m bakom_pipeline run [--since 24h] [--dry-run] [--steps ingest,label,score] | backfill [--days 7] [--dry-run]
 | rescore [--dry-run] | label-oneshot FILE [--dry-run] | realtime | search | freeze | retention | status | serve
 | apify --platform tiktok|instagram|x|facebook|youtube|threads --max-items N [--since 24h] [--dry-run]  (locked, see apify.py)
-| report --kind daily|media|mbg [--date YYYY-MM-DD] [--fixture PATH] [--out DIR] [--store] [--html-only]"""
+| report --kind daily|media|mbg|daily_lite [--date YYYY-MM-DD] [--fixture PATH] [--out DIR] [--store] [--html-only]"""
 import argparse
 import json
 import logging
@@ -284,11 +284,14 @@ def cmd_report(args: argparse.Namespace) -> int:
         raise SystemExit("--store hanya untuk laporan yang dibangun dari DB (tanpa --fixture dan --html-only)")
     day = args.date or datetime.now(WIB).date().isoformat()
     con = None
+    builder = {"daily": "daily", "media": "media", "mbg": "media"}.get(args.kind)
     if args.fixture:
         with open(args.fixture, encoding="utf-8") as f:
             data = json.load(f)
+    elif builder is None:  # daily_lite: templates and fixture first, the DB builder follows
+        raise SystemExit(f"--kind {args.kind} belum punya builder dari DB; pakai --fixture")
     else:
-        module = importlib.import_module(f".reports.build_{'daily' if args.kind == 'daily' else 'media'}", __package__)
+        module = importlib.import_module(f".reports.build_{builder}", __package__)
         con = db.connect()
     try:
         if con is not None:
@@ -392,8 +395,8 @@ def main(argv: list[str] | None = None) -> int:
     af.add_argument("--since", default="24h", help="jendela unggahan, mis. 24h, 7d (default 24h)")
     af.add_argument("--dry-run", action="store_true", help="cetak aktor, input, jendela dan estimasi biaya; tanpa memanggil Apify")
     af.set_defaults(func=cmd_apify)
-    rp = sub.add_parser("report", help="render laporan PDF (Daily Brief, Media Summary, Media Summary MBG/BGN)")
-    rp.add_argument("--kind", required=True, choices=["daily", "media", "mbg"])
+    rp = sub.add_parser("report", help="render laporan PDF (Daily Brief, Media Summary, Media Summary MBG/BGN, Daily Brief Lite)")
+    rp.add_argument("--kind", required=True, choices=["daily", "media", "mbg", "daily_lite"])
     rp.add_argument("--date", help="tanggal edisi YYYY-MM-DD (default hari ini WIB)")
     rp.add_argument("--fixture", help="render JSON ini apa adanya, tanpa DB")
     rp.add_argument("--out", default=".", help="folder keluaran (default folder kerja)")

@@ -1,5 +1,6 @@
 """Report data (JSON, docs/plans/2026-10-23-laporan-harian-otomatis.md) -> self-contained HTML -> A4 PDF.
-Each item of data['pages'] is exactly one A4 page rendered by templates/pages/<type>.html.j2; the cover is page 1."""
+Each item of data['pages'] is exactly one page rendered by templates/pages/<type>.html.j2 (A4 portrait) or, for a
+kind with a "dir", templates/<dir>pages/<type>.html.j2 under its own base (daily_lite: A4 landscape); the cover is page 1."""
 import base64
 import logging
 import mimetypes
@@ -21,6 +22,9 @@ REPORTS = {
               "footer": "BAKOM RI - Kedeputian I - Media Summary - Halaman {n} dari {total}"},
     "mbg": {"file": "Media_Summary_MBG", "accent": "teal",
             "footer": "BAKOM RI · Media Summary MBG/BGN - {date} · Halaman {n} dari {total}"},
+    # 26 Okt 2026 reference: A4 landscape, own frame and page types under templates/lite/.
+    "daily_lite": {"file": "Daily_Brief", "suffix": "_Lite", "accent": "gold", "dir": "lite/",
+                   "footer": "BAKOM RI · Kedeputian I · Daily Brief Lite · Halaman {n}"},
 }
 
 
@@ -29,9 +33,9 @@ def as_date(d: str | Date) -> Date:
 
 
 def filename(kind: str, d: str | Date) -> str:
-    """Daily_Brief_Bakom_20Okt2026.pdf, Media_Summary_Bakom_..., Media_Summary_MBG_Bakom_..."""
-    d = as_date(d)
-    return f"{REPORTS[kind]['file']}_Bakom_{d.day}{MONTHS[d.month - 1]}{d.year}.pdf"
+    """Daily_Brief_Bakom_20Okt2026.pdf, Media_Summary_Bakom_..., Media_Summary_MBG_Bakom_..., Daily_Brief_Bakom_26Okt2026_Lite.pdf"""
+    d, r = as_date(d), REPORTS[kind]
+    return f"{r['file']}_Bakom_{d.day}{MONTHS[d.month - 1]}{d.year}{r.get('suffix', '')}.pdf"
 
 
 @cache
@@ -61,18 +65,19 @@ def env() -> jinja2.Environment:
 
 def render_html(kind: str, data: dict) -> str:
     e = env()
+    report = REPORTS[kind]
+    pages = report.get("dir", "") + "pages"
     for i, page in enumerate(data["pages"], 2):
         try:
-            e.get_template(f"pages/{page['type']}.html.j2")
+            e.get_template(f"{pages}/{page['type']}.html.j2")
         except jinja2.TemplateNotFound:
-            raise ValueError(f"halaman {i} ({page['type']!r}): template pages/{page['type']}.html.j2 tidak ada") from None
-    report = REPORTS[kind]
+            raise ValueError(f"halaman {i} ({page['type']!r}): template {pages}/{page['type']}.html.j2 tidak ada") from None
     if isinstance(data.get("classification"), dict):  # fixture form {title, sub}; the sub line is fixed text
         data = {**data, "classification": data["classification"]["title"]}
     # A dict footer (fixture transcription detail) is ignored: the per-report format string drives all three footers.
     custom = data.get("footer")
     footer = (custom if isinstance(custom, str) else report["footer"]).replace("{date}", as_date(data["date"]).strftime("%d.%m.%Y"))
-    return e.get_template("base.html.j2").render(
+    return e.get_template(report.get("dir", "") + "base.html.j2").render(
         kind=kind, data=data, accent=data.get("accent") or report["accent"], footer=footer,
         total=len(data["pages"]) + 1)
 

@@ -1,0 +1,14 @@
+{#- axis "prs" = public reaction (Apify comments); "mas" = fallback when there is no comment data: same map on headline stance. -#}
+{% set axis_name = "PRS (Public Reaction Score)" if page.axis == "prs" else "MAS (Media Agenda Score)" %}
+<div class="q-cols">
+  <div>
+    <div class="chart">{{ chart.quadrant(page.points, page.median_vm, axis=axis_name, width=560, height=430)|safe }}</div>
+    {% if page.axis != "prs" %}<p class="q-note">Sementara: sumbu mendatar memakai MAS (arah judul berita) karena data komentar warga untuk PRS belum tersedia hari ini.</p>{% endif %}
+  </div>
+  <div class="q-side">
+    <div class="reading bar"><h4>{{ page.reading.title }}</h4><p>{{ page.reading.text }}</p>
+      <p class="key"><span class="k-krisis">Krisis Prioritas</span> · <span class="k-amplifikasi">Amplifikasi</span> · <span class="k-pantau">Pantau</span> · <span class="k-peluang">Peluang</span></p></div>
+    <div class="label">POSISI &amp; ARAHAN</div>
+    <div class="bullets">{% for p in page.posisi %}<p><span class="tri">▸</span><b>{{ p.label }} ·</b> {{ p.text }}</p>{% endfor %}</div>
+  </div>
+</div>

@@ -1,0 +1,15 @@
+<div class="vm-cols">
+  <div class="chart">{{ chart.vm_bars(page.issues, page.prev_label, width=470)|safe }}</div>
+  <div>
+    <div class="reading">
+      <div class="vm-reading">{{ chart.gauge(80, size=66, show_value=false)|safe }}<h4>{{ page.reading.title }}</h4>
+        <p>{{ page.reading.text }}</p></div>
+      <p class="key"><span class="t-tinggi">Merah (di atas 72):</span> siapkan respons. <span class="t-sedang">Kuning (55–72):</span> pantau.
+        <span class="t-rendah">Abu-abu:</span> cenderung tenang.</p>
+    </div>
+    <div class="vm-changes">
+      <div class="label">KENAPA BERUBAH</div>
+      <div class="bullets">{% for c in page.changes %}<p><span class="tri">▸</span><b>{{ c.lead }}</b> {{ c.text }}</p>{% endfor %}</div>
+    </div>
+  </div>
+</div>

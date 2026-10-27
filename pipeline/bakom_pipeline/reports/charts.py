@@ -339,7 +339,7 @@ def frame_bars(rows, color=POS, width=260, title=""):
 
 # ---------- gauge ----------
 
-def gauge(value, tier=None, size=80, caption=""):
+def gauge(value, tier=None, size=80, caption="", show_value=True):
     """Viral Meter speedometer (Daily p4-p6, p8, p19): grey 0-55, gold 55-72, red 72-100, navy needle,
     value below in the tier colour. `size` is the width in px."""
     t = (tier or tier_of(value)).lower()
@@ -355,9 +355,10 @@ def gauge(value, tier=None, size=80, caption=""):
                     f'stroke="{color}" stroke-width="{_f(sw)}"/>')
     nx, ny = pt(value, R - sw * 0.9)
     body += [_l(cx, cy, nx, ny, NAVY, max(1.5, size * 0.035), ' stroke-linecap="round"'),
-             f'<circle cx="{_f(cx)}" cy="{_f(cy)}" r="{_f(size * 0.05)}" fill="{NAVY}"/>',
-             _t(cx, cy + size * 0.2, num(value), size * 0.2, TIER_TEXT.get(t, NAVY), "middle", 800)]
-    h = cy + size * 0.32
+             f'<circle cx="{_f(cx)}" cy="{_f(cy)}" r="{_f(size * 0.05)}" fill="{NAVY}"/>']
+    if show_value:
+        body.append(_t(cx, cy + size * 0.2, num(value), size * 0.2, TIER_TEXT.get(t, NAVY), "middle", 800))
+    h = cy + (size * 0.32 if show_value else size * 0.08)
     if caption:
         body.append(_t(cx, h + size * 0.04, caption, size * 0.1, MUTED, "middle", 700))
         h += size * 0.13
@@ -746,3 +747,152 @@ def scatter_logos(points, width=560, height=440, x_label="Jumlah berita (skala l
             body.append(_t(x, y, p.get("badge") or p["name"], 6.5, NAVY, "middle", 800))
         body.append(_t(x, y + h / 2 + 6.5, p["name"], 6, INK, "middle", halo=True))
     return _svg(width, height, body, "Peta kanal media")
+
+
+# ---------- Daily Brief Lite (26 Okt 2026 reference, A4 landscape) ----------
+
+BAND = {"rendah": "#EEF1F6", "sedang": "#FBF3E2", "tinggi": "#FBE6E4"}
+QUAD = {  # quadrant: (background, bubble, label colour)
+    "krisis": ("#FDECEA", "#E8322A", "#D22B22"), "amplifikasi": ("#E5F2EF", "#2E8B84", "#2E8B84"),
+    "pantau": ("#EEF1F5", "#A3ACBB", "#7D8796"), "peluang": ("#FBF1DE", "#C89B34", "#B8912F"),
+}
+QUAD_NAME = {"krisis": "KRISIS PRIORITAS", "amplifikasi": "AMPLIFIKASI", "pantau": "PANTAU", "peluang": "PELUANG"}
+
+
+def snum(v, d=1):
+    """+6,8 / −30,0 / 0,0 (one decimal, real minus sign)."""
+    s = num(abs(v), d)
+    return f"+{s}" if v > 0 else (f"−{s}" if v < 0 else s)
+
+
+def vm_bars(rows, prev_label="", width=520):
+    """Viral Meter per issue on tier bands (Lite p4). rows = [{label, vm, prev?}]; a navy tick marks the
+    previous edition and the delta follows the value in brackets; no prev = new issue (no tick, no delta)."""
+    if not rows:
+        return _empty(width, 160, "Viral Meter per isu")
+    size, pitch, bh, top = 7.5, 17, 11, 4
+    x0 = min(width * 0.42, max(tw(r["label"], size) for r in rows) + 10)
+    x1 = width - 96
+    sx = lambda v: x0 + max(0, min(v, 100)) / 100 * (x1 - x0)
+    bottom = top + len(rows) * pitch
+    body = [_r(sx(a), 0, sx(b) - sx(a), bottom + 4, BAND[t]) for a, b, t in ((0, 55, "rendah"), (55, 72, "sedang"), (72, 100, "tinggi"))]
+    for i, row in enumerate(rows):
+        cy = top + i * pitch + pitch / 2
+        v, prev = row["vm"], row.get("prev")
+        end = num(v) + (f"  ({snum(v - prev)})" if prev is not None else "")
+        body += [_t(x0 - 6, cy, row["label"], size, INK, "end"),
+                 _r(x0, cy - bh / 2, sx(v) - x0, bh, TIER_COLOR[tier_of(v)]),
+                 _t(sx(v) + 5, cy, end, size, INK, weight=800)]
+        if prev is not None:
+            body.append(_l(sx(prev), cy - bh / 2 - 3, sx(prev), cy + bh / 2 + 3, NAVY, 2.4))
+    body.append(_l(x0, bottom + 4, width - 4, bottom + 4, AXIS, 0.8))
+    for t in (0, 55, 72, 100):
+        body.append(_t(sx(t), bottom + 16, str(t), 7.5, MUTED, "middle"))
+    note = "Viral Meter (0–100)" + (f" · angka dalam kurung = selisih dari edisi {prev_label}; tanpa kurung = isu baru dipantau" if prev_label else "")
+    body.append(_t((x0 + width) / 2, bottom + 31, note, 7.5, MUTED, "middle"))
+    items = [("Tinggi (>72)", RED), ("Sedang (55–72)", GOLD), ("Rendah (≤55)", TIER_LOW)]
+    lx = x0
+    for label, color in items:
+        body += [_r(lx, bottom + 54, 18, 6, color), _t(lx + 24, bottom + 57, label, 7, INK)]
+        lx += 24 + tw(label, 7) + 26
+    if prev_label:
+        body += [_l(lx + 2, bottom + 51, lx + 2, bottom + 63, NAVY, 2.4), _t(lx + 12, bottom + 57, f"Posisi {prev_label}", 7, INK)]
+    return _svg(width, bottom + 66, body, "Viral Meter per isu")
+
+
+def quadrant_of(x, vm, median):
+    return ("krisis" if x < 0 else "amplifikasi") if vm >= median else ("pantau" if x < 0 else "peluang")
+
+
+def quadrant(points, median_vm, axis="PRS (Public Reaction Score)", width=700, height=520):
+    """Topic quadrant (Lite p5): x = stance score −100..+100 (PRS, or MAS as the fallback), y = Viral Meter,
+    bubble area = 24 h volume. points = [{label, vm, x, volume, indicative?}]. Labels sit in white boxes
+    placed greedily around their bubble and joined by a leader line when moved off it."""
+    if not points:
+        return _empty(width, height, "Peta kuadran topik")
+    x0, x1, y0, y1 = 64, width - 10, 10, height - 58
+    vms = [p["vm"] for p in points]
+    lo, hi = math.floor((min(vms) - 6) / 10) * 10, math.ceil((max(vms) + 6) / 10) * 10
+    sx = lambda v: x0 + (max(-100, min(v, 100)) + 100) / 200 * (x1 - x0)
+    sy = lambda v: y1 - (v - lo) / (hi - lo) * (y1 - y0)
+    mx, my = sx(0), sy(median_vm)
+    body = [_r(x0, y0, mx - x0, my - y0, QUAD["krisis"][0]), _r(mx, y0, x1 - mx, my - y0, QUAD["amplifikasi"][0]),
+            _r(x0, my, mx - x0, y1 - my, QUAD["pantau"][0]), _r(mx, my, x1 - mx, y1 - my, QUAD["peluang"][0])]
+    for q, x, y, a in (("krisis", x0 + 8, y0 + 14, "start"), ("amplifikasi", x1 - 8, y0 + 14, "end"),
+                       ("pantau", x0 + 8, y1 - 12, "start"), ("peluang", x1 - 8, y1 - 12, "end")):
+        body.append(_t(x, y, QUAD_NAME[q], 10, QUAD[q][2], a, 800))
+    body += [_l(mx, y0, mx, y1, NAVY, 1.2, ' stroke-dasharray="4 3"'), _l(x0, my, x1, my, NAVY, 1.2, ' stroke-dasharray="4 3"'),
+             _t(x1 - 6, my - 7, f"median {num(median_vm)}", 7.5, MUTED, "end")]
+    for t in range(lo, hi + 1, 10):
+        body.append(_t(x0 - 8, sy(t), str(t), 8, MUTED, "end"))
+    for t in (-100, -50, 0, 50, 100):
+        body.append(_t(sx(t), y1 + 12, snum(t, 0) if t else "0", 8, MUTED, "middle"))
+    body += [_t(sx(-100), y1 + 26, "kontra pemerintah", 7.5, MUTED, "middle"),
+             _t(sx(100), y1 + 26, "pro pemerintah", 7.5, MUTED, "middle"),
+             _t((x0 + x1) / 2, y1 + 44, f"{axis}: −100 kontra s.d. +100 pro pemerintah   ·   * = indikatif", 7.5, MUTED, "middle"),
+             f'<text font-size="8" fill="{MUTED}" text-anchor="middle" transform="translate(14 {_f((y0 + y1) / 2)}) rotate(-90)">Viral Meter (0–100)</text>']
+    vmax = max(p.get("volume") or 0 for p in points) or 1
+    bub = []
+    for p in sorted(points, key=lambda p: -(p.get("volume") or 0)):  # big first, small on top
+        r = 7 + 17 * math.sqrt((p.get("volume") or 0) / vmax)
+        cx, cy = sx(p["x"]), sy(p["vm"])
+        bub.append((cx, cy, r))
+        body.append(f'<circle cx="{_f(cx)}" cy="{_f(cy)}" r="{_f(r)}" fill="{QUAD[quadrant_of(p["x"], p["vm"], median_vm)][1]}" '
+                    f'fill-opacity="0.85" stroke="#fff" stroke-width="1.5"/>')
+    taken = []  # placed label boxes (x, y, w, h), top-left origin
+
+    def clash(b):
+        bx, by, bw, bh = b
+        if bx < x0 + 2 or bx + bw > x1 - 2 or by < y0 + 22 or by + bh > y1 - 20:
+            return True
+        if any(bx < tx + tw_ + 3 and tx < bx + bw + 3 and by < ty + th + 3 and ty < by + bh + 3 for tx, ty, tw_, th in taken):
+            return True
+        return any(math.hypot(min(max(cx, bx), bx + bw) - cx, min(max(cy, by), by + bh) - cy) < r for cx, cy, r in bub)
+
+    labels = []
+    for p in sorted(points, key=lambda p: -p["vm"]):
+        name = p["label"] + ("*" if p.get("indicative") else "")
+        sub = f"VM {num(p['vm'])} · {axis.split(' ')[0]} {snum(p['x'])}"
+        w, h = max(tw(name, 7.5, True), tw(sub, 7)) * 1.08 + 12, 26
+        cx, cy = sx(p["x"]), sy(p["vm"])
+        box = None
+        for dist in range(14, 170, 8):
+            for ang in (180, 0, -150, -30, 150, 30, -120, -60, 120, 60, -90, 90):
+                a = math.radians(ang)
+                bx, by = cx + dist * math.cos(a) - w / 2, cy + dist * math.sin(a) - h / 2
+                if not clash((bx, by, w, h)):
+                    box = (bx, by, w, h)
+                    break
+            if box:
+                break
+        box = box or (min(max(cx - w / 2, x0 + 2), x1 - w - 2), cy - h - 12, w, h)
+        taken.append(box)
+        labels.append((box, cx, cy, name, sub))
+    for (bx, by, w, h), cx, cy, _, _ in labels:
+        ex, ey = min(max(cx, bx), bx + w), min(max(cy, by), by + h)
+        body.append(_l(cx, cy, ex, ey, "#5B6676", 0.7))
+    for (bx, by, w, h), _, _, name, sub in labels:
+        body += [_r(bx, by, w, h, "#fff", 2, ' fill-opacity="0.95"'),
+                 _t(bx + w / 2, by + 8.5, name, 7.5, NAVY, "middle", 800), _t(bx + w / 2, by + 18.5, sub, 7, INK, "middle")]
+    return _svg(width, height, body, "Peta kuadran topik")
+
+
+def share_donut(items, center="", sub="", size=96):
+    """Issue-share donut (Lite p3): items = [{label, pct}] in legend order, CATEGORY colours."""
+    return donut([{"value": it["pct"], "color": CATEGORY[i % len(CATEGORY)]} for i, it in enumerate(items)], center, sub, size=size)
+
+
+def topic_bars(rows, width=250):
+    """Share & sentiment per topic (Lite p3): rows = [{label, pct, pos, neu, neg}], pos/neu/neg = % of that topic;
+    bar length = pct."""
+    return hbar_count_sentiment([{"label": r["label"], "end": pct(r["pct"]),
+                                  **{k: r["pct"] * r[k] / 100 for k in ("pos", "neu", "neg")}} for r in rows],
+                                order=("pos", "neu", "neg"), width=width, axis=False, label_size=6.6, bar_h=10, pitch=16.5)
+
+
+def sentiment_donut(pos, neg, neu, size=130):
+    """Lite p6: the larger of positif/negatif is printed in the centre in its colour."""
+    lead_neg = neg >= pos
+    return donut([{"value": pos, "color": POS}, {"value": neg, "color": NEG}, {"value": neu, "color": "#E3E6EB"}],
+                 pct(neg if lead_neg else pos), "negatif" if lead_neg else "positif", size=size, ring=0.34,
+                 center_color=NEG if lead_neg else POS, center_size=17)

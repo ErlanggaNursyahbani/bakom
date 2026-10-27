@@ -1,0 +1,1311 @@
+{
+ "kind": "daily_lite",
+ "date": "2026-10-26",
+ "date_label": "Senin, 26 Oktober 2026",
+ "data_as_of": "26 Okt 2026, 06.15 WIB",
+ "classification": "DOKUMEN INTERNAL",
+ "title": "Daily Brief Lite",
+ "cover": {
+  "lede": "Cakupan diperluas ke 19 isu pemerintah, dan dua isu baru langsung ke puncak. Hoaks \"BPJS dihapus\" menyebar sejak Minggu malam dan memicu kemarahan warga, sementara klarifikasi belum muncul di berita. Isu RI–Singapura menyusul: kabar pertemuan dubes dibantah sebagai disinformasi, dan video soal pemangkasan ekspor gas ditonton 1,6 juta kali. Karhutla tetap satu-satunya isu Siaga.",
+  "data_label": "DATA PER 26 OKT 2026, PUKUL 06.15 WIB",
+  "data_note": "Berita daring 25 Okt 06.00 – 26 Okt 06.15 WIB · media sosial 24–26 Okt · 19 isu"
+ },
+ "pages": [
+  {
+   "type": "lite_ringkasan",
+   "eyebrow": "RINGKASAN EKSEKUTIF",
+   "title": "Hoaks \"BPJS dihapus\" dan isu RI–Singapura memimpin; karhutla tetap Siaga; 13 isu Waspada",
+   "intinya": "Intinya: dari 19 isu, BPJS & CKG memimpin Viral Meter (79,8; zona merah). Unggahan 6 jam terakhir melonjak dari 28 menjadi 196 karena hoaks \"BPJS dihapus\" yang menyebar sejak Minggu 23.00 WIB. PRS (Public Reaction Score) +6,8* masih ditopang kampanye CKG, tetapi unggahan soal hoaks hampir semuanya marah. RI–Singapura ke posisi kedua (71,7). Karhutla tetap Siaga (68,3; PRS −30,0*). Isu baru paling kontra: harga pangan (−33,1*), korupsi (−27,7*), dan guru honorer (−23,6*).",
+   "temuan": [
+    {
+     "label": "Isu baru di puncak",
+     "text": "BPJS & CKG 79,8: unggahan 24 jam 933 (kemarin 471). Unggahan berkata kunci \"BPJS dihapus\" naik dari 1 menjadi 246 dalam sehari, puncaknya 57 unggahan pukul 23.00 WIB. Belum ada klarifikasi resmi di berita daring dalam jendela pantau."
+    },
+    {
+     "label": "RI–Singapura 71,7",
+     "text": "140 berita (kedua terbanyak). Video soal Bahlil dan ekspor gas ditonton 1,6 juta kali; interaksi video isu ini 154,8 ribu, tertinggi dari 19 isu. Kedubes Singapura menyebut kabar pertemuan dubes \"disinformasi\"."
+    },
+    {
+     "label": "Perubahan vs 25 Okt",
+     "text": "Sidang Kabinet & 2 tahun naik ke 68,2 (kemarin 57,3); Kopdes ke 61,2 (kemarin 45,5). Karhutla turun ke 68,3 (kemarin 79,4), tetapi volume unggahan 24 jamnya tetap tertinggi (3.531)."
+    },
+    {
+     "label": "Reaksi publik",
+     "text": "14 dari 19 isu ber-PRS negatif. Paling kontra: MBG (−38,9*), harga pangan (−33,1*), karhutla (−30,0*), korupsi (−27,7*). Pro tipis: 3 juta rumah (+13,5*), Sekolah Rakyat (+7,2*), BPJS & CKG (+6,8*), RI–Singapura (+5,2*)."
+    },
+    {
+     "label": "Peluang",
+     "text": "CKG sudah 105 juta peserta. Polri menyita 1,16 ton ketamin dan pabrik sabu 1,2 ton (dipuji DPR). Stimulus kuartal IV Rp31 triliun, termasuk bantuan beras 10 kg untuk 33,2 juta keluarga. Video Sekolah Rakyat di Sumut meraih 14,7 ribu interaksi."
+    }
+   ],
+   "arahan": {
+    "title": "ARAHAN TINDAKAN BAKOM · 24–72 JAM",
+    "items": [
+     {
+      "when": "Senin 26 Okt, sebelum 10.00 WIB",
+      "text": "Hoaks \"BPJS dihapus\": satu kartu fakta BPJS Kesehatan dan Kemenkes; Komdigi memberi label hoaks.",
+      "owners": [
+       "BPJS Kesehatan",
+       "Kemenkes",
+       "Komdigi"
+      ]
+     },
+     {
+      "when": "Senin 26 Okt, sebelum 12.00 WIB",
+      "text": "Karhutla: update harian satu pintu (titik panas, ISPU, ISPA, sekolah daring).",
+      "owners": [
+       "Kemenhut",
+       "BNPB",
+       "Kemenkes",
+       "Kemlu"
+      ]
+     },
+     {
+      "when": "Hari ini",
+      "text": "RI–Singapura: satu pintu Kemlu; ekspor gas = kebutuhan domestik.",
+      "owners": [
+       "Kemlu",
+       "ESDM",
+       "SKK Migas"
+      ]
+     },
+     {
+      "when": "Hari ini",
+      "text": "Video kemiskinan: unggah pidato utuh + data BPS. MBG Kuningan: temui massa.",
+      "owners": [
+       "Kemensetneg",
+       "PCO",
+       "BGN"
+      ]
+     },
+     {
+      "when": "26–28 Okt",
+      "text": "Aksi 28 Oktober: dialog dengan BEM UI; pengamanan humanis tanpa pelibatan TNI.",
+      "owners": [
+       "Polri",
+       "Kemendikti",
+       "Kemensetneg"
+      ]
+     }
+    ]
+   },
+   "footnote": "Sumber: berita daring 25 Okt 06.00 – 26 Okt 06.15 WIB; media sosial: volume unggahan per jam (24 jam dan 6 jam terakhir dibanding periode sama kemarin), video dan komentar teratas. 19 isu dipantau (8 isu edisi pagi + 11 isu pemerintah baru). Viral Meter dijelaskan di halaman Peta Isu · Viral Meter."
+  },
+  {
+   "type": "lite_media",
+   "eyebrow": "MEDIA MONITORING",
+   "title": "Berita menyorot pasar, RI–Singapura, dan BBM; warganet didominasi karhutla, MBG, pasar, dan korupsi",
+   "panels": [
+    {
+     "title": "Media Online · 25–26 Okt",
+     "center": "Online",
+     "center_sub": "25–26 Okt",
+     "bars_title": "Porsi & sentimen topik di media daring",
+     "donut": [
+      {
+       "label": "IHSG, MSCI & Rupiah",
+       "pct": 12.2
+      },
+      {
+       "label": "RI–Singapura",
+       "pct": 9.8
+      },
+      {
+       "label": "BBM & Hilirisasi",
+       "pct": 9.2
+      },
+      {
+       "label": "Karhutla",
+       "pct": 8.5
+      },
+      {
+       "label": "MBG",
+       "pct": 7.6
+      },
+      {
+       "label": "Sidang Kabinet & 2 Th",
+       "pct": 7.1
+      },
+      {
+       "label": "Kekeringan & banjir",
+       "pct": 6.2
+      },
+      {
+       "label": "Narkoba & judol",
+       "pct": 5.2
+      },
+      {
+       "label": "Sekolah Rakyat",
+       "pct": 4.4
+      },
+      {
+       "label": "Isu lain",
+       "pct": 29.7
+      }
+     ],
+     "bars": [
+      {
+       "label": "IHSG, MSCI & Rupiah",
+       "pct": 12.2,
+       "pos": 15,
+       "neu": 72,
+       "neg": 13
+      },
+      {
+       "label": "RI–Singapura",
+       "pct": 9.8,
+       "pos": 25,
+       "neu": 61,
+       "neg": 14
+      },
+      {
+       "label": "BBM & Hilirisasi",
+       "pct": 9.2,
+       "pos": 34,
+       "neu": 51,
+       "neg": 15
+      },
+      {
+       "label": "Karhutla",
+       "pct": 8.5,
+       "pos": 7,
+       "neu": 61,
+       "neg": 32
+      },
+      {
+       "label": "MBG",
+       "pct": 7.6,
+       "pos": 19,
+       "neu": 58,
+       "neg": 23
+      },
+      {
+       "label": "Sidang Kabinet & 2 Th",
+       "pct": 7.1,
+       "pos": 46,
+       "neu": 45,
+       "neg": 9
+      },
+      {
+       "label": "Kekeringan & banjir",
+       "pct": 6.2,
+       "pos": 6,
+       "neu": 54,
+       "neg": 40
+      },
+      {
+       "label": "Narkoba & judol",
+       "pct": 5.2,
+       "pos": 11,
+       "neu": 50,
+       "neg": 39
+      },
+      {
+       "label": "Sekolah Rakyat",
+       "pct": 4.4,
+       "pos": 33,
+       "neu": 65,
+       "neg": 2
+      },
+      {
+       "label": "Swasembada & Pangan",
+       "pct": 4.3,
+       "pos": 44,
+       "neu": 48,
+       "neg": 8
+      }
+     ]
+    },
+    {
+     "title": "Media Sosial · 24 jam",
+     "center": "Media",
+     "center_sub": "Sosial",
+     "bars_title": "Porsi & sentimen topik di media sosial",
+     "donut": [
+      {
+       "label": "Karhutla",
+       "pct": 19.5
+      },
+      {
+       "label": "MBG",
+       "pct": 17.6
+      },
+      {
+       "label": "IHSG, MSCI & Rupiah",
+       "pct": 13.1
+      },
+      {
+       "label": "Korupsi & Hukum",
+       "pct": 10.9
+      },
+      {
+       "label": "Kekeringan & banjir",
+       "pct": 7.8
+      },
+      {
+       "label": "Narkoba & judol",
+       "pct": 7.6
+      },
+      {
+       "label": "BPJS & CKG",
+       "pct": 5.2
+      },
+      {
+       "label": "Kopdes & Gaji ASN",
+       "pct": 4.7
+      },
+      {
+       "label": "BBM & Hilirisasi",
+       "pct": 2.3
+      },
+      {
+       "label": "Isu lain",
+       "pct": 11.2
+      }
+     ],
+     "bars": [
+      {
+       "label": "Karhutla",
+       "pct": 19.5,
+       "pos": 2,
+       "neu": 40,
+       "neg": 58
+      },
+      {
+       "label": "MBG",
+       "pct": 17.6,
+       "pos": 0,
+       "neu": 0,
+       "neg": 100
+      },
+      {
+       "label": "IHSG, MSCI & Rupiah",
+       "pct": 13.1,
+       "pos": 15,
+       "neu": 20,
+       "neg": 65
+      },
+      {
+       "label": "Korupsi & Hukum",
+       "pct": 10.9,
+       "pos": 10,
+       "neu": 37,
+       "neg": 53
+      },
+      {
+       "label": "Kekeringan & banjir",
+       "pct": 7.8,
+       "pos": 20,
+       "neu": 20,
+       "neg": 60
+      },
+      {
+       "label": "Narkoba & judol",
+       "pct": 7.6,
+       "pos": 48,
+       "neu": 32,
+       "neg": 20
+      },
+      {
+       "label": "BPJS & CKG",
+       "pct": 5.2,
+       "pos": 35,
+       "neu": 50,
+       "neg": 15
+      },
+      {
+       "label": "Kopdes & Gaji ASN",
+       "pct": 4.7,
+       "pos": 15,
+       "neu": 10,
+       "neg": 75
+      },
+      {
+       "label": "BBM & Hilirisasi",
+       "pct": 2.3,
+       "pos": 8,
+       "neu": 22,
+       "neg": 70
+      },
+      {
+       "label": "Sidang Kabinet & 2 Th",
+       "pct": 1.9,
+       "pos": 33,
+       "neu": 12,
+       "neg": 55
+      }
+     ]
+    }
+   ],
+   "side": {
+    "lead": "Media daring membawa pasar, isu RI–Singapura, dan BBM. Media sosial didominasi asap karhutla, MBG, pasar, dan korupsi.",
+    "bullets": [
+     {
+      "label": "Online:",
+      "text": "IHSG/rupiah paling banyak diberitakan (175 berita), disusul RI–Singapura (140) dan BBM (131). Paling negatif: karhutla (34 berita negatif), ijazah Wapres (32), dan kekeringan/banjir (32)."
+     },
+     {
+      "label": "Media sosial:",
+      "text": "Karhutla paling ramai (19,5% unggahan), disusul MBG (17,6%), IHSG (13,1%), dan korupsi (10,9%). Kenaikan 24 jam tertinggi: guru honorer (+168%), BPJS & CKG (+98%), Sekolah Rakyat (+81%)."
+     },
+     {
+      "label": "Video:",
+      "text": "video Bahlil soal ekspor gas ke negara tetangga ditonton 1,6 juta kali (110,2 ribu interaksi). Video \"Presiden solusi, apa kata masyarakat?\" ditonton 269,8 ribu kali."
+     }
+    ]
+   },
+   "caption": "Diagram perbandingan isu pemerintah di Media Online & Media Sosial (25–26 Oktober 2026)",
+   "footnote": "Persentase = porsi ekspos suatu isu terhadap seluruh isu yang dipantau (diagram menampilkan 9 terbesar; sisanya \"Isu lain\"). Online: berita daring 25 Okt 06.00 – 26 Okt 06.15 WIB. Media sosial: volume unggahan 24 jam per isu (19 isu dipantau; batang = 10 isu terbesar). Warna batang media sosial = proporsi sikap komentar warga per topik (sampel komentar berlabel)."
+  },
+  {
+   "type": "lite_viral_meter",
+   "eyebrow": "PETA ISU · VIRAL METER",
+   "title": "BPJS & CKG masuk zona merah, RI–Singapura kedua; karhutla turun tetapi tetap Siaga",
+   "prev_label": "25 Okt",
+   "issues": [
+    {
+     "label": "BPJS & CKG (hoaks BPJS dihapus)",
+     "vm": 79.8,
+     "prev": null
+    },
+    {
+     "label": "RI–Singapura: dubes & gas",
+     "vm": 71.7,
+     "prev": null
+    },
+    {
+     "label": "Karhutla & kabut asap",
+     "vm": 68.3,
+     "prev": 79.4
+    },
+    {
+     "label": "Sidang Kabinet & 2 tahun",
+     "vm": 68.2,
+     "prev": 57.3
+    },
+    {
+     "label": "IHSG, MSCI & rupiah",
+     "vm": 66.8,
+     "prev": 63.7
+    },
+    {
+     "label": "Ijazah Wapres",
+     "vm": 66.5,
+     "prev": 59.1
+    },
+    {
+     "label": "BBM & hilirisasi",
+     "vm": 65.9,
+     "prev": 61.0
+    },
+    {
+     "label": "Kekeringan, banjir & longsor",
+     "vm": 62.2,
+     "prev": null
+    },
+    {
+     "label": "Kopdes & gaji ASN",
+     "vm": 61.2,
+     "prev": 45.5
+    },
+    {
+     "label": "Sekolah Rakyat",
+     "vm": 60.8,
+     "prev": null
+    },
+    {
+     "label": "Makan Bergizi Gratis (MBG)",
+     "vm": 57.9,
+     "prev": 60.7
+    },
+    {
+     "label": "Korupsi & penegakan hukum",
+     "vm": 57.8,
+     "prev": null
+    },
+    {
+     "label": "Guru honorer & CPNS",
+     "vm": 57.7,
+     "prev": null
+    },
+    {
+     "label": "Demo 2 tahun & aksi 28 Okt",
+     "vm": 56.7,
+     "prev": 49.6
+    },
+    {
+     "label": "Stimulus & kredit rakyat",
+     "vm": 51.3,
+     "prev": null
+    },
+    {
+     "label": "Narkoba & judi online",
+     "vm": 48.7,
+     "prev": null
+    },
+    {
+     "label": "Harga pangan & swasembada",
+     "vm": 48.3,
+     "prev": null
+    },
+    {
+     "label": "3 juta rumah",
+     "vm": 47.7,
+     "prev": null
+    },
+    {
+     "label": "Reshuffle & kinerja menteri",
+     "vm": 46.7,
+     "prev": null
+    }
+   ],
+   "reading": {
+    "title": "Cara membaca Viral Meter",
+    "text": "Viral Meter ibarat speedometer isu, angkanya 0 sampai 100. Makin besar, makin banyak orang membicarakannya dan makin cepat bertambah. Dihitung dari berita, unggahan, interaksi video, dan laju 6 jam terakhir."
+   },
+   "changes": [
+    {
+     "lead": "BPJS & CKG 79,8 (baru).",
+     "text": "Laju 6 jam tertinggi: 196 unggahan (kemarin 28). Pemicu: hoaks \"BPJS dihapus\" sejak Minggu malam."
+    },
+    {
+     "lead": "RI–Singapura 71,7 (baru).",
+     "text": "Interaksi video tertinggi (154,8 ribu) dan 140 berita. Pemicu: bantahan Kedubes dan pemangkasan ekspor gas."
+    },
+    {
+     "lead": "Karhutla 68,3; Sidang Kabinet 68,2.",
+     "text": "Karhutla turun dari 79,4 karena laju 6 jam melambat. Sidang Kabinet naik dari 57,3."
+    },
+    {
+     "lead": "Isu baru lain.",
+     "text": "Kekeringan/banjir 62,2 dan Sekolah Rakyat 60,8 di atas Kopdes dan MBG. Korupsi 57,8 dan guru honorer 57,7 masuk kuning. Narkoba dan harga pangan belum punya data video."
+    }
+   ],
+   "footnote": "Viral Meter = 60% indeks viralitas (berita 24 jam, unggahan 24 jam, interaksi video 48 jam; skala log) + 40% momentum (unggahan 6 jam terakhir vs periode sama kemarin) + 5 poin bila ada pemicu terjadwal. Penanda garis = posisi edisi 25 Okt. 19 isu dipantau; narkoba dan harga pangan belum punya video segar (interaksi video = 0). Angka 8 isu pagi bergeser ≤1,0 poin karena skala ikut 11 isu baru."
+  },
+  {
+   "type": "lite_kuadran",
+   "eyebrow": "PETA KUADRAN TOPIK · PRS (PUBLIC REACTION SCORE) × VIRAL METER",
+   "title": "PRS (Public Reaction Score): 14 dari 19 isu kontra; BPJS, RI–Singapura, dan Sekolah Rakyat di Amplifikasi",
+   "axis": "prs",
+   "median_vm": 60.8,
+   "points": [
+    {
+     "label": "BPJS & CKG",
+     "vm": 79.8,
+     "x": 6.8,
+     "indicative": true,
+     "volume": 933
+    },
+    {
+     "label": "RI–Singapura",
+     "vm": 71.7,
+     "x": 5.2,
+     "indicative": true,
+     "volume": 700
+    },
+    {
+     "label": "Karhutla",
+     "vm": 68.3,
+     "x": -30.0,
+     "indicative": true,
+     "volume": 3531
+    },
+    {
+     "label": "Sidang Kabinet & 2 Th",
+     "vm": 68.2,
+     "x": -6.4,
+     "indicative": false,
+     "volume": 360
+    },
+    {
+     "label": "IHSG, MSCI & Rupiah",
+     "vm": 66.8,
+     "x": -19.9,
+     "indicative": true,
+     "volume": 2370
+    },
+    {
+     "label": "Ijazah Wapres",
+     "vm": 66.5,
+     "x": -13.6,
+     "indicative": true,
+     "volume": 900
+    },
+    {
+     "label": "BBM & Hilirisasi",
+     "vm": 65.9,
+     "x": -3.9,
+     "indicative": true,
+     "volume": 420
+    },
+    {
+     "label": "Kekeringan & banjir",
+     "vm": 62.2,
+     "x": -13.7,
+     "indicative": true,
+     "volume": 1410
+    },
+    {
+     "label": "Kopdes & Gaji ASN",
+     "vm": 61.2,
+     "x": -16.8,
+     "indicative": true,
+     "volume": 850
+    },
+    {
+     "label": "Sekolah Rakyat",
+     "vm": 60.8,
+     "x": 7.2,
+     "indicative": true,
+     "volume": 520
+    },
+    {
+     "label": "MBG",
+     "vm": 57.9,
+     "x": -38.9,
+     "indicative": true,
+     "volume": 3180
+    },
+    {
+     "label": "Korupsi & Hukum",
+     "vm": 57.8,
+     "x": -27.7,
+     "indicative": true,
+     "volume": 1970
+    },
+    {
+     "label": "Guru honorer",
+     "vm": 57.7,
+     "x": -23.6,
+     "indicative": true,
+     "volume": 610
+    },
+    {
+     "label": "Demo 2 Th & 28 Okt",
+     "vm": 56.7,
+     "x": -16.4,
+     "indicative": true,
+     "volume": 480
+    },
+    {
+     "label": "Stimulus",
+     "vm": 51.3,
+     "x": -3.1,
+     "indicative": true,
+     "volume": 300
+    },
+    {
+     "label": "Narkoba & judol",
+     "vm": 48.7,
+     "x": 3.8,
+     "indicative": true,
+     "volume": 1370
+    },
+    {
+     "label": "Swasembada & Pangan",
+     "vm": 48.3,
+     "x": -33.1,
+     "indicative": true,
+     "volume": 280
+    },
+    {
+     "label": "3 Juta Rumah",
+     "vm": 47.7,
+     "x": 13.5,
+     "indicative": true,
+     "volume": 200
+    },
+    {
+     "label": "Reshuffle",
+     "vm": 46.7,
+     "x": -19.8,
+     "indicative": true,
+     "volume": 260
+    }
+   ],
+   "reading": {
+    "title": "Cara membaca peta ini",
+    "text": "Makin ke atas, makin viral. Sumbu mendatar = PRS (Public Reaction Score): reaksi publik (kanan = pro, kiri = kontra pemerintah), bukan arah judul berita. Besar lingkaran = volume 24 jam."
+   },
+   "posisi": [
+    {
+     "label": "Krisis Prioritas",
+     "text": "karhutla (VM 68,3; PRS −30,0*), Sidang Kabinet (68,2; −6,4), IHSG (66,8; −19,9*), ijazah (66,5; −13,6*), BBM (65,9; −3,9*), kekeringan (62,2; −13,7*), dan Kopdes (61,2; −16,8*)."
+    },
+    {
+     "label": "Amplifikasi",
+     "text": "BPJS & CKG (79,8; +6,8*), RI–Singapura (71,7; +5,2*), Sekolah Rakyat (60,8; +7,2*). Pro tipis dan rawan hoaks; amplifikasi hanya dengan data resmi."
+    },
+    {
+     "label": "Pantau & Peluang",
+     "text": "MBG (−38,9*), harga pangan (−33,1*), korupsi (−27,7*), guru honorer (−23,6*) kontra; cegah naik. Peluang: narkoba (+3,8*) dan 3 juta rumah (+13,5*)."
+    }
+   ],
+   "footnote": "Sumbu X = PRS (Public Reaction Score): reaksi publik per isu dari komentar warga (60%), judul unggahan (20%), dan judul berita (20%), −100 kontra s.d. +100 pro pemerintah; *indikatif = sampel komentar di bawah 60% target. Sumbu Y = Viral Meter 26 Okt 06.15 WIB. Garis tengah = median Viral Meter 19 isu (60,8) dan PRS 0. Ukuran lingkaran = volume 24 jam. MAS (Media Agenda Score, arah judul berita) ada di Tabel Isu."
+  },
+  {
+   "type": "lite_sentimen",
+   "eyebrow": "SENTIMEN",
+   "title": "Presiden: berita cenderung positif, percakapan keras; Bakom positif di berita, kritis di media sosial",
+   "subjects": [
+    {
+     "title": "SENTIMEN TERHADAP PRESIDEN PRABOWO",
+     "pos": 28.8,
+     "neg": 35.7,
+     "neu": 35.5,
+     "online": {
+      "pos": 28.8,
+      "neg": 17.3
+     },
+     "social": {
+      "pos": 28.7,
+      "neg": 54.1
+     },
+     "positives": [
+      "Survei IPO: 66% responden puas kinerja Presiden (Media Online)",
+      "Investasi dua tahun Rp3.923,2 triliun, menyerap 5,49 juta tenaga kerja (Media Online)",
+      "Kapolri: sitaan 1,16 ton ketamin \"kado\" dua tahun pemerintahan (Media Online)"
+     ],
+     "negatives": [
+      "Hoaks \"BPJS dihapus\" memicu kemarahan langsung kepada Presiden (Media Sosial)",
+      "Komentar keras pada video pernyataan Presiden soal kemiskinan (Media Sosial)",
+      "Survei Poltracking: kepuasan turun dari 78,1% ke 55,3% dalam setahun (Media Online)"
+     ]
+    },
+    {
+     "title": "SENTIMEN TERHADAP BAKOM RI",
+     "pos": 45.9,
+     "neg": 38.5,
+     "neu": 15.7,
+     "online": {
+      "pos": 91.7,
+      "neg": 0.0
+     },
+     "social": {
+      "pos": 0.0,
+      "neg": 76.9
+     },
+     "positives": [
+      "Bakom: komunikasi pemerintah lebih banyak mendengar dan responsif (Media Online)",
+      "Bakom menyatukan narasi pusat dan daerah lewat humas 33 kabupaten/kota di Sumut (Media Online)"
+     ],
+     "negatives": [
+      "Bakom disebut \"penjilat rezim\" dalam komentar isu RI–Singapura (Media Sosial)",
+      "Penunjukan Kepala Bakom disindir sebagai \"bagi-bagi posisi\" (Media Sosial)"
+     ]
+    }
+   ],
+   "footnote": "Sikap judul berita daring 25 Okt 06.00 – 26 Okt 06.15 WIB yang menyebut Presiden (243 berita) atau Bakom (12 berita), dan sikap unggahan serta komentar media sosial 24–26 Okt (122 soal Presiden, 13 soal Bakom; Bakom sampel kecil, indikatif). Lingkaran = rata-rata Media Online dan Media Sosial, bobot sama."
+  },
+  {
+   "type": "lite_tabel_isu",
+   "eyebrow": "TABEL ISU SIAGA & WASPADA · 1/3",
+   "title": "Tiga isu teratas: hoaks BPJS, RI–Singapura, dan karhutla",
+   "rows": [
+    {
+     "no": 1,
+     "isu": "BPJS & CKG: hoaks \"BPJS dihapus\" menyebar; IDI minta subsidi Rp50 T",
+     "ringkasan": "Unggahan \"BPJS dihapus\" naik dari 1 menjadi 246 dalam sehari (puncak Minggu 23.00 WIB). Tidak ada berita daring soal rencana penghapusan; warganet mengutip cek fakta yang menyebutnya hoaks, tetapi klarifikasi resmi belum muncul di berita. PB IDI meminta subsidi APBN sekitar Rp50 triliun untuk BPJS Kesehatan. CKG sudah diikuti 105 juta orang.",
+     "narasumber": [
+      {
+       "name": "dr Slamet Budiarto (Ketua Umum PB IDI)",
+       "quote": "Kami hitung, IDI hitung bahwa harus ada subsidi dari negara kurang lebih Rp 50 T untuk BPJS Kesehatan."
+      }
+     ],
+     "sumber": [
+      {
+       "text": "linggaupos.bacakoran.co/read/59097/idi-harus-ada-subsidi-dari-negar…",
+       "url": "https://linggaupos.bacakoran.co/read/59097/idi-harus-ada-subsidi-dari-negar"
+      },
+      {
+       "text": "www.dialeksis.com/nasional/kemenkes-ajak-masyarakat-manfaatkan-prog…",
+       "url": "https://www.dialeksis.com/nasional/kemenkes-ajak-masyarakat-manfaatkan-prog"
+      }
+     ],
+     "vm": 79.8,
+     "mas": 10.7,
+     "prs": 6.8,
+     "prs_indicative": true,
+     "stance": "berimbang",
+     "level": "Waspada"
+    },
+    {
+     "no": 2,
+     "isu": "RI–Singapura: kabar pertemuan dubes dibantah; ekspor gas dipangkas",
+     "ringkasan": "Kedubes Singapura membantah kabar Dino Patti Djalal dan Saiful Mujani menemui Dubes Kwok; Dino: \"100 persen fiktif\". Gerindra mendalami. Ekspor gas ke Singapura dipangkas 31 BBTUD sejak 24 Okt; Bahlil membuka opsi setop ekspor ke negara \"yang tak hormati RI\".",
+     "narasumber": [
+      {
+       "name": "Kedutaan Besar Singapura di Jakarta",
+       "quote": "Ini jelas merupakan disinformasi, yang akan ditangani oleh Kedutaan Besar dengan bekerja sama bersama Kementerian Komunikasi dan Digital…"
+      },
+      {
+       "name": "Djoko Siswanto (Kepala SKK Migas)",
+       "quote": "Kebijakan strategis ini murni bertujuan untuk mengoptimalkan pasokan energi bagi kepentingan domestik."
+      }
+     ],
+     "sumber": [
+      {
+       "text": "www.cnnindonesia.com/internasional/20261025172053-106-1419478/singa…",
+       "url": "https://www.cnnindonesia.com/internasional/20261025172053-106-1419478/singa"
+      },
+      {
+       "text": "lingkartv.com/indonesia-pangkas-ekspor-gas-ke-singapura/",
+       "url": "https://lingkartv.com/indonesia-pangkas-ekspor-gas-ke-singapura/"
+      }
+     ],
+     "vm": 71.7,
+     "mas": 30.6,
+     "prs": 5.2,
+     "prs_indicative": true,
+     "stance": "berimbang",
+     "level": "Waspada"
+    },
+    {
+     "no": 3,
+     "isu": "Karhutla: titik panas turun ke 317, ISPU Palangka Raya 1.284",
+     "ringkasan": "Titik panas turun dari 1.336 ke 317 (SiPongi, 25/10 21.00 WIB), tetapi Sumsel naik ke 102. ISPU Palangka Raya 1.284 (Berbahaya); belajar jarak jauh diperpanjang di Palangka Raya dan Palu. Petisi bencana nasional 5.156 tanda tangan.",
+     "narasumber": [
+      {
+       "name": "Hadianto Rasyid (Wali Kota Palu)",
+       "quote": "…dengan berat hati kami memperpanjang pembelajaran jarak jauh demi alasan kesehatan siswa siswi."
+      }
+     ],
+     "sumber": [
+      {
+       "text": "lingkaran.id/media-sosial/hotspot-karhutla-turun-jadi-317-titik-apa…",
+       "url": "https://lingkaran.id/media-sosial/hotspot-karhutla-turun-jadi-317-titik-apa"
+      },
+      {
+       "text": "sulteng.antaranews.com/berita/398007/pemkot-palu-perpanjang-kembali…",
+       "url": "https://sulteng.antaranews.com/berita/398007/pemkot-palu-perpanjang-kembali"
+      }
+     ],
+     "vm": 68.3,
+     "mas": -10.9,
+     "prs": -30.0,
+     "prs_indicative": true,
+     "stance": "kontra kuat",
+     "level": "Siaga"
+    }
+   ],
+   "footnote": "Viral Meter 0–100 dari berita, unggahan, interaksi video, dan laju 6 jam (26 Okt 06.15 WIB). Siaga = Viral Meter ≥60 dan PRS ≤ −20 (atau Viral Meter >72 dan PRS negatif); Waspada = Viral Meter ≥55; Pantau = di bawah 55. *indikatif = sampel komentar di bawah 60% target; \"…\" = kutipan dipersingkat. Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
+  },
+  {
+   "type": "lite_tabel_isu",
+   "eyebrow": "TABEL ISU SIAGA & WASPADA · 2/3",
+   "title": "Evaluasi 2 tahun, pasar, dan ijazah Wapres: PRS negatif di ketiganya",
+   "rows": [
+    {
+     "no": 4,
+     "isu": "2 tahun: IPO 66% puas, Poltracking 55,3%; kritik kabinet",
+     "ringkasan": "Survei IPO: 66% responden puas kinerja Presiden. Poltracking: kepuasan turun dari 78,1% (Okt 2025) ke 55,3%. Formappi mendesak evaluasi kabinet. Investasi dua tahun Rp3.923,2 triliun.",
+     "narasumber": [
+      {
+       "name": "Rosan P. Roeslani (Menteri Investasi dan Hilirisasi)",
+       "quote": "Jumlah investasi yang masuk total Rp3.923,2 triliun dan penyerapan tenaga kerjanya adalah 5.485.944 orang."
+      }
+     ],
+     "sumber": [
+      {
+       "text": "www.viva.co.id/berita/nasional/1938529-survei-ipo-66-masyarakat-pua…",
+       "url": "https://www.viva.co.id/berita/nasional/1938529-survei-ipo-66-masyarakat-pua"
+      },
+      {
+       "text": "goodstats.id/article/kepuasan-publik-prabowo-gibran-turun-survei-po…",
+       "url": "https://goodstats.id/article/kepuasan-publik-prabowo-gibran-turun-survei-po"
+      }
+     ],
+     "vm": 68.2,
+     "mas": 27.8,
+     "prs": -6.4,
+     "prs_indicative": false,
+     "stance": "berimbang",
+     "level": "Waspada"
+    },
+    {
+     "no": 5,
+     "isu": "IHSG naik 4,9% sepekan; asing jual Rp94,87 triliun sejak awal 2026",
+     "ringkasan": "IHSG ditutup 5.439,26 (naik 4,9% sepekan), tetapi asing masih jual bersih Rp94,87 triliun sepanjang 2026. Rupiah diprediksi melemah ke Rp18.200 pekan ini. Komisi XI meminta pernyataan Presiden soal MSCI tidak dipotong.",
+     "narasumber": [
+      {
+       "name": "Misbakhun (Ketua Komisi XI DPR)",
+       "quote": "Jangan diartikan secara terlalu vis a vis seperti itu, tapi ini kan memberikan semangat…"
+      }
+     ],
+     "sumber": [
+      {
+       "text": "lingkaran.id/ekonomi-bisnis/ihsg-melonjak-49-persen-investor-asing-…",
+       "url": "https://lingkaran.id/ekonomi-bisnis/ihsg-melonjak-49-persen-investor-asing-"
+      },
+      {
+       "text": "www.cnnindonesia.com/nasional/20261025134733-20-1419420/komisi-xi-m…",
+       "url": "https://www.cnnindonesia.com/nasional/20261025134733-20-1419420/komisi-xi-m"
+      }
+     ],
+     "vm": 66.8,
+     "mas": 14.5,
+     "prs": -19.9,
+     "prs_indicative": true,
+     "stance": "cenderung kontra",
+     "level": "Waspada"
+    },
+    {
+     "no": 6,
+     "isu": "Ijazah Wapres: PDIP buka dialog dengan PKS soal hak angket",
+     "ringkasan": "PKS menjajaki fraksi lain untuk hak angket atau hak menyatakan pendapat; PDIP membuka dialog. Gerindra: Presiden tidak berwenang memberhentikan Wapres. PSI menyebutnya \"demonstrasi politik\".",
+     "narasumber": [
+      {
+       "name": "Azis Subekti (Komisi II DPR, Gerindra)",
+       "quote": "Presiden tidak mempunyai kewenangan memberhentikan Wakil Presiden secara sepihak."
+      }
+     ],
+     "sumber": [
+      {
+       "text": "www.suaralandak.co.id/pdip-dialog-pks-ijazah-gibran",
+       "url": "https://www.suaralandak.co.id/pdip-dialog-pks-ijazah-gibran"
+      },
+      {
+       "text": "wartakota.tribunnews.com/news/905547/gerindra-sebut-presiden-prabow…",
+       "url": "https://wartakota.tribunnews.com/news/905547/gerindra-sebut-presiden-prabow"
+      }
+     ],
+     "vm": 66.5,
+     "mas": -47.3,
+     "prs": -13.6,
+     "prs_indicative": true,
+     "stance": "cenderung kontra",
+     "level": "Waspada"
+    }
+   ],
+   "footnote": "Viral Meter 0–100 dari berita, unggahan, interaksi video, dan laju 6 jam (26 Okt 06.15 WIB). Siaga = Viral Meter ≥60 dan PRS ≤ −20 (atau Viral Meter >72 dan PRS negatif); Waspada = Viral Meter ≥55; Pantau = di bawah 55. *indikatif = sampel komentar di bawah 60% target; \"…\" = kutipan dipersingkat. Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
+  },
+  {
+   "type": "lite_tabel_isu",
+   "eyebrow": "TABEL ISU SIAGA & WASPADA · 3/3",
+   "title": "BBM, kekeringan, Kopdes, dan Sekolah Rakyat: dua isu baru menyaingi isu pagi",
+   "rows": [
+    {
+     "no": 7,
+     "isu": "BBM: Pertamina tambah pasokan dan jam operasional SPBU",
+     "ringkasan": "Pertamina menambah pasokan, jam operasional SPBU, dan layanan tambahan. Di Kalbar, 68 awak mobil tangki ditambah karena Sungai Kapuas surut.",
+     "narasumber": [
+      {
+       "name": "Simon Aloysius Mantiri (Dirut Pertamina)",
+       "quote": "Pertamina mengemban amanah untuk memastikan pasokan BBM tersedia untuk masyarakat di seluruh Indonesia."
+      }
+     ],
+     "sumber": [
+      {
+       "text": "ekonomi.republika.co.id/berita/tngevk423/pertamina-tambah-pasokan-b…",
+       "url": "https://ekonomi.republika.co.id/berita/tngevk423/pertamina-tambah-pasokan-b"
+      },
+      {
+       "text": "pontianak.tribunnews.com/metropolis/1190348/sungai-kapuas-surut-per…",
+       "url": "https://pontianak.tribunnews.com/metropolis/1190348/sungai-kapuas-surut-per"
+      }
+     ],
+     "vm": 65.9,
+     "mas": 31.2,
+     "prs": -3.9,
+     "prs_indicative": true,
+     "stance": "berimbang",
+     "level": "Waspada"
+    },
+    {
+     "no": 8,
+     "isu": "Kekeringan: 12.820 warga Tangsel dan 19.065 warga Klaten krisis air",
+     "ringkasan": "Titik kekeringan di Tangsel 73; 2,62 juta liter air bersih disalurkan sejak 8 Juli. Di Klaten 19 desa terdampak. Banjir dan longsor merendam 4 desa di Aceh Selatan. Komentar teratas: \"musim kemarau gini kena karhutla & kekeringan, nanti musim hujan kena banjir\".",
+     "narasumber": [
+      {
+       "name": "Dian Wiryawan (BPBD Kota Tangsel)",
+       "quote": "…jumlah titik kekeringan ada 73 titik."
+      }
+     ],
+     "sumber": [
+      {
+       "text": "tangerangekspres.disway.id/amp/40487/kekeringan-meluas-12820-warga-…",
+       "url": "https://tangerangekspres.disway.id/amp/40487/kekeringan-meluas-12820-warga-"
+      },
+      {
+       "text": "mediaindonesia.com/nusantara/948432/krisis-air-bersih-klaten-19065-…",
+       "url": "https://mediaindonesia.com/nusantara/948432/krisis-air-bersih-klaten-19065-"
+      }
+     ],
+     "vm": 62.2,
+     "mas": -18.0,
+     "prs": -13.7,
+     "prs_indicative": true,
+     "stance": "cenderung kontra",
+     "level": "Waspada"
+    },
+    {
+     "no": 9,
+     "isu": "Kopdes: Wamenkop akui lokasi tak strategis; gaji ASN via Kopdes ditolak",
+     "ringkasan": "Pemerintah mengevaluasi Kopdes yang lokasinya jauh dari permukiman. PDIP menolak rencana gaji ASN lewat Kopdes; Menkeu menegaskan gaji tetap ditransfer ke rekening.",
+     "narasumber": [
+      {
+       "name": "Farida Farichah (Wakil Menteri Koperasi)",
+       "quote": "…bangunan yang tidak sesuai, memang kita temukan. Kita akui itu kita temukan, tapi terus kemudian kita melakukan evaluasi."
+      }
+     ],
+     "sumber": [
+      {
+       "text": "www.liputan6.com/news/read/8320863/wamenkop-akui-ada-lokasi-kopdes-…",
+       "url": "https://www.liputan6.com/news/read/8320863/wamenkop-akui-ada-lokasi-kopdes-"
+      },
+      {
+       "text": "www.korankota.com/v151/t502/93691/gaji-asn-dibayar-via-kopdes-pdip-…",
+       "url": "https://www.korankota.com/v151/t502/93691/gaji-asn-dibayar-via-kopdes-pdip-"
+      }
+     ],
+     "vm": 61.2,
+     "mas": 12.9,
+     "prs": -16.8,
+     "prs_indicative": true,
+     "stance": "cenderung kontra",
+     "level": "Waspada"
+    },
+    {
+     "no": 10,
+     "isu": "Sekolah Rakyat: 28.478 siswa baru; gaji guru jadi sorotan",
+     "ringkasan": "28.478 siswa baru dari keluarga Desil 1–2 tahun ajaran 2026/2027. Video Sekolah Rakyat di Sumut meraih 14,7 ribu interaksi. Warganet menyoroti kesenjangan gaji guru Sekolah Rakyat dengan guru honorer.",
+     "narasumber": [
+      {
+       "name": "Saifullah Yusuf (Menteri Sosial)",
+       "quote": "Basisnya adalah DTSEN, yaitu keluarga pada Desil 1 dan Desil 2 yang secara sosial ekonomi berada pada kondisi paling bawah atau prasejahtera."
+      }
+     ],
+     "sumber": [
+      {
+       "text": "news.detik.com/berita/d-8723013/sekolah-rakyat-jaring-puluhan-ribu-…",
+       "url": "https://news.detik.com/berita/d-8723013/sekolah-rakyat-jaring-puluhan-ribu-"
+      },
+      {
+       "text": "bengkulu.antaranews.com/berita/483667/pgk-bengkulu-dorong-perluasan…",
+       "url": "https://bengkulu.antaranews.com/berita/483667/pgk-bengkulu-dorong-perluasan"
+      }
+     ],
+     "vm": 60.8,
+     "mas": 31.8,
+     "prs": 7.2,
+     "prs_indicative": true,
+     "stance": "berimbang",
+     "level": "Waspada"
+    }
+   ],
+   "footnote": "Viral Meter 0–100 dari berita, unggahan, interaksi video, dan laju 6 jam (26 Okt 06.15 WIB). Siaga = Viral Meter ≥60 dan PRS ≤ −20 (atau Viral Meter >72 dan PRS negatif); Waspada = Viral Meter ≥55; Pantau = di bawah 55. *indikatif = sampel komentar di bawah 60% target; \"…\" = kutipan dipersingkat. Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
+  },
+  {
+   "type": "lite_tabel_ringkas",
+   "eyebrow": "TABEL ISU RINGKAS · WASPADA & PANTAU",
+   "title": "Sembilan isu lain: MBG, korupsi, dan guru honorer Waspada; harga pangan paling kontra di Pantau",
+   "rows": [
+    {
+     "no": 11,
+     "isu": "MBG",
+     "ringkasan": "BGN menutup 1.288 SPPG; survei IPO: 52% responden tidak puas MBG. Warga Kuningan berdemo hari ini menuntut dapur MBG ditutup.",
+     "vm": 57.9,
+     "mas": -6.2,
+     "prs": -38.9,
+     "prs_indicative": true,
+     "stance": "kontra kuat",
+     "level": "Waspada",
+     "sumber": {
+      "text": "disway.id",
+      "url": "https://disway.id"
+     }
+    },
+    {
+     "no": 12,
+     "isu": "Korupsi & penegakan hukum",
+     "ringkasan": "Waka KPK Johanis Tanak usul RUU Perampasan Aset menjangkau harta di luar LHKPN; KPK menyita BMW tersangka kasus BNPB; Kejagung: kerugian kasus nikel Rp401,65 miliar.",
+     "vm": 57.8,
+     "mas": -6.6,
+     "prs": -27.7,
+     "prs_indicative": true,
+     "stance": "cenderung kontra",
+     "level": "Waspada",
+     "sumber": {
+      "text": "bengkulu.antaranews.com",
+      "url": "https://bengkulu.antaranews.com"
+     }
+    },
+    {
+     "no": 13,
+     "isu": "Guru honorer & CPNS",
+     "ringkasan": "Sekitar 178 ribu guru honorer menunggu; formasi CPNS 2027 belum tentu menampung semua. Warga membandingkan gaji honorer dengan petugas MBG dan guru Sekolah Rakyat.",
+     "vm": 57.7,
+     "mas": -7.0,
+     "prs": -23.6,
+     "prs_indicative": true,
+     "stance": "cenderung kontra",
+     "level": "Waspada",
+     "sumber": {
+      "text": "jakarta.akurat.co",
+      "url": "https://jakarta.akurat.co"
+     }
+    },
+    {
+     "no": 14,
+     "isu": "Demo 2 tahun & aksi 28 Okt",
+     "ringkasan": "BEM UI menyindir \"nol pencapaian\" dan mengajak aksi 28 Oktober (H-2). YLBHI mengecam kekerasan aparat saat aksi 20–22 Oktober.",
+     "vm": 56.7,
+     "mas": -11.8,
+     "prs": -16.4,
+     "prs_indicative": true,
+     "stance": "cenderung kontra",
+     "level": "Waspada",
+     "sumber": {
+      "text": "pojoksatu.id",
+      "url": "https://pojoksatu.id"
+     }
+    },
+    {
+     "no": 15,
+     "isu": "Stimulus & kredit rakyat",
+     "ringkasan": "4 stimulus kuartal IV senilai Rp31 triliun, termasuk bantuan beras 10 kg untuk 33,2 juta keluarga dan BSU; DNKK menargetkan kredit rakyat Rp400 triliun pada 2027.",
+     "vm": 51.3,
+     "mas": -6.0,
+     "prs": -3.1,
+     "prs_indicative": true,
+     "stance": "berimbang",
+     "level": "Pantau",
+     "sumber": {
+      "text": "voi.id",
+      "url": "https://voi.id"
+     }
+    },
+    {
+     "no": 16,
+     "isu": "Narkoba & judi online",
+     "ringkasan": "Polri menyita 1,16 ton ketamin (Rp3,48 triliun) dan pabrik sabu 1,2 ton di Aceh; Komisi III dan Dasco memuji. Sebagian warga menagih pembersihan oknum polisi yang membekingi bandar.",
+     "vm": 48.7,
+     "mas": -8.6,
+     "prs": 3.8,
+     "prs_indicative": true,
+     "stance": "berimbang",
+     "level": "Pantau",
+     "sumber": {
+      "text": "tangselpos.id",
+      "url": "https://tangselpos.id"
+     }
+    },
+    {
+     "no": 17,
+     "isu": "Harga pangan",
+     "ringkasan": "Cabai rawit merah Rp102.950/kg, padahal di petani Rp42–50 ribu. Mentan melapor 500 ribu ha rawa jadi sawah. Komentar mempertanyakan klaim swasembada.",
+     "vm": 48.3,
+     "mas": -9.3,
+     "prs": -33.1,
+     "prs_indicative": true,
+     "stance": "kontra kuat",
+     "level": "Pantau",
+     "sumber": {
+      "text": "finance.detik.com",
+      "url": "https://finance.detik.com"
+     }
+    },
+    {
+     "no": 18,
+     "isu": "3 juta rumah",
+     "ringkasan": "1.790.081 unit per 15 Okt; serapan anggaran PKP 68,83%; 10.300 bantuan bedah rumah di Jakarta. Percakapan kecil dan cenderung pro.",
+     "vm": 47.7,
+     "mas": 52.8,
+     "prs": 13.5,
+     "prs_indicative": true,
+     "stance": "cenderung pro",
+     "level": "Pantau",
+     "sumber": {
+      "text": "akurat.co",
+      "url": "https://akurat.co"
+     }
+    },
+    {
+     "no": 19,
+     "isu": "Reshuffle & kinerja menteri",
+     "ringkasan": "Survei IPO: menteri dinilai terburuk Raja Juli Antoni (36,6%), Natalius Pigai (21,8%), Dody Hanggodo (9,4%). Formappi mendesak evaluasi kabinet.",
+     "vm": 46.7,
+     "mas": -26.0,
+     "prs": -19.8,
+     "prs_indicative": true,
+     "stance": "cenderung kontra",
+     "level": "Pantau",
+     "sumber": {
+      "text": "inforiau.co",
+      "url": "https://inforiau.co"
+     }
+    }
+   ],
+   "footnote": "Level: Waspada = Viral Meter ≥55; Pantau = di bawah 55. Narkoba dan harga pangan belum punya video segar, sehingga Viral Meter-nya cenderung lebih rendah. Semua PRS di halaman ini *indikatif (sampel komentar di bawah 60% target). Urutan menurut Viral Meter. Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
+  },
+  {
+   "type": "lite_isu_kritis",
+   "eyebrow": "ISU KRITIS 1/8",
+   "title": "ANALISIS & REKOMENDASI",
+   "headline": "Hoaks \"BPJS dihapus\" menyebar sejak Minggu malam: warga marah, klarifikasi belum terdengar",
+   "vm": 79.8,
+   "mas": 10.7,
+   "prs": 6.8,
+   "prs_indicative": true,
+   "analisis": [
+    "Isu baru langsung memimpin Viral Meter (79,8; zona merah). Unggahan 6 jam terakhir 196 (kemarin 28). Kata kunci \"BPJS dihapus\" naik dari 1 menjadi 246 unggahan dalam sehari.",
+    "PRS +6,8* (berimbang) karena ditopang kampanye CKG (105 juta peserta). Unggahan soal hoaks hampir semuanya marah dan takut: \"kalo bpjs beneran diapus kebangetan sih\", \"aku ga akan maafin rezim ini\".",
+    "Risiko: belum ada klarifikasi di berita daring. Kemarahan diarahkan langsung ke Presiden, dan bisa bergabung dengan aksi 28 Oktober. Usulan IDI soal subsidi Rp50 triliun bisa dipelintir sebagai \"BPJS bangkrut\"."
+   ],
+   "rekomendasi": [
+    "Pagi ini: BPJS Kesehatan dan Kemenkes merilis satu kartu fakta, \"BPJS tidak dihapus, JKN tetap berjalan\", disertai tautan resmi; Komdigi memberi label hoaks.",
+    "Gunakan kisah penerima manfaat (cuci darah, operasi) yang diunggah warga sendiri sebagai bahan amplifikasi, bukan klaim pejabat.",
+    "Indikator: unggahan \"BPJS dihapus\" turun di bawah 50 per hari dalam 48 jam."
+   ],
+   "footnote": "Data 26 Okt 2026, 06.15 WIB. Sumber: tautan di Tabel Isu; komentar dan tayangan dari unggahan dan video publik 24–26 Okt. Gauge = Viral Meter isu; *indikatif = sampel komentar di bawah 60% target. Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
+  },
+  {
+   "type": "lite_isu_kritis",
+   "eyebrow": "ISU KRITIS 2/8",
+   "title": "ANALISIS & REKOMENDASI",
+   "headline": "RI–Singapura: kabar pertemuan dubes dibantah sebagai disinformasi, pemangkasan ekspor gas ikut memanas",
+   "vm": 71.7,
+   "mas": 30.6,
+   "prs": 5.2,
+   "prs_indicative": true,
+   "analisis": [
+    "Waspada (71,7), kedua tertinggi. 140 berita (kedua terbanyak) dan interaksi video tertinggi (154,8 ribu); video Bahlil soal ekspor gas ditonton 1,6 juta kali. PRS +5,2*, MAS +30,6: judul berita cenderung mendukung sikap pemerintah.",
+    "Kedubes Singapura menyebut kabar kunjungan Dino Patti Djalal dan Saiful Mujani \"disinformasi\" dan akan bekerja sama dengan Komdigi; Dino: \"100 persen fiktif\". Gerindra menyatakan mendalami isu ini.",
+    "Risiko: video yang mengedarkan kabar pertemuan dan bertanya \"Dino Patti Djalal berpihak ke Singapore?\" terus beredar, sementara komentar lain menuding pemerintah \"mencari musuh bersama\" dan menyebut Bakom \"penjilat rezim\". Pemangkasan ekspor gas 31 BBTUD bisa dibaca sebagai balasan politik."
+   ],
+   "rekomendasi": [
+    "Satu pintu lewat Kemlu: hubungan RI–Singapura baik; ekspor gas murni kebutuhan domestik (pernyataan SKK Migas).",
+    "Pejabat dan akun pendukung pemerintah tidak menyebarkan ulang kabar pertemuan yang sudah dibantah.",
+    "Indikator: tidak ada pernyataan resmi Singapura lanjutan dan PRS tetap positif."
+   ],
+   "footnote": "Data 26 Okt 2026, 06.15 WIB. Sumber: tautan di Tabel Isu; komentar dan tayangan dari unggahan dan video publik 24–26 Okt. Gauge = Viral Meter isu; *indikatif = sampel komentar di bawah 60% target. Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
+  },
+  {
+   "type": "lite_isu_kritis",
+   "eyebrow": "ISU KRITIS 3/8",
+   "title": "ANALISIS & REKOMENDASI",
+   "headline": "Karhutla: titik panas turun ke 317, tetapi ISPU Palangka Raya 1.284 dan sekolah daring diperpanjang",
+   "vm": 68.3,
+   "mas": -10.9,
+   "prs": -30.0,
+   "prs_indicative": true,
+   "analisis": [
+    "Satu-satunya isu Siaga (68,3; kemarin 79,4), PRS −30,0* (kontra kuat): 58% komentar kontra, 40% berisi doa dan simpati, hanya 2% pro.",
+    "Komentar teratas memuji relawan pemadam (5,9 ribu suka) dan menagih kepala daerah: \"Gubernur nya mana???\" (2,5 ribu suka).",
+    "Risiko: penurunan titik panas belum terasa warga karena asap masih pekat; tawaran bantuan Malaysia dan surat SEMA UGM ke ASEAN membawa isu ke ranah regional."
+   ],
+   "rekomendasi": [
+    "Satu lembar update harian dengan tanggal data: titik panas (Kemenhut), ISPU (KLH), ISPA (Kemenkes), sekolah daring (Pemda).",
+    "Tampilkan kepala daerah dan relawan di lapangan; apresiasi relawan sebagai pesan utama, bukan klaim keberhasilan.",
+    "Respons Malaysia dan ASEAN satu pintu lewat Kemlu. Indikator: PRS naik ke atas −20."
+   ],
+   "footnote": "Data 26 Okt 2026, 06.15 WIB. Sumber: tautan di Tabel Isu; komentar dan tayangan dari unggahan dan video publik 24–26 Okt. Gauge = Viral Meter isu; *indikatif = sampel komentar di bawah 60% target. Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
+  },
+  {
+   "type": "lite_isu_kritis",
+   "eyebrow": "ISU KRITIS 4/8",
+   "title": "ANALISIS & REKOMENDASI",
+   "headline": "Evaluasi 2 tahun naik tajam: survei terbelah, komentar warga keras soal kemiskinan",
+   "vm": 68.2,
+   "mas": 27.8,
+   "prs": -6.4,
+   "prs_indicative": false,
+   "analisis": [
+    "Waspada (68,2; kemarin 57,3), PRS −6,4 (berimbang): 55% komentar kontra, 33% pro. Berita cenderung pro (MAS +27,8).",
+    "Komentar teratas pada video pernyataan Presiden soal kemiskinan: \"di sebut miskin sama yang memiskinkan\" (231,8 ribu suka). Video dukungan \"Presiden solusi\" juga ramai (71,6 ribu suka).",
+    "Risiko: dua survei berbeda arah (IPO 66% puas, Poltracking 55,3%) dipakai kedua kubu; klaim Purbaya soal laporan ke Presiden memperkuat kesan \"asal bapak senang\"."
+   ],
+   "rekomendasi": [
+    "Hari ini: unggah potongan pidato utuh soal kemiskinan beserta data BPS, agar konteks tidak terpotong.",
+    "Satu pesan capaian berbasis data (investasi Rp3.923,2 triliun, 5,49 juta tenaga kerja), disampaikan menteri teknis, bukan juru bicara politik.",
+    "Indikator: porsi komentar kontra turun di bawah 50% dalam 48 jam."
+   ],
+   "footnote": "Data 26 Okt 2026, 06.15 WIB. Sumber: tautan di Tabel Isu; komentar dan tayangan dari unggahan dan video publik 24–26 Okt. Gauge = Viral Meter isu; *indikatif = sampel komentar di bawah 60% target. Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
+  },
+  {
+   "type": "lite_isu_kritis",
+   "eyebrow": "ISU KRITIS 5/8",
+   "title": "ANALISIS & REKOMENDASI",
+   "headline": "IHSG naik 4,9% sepekan, tetapi asing tetap jual dan rupiah diprediksi ke Rp18.200",
+   "vm": 66.8,
+   "mas": 14.5,
+   "prs": -19.9,
+   "prs_indicative": true,
+   "analisis": [
+    "Waspada (66,8; kemarin 63,7), PRS −19,9* (cenderung kontra): 65% komentar kontra, 15% pro. Berita cenderung pro (MAS +14,5).",
+    "Komentar teratas menilai pemerintah mengganti indikator saat data buruk: \"IHSG ambrol, didepaklah MSCI\" (210 suka).",
+    "Risiko: jual bersih asing Rp94,87 triliun sepanjang 2026 dan prediksi rupiah Rp18.200 bisa memicu kekhawatiran harga barang impor."
+   ],
+   "rekomendasi": [
+    "OJK dan BEI memaparkan aturan baru dan kemajuan indikator MSCI dengan data, pekan ini.",
+    "BI satu-satunya suara soal kurs; pejabat non-ekonomi tidak berkomentar soal MSCI.",
+    "Indikator: PRS naik ke atas −10 dan unggahan \"asing kabur\" tidak bertambah."
+   ],
+   "footnote": "Data 26 Okt 2026, 06.15 WIB. Sumber: tautan di Tabel Isu; komentar dan tayangan dari unggahan dan video publik 24–26 Okt. Gauge = Viral Meter isu; *indikatif = sampel komentar di bawah 60% target. Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
+  },
+  {
+   "type": "lite_isu_kritis",
+   "eyebrow": "ISU KRITIS 6/8",
+   "title": "ANALISIS & REKOMENDASI",
+   "headline": "Ijazah Wapres: PDIP buka dialog dengan PKS, jalur hak angket menguat",
+   "vm": 66.5,
+   "mas": -47.3,
+   "prs": -13.6,
+   "prs_indicative": true,
+   "analisis": [
+    "Waspada (66,5; kemarin 59,1), PRS −13,6* dan MAS −47,3: berita jauh lebih keras dari warga.",
+    "Warganet terbelah: sebagian mendukung hak angket, sebagian menilai video lama soal hak angket pemilu 2024 diedarkan ulang.",
+    "Risiko: dialog PDIP–PKS membuat isu bertahan lama di DPR dan bisa menyeret Presiden."
+   ],
+   "rekomendasi": [
+    "Pemerintah tidak mengomentari substansi. Pesan tunggal: hormati putusan MK dan mekanisme Pasal 7A–7B UUD 1945.",
+    "Satu pintu di Setwapres dan kuasa hukum; menteri tidak ikut berdebat.",
+    "Indikator: tidak ada fraksi baru yang bergabung ke usulan hak angket dalam 7 hari."
+   ],
+   "footnote": "Data 26 Okt 2026, 06.15 WIB. Sumber: tautan di Tabel Isu; komentar dan tayangan dari unggahan dan video publik 24–26 Okt. Gauge = Viral Meter isu; *indikatif = sampel komentar di bawah 60% target. Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
+  },
+  {
+   "type": "lite_isu_kritis",
+   "eyebrow": "ISU KRITIS 7/8",
+   "title": "ANALISIS & REKOMENDASI",
+   "headline": "MBG: warga Kuningan berdemo hari ini; survei IPO 52% tidak puas",
+   "vm": 57.9,
+   "mas": -6.2,
+   "prs": -38.9,
+   "prs_indicative": true,
+   "analisis": [
+    "Waspada (57,9; kemarin 60,7), PRS −38,9* (kontra kuat): seluruh komentar berlabel kontra (sampel kecil).",
+    "Komentar menagih permintaan maaf dan data korban keracunan; harga ayam dan bahan pokok dikaitkan dengan MBG.",
+    "Risiko: demo Kuningan hari ini bisa menular ke daerah lain bila tidak ditemui."
+   ],
+   "rekomendasi": [
+    "Kepala daerah dan BGN menemui massa Kuningan; umumkan hasil uji dan status SPPG setempat.",
+    "Satu rilis BGN berbasis data: 1.288 SPPG ditutup, 353 kepala diberhentikan, Rp311 miliar kembali ke negara.",
+    "Indikator: tidak ada aksi tolak MBG baru di daerah lain dalam 48 jam."
+   ],
+   "footnote": "Data 26 Okt 2026, 06.15 WIB. Sumber: tautan di Tabel Isu; komentar dan tayangan dari unggahan dan video publik 24–26 Okt. Gauge = Viral Meter isu; *indikatif = sampel komentar di bawah 60% target. Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
+  },
+  {
+   "type": "lite_isu_kritis",
+   "eyebrow": "ISU KRITIS 8/8",
+   "title": "ANALISIS & REKOMENDASI",
+   "headline": "Harga cabai Rp102.950/kg saat klaim swasembada: reaksi warga kontra kuat",
+   "vm": 48.3,
+   "mas": -9.3,
+   "prs": -33.1,
+   "prs_indicative": true,
+   "analisis": [
+    "Pantau (48,3), tetapi PRS −33,1* (kontra kuat): 23 dari 28 komentar berlabel kontra. MAS −9,3.",
+    "Cabai rawit merah Rp102.950/kg (PIHPS), padahal di petani Rp42–50 ribu: rantai pasok panjang dan kekeringan memotong panen. Komentar teratas: \"udh gaji ngepas bgt, … masih pula disuruh frugal living di antara harga sembako yg pada naik\".",
+    "Risiko: klaim swasembada (500 ribu ha rawa jadi sawah) terdengar jauh dari harga di pasar, dan bisa menguat menjelang Nataru."
+   ],
+   "rekomendasi": [
+    "Kementan dan Bapanas menjelaskan selisih harga petani dan pasar, serta langkah operasi pasar cabai pekan ini.",
+    "Hindari klaim \"swasembada tercapai\" tanpa menyebut harga konsumen; tampilkan bantuan beras 10 kg untuk 33,2 juta keluarga.",
+    "Indikator: harga cabai rawit turun di bawah Rp90 ribu/kg dan PRS naik ke atas −20."
+   ],
+   "footnote": "Data 26 Okt 2026, 06.15 WIB. Sumber: tautan di Tabel Isu; komentar dan tayangan dari unggahan dan video publik 24–26 Okt. Gauge = Viral Meter isu; *indikatif = sampel komentar di bawah 60% target. Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
+  }
+ ]
+}
