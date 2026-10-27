@@ -134,10 +134,34 @@ Aturan keras:
    4.406 untuk 4406). Jangan menghitung angka baru (selisih, kelipatan, pembulatan).
 3. Jangan mengubah kutipan judul atau unggahan bila mengutip; kutipan ditulis dalam tanda kutip “…”.
 4. Jangan melebihi "maks" karakter. Bila teks berisi "Sumber belum terhubung", pertahankan frasa itu.
+5. Pertahankan penanda dalam teks: **tebal** tetap di sekitar frasa kunci, dan nomor sumber ^1,2^ tetap menempel
+   pada fakta yang sama.
 Keluaran: HANYA satu objek JSON {"<path>": "<teks baru>"} untuk path di "fields"."""
 # Data keys that are drawing detail, not facts for the narrative (left out of the prompt to keep it small).
 NOT_FACTS = {"image", "url", "t", "series", "nodes", "edges", "points", "x_ticks", "y_ticks", "icon", "eyebrow"}
 _NUM = re.compile(r"\d+(?:[.,]\d+)*")
+
+
+# Analisis Topik pages are block lists (templates/topik/_blocks.html.j2), so its fields are found by walking the blocks:
+# per block type the text pattern and a cap of about 110% of the reference's longest text. A rewrite may also not grow
+# past 110% of its own draft, since the builder sized each page to one sheet. Tables, quotes, chart captions and
+# sources are evidence and are never rewritten.
+TOPIK_BLOCKS = {"p": ("text", 500), "callout": ("text", 420), "bullets": ("items.*", 330), "numbered": ("items.*", 185),
+                "kpis": ("items.*.text", 140), "cards": ("items.*.text", 200), "boxes": ("items.*.items.*", 120)}
+TOPIK_PAGE = {"title": 96, "lede": 365}
+
+
+def _topik_blocks(blocks, prefix: list[str]):
+    """(path, cap) for every rewritable text inside a block list, through nested cols."""
+    for i, b in enumerate(blocks):
+        here = prefix + [str(i)]
+        if b.get("t") == "cols":
+            for j, col in enumerate(b.get("columns") or []):
+                yield from _topik_blocks(col, here + ["columns", str(j)])
+        elif b.get("t") in TOPIK_BLOCKS:
+            pat, cap = TOPIK_BLOCKS[b["t"]]
+            for p in _expand(b, pat.split("."), []):
+                yield here + p, cap
 
 
 def _get(obj, path: list[str]):
@@ -203,6 +227,14 @@ def fields(data: dict) -> dict[str, dict]:
             out[".".join(prefix + p)] = {"asli": _get(root, p), "maks": limit, "tentang": _about(root, p)}
     for pat, limit in FIELDS.get(f"_cover_{data.get('kind')}", FIELDS["_cover"]).items():
         add(data, pat, limit, [])
+    if data.get("kind") == "topik":
+        for n, page in enumerate(data["pages"]):
+            spots = [([k], cap) for k, cap in TOPIK_PAGE.items() if isinstance(page.get(k), str) and page[k]]
+            for path, cap in spots + list(_topik_blocks(page.get("blocks") or [], ["blocks"])):
+                asli = _get(page, path)
+                out[".".join(["pages", str(n)] + path)] = {"asli": asli, "maks": min(cap, int(len(asli) * 1.1) + 10),
+                                                         "tentang": page.get("title") or page.get("label")}
+        return out
     for n, page in enumerate(data["pages"]):
         for pat, limit in FIELDS.get(page["type"], {}).items():
             add(page, pat, limit, ["pages", str(n)], page["type"])

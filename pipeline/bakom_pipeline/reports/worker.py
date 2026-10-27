@@ -9,6 +9,7 @@ anywhere else such a job fails as not yet available, because product pages never
 """
 import json
 import logging
+import re
 import tempfile
 import time
 from pathlib import Path
@@ -24,7 +25,8 @@ STALE_MIN = 20
 # stage -> (start %, end %): the bar moves inside a stage as its work reports progress
 STAGES = {"data": (0, 20), "narasi": (20, 70), "html": (70, 85), "pdf": (85, 100)}
 FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "reports"
-FIXTURE = {"daily_lite": "daily_lite_26okt.json", "media_v2": "media_v2_26okt.json", "pejabat": "pejabat_karhutla_26okt.json"}
+FIXTURE = {"daily_lite": "daily_lite_26okt.json", "media_v2": "media_v2_26okt.json", "pejabat": "pejabat_karhutla_26okt.json",
+           "topik": "topik_msci_24okt.json"}
 BUILDERS: dict = {}  # kind -> fn(con, day: str, params: dict) -> report data; filled as the DB builders land
 
 
@@ -64,7 +66,14 @@ def summary(data: dict) -> str:
     """The WhatsApp text that goes with the PDF: the report's own when it has one, else title, date and cover lede."""
     if data.get("summary"):
         return data["summary"]
-    return f"{data['title']} – {data['date_label']}\nData per {data['data_as_of']}\n\n{data['cover']['lede']}"
+    cover = data.get("cover") or data["pages"][0]  # Analisis Topik: the cover is page 1
+    title = f"{data['title']}: {data['short_title']}" if data.get("short_title") else data["title"]
+    return f"{title} – {data['date_label']}\nData per {data['data_as_of']}\n\n{rich_plain(cover['lede'])}"
+
+
+def rich_plain(s: str) -> str:
+    """Topik markup (**bold**, *italic*, ^1,2^) dropped for the plain WhatsApp text."""
+    return re.sub(r"\s*\^[\d,\s]+\^", "", re.sub(r"\*\*?(.+?)\*\*?", r"\1", s))
 
 
 def run(con: psycopg.Connection, job: dict) -> None:

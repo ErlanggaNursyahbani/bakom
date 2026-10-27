@@ -64,8 +64,9 @@ def test_without_the_dev_flag_a_kind_without_builder_is_not_available(con, monke
     assert job(con, jid)["status"] == "failed" and "belum tersedia" in job(con, jid)["error"]
 
 
-def test_a_failure_is_written_to_the_row(con):
-    jid = queue(con, kind="topik")  # no fixture yet
+def test_a_failure_is_written_to_the_row(con, monkeypatch):
+    monkeypatch.delitem(worker.FIXTURE, "topik")  # a kind with neither builder nor fixture
+    jid = queue(con, kind="topik")
     worker.loop(con, once=True)
     j = job(con, jid)
     assert j["status"] == "failed" and "belum tersedia" in j["error"] and j["pdf"] is None

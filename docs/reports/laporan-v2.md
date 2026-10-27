@@ -21,8 +21,8 @@ preview + download  ◀──poll/serve──  report_jobs (done)  ◀──  wo
 | Job table | `db/migrations/022_report_jobs.sql` |
 | Worker (claims jobs, runs the stages) | `pipeline/bakom_pipeline/reports/worker.py` |
 | Data builder per report (DB → JSON) | `BUILDERS` in `worker.py` (to be written) |
-| JSON contract per report | `pipeline/tests/fixtures/reports/<kind>_26okt.json` |
-| Page layouts | `pipeline/bakom_pipeline/reports/templates/pages/` (portrait), `templates/lite/` (Daily Brief Lite), `templates/pejabat/` (Peta Pejabat, 16:9) |
+| JSON contract per report | `pipeline/tests/fixtures/reports/<kind>_26okt.json` (Analisis Topik: `topik_msci_24okt.json`) |
+| Page layouts | `pipeline/bakom_pipeline/reports/templates/pages/` (portrait), `templates/lite/` (Daily Brief Lite), `templates/pejabat/` (Peta Pejabat, 16:9), `templates/topik/` (Analisis Topik, block-based) |
 | Charts | `pipeline/bakom_pipeline/reports/charts.py` |
 | AI wording: which fields, max length, style rules | `pipeline/bakom_pipeline/reports/writer.py` (`FIELDS`, `KIND_LIMITS`, `BRIEF`) |
 
@@ -84,4 +84,5 @@ Each report is a list of pages; each page has a `type`, and the template `pages/
 - **Peta Pejabat statement cards** show the article screenshot when the builder sets `card.screenshot` (a data URI from `reports/screenshots.py`); without it the card shows a text crop (outlet + headline). Set `data.params.issue` to a short display name ("karhutla"): it names the file.
 - **PRS needs comment data (Apify).** When it is missing, builders set PRS to `null`. The templates then show "—" / "belum terhubung", and the Daily Brief Lite quadrant switches to `axis: "mas"`.
 - **Access:** a generated report is private to its requester until Terbitkan; a reviewer other than the requester publishes it. Every generate, submit, review and download is audited. New actions must keep these checks.
+- **Analisis Topik pages are blocks, not page types.** Each page is `t_cover` (page 1, counted in the page total) or `t_section`, holding a list of blocks: `p`, `bullets`, `numbered`, `callout`, `quote`, `kpis`, `table`, `chart` (`lines` | `bars` | `hbars` | `radial`), `cols`, `boxes`, `cards`, `sources`. The block list and its options are at the top of `templates/topik/_blocks.html.j2`. Text takes `**bold**`, `*italic*` and `^1,2^` source numbers. The builder chooses which blocks a topic needs from `params.request`. The writer rewrites only narrative blocks (`TOPIK_BLOCKS` in `writer.py`); tables, quotes, captions and sources stay as the builder wrote them. Keep the brand Bakom: never put the client's sample names in the output.
 - **The old daily PDFs** (20 Okt format: `daily`, `media`, `mbg`) share page types with v2. After changing a shared template, render `tests/fixtures/reports/{daily,media,mbg}_20okt.json` and compare with before.

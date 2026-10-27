@@ -1,0 +1,46 @@
+{#- Block types (fixture topik_*.json): p, bullets, numbered, callout (dark|accent|note|warn), quote, kpis,
+    small (bullets, callout: a size down), table (status_col = chip column, tone = pos|neg|neu title strip), chart (charts.topik_chart), cols (widths),
+    boxes, cards (grid, accent), sources. `w` is the width in px available to the block (charts size to it). -#}
+{% set STATUS = {"FAKTA": "st-pos", "DIBANTAH": "st-neg", "TIDAK TERBUKTI": "st-neu", "SPEKULASI": "st-gold", "TERBUKA": "st-blue"} %}
+
+{% macro blocks(items, w) %}{% for x in items %}{{ block(x, w) }}{% endfor %}{% endmacro %}
+
+{% macro block(x, w) %}
+{% if x.t == "p" %}<p class="p">{{ x.text|rich }}</p>
+{% elif x.t == "bullets" %}<div class="blk{{ ' sm' if x.get('small') }}">{% if x.get('title') %}<h3>{{ x.title }}</h3>{% endif %}
+  <ul class="bul">{% for it in x["items"] %}<li>{{ it|rich }}</li>{% endfor %}</ul></div>
+{% elif x.t == "numbered" %}<div class="blk">{% if x.get('title') %}<h3>{{ x.title }}</h3>{% endif %}
+  <ol class="num">{% for it in x["items"] %}<li><span class="n">{{ loop.index }}</span><span>{{ it|rich }}</span></li>{% endfor %}</ol></div>
+{% elif x.t == "callout" %}<div class="callout c-{{ x.style }}{{ ' sm' if x.get('small') }}">{{ x.text|rich }}</div>
+{% elif x.t == "quote" %}<figure class="quote"><blockquote>“{{ x.text }}”</blockquote><figcaption>{{ x.by }}</figcaption></figure>
+{% elif x.t == "kpis" %}<div class="kpis" style="grid-template-columns: repeat({{ x['items']|length }}, minmax(0, 1fr))">
+  {% for k in x["items"] %}<div class="kpi{{ ' dark' if k.get('dark') }}"><b>{{ k.value }}</b><p>{{ k.text|rich }}</p></div>{% endfor %}</div>
+{% elif x.t == "table" %}<div class="blk">
+  {% if x.get('title') %}<h3 class="{{ 'strip strip-' ~ x.tone if x.get('tone') else '' }}">{{ x.title }}</h3>{% endif %}
+  <table class="tb">
+    {% if x.get('widths') %}<colgroup>{% for cw in x.widths %}<col style="width: {{ (cw * 100)|round(1) }}%">{% endfor %}</colgroup>{% endif %}
+    <thead><tr>{% for c in x.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for r in x.rows %}<tr>{% for cell in r %}
+      {% set col = x.columns[loop.index0] %}
+      {% if x.get('status_col') is not none and loop.index0 == x.status_col %}<td><span class="chip {{ STATUS.get(cell, 'st-neu') }}">{{ cell }}</span></td>
+      {% elif col in ("Src", "Sumber") %}<td class="src">{{ cell }}</td>
+      {% else %}<td>{{ cell|rich }}</td>{% endif %}
+    {% endfor %}</tr>{% endfor %}</tbody>
+  </table></div>
+{% elif x.t == "chart" %}<figure class="chart">
+  {% if x.get('title') %}<h4>{{ x.title }}</h4>{% endif %}
+  {{ chart.topik_chart(x, w)|safe }}
+  {% if x.get('caption') %}<figcaption>{{ x.caption|rich }}</figcaption>{% endif %}</figure>
+{% elif x.t == "cols" %}
+  {% set gap = 18 %}{% set tot = x.widths|sum %}{% set inner = w - gap * (x.widths|length - 1) %}
+  <div class="cols" style="grid-template-columns: {% for cw in x.widths %}minmax(0, {{ cw }}fr) {% endfor %}">
+  {% for col in x.columns %}<div class="col">{{ blocks(col, (inner * x.widths[loop.index0] / tot)|int) }}</div>{% endfor %}</div>
+{% elif x.t == "boxes" %}<div class="blk">{% if x.get('title') %}<h3>{{ x.title }}</h3>{% endif %}
+  {% for bx in x["items"] %}<div class="box"><h4>{{ bx.title }}</h4><ul class="bul">{% for it in bx["items"] %}<li>{{ it|rich }}</li>{% endfor %}</ul></div>{% endfor %}</div>
+{% elif x.t == "cards" %}<div class="blk">{% if x.get('title') %}<h3>{{ x.title }}</h3>{% endif %}
+  <div class="cards{{ ' accent' if x.get('accent') }}" style="grid-template-columns: repeat({{ x.grid }}, minmax(0, 1fr))">
+  {% for c in x["items"] %}<div class="card"><h4>{{ c.title }}</h4><p>{{ c.text|rich }}</p></div>{% endfor %}</div></div>
+{% elif x.t == "sources" %}<div class="blk"><h3>{{ x.title }}</h3>
+  <ol class="sources">{% for s in x["items"] %}<li><span class="sn">{{ s.n }}.</span> {{ s.text }}{% if s.url %} <span class="url">{{ s.url }}</span>{% endif %}</li>{% endfor %}</ol></div>
+{% endif %}
+{% endmacro %}

@@ -4,11 +4,13 @@ kind with a "dir", templates/<dir>pages/<type>.html.j2 under its own base (daily
 import base64
 import logging
 import mimetypes
+import re
 from datetime import date as Date
 from functools import cache
 from pathlib import Path
 
 import jinja2
+from markupsafe import Markup, escape
 
 log = logging.getLogger(__name__)
 HERE = Path(__file__).parent
@@ -31,6 +33,10 @@ REPORTS = {
                 "footer": "Terbatas - Halaman {n} dari {total}"},
     "daily_lite": {"file": "Daily_Brief", "suffix": "_Lite", "accent": "gold", "dir": "lite/",
                    "footer": "BAKOM RI · Kedeputian I · Daily Brief Lite · Halaman {n}"},
+    # Custom-topic policy analysis (STRAT4POLICY samples, under the Bakom brand): A4 portrait, block-based
+    # pages under templates/topik/; the cover is data.pages[0], not a separate page.
+    "topik": {"file": "Analisis_Topik", "accent": "gold", "dir": "topik/", "cover_in_pages": True,
+              "footer": "Halaman {n} dari {total}"},
 }
 
 
@@ -58,11 +64,24 @@ def icon(name: str) -> str:
     return data_uri(f"icons/{name}.svg")
 
 
+_RICH = [(re.compile(r"\*\*(.+?)\*\*"), r"<b>\1</b>"), (re.compile(r"(?<![*\w])\*(?!\s)(.+?)\*(?!\w)"), r"<i>\1</i>"),
+         (re.compile(r"\^([\d,\s]+)\^"), r'<sup class="ref">\1</sup>')]
+
+
+def rich(s) -> Markup:
+    """Escaped text with **bold**, *italic* and ^1,2^ source numbers (Analisis Topik blocks)."""
+    out = str(escape(s))
+    for rx, rep in _RICH:
+        out = rx.sub(rep, out)
+    return Markup(out.replace("\n", "<br>"))
+
+
 @cache
 def env() -> jinja2.Environment:
     e = jinja2.Environment(loader=jinja2.FileSystemLoader(HERE / "templates"), autoescape=True,
                            undefined=jinja2.StrictUndefined, trim_blocks=True, lstrip_blocks=True)
     e.globals.update(asset=data_uri, icon=icon)
+    e.filters["rich"] = rich
     try:  # CHARTS agent's module; the reports render without it, only chart.* calls fail
         from . import charts
         e.globals["chart"] = charts
@@ -79,7 +98,7 @@ def render_html(kind: str, data: dict) -> str:
     e = env()
     report = REPORTS[kind]
     pages = report.get("dir", "") + "pages"
-    for i, page in enumerate(data["pages"], 2):
+    for i, page in enumerate(data["pages"], 1 if report.get("cover_in_pages") else 2):
         try:
             e.get_template(f"{pages}/{page['type']}.html.j2")
         except jinja2.TemplateNotFound:
@@ -91,7 +110,7 @@ def render_html(kind: str, data: dict) -> str:
     footer = (custom if isinstance(custom, str) else report["footer"]).replace("{date}", as_date(data["date"]).strftime("%d.%m.%Y"))
     return e.get_template(report.get("dir", "") + "base.html.j2").render(
         kind=kind, data=data, accent=data.get("accent") or report["accent"], footer=footer,
-        total=len(data["pages"]) + 1)
+        total=len(data["pages"]) + (0 if report.get("cover_in_pages") else 1))
 
 
 # Page numbers whose content area overflows (it is clipped: one data page = one A4 page).

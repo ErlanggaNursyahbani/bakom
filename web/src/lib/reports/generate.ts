@@ -51,7 +51,7 @@ export const GENERATE: readonly GenerateSpec[] = [
     label: "Analisis Topik",
     format: "9–13 hal · potret",
     description: "Topik apa pun yang Anda tulis: kronologi, aktor, angka kunci, reaksi publik, temuan dan rekomendasi.",
-    ready: false,
+    ready: true,
     input: "topic",
   },
 ];

@@ -1165,3 +1165,239 @@ def diverging_values(rows, width=360, x_range=(-40, 100)):
         lab = ("±0,0" if v == 0 else snum(v)) + ("*" if r.get("indicative") else "")
         body.append(_t(b + 3 if v >= 0 else a - 3, cy, lab, 6.6, INK, "start" if v >= 0 else "end"))
     return _svg(width, bottom + 16, body, "PTS per pejabat")
+
+
+# ---------- Analisis Topik (custom-topic policy analysis, A4 portrait) ----------
+# Blocks of the topik fixture name colours by role; the chart reads them from here.
+TOPIK_COLOR = {"blue": "#1F4E9C", "navy": NAVY, "red": NEG, "gold": GOLD, "green": POS, "teal": TEAL,
+               "grey": "#8A93A0", "lightblue": "#7FA7D9", "black": "#1B1F24"}
+
+
+def _tc(name):
+    return TOPIK_COLOR.get(name, name or NAVY)
+
+
+def _span_ticks(lo, hi, n=5):
+    """Round ticks inside [lo, hi] (both ends may be negative)."""
+    raw = (hi - lo) / n
+    mag = 10 ** math.floor(math.log10(raw))
+    step = next(m * mag for m in (1, 2, 2.5, 5, 10) if m * mag >= raw - 1e-9)
+    t = math.ceil(lo / step - 1e-9) * step
+    out = []
+    while t <= hi + 1e-9:
+        out.append(round(t, 6))
+        t += step
+    return out
+
+
+def _tk(v):
+    return ("−" if v < 0 else "") + (f"{abs(v):,.0f}".replace(",", ".") if float(v).is_integer() else num(abs(v)))
+
+
+def topik_lines(x, series, width=720, height=220, y=None, y2=None, events=(), notes=(), legend="inside",
+                x_title="", value_labels=False):
+    """Lines over a shared x (labels, "" = no tick label). series = [{name, values: [float | None], color,
+    width?, axis: "right"?, points?, connect? (bridge gaps, for surveys)}]; events = [{i (float ok), label, dashed?}] as dotted verticals with a
+    gold tag; notes = [{i, text, below?}] pinned to the first series."""
+    left = [v for s in series if s.get("axis") != "right" for v in s["values"] if v is not None]
+    right = [v for s in series if s.get("axis") == "right" for v in s["values"] if v is not None]
+    if not left and not right:
+        return _empty(width, height, "Grafik garis")
+    n = len(x)
+    lo, hi = y or (min(left), max(left))
+    x0, x1 = 44, width - (44 if right else 12)
+    y0, y1 = 22 if any(e.get("label") for e in events) else 10, height - (34 if x_title else 22)
+    if legend == "top":
+        y0 += 14
+    sx = lambda i: x0 + 6 + i / max(n - 1, 1) * (x1 - x0 - 12)
+    sy = lambda v, a=lo, b=hi: y1 - (v - a) / (b - a) * (y1 - y0)
+    body = []
+    for t in _span_ticks(lo, hi):
+        body += [_l(x0, sy(t), x1, sy(t), GRID, 0.7), _t(x0 - 5, sy(t), _tk(t), 7.2, MUTED, "end")]
+    if lo < 0 < hi:
+        body.append(_l(x0, sy(0), x1, sy(0), "#9AA3AF", 0.8))
+    if right:
+        a, b = y2 or (min(right), max(right))
+        rc = _tc(next(s for s in series if s.get("axis") == "right").get("color"))
+        for t in _span_ticks(a, b):
+            body.append(_t(x1 + 5, sy(t, a, b), _tk(t), 7.2, rc, "start"))
+    body.append(_l(x0, y1, x1, y1, AXIS, 1))
+    for i, lb in enumerate(x):
+        if lb:
+            body += [_l(sx(i), y1, sx(i), y1 + 3, AXIS, 0.8), _t(sx(i), y1 + 10, lb, 7, MUTED, "middle")]
+    if x_title:
+        body.append(_t((x0 + x1) / 2, height - 8, x_title, 6.8, MUTED, "middle", italic=True))
+    for e in events:
+        ex = sx(e["i"])
+        body.append(_l(ex, y0, ex, y1, "#5B6676" if e.get("dashed") else "#8A93A0", 0.8, ' stroke-dasharray="2 2"'))
+        if e.get("label"):
+            w = tw(e["label"], 7, True) + 6
+            body += [_r(ex - w / 2, 2, w, 12, GOLD, 2), _t(ex, 8, e["label"], 7, "#fff", "middle", 700)]
+    for s in series:
+        a, b = (y2 or (min(right), max(right))) if s.get("axis") == "right" else (lo, hi)
+        color, d, pen = _tc(s.get("color")), "", "M"
+        pts = []
+        for i, v in enumerate(s["values"]):
+            if v is None:
+                pen = "M" if not s.get("connect") or not pts else pen
+                continue
+            d += f"{pen}{_f(sx(i))} {_f(sy(v, a, b))} "
+            pen = "L"
+            pts.append((sx(i), sy(v, a, b), v))
+        body.append(f'<path d="{d.strip()}" fill="none" stroke="{color}" stroke-width="{_f(s.get("width", 1.4))}" '
+                    f'stroke-linejoin="round"/>')
+        if s.get("points"):
+            for px, py, v in pts:
+                body.append(f'<circle cx="{_f(px)}" cy="{_f(py)}" r="3.2" fill="{color}" stroke="#fff" stroke-width="1"/>')
+                if value_labels:
+                    body.append(_t(px, py - 9, num(v), 7.4, color, "middle", 700, halo=True))
+    first = series[0]
+    for nt in notes:
+        v = first["values"][nt["i"]]
+        if v is None:
+            continue
+        px, py = sx(nt["i"]), sy(v)
+        ty = py + 6 if nt.get("below") else py - 6
+        body += [_l(px - 2, py, px - 12, ty, _tc(first.get("color")), 0.7),
+                 _t(px - 14, ty, nt["text"], 6.8, _tc(first.get("color")), "end", halo=True, lh=1.15)]
+    if legend:
+        items = [(s["name"], _tc(s.get("color"))) for s in series]
+        if legend == "top":
+            lx, ly = x0, y0 - 14
+            for nm, color in items:
+                body += [_l(lx, ly, lx + 12, ly, color, 2), _t(lx + 15, ly, nm, 6.8, INK)]
+                lx += 24 + tw(nm, 6.8)
+            return _svg(width, height, body, "Grafik garis")
+        ly = y1 - 8 - (len(items) - 1) * 11
+        lx = x0 + 10
+        bg = max(tw(nm, 7) for nm, _ in items) + 30
+        body.append(_r(lx - 4, ly - 7, bg, len(items) * 11 + 3, "#fff", 2, ' fill-opacity="0.85"'))
+        for k, (nm, color) in enumerate(items):
+            body += [_l(lx, ly + k * 11, lx + 14, ly + k * 11, color, 2), _t(lx + 18, ly + k * 11, nm, 7, INK)]
+    return _svg(width, height, body, "Grafik garis")
+
+
+def topik_bars(bars, width=240, height=170, legend=None, highlight_last=False, signed=False):
+    """Vertical bars: bars = [{label, values: [float, ...]}] (one value = one series; several = grouped).
+    Value above each bar (below for a negative one); the last bar gold when highlight_last."""
+    vals = [v for b in bars for v in b["values"] if v is not None]
+    if not vals:
+        return _empty(width, height, "Grafik batang")
+    k = max(len(b["values"]) for b in bars)
+    palette = (NAVY, GOLD, TEAL)
+    lo, hi = min(0, min(vals)), max(0, max(vals))
+    x0, x1 = 34, width - 6
+    y0, y1 = 14 + (14 if legend else 0), height - 18
+    pad = (hi - lo) * 0.12
+    lo, hi = lo - (pad if lo < 0 else 0), hi + pad
+    sy = lambda v: y1 - (v - lo) / (hi - lo) * (y1 - y0)
+    body = []
+    for t in _span_ticks(lo, hi, 4):
+        body += [_l(x0, sy(t), x1, sy(t), GRID, 0.7), _t(x0 - 4, sy(t), _tk(t), 6.8, MUTED, "end")]
+    slot = (x1 - x0) / len(bars)
+    bw = min(slot * 0.72 / k, 26)
+    vs = 6.4 if len(bars) > 7 else 7
+    for i, b in enumerate(bars):
+        cx = x0 + slot * (i + 0.5)
+        for j, v in enumerate(b["values"]):
+            if v is None:
+                continue
+            bx = cx - bw * k / 2 + j * bw
+            color = GOLD if (highlight_last and i == len(bars) - 1) else (
+                (POS if v >= 0 else NEG) if signed else palette[j % 3])
+            top, bot = sorted((sy(v), sy(0)))
+            body.append(_r(bx + 0.6, top, bw - 1.2, max(bot - top, 0.6), color, 1))
+            lab = snum(v) if signed else _tk(v)
+            body.append(_t(bx + bw / 2, top - 6 if v >= 0 else bot + 6, lab, vs, INK, "middle", 700))
+        body.append(_t(cx, y1 + 9, b["label"], 6.8, MUTED, "middle"))
+    body.append(_l(x0, sy(0), x1, sy(0), "#8A93A0", 0.9))
+    if legend:
+        body += _legend(x0, 7, [(nm, palette[j % 3]) for j, nm in enumerate(legend)], 7)
+    return _svg(width, height, body, "Grafik batang")
+
+
+def topik_hbars(rows, width=320, height=None, x=None, unit=""):
+    """Horizontal bars from 0: rows = [{label, value, tone?: strong|light|red, strong?}].
+    Negative values red and positive teal unless a tone is given."""
+    if not rows:
+        return _empty(width, height or 120, "Grafik batang")
+    pitch = 17
+    lab_w = max(tw(r["label"], 7.4, r.get("strong")) for r in rows) + 10
+    vals = [r["value"] for r in rows]
+    lo, hi = x or (min(0, min(vals)), max(0, max(vals)))
+    x0, x1, top = lab_w, width - 30, 4
+    sx = lambda v: x0 + (v - lo) / (hi - lo) * (x1 - x0)
+    bottom = top + len(rows) * pitch
+    h = height or bottom + 16
+    pitch = (h - 20) / len(rows)
+    bottom = top + len(rows) * pitch
+    body = []
+    for t in _span_ticks(lo, hi, 4):
+        body += [_l(sx(t), top, sx(t), bottom, GRID, 0.6), _t(sx(t), bottom + 8, _tk(t) + unit, 6.6, MUTED, "middle")]
+    tones = {"strong": NAVY, "light": "#9DB1CB", "red": NEG}
+    for i, r in enumerate(rows):
+        cy = top + i * pitch + pitch / 2
+        v = r["value"]
+        color = tones.get(r.get("tone")) or (NAVY if r.get("strong") else (POS if v >= 0 else NEG))
+        a, b = sorted((sx(0), sx(v)))
+        bh = min(pitch * 0.66, 12)
+        body += [_t(x0 - 5, cy, r["label"], 7.4, INK, "end", 700 if r.get("strong") else 400),
+                 _r(a, cy - bh / 2, max(b - a, 0.6), bh, color, 1)]
+        lab = (snum(v) if lo < 0 else num(v, 2 if unit == "%" else 1)) + unit
+        body.append(_t(b + 3 if v >= 0 else a - 3, cy, lab, 7, INK, "start" if v >= 0 else "end", 700))
+    body.append(_l(sx(0), top, sx(0), bottom, "#2B3A55", 0.9))
+    return _svg(width, h, body, "Grafik batang horizontal")
+
+
+def topik_radial(network, width=720, height=330):
+    """Actor map: centre node, groups in sectors around it, one spoke per node. network = {center,
+    groups: [{name, color, nodes: [str]}]}. Labels sit outside the ring, legend along the bottom."""
+    groups = network.get("groups") or []
+    nodes = [(g, nm) for g in groups for nm in g["nodes"]]
+    if not nodes:
+        return _empty(width, height, "Peta jaringan")
+    cx, cy = width / 2, (height - 22) / 2 + 2
+    rx, ry = min(width * 0.3, 230), (height - 22) / 2 - 24
+    body, n = [], len(nodes) + len(groups)  # one empty slot between groups
+    slot, pos = 0, []
+    for g in groups:
+        for nm in g["nodes"]:
+            a = -math.pi / 2 + 2 * math.pi * (slot + 0.5) / n
+            pos.append((g, nm, a))
+            slot += 1
+        slot += 1
+    for g, nm, a in pos:
+        px, py = cx + rx * math.cos(a), cy + ry * math.sin(a)
+        body.append(_l(cx, cy, px, py, _tc(g["color"]), 0.9, ' stroke-opacity="0.45"'))
+    for g, nm, a in pos:
+        c = _tc(g["color"])
+        px, py = cx + rx * math.cos(a), cy + ry * math.sin(a)
+        body.append(f'<circle cx="{_f(px)}" cy="{_f(py)}" r="5" fill="{c}" stroke="#fff" stroke-width="1.2"/>')
+        ca = math.cos(a)
+        anchor = "middle" if abs(ca) < 0.04 else ("start" if ca > 0 else "end")
+        lx, ly = px + 9 * (1 if ca > 0.04 else -1 if ca < -0.04 else 0), py + 9 * math.sin(a)
+        body.append(_t(lx, ly, nm, 7.2, INK, anchor, halo=True))
+    r0 = 34
+    body += [f'<circle cx="{_f(cx)}" cy="{_f(cy)}" r="{r0}" fill="{NAVY}"/>',
+             _t(cx, cy, network.get("center", ""), 8.5, "#fff", "middle", 800)]
+    items = [(g["name"], _tc(g["color"])) for g in groups]
+    body += _legend((width - _legend_w(items, 7)) / 2, height - 8, items, 7)
+    return _svg(width, height, body, "Peta jaringan aktor")
+
+
+def topik_chart(block, width):
+    """Dispatch for the topik `chart` block: kind lines | bars | hbars | radial."""
+    k = block["kind"]
+    h = block.get("height")
+    if k == "lines":
+        return topik_lines(block["x"], block["series"], width, h or 220, block.get("y"), block.get("y2"),
+                           block.get("events") or (), block.get("notes") or (), block.get("legend", "inside"),
+                           block.get("x_title") or "", block.get("value_labels", False))
+    if k == "bars":
+        return topik_bars(block["bars"], width, h or 170, block.get("legend"), block.get("highlight_last", False),
+                          block.get("signed", False))
+    if k == "hbars":
+        return topik_hbars(block["rows"], width, h, block.get("x"), block.get("unit", ""))
+    if k == "radial":
+        return topik_radial(block["network"], width, h or 330)
+    raise ValueError(f"chart kind tidak dikenal: {k!r}")

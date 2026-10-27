@@ -1,0 +1,7 @@
+{#- Cover: title, lede, then blocks (KPI cards, headline chart, key findings + core recommendations). -#}
+{% import "topik/_blocks.html.j2" as b %}
+<div class="hero">
+  <h1 class="cover-title">{{ page.title }}</h1>
+  <p class="cover-lede">{{ page.lede|rich }}</p>
+</div>
+<main class="content cover-content">{{ b.blocks(page.blocks, 726) }}</main>

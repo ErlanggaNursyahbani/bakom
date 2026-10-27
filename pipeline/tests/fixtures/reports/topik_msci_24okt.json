@@ -1,0 +1,2920 @@
+{
+ "kind": "topik",
+ "date": "2026-10-24",
+ "date_label": "24 Oktober 2026",
+ "data_as_of": "24 Okt 2026",
+ "classification": "DOKUMEN KERJA",
+ "title": "Analisis Topik",
+ "short_title": "MSCI & Indonesia",
+ "params": {
+  "request": "Analisis kebijakan MSCI vs Indonesia: kronologi, aktor, dampak, jaringan"
+ },
+ "pages": [
+  {
+   "type": "t_cover",
+   "cover": true,
+   "eyebrow": "ANALISIS KEBIJAKAN · 24 OKTOBER 2026",
+   "title": "MSCI vs Indonesia: Kronologi, Aktor, Dampak, dan Jaringan di Balik “Ancaman Standalone”",
+   "lede": "Pada 15/10/2026 MSCI Inc. membuka konsultasi untuk memindahkan Indonesia dari **Emerging Market** ke **Standalone**. Ini puncak dari sembilan bulan peringatan soal free float dan transparansi kepemilikan. IHSG anjlok **11,57% dalam sehari**, terburuk sejak 1998, dan publik terbelah antara narasi “kedaulatan” dan “benahi pasar”.",
+   "blocks": [
+    {
+     "t": "kpis",
+     "items": [
+      {
+       "value": "−37,8% YTD",
+       "text": "IHSG 5.439 per 23/10. Puncak 9.134,7 (20/1), dasar 4.996,6 (19/10) ^34,63^.",
+       "dark": true
+      },
+      {
+       "value": "1,16% → 0,43%",
+       "text": "Bobot Indonesia di MSCI EM, 31/12/2025 → 30/9/2026. Konstituen 18 → 9 ^2^."
+      },
+      {
+       "value": "Rp94,87 T",
+       "text": "Jual bersih asing sepanjang 2026 hingga 23/10. Estimasi arus keluar pasif jika Standalone: US$4–5,6 miliar ^34,32^."
+      },
+      {
+       "value": "PRS −16,3",
+       "text": "Reaksi publik terhadap pemerintah: **cenderung kontra**. Komentar C −34,0 (n=238), MAS +10,7, Viral Meter 64,7 (Mid) ^65^."
+      }
+     ]
+    },
+    {
+     "t": "chart",
+     "kind": "lines",
+     "caption": "IHSG (indeks) dan USD/IDR, Jun 2025–Okt 2026, dengan enam peristiwa MSCI (E1–E6). Data: Yahoo Finance ^63^.",
+     "x": [
+      "Sep 25",
+      "",
+      "Okt",
+      "",
+      "Nov",
+      "",
+      "Des",
+      "",
+      "Jan 26",
+      "",
+      "Feb",
+      "",
+      "Mar",
+      "",
+      "Apr",
+      "",
+      "Mei",
+      "",
+      "Jun",
+      "",
+      "Jul",
+      "",
+      "Agu",
+      "",
+      "Sep",
+      "",
+      "Okt",
+      "",
+      ""
+     ],
+     "series": [
+      {
+       "name": "IHSG (kiri)",
+       "values": [
+        7750,
+        7950,
+        8050,
+        8100,
+        8150,
+        8300,
+        8450,
+        8550,
+        8700,
+        9135,
+        8300,
+        8250,
+        7700,
+        7100,
+        6960,
+        7650,
+        7000,
+        6100,
+        5620,
+        6200,
+        6240,
+        5900,
+        6100,
+        6520,
+        6650,
+        6600,
+        6050,
+        4997,
+        5439
+       ],
+       "color": "blue",
+       "width": 2.2
+      },
+      {
+       "name": "USD/IDR (kanan)",
+       "values": [
+        16450,
+        16500,
+        16580,
+        16650,
+        16700,
+        16760,
+        16800,
+        16820,
+        16820,
+        16900,
+        16810,
+        16850,
+        16900,
+        17000,
+        17110,
+        17300,
+        17550,
+        17800,
+        17900,
+        18000,
+        18010,
+        17900,
+        17820,
+        17750,
+        17720,
+        17800,
+        17900,
+        18000,
+        18053
+       ],
+       "color": "red",
+       "axis": "right"
+      }
+     ],
+     "events": [
+      {
+       "i": 10,
+       "label": "E1"
+      },
+      {
+       "i": 15,
+       "label": "E2"
+      },
+      {
+       "i": 16,
+       "label": "E3"
+      },
+      {
+       "i": 18,
+       "label": "E4"
+      },
+      {
+       "i": 22,
+       "label": "E5"
+      },
+      {
+       "i": 27,
+       "label": "E6"
+      }
+     ],
+     "y": [
+      4500,
+      9500
+     ],
+     "y2": [
+      16000,
+      19000
+     ],
+     "height": 230,
+     "notes": [
+      {
+       "i": 9,
+       "text": "Puncak 9.135\n(20/1/26)"
+      },
+      {
+       "i": 27,
+       "text": "Terendah 4.997\n(19/10/26)",
+       "below": true
+      }
+     ]
+    },
+    {
+     "t": "cols",
+     "widths": [
+      1.15,
+      1
+     ],
+     "columns": [
+      [
+       {
+        "t": "bullets",
+        "title": "Temuan kunci",
+        "items": [
+         "**MSCI menilai masalahnya “pasar, bukan indeks”.** Tuntutannya konsisten sejak Januari: free float, transparansi pemegang saham, dan penegakan hukum terhadap konsentrasi kepemilikan. Reformasi OJK/BEI (ambang 1%, free float 15%) dinilai belum cukup ^1,3,24^.",
+         "**Guncangannya idiosinkratik.** Korelasi harian IHSG–EEM hanya 0,05–0,12, sedangkan IHSG–EIDO naik dari 0,76 ke 0,88. Pasar EM global tidak ikut jatuh.",
+         "**Ekonomi riil tertekan, tetapi tidak runtuh.** IKK BI turun 127,0 → 118,1 (Jan–Sep). Investasi PMA tetap tumbuh 7,1–7,6% yoy. Korelasi tidak sama dengan kausalitas.",
+         "**Aktor terbelah.** Teknokrat, Danantara, analis, dan FT membenarkan substansi MSCI. Presiden, Banggar DPR, dan M. Lutfi menantang atau menuding pihak asing. GIC/Temasek membantah tudingan itu.",
+         "**Kepuasan terhadap Presiden sudah turun sebelum guncangan Oktober** (SMRC 81,2% → 51,1%; PPI 65,2%). Belum ada survei pasca-15/10. Dampak ke PTS masih indikatif negatif."
+        ]
+       }
+      ],
+      [
+       {
+        "t": "boxes",
+        "title": "Rekomendasi inti",
+        "items": [
+         {
+          "title": "Komunikasi (Bakom)",
+          "items": [
+           "Satu pintu, satu narasi: **“reformasi untuk investor domestik”**, bukan “melawan MSCI”.",
+           "Jangan mengadopsi tudingan konspirasi GIC/Temasek atau Haji Isam/BYAN."
+          ]
+         },
+         {
+          "title": "OJK/BEI",
+          "items": [
+           "Kirim tanggapan konsultasi berbasis data jauh sebelum 30/4/2027, lengkap dengan peta jalan penegakan HSC.",
+           "Publikasikan data free float dan kepemilikan ≥1% secara bulanan dan terbuka."
+          ]
+         }
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "t_section",
+   "no": "01",
+   "label": "PROFIL MSCI",
+   "title": "Profil MSCI Inc.: Dari Morgan Stanley ke Penentu Arus Modal Global",
+   "blocks": [
+    {
+     "t": "cols",
+     "widths": [
+      1,
+      1
+     ],
+     "columns": [
+      [
+       {
+        "t": "p",
+        "text": "**MSCI Inc.** (NYSE: MSCI, berkantor pusat di New York) adalah penyedia indeks, analitik risiko, data ESG/iklim, dan data aset privat. Akarnya adalah indeks **Capital International** (1968/69). Sejak 1986 indeks ini dilisensikan dan diberi merek oleh **Morgan Stanley**, sehingga lahir nama “Morgan Stanley Capital International”. MSCI mengakuisisi Barra pada 2004, IPO pada November 2007, dan **sepenuhnya lepas dari Morgan Stanley pada Mei 2009** ^53^."
+       },
+       {
+        "t": "p",
+        "text": "**Kepemimpinan.** Henry A. Fernandez menjabat CEO sejak 1998 dan Chairman sejak 2007. Baer Pettit tidak lagi menjabat Presiden/direktur per 1/3/2026 ^54^."
+       },
+       {
+        "t": "p",
+        "text": "**Mengapa MSCI berkuasa?** Per Q3 2026, aset ETF yang mengacu pada indeks MSCI mencapai **US$2,91 triliun** ^52^. Ditambah dana aktif yang memakai MSCI EM sebagai tolok ukur, setiap perubahan klasifikasi otomatis menggeser alokasi modal. MSCI tidak membeli atau menjual saham, tetapi “aturan mainnya” diikuti triliunan dolar."
+       },
+       {
+        "t": "p",
+        "text": "**Kerangka klasifikasi.** MSCI menilai tiga hal: perkembangan ekonomi, ukuran dan likuiditas, serta **aksesibilitas pasar**. Aksesibilitas mencakup keterbukaan bagi kepemilikan asing, arus informasi, dan stabilitas kelembagaan. Status **Standalone** berada di luar indeks komposit EM maupun FM ^56^."
+       },
+       {
+        "t": "callout",
+        "style": "dark",
+        "text": "**Inti argumen MSCI (15/10/2026).** Kelanjutan status EM *“no longer appropriate”*. Status Frontier juga *“would not properly recognize the depth of the market problems”*. Masukan dibuka hingga **30/4/2027**, keputusan paling lambat **30/6/2027**, dan pembekuan indeks tetap berlaku ^1,2^."
+       }
+      ],
+      [
+       {
+        "t": "table",
+        "title": "Fakta kunci",
+        "columns": [
+         "Item",
+         "Nilai",
+         "Sumber"
+        ],
+        "rows": [
+         [
+          "**Pendapatan FY2025**",
+          "US$3,134 miliar (+9,7%)",
+          "51"
+         ],
+         [
+          "**Indeks**",
+          "US$1,787 miliar",
+          "51"
+         ],
+         [
+          "**Analitik**",
+          "US$714,4 juta",
+          "51"
+         ],
+         [
+          "**Sustainability & Climate**",
+          "US$353,9 juta",
+          "51"
+         ],
+         [
+          "**Private Assets**",
+          "US$279,3 juta",
+          "51"
+         ],
+         [
+          "**Pendapatan Q3 2026**",
+          "US$892,0 juta (+12,4% yoy)",
+          "52"
+         ],
+         [
+          "**AUM ETF berbasis indeks MSCI**",
+          "US$2,9055 triliun (rekor)",
+          "52"
+         ],
+         [
+          "**Harga saham MSCI**",
+          "US$575,3 (27/1) → US$615,6 (23/10): **+7,0%**",
+          "63"
+         ],
+         [
+          "**Kap. MSCI Indonesia Index**",
+          "US$119,1 miliar → US$53,4 miliar (−55%)",
+          "2"
+         ],
+         [
+          "**Konstituen MSCI Indonesia**",
+          "18 → 9; Financials 71,7%",
+          "2"
+         ]
+        ],
+        "widths": [
+         0.36,
+         0.5,
+         0.14
+        ],
+        "status_col": null
+       },
+       {
+        "t": "bullets",
+        "title": "Jejak MSCI di kawasan",
+        "items": [
+         "Kontak klien dalam dokumen konsultasi mencantumkan Singapura, Malaysia, Thailand, dan kantor regional lain. **Tidak ada baris kontak Indonesia** ^2^.",
+         "Di MCR 2026 yang sama, MSCI memperingatkan Turki, menaikkan Yunani ke DM, memindahkan Bulgaria ke Frontier, dan menempatkan Bangladesh dalam risiko Standalone. Indonesia bukan satu-satunya sasaran ^15^.",
+         "Rekam jejak: media mencatat ~83% konsultasi penurunan berakhir dengan penurunan status. Hanya Peru dan Nigeria yang “selamat” (klaim media, belum kami uji) ^42,69^."
+        ]
+       },
+       {
+        "t": "callout",
+        "style": "note",
+        "text": "**Catatan:** Kenaikan harga saham MSCI sepanjang krisis menunjukkan bisnis MSCI tidak dirugikan oleh penurunan Indonesia. Bobot Indonesia otomatis dialihkan ke konstituen EM lain."
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "t_section",
+   "no": "02",
+   "label": "TIMELINE",
+   "title": "Kronologi Pernyataan MSCI tentang Indonesia (Sep 2025 – Okt 2026)",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "Kolom kiri memuat **pernyataan/aksi MSCI**, kolom kanan **respons Indonesia dan pasar**. Tanggal mengikuti publikasi sumber, dan pengumuman MSCI biasanya keluar setelah pasar New York tutup (WIB +1 hari)."
+    },
+    {
+     "t": "table",
+     "title": null,
+     "columns": [
+      "Tanggal",
+      "Pernyataan / aksi MSCI",
+      "Respons Indonesia & pasar",
+      "Sumber"
+     ],
+     "rows": [
+      [
+       "**Sep–Okt 2025**",
+       "MSCI berkonsultasi soal pemakaian laporan KSEI Monthly Holding Composition untuk estimasi free float (hasil ≤30/1/2026).",
+       "Pasar menunggu. Belum ada respons politik.",
+       "4"
+      ],
+      [
+       "**27/1/2026**",
+       "**Hasil konsultasi:** data KSEI tidak diadopsi. **Pembekuan sementara:** tidak ada kenaikan FIF/NOS, penambahan IMI, atau migrasi ke atas. Bila tak ada kemajuan hingga Mei 2026, opsi pemangkasan bobot atau reklasifikasi ke Frontier.",
+       "28/1: IHSG −7,35% (intraday −8,8%), trading halt. 29/1: turun lagi ~8% dan halt.",
+       "3,5"
+      ],
+      [
+       "**30/1/2026**",
+       "–",
+       "Dirut BEI Iman Rachman mundur. Ketua OJK Mahendra Siregar, Inarno Djajadi, dan I.B. Aditya Jayaantara juga mundur. Kerugian nilai pasar ~US$80 miliar.",
+       "6,70"
+      ],
+      [
+       "**3/2/2026**",
+       "–",
+       "Menkeu Purbaya menilai peringatan MSCI “hal baik” untuk *“remove the disease in our market”*.",
+       "7"
+      ],
+      [
+       "**9/2/2026**",
+       "–",
+       "OJK–BEI–KSEI: keterbukaan pemegang >1% bulanan, klasifikasi investor SID 39 kategori, free float 7,5% → 15% bertahap. FTSE menunda perubahan indeks Indonesia.",
+       "8,9"
+      ],
+      [
+       "**11–12/2/2026**",
+       "–",
+       "Hashim Djojohadikusumo: Prabowo “murka”; MSCI disebut sudah mengirim 4 surat. Klaim surat ini **dipersengketakan** (Plt. pimpinan BEI menyatakan tidak menerima).",
+       "10"
+      ],
+      [
+       "**3/3 · 31/3 · 8/4**",
+       "–",
+       "Ambang keterbukaan diturunkan ke 1%. Aturan free float 15% (Peraturan I-A) berlaku. OJK menyatakan empat agenda reformasi tuntas.",
+       "11,12"
+      ],
+      [
+       "**21/4/2026**",
+       "**Pembaruan MSCI:** tinjauan diperpanjang hingga Juni.",
+       "IHSG H+20 −18,9%.",
+       "13"
+      ],
+      [
+       "**12/5/2026**",
+       "**Tinjauan Mei:** 6 saham dikeluarkan (AMMN, BREN, TPIA, DSSA, CUAN; AMRT ke Small Cap) dan 13 small cap dihapus.",
+       "OJK (Hasan Fawzi): *“short-term pain”*. FTSE menghapus 4 saham pada Juni.",
+       "14"
+      ]
+     ],
+     "widths": [
+      0.13,
+      0.4,
+      0.4,
+      0.07
+     ],
+     "status_col": null
+    },
+    {
+     "t": "callout",
+     "style": "accent",
+     "text": "**Pola:** setiap pengumuman MSCI diikuti penurunan tajam IHSG lalu reformasi reaktif dari regulator. MSCI menilai reformasi Feb–Apr bagus di atas kertas tetapi lemah dalam penegakan. Itulah dasar eskalasi Oktober ^1,24^."
+    }
+   ]
+  },
+  {
+   "type": "t_section",
+   "no": "02",
+   "label": "TIMELINE (LANJUTAN)",
+   "title": null,
+   "blocks": [
+    {
+     "t": "table",
+     "title": null,
+     "columns": [
+      "Tanggal",
+      "Pernyataan / aksi MSCI",
+      "Respons Indonesia & pasar",
+      "Sumber"
+     ],
+     "rows": [
+      [
+       "**23/6/2026**",
+       "**MCR 2026:** Indonesia tetap EM. Konsultasi Frontier dimungkinkan bila tak ada kemajuan hingga tinjauan November 2026. Arus informasi dinilai memburuk (GMAR 18–19/6).",
+       "IHSG H0 −3,6%, lalu pulih (H+20 +3,8%).",
+       "15"
+      ],
+      [
+       "**Agt 2026**",
+       "**Tinjauan Agustus:** pembekuan berlanjut, GOTO dihapus, CPIN ke Small Cap, 9 small cap dihapus (efektif 1/9).",
+       "Reaksi pasar positif (H+20 +4,4%).",
+       "16"
+      ],
+      [
+       "**15/10/2026 (NY)**",
+       "**Konsultasi reklasifikasi ke Standalone.** Saham berbendera HSC akan dihapus, data keterbukaan 1% dipakai, masukan hingga 30/4/2027, keputusan ≤30/6/2027.",
+       "Pemerintah “terkejut”; pertemuan di Bangkok sebelumnya tak mengubah sikap MSCI.",
+       "1,2,18,19"
+      ],
+      [
+       "**16/10/2026**",
+       "–",
+       "**IHSG −11,57%** (terburuk sejak 1998), halt. OJK menjatuhkan denda Rp2,1 T (DSSA Rp1,5 T; IPO BREN Rp500 M; IPO CUAN Rp100 M). BEI: “Standalone bukan kasta terendah”.",
+       "17,20,22,66"
+      ],
+      [
+       "**19/10/2026**",
+       "MSCI bertemu BEI.",
+       "BEI mengaku tak mendapat peringatan sebelumnya. 80 saham HSC dikeluarkan dari IHSG, batas ARB 7%.",
+       "21,23"
+      ],
+      [
+       "**20/10/2026**",
+       "MD MSCI Raman Aylur Subramanian dalam panggilan UBS (>100 investor): *“not an index issue but a market issue”*; perlu menyingkirkan “bad actors”.",
+       "M. Lutfi menuding GIC/Temasek. DEN menghadap Presiden dan menyarankan reformasi dilanjutkan.",
+       "24,28,47"
+      ],
+      [
+       "**21/10/2026**",
+       "–",
+       "**Prabowo:** “…MSCI… mau takut-takuti kita… bangsa Indonesia tidak takut siapa pun.” GIC/Temasek membantah (*“patently untrue”*). BI menahan BI-Rate 5,75%. Yield SBN 10 tahun 7,446% (+27,7 bp).",
+       "25,27,35,36"
+      ],
+      [
+       "**22–23/10/2026**",
+       "–",
+       "Danantara: “jangan dianggap enteng”. OJK bertemu 336 investor asing. Goldman: arus keluar pasif US$5,6 miliar. Airlangga menyoroti free float dan demutualisasi. Fitch: tak ada dampak kredit langsung yang material.",
+       "31,67,32,30,33"
+      ],
+      [
+       "**24/10/2026**",
+       "–",
+       "Dino Patti Djalal: “siasati, bukan dilawan”. Jual bersih asing Rp6,67 T sepekan (pekan sebelumnya Rp3,19 T).",
+       "29,34"
+      ]
+     ],
+     "widths": [
+      0.13,
+      0.4,
+      0.4,
+      0.07
+     ],
+     "status_col": null
+    },
+    {
+     "t": "cols",
+     "widths": [
+      1,
+      1
+     ],
+     "columns": [
+      [
+       {
+        "t": "callout",
+        "style": "dark",
+        "text": "**Yang akan datang:** masukan publik hingga **30/4/2027**, keputusan **≤30/6/2027**. Pembekuan (tanpa penambahan saham/kenaikan bobot) berlaku sampai keputusan keluar ^1^."
+       }
+      ],
+      [
+       {
+        "t": "callout",
+        "style": "warn",
+        "text": "**Klaim yang perlu diwaspadai:** (1) “MSCI mengirim 4 surat” dipersengketakan ^10^. (2) Judul “Rupiah tembus Rp20.000” ^49^ tidak didukung data: USD/IDR tertinggi di Yahoo Finance 18.190 (9/6/2026) dan 18.053 pada 23/10 ^63^."
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "t_section",
+   "no": "03",
+   "label": "PEMETAAN AKTOR",
+   "title": "Siapa Mendukung, Siapa Menantang MSCI",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "“Mendukung” berarti membenarkan substansi diagnosis MSCI (free float, transparansi, penegakan), bukan berarti setuju Indonesia diturunkan. “Menantang” berarti menolak, meremehkan, atau menuding motif MSCI."
+    },
+    {
+     "t": "cols",
+     "widths": [
+      1,
+      1
+     ],
+     "columns": [
+      [
+       {
+        "t": "table",
+        "title": "MEMBENARKAN SUBSTANSI MSCI",
+        "tone": "pos",
+        "columns": [
+         "Aktor",
+         "Pernyataan / posisi",
+         "Src"
+        ],
+        "widths": [
+         0.32,
+         0.56,
+         0.12
+        ],
+        "status_col": null,
+        "rows": [
+         [
+          "**Purbaya Y. Sadewa** (Menkeu saat itu)",
+          "Peringatan MSCI “hal baik”, untuk “remove the disease in our market” (3/2)",
+          "7"
+         ],
+         [
+          "**Pandu Sjahrir** (Danantara)",
+          "Peringatan MSCI “jangan dianggap enteng”. Danantara masuk membeli saham (22/10)",
+          "31"
+         ],
+         [
+          "**Airlangga Hartarto** (Menko Perekonomian)",
+          "Masalahnya free float 15% dan demutualisasi, bukan fundamental (23/10)",
+          "30"
+         ],
+         [
+          "**Friderica W. Dewi** (Ketua OJK)",
+          "Mengakui kepada Presiden bahwa penegakan hukum pasar modal belum cukup keras (23/10)",
+          "39"
+         ],
+         [
+          "**Dino Patti Djalal** (eks Wamenlu)",
+          "“Siasati, bukan dilawan.” Usul satgas dan komunikasi satu pintu, tanpa buzzer (24/10)",
+          "29"
+         ],
+         [
+          "**Financial Times** (editorial)",
+          "“Indonesia should heed MSCI’s warning” (21/10)",
+          "41"
+         ],
+         [
+          "**Macquarie Capital, INDEF**",
+          "Penegakan hukum harus lebih keras; reformasi pasar modal perlu dipercepat",
+          "44,45"
+         ],
+         [
+          "**DEN**",
+          "Menyarankan Presiden melanjutkan reformasi pasar modal (20/10)",
+          "47"
+         ]
+        ]
+       }
+      ],
+      [
+       {
+        "t": "table",
+        "title": "MENANTANG / MENOLAK",
+        "tone": "neg",
+        "columns": [
+         "Aktor",
+         "Pernyataan / posisi",
+         "Src"
+        ],
+        "widths": [
+         0.32,
+         0.56,
+         0.12
+        ],
+        "status_col": null,
+        "rows": [
+         [
+          "**Presiden Prabowo Subianto**",
+          "“…mau takut-takuti kita… bangsa Indonesia tidak takut siapa pun dan tidak akan gentar… kalau perlu penghematan besar-besaran” (21/10)",
+          "25"
+         ],
+         [
+          "**Said Abdullah** (Ketua Banggar DPR)",
+          "“MSCI bukan nabi”, wajar dikritik (18/10)",
+          "26"
+         ],
+         [
+          "**M. Lutfi** (eks Mendag)",
+          "Menuding GIC/Temasek di balik keputusan MSCI. Dibantah GIC/Temasek (“patently untrue”)",
+          "27,28"
+         ],
+         [
+          "**BEI** (Iding Pardi, Jeffrey Hendrik)",
+          "“Standalone bukan kasta terendah.” Mengaku tak diberi peringatan dan meminta klarifikasi MSCI",
+          "22,23"
+         ],
+         [
+          "**Alethia Capital** (analis)",
+          "Langkah MSCI “terlalu ekstrem” (20/10)",
+          "43"
+         ],
+         [
+          "**Investor global** (panggilan UBS)",
+          "Mendesak MSCI menjustifikasi peringatan yang “drastis” (20/10)",
+          "24"
+         ]
+        ]
+       },
+       {
+        "t": "table",
+        "title": "PENENGAH / ADAPTIF",
+        "tone": "neu",
+        "columns": [
+         "Aktor",
+         "Posisi",
+         "Src"
+        ],
+        "widths": [
+         0.32,
+         0.56,
+         0.12
+        ],
+        "status_col": null,
+        "rows": [
+         [
+          "**OJK** (institusi)",
+          "Patuh dan reaktif: denda Rp2,1 T, bertemu 336 investor. Menyebut pernyataan Presiden “bukan menantang”",
+          "20,67,39"
+         ],
+         [
+          "**Kemenkeu** (Suahasil Nazara)",
+          "MSCI ranah OJK; penghematan dimaknai sebagai disiplin fiskal",
+          "40"
+         ],
+         [
+          "**Kemlu**",
+          "Menyiapkan diplomasi ekonomi",
+          "68"
+         ],
+         [
+          "**BI / Fitch**",
+          "BI-Rate ditahan 5,75%. Fitch: tak ada dampak kredit langsung",
+          "35,33"
+         ],
+         [
+          "**Batavia AM**",
+          "Standalone tidak berarti asing hengkang",
+          "46"
+         ]
+        ]
+       }
+      ]
+     ]
+    },
+    {
+     "t": "callout",
+     "style": "dark",
+     "text": "**Bacaan politik:** Pemerintah berbicara dengan **dua suara**. Presiden memakai bingkai kedaulatan (“tidak takut”), sementara teknokrat (OJK, Menko, Danantara) mengakui substansi MSCI. Investor membaca inkonsistensi ini sebagai risiko kebijakan. Seorang ekonom AS menanggapi pidato Presiden secara “menohok” ^48^."
+    }
+   ]
+  },
+  {
+   "type": "t_section",
+   "no": "04",
+   "label": "DAMPAK NYATA · FINANSIAL",
+   "title": "Dampak Nyata (1): Ekonomi Finansial",
+   "blocks": [
+    {
+     "t": "cols",
+     "widths": [
+      1,
+      1
+     ],
+     "columns": [
+      [
+       {
+        "t": "chart",
+        "kind": "lines",
+        "caption": null,
+        "title": "IHSG: return kumulatif (%) vs H−1",
+        "x": [
+         "−20",
+         "−15",
+         "−10",
+         "−5",
+         "0",
+         "5",
+         "10",
+         "15",
+         "20"
+        ],
+        "series": [
+         {
+          "name": "E1 01/28",
+          "values": [
+           -5,
+           -2,
+           0,
+           1,
+           -7.4,
+           -9.3,
+           -8,
+           -7,
+           -8.3
+          ],
+          "color": "black",
+          "width": 2.2
+         },
+         {
+          "name": "E2 04/21",
+          "values": [
+           -7,
+           -6,
+           -4,
+           0,
+           -0.5,
+           -6.9,
+           -8,
+           -15,
+           -18.9
+          ],
+          "color": "grey",
+          "width": 1.3
+         },
+         {
+          "name": "E3 05/13",
+          "values": [
+           11,
+           9,
+           4,
+           1,
+           -2.0,
+           -10.2,
+           -12,
+           -22,
+           -10
+          ],
+          "color": "lightblue",
+          "width": 1.3
+         },
+         {
+          "name": "E4 06/24",
+          "values": [
+           0,
+           1,
+           -7,
+           0,
+           -3.6,
+           -6.7,
+           -3,
+           -1,
+           3.8
+          ],
+          "color": "green",
+          "width": 1.3
+         },
+         {
+          "name": "E5 08/12",
+          "values": [
+           -3,
+           0,
+           -1,
+           0,
+           1.7,
+           3.7,
+           4,
+           5,
+           4.4
+          ],
+          "color": "gold",
+          "width": 1.3
+         },
+         {
+          "name": "E6 10/16",
+          "values": [
+           10,
+           7,
+           5,
+           1,
+           -11.6,
+           -7.2,
+           null,
+           null,
+           null
+          ],
+          "color": "blue",
+          "width": 2.2
+         }
+        ],
+        "events": [
+         {
+          "i": 4,
+          "label": "",
+          "dashed": true
+         }
+        ],
+        "y": [
+         -25,
+         15
+        ],
+        "height": 210,
+        "legend": "top",
+        "x_title": "hari bursa relatif terhadap peristiwa"
+       }
+      ],
+      [
+       {
+        "t": "chart",
+        "kind": "lines",
+        "caption": null,
+        "title": "USD/IDR: perubahan kumulatif (%) vs H−1 (naik = rupiah melemah)",
+        "x": [
+         "−20",
+         "−15",
+         "−10",
+         "−5",
+         "0",
+         "5",
+         "10",
+         "15",
+         "20"
+        ],
+        "series": [
+         {
+          "name": "E1 01/28",
+          "values": [
+           0.2,
+           -0.3,
+           0.5,
+           0.9,
+           0.2,
+           0.2,
+           0.4,
+           0.8,
+           0.5
+          ],
+          "color": "black",
+          "width": 2.2
+         },
+         {
+          "name": "E2 04/21",
+          "values": [
+           -1.6,
+           -1.2,
+           -0.3,
+           0.5,
+           0,
+           0.5,
+           1.0,
+           1.6,
+           3.3
+          ],
+          "color": "grey",
+          "width": 1.3
+         },
+         {
+          "name": "E3 05/13",
+          "values": [
+           -1.6,
+           -0.6,
+           -0.4,
+           0.6,
+           0.7,
+           2.1,
+           2.6,
+           3.4,
+           3.6
+          ],
+          "color": "lightblue",
+          "width": 1.3
+         },
+         {
+          "name": "E4 06/24",
+          "values": [
+           -0.8,
+           0.4,
+           0.8,
+           0.2,
+           0,
+           0.4,
+           1.5,
+           1.5,
+           0.3
+          ],
+          "color": "green",
+          "width": 1.3
+         },
+         {
+          "name": "E5 08/12",
+          "values": [
+           2.0,
+           1.0,
+           1.6,
+           1.0,
+           0.1,
+           -0.1,
+           -0.3,
+           -0.5,
+           -1.2
+          ],
+          "color": "gold",
+          "width": 1.3
+         },
+         {
+          "name": "E6 10/16",
+          "values": [
+           -0.5,
+           0.4,
+           0.5,
+           0.3,
+           1.0,
+           1.3,
+           null,
+           null,
+           null
+          ],
+          "color": "blue",
+          "width": 2.2
+         }
+        ],
+        "events": [
+         {
+          "i": 4,
+          "label": "",
+          "dashed": true
+         }
+        ],
+        "y": [
+         -2.5,
+         4.5
+        ],
+        "height": 210,
+        "legend": "top",
+        "x_title": "hari bursa relatif terhadap peristiwa"
+       }
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "text": "Kiri: return kumulatif IHSG (%) H−20..H+20. Kanan: perubahan kumulatif USD/IDR (naik = rupiah melemah). CAR EIDO di tabel memakai model pasar terhadap EEM, estimasi [−120,−21] ^63^."
+    },
+    {
+     "t": "table",
+     "title": null,
+     "columns": [
+      "Kode",
+      "Tgl",
+      "Peristiwa",
+      "IHSG H0",
+      "IHSG H+5",
+      "IHSG H+20",
+      "EIDO H0",
+      "USD/IDR H+5",
+      "CAR EIDO [0,+5]",
+      "CAR EIDO [−5,+20]"
+     ],
+     "rows": [
+      [
+       "**E1**",
+       "28/01",
+       "Pembekuan (freeze) & ancaman Frontier",
+       "−7,35",
+       "−9,28",
+       "−8,29",
+       "−10,01",
+       "+0,15",
+       "−6,44",
+       "−12,25"
+      ],
+      [
+       "**E2**",
+       "21/04",
+       "Update: keputusan ditunda ke Juni",
+       "−0,46",
+       "−6,87",
+       "−18,86",
+       "−1,23",
+       "+0,48",
+       "−6,78",
+       "−15,83"
+      ],
+      [
+       "**E3**",
+       "13/05",
+       "Index review Mei: 6 saham dihapus",
+       "−1,98",
+       "−10,16",
+       "−10,01",
+       "−1,65",
+       "+2,09",
+       "−6,35",
+       "−13,85"
+      ],
+      [
+       "**E4**",
+       "24/06",
+       "MCR Juni: status EM, ancaman konsultasi",
+       "−3,56",
+       "−6,66",
+       "+3,82",
+       "−3,77",
+       "+0,41",
+       "−5,02",
+       "+14,91"
+      ],
+      [
+       "**E5**",
+       "12/08",
+       "Review Agustus: freeze berlanjut",
+       "+1,69",
+       "+3,73",
+       "+4,36",
+       "+1,68",
+       "−0,13",
+       "+2,55",
+       "+7,33"
+      ],
+      [
+       "**E6**",
+       "16/10",
+       "Konsultasi Standalone",
+       "−11,57",
+       "−7,24",
+       "–",
+       "−14,90",
+       "+1,29",
+       "−7,55",
+       "−5,49"
+      ]
+     ],
+     "widths": [
+      0.06,
+      0.07,
+      0.29,
+      0.07,
+      0.08,
+      0.08,
+      0.08,
+      0.09,
+      0.09,
+      0.09
+     ],
+     "status_col": null
+    },
+    {
+     "t": "cols",
+     "widths": [
+      1,
+      1
+     ],
+     "columns": [
+      [
+       {
+        "t": "table",
+        "title": "Korelasi return harian: sebelum vs sesudah 27/1/2026",
+        "columns": [
+         "Pasangan",
+         "Pra (Jun 25–27/1)",
+         "Pasca (28/1–23/10)",
+         "Δ"
+        ],
+        "rows": [
+         [
+          "IHSG–EIDO",
+          "0,76",
+          "0,88",
+          "+0,12"
+         ],
+         [
+          "IHSG–EEM",
+          "0,05",
+          "0,12",
+          "+0,07"
+         ],
+         [
+          "IHSG–USD/IDR",
+          "−0,17",
+          "−0,19",
+          "−0,02"
+         ],
+         [
+          "IHSG–BBCA",
+          "0,50",
+          "0,75",
+          "+0,25"
+         ],
+         [
+          "IHSG–BBRI",
+          "0,53",
+          "0,80",
+          "+0,27"
+         ],
+         [
+          "EIDO–EEM",
+          "0,38",
+          "0,27",
+          "−0,11"
+         ],
+         [
+          "IHSG–S&P 500",
+          "0,00",
+          "0,12",
+          "+0,12"
+         ],
+         [
+          "IHSG–DXY",
+          "0,01",
+          "−0,18",
+          "−0,19"
+         ]
+        ],
+        "widths": [
+         0.34,
+         0.25,
+         0.27,
+         0.14
+        ],
+        "status_col": null
+       }
+      ],
+      [
+       {
+        "t": "bullets",
+        "title": "Bacaan",
+        "items": [
+         "Empat dari enam peristiwa (E1, E2, E3, E6) diikuti CAR EIDO 5 hari antara −6,4% dan −7,6%; E4 −5,0%. Hanya E5 (pembekuan berlanjut tanpa eskalasi) yang positif. Ini “kejutan MSCI” yang terukur, di luar pergerakan EM.",
+         "**Guncangan khas Indonesia:** IHSG–EEM hanya 0,05 → 0,12. Keterkaitan dengan EIDO (dana asing) dan bank besar (BBCA/BBRI 0,50 → 0,75–0,80) menguat. Aksi jual terkonsentrasi di saham likuid milik asing.",
+         "**Rupiah:** korelasi IHSG–USD/IDR naik tipis (−0,17 → −0,19). Rupiah melemah 16.734 → 18.053 (27/1 → 23/10), juga dipengaruhi faktor global.",
+         "**Obligasi:** yield SBN 10 tahun 7,446% (+27,7 bp pada 21/10). BI menaikkan suku bunga deposit facility ke 5,00% ^35,36^."
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "t_section",
+   "no": "04",
+   "label": "DAMPAK NYATA · EKONOMI RIIL",
+   "title": "Dampak Nyata (2): Ekonomi Riil dan Transmisinya",
+   "blocks": [
+    {
+     "t": "cols",
+     "widths": [
+      1.2,
+      1,
+      1
+     ],
+     "columns": [
+      [
+       {
+        "t": "chart",
+        "kind": "lines",
+        "caption": null,
+        "title": "IHSG vs IKK BI",
+        "x": [
+         "Jan",
+         "Feb",
+         "Mar",
+         "Apr",
+         "Mei",
+         "Jun",
+         "Jul",
+         "Agu",
+         "Sep"
+        ],
+        "series": [
+         {
+          "name": "IHSG",
+          "values": [
+           8330,
+           8235,
+           7048,
+           6957,
+           6127,
+           5643,
+           6236,
+           6525,
+           6071
+          ],
+          "color": "blue",
+          "width": 2
+         },
+         {
+          "name": "IKK BI",
+          "values": [
+           127.0,
+           125.2,
+           122.9,
+           123.0,
+           120.9,
+           117.8,
+           116.8,
+           118.5,
+           118.1
+          ],
+          "color": "red",
+          "axis": "right"
+         }
+        ],
+        "y": [
+         5000,
+         9000
+        ],
+        "y2": [
+         110,
+         130
+        ],
+        "height": 170,
+        "legend": "inside"
+       }
+      ],
+      [
+       {
+        "t": "chart",
+        "kind": "bars",
+        "caption": null,
+        "title": "Realisasi investasi (Rp T)",
+        "bars": [
+         {
+          "label": "TW I",
+          "values": [
+           498.8,
+           250.0
+          ]
+         },
+         {
+          "label": "TW II",
+          "values": [
+           511.8,
+           257.7
+          ]
+         },
+         {
+          "label": "TW III",
+          "values": [
+           528.7,
+           270.2
+          ]
+         }
+        ],
+        "legend": [
+         "Total",
+         "PMA"
+        ],
+        "height": 170
+       }
+      ],
+      [
+       {
+        "t": "chart",
+        "kind": "bars",
+        "caption": null,
+        "title": "Kap. MSCI Indonesia (US$ miliar)",
+        "bars": [
+         {
+          "label": "Des 25",
+          "values": [
+           119.1
+          ]
+         },
+         {
+          "label": "Mar 26",
+          "values": [
+           92.0
+          ]
+         },
+         {
+          "label": "Jun 26",
+          "values": [
+           64.0
+          ]
+         },
+         {
+          "label": "Sep 26",
+          "values": [
+           53.4
+          ]
+         }
+        ],
+        "height": 170,
+        "highlight_last": true
+       }
+      ]
+     ]
+    },
+    {
+     "t": "p",
+     "text": "Kiri: IHSG vs Indeks Keyakinan Konsumen (IKK) BI. Tengah: realisasi investasi BKPM. Kanan: kapitalisasi MSCI Indonesia Index ^38,37,2^."
+    },
+    {
+     "t": "cols",
+     "widths": [
+      1,
+      1
+     ],
+     "columns": [
+      [
+       {
+        "t": "table",
+        "title": null,
+        "columns": [
+         "Bulan",
+         "IHSG akhir bulan",
+         "USD/IDR rata-rata",
+         "IKK BI"
+        ],
+        "rows": [
+         [
+          "2026-01",
+          "8.330",
+          "16.800",
+          "127,0"
+         ],
+         [
+          "2026-02",
+          "8.235",
+          "16.811",
+          "125,2"
+         ],
+         [
+          "2026-03",
+          "7.048",
+          "16.902",
+          "122,9"
+         ],
+         [
+          "2026-04",
+          "6.957",
+          "17.111",
+          "123,0"
+         ],
+         [
+          "2026-05",
+          "6.127",
+          "17.547",
+          "120,9"
+         ],
+         [
+          "2026-06",
+          "5.643",
+          "17.898",
+          "117,8"
+         ],
+         [
+          "2026-07",
+          "6.236",
+          "18.010",
+          "116,8"
+         ],
+         [
+          "2026-08",
+          "6.525",
+          "17.819",
+          "118,5"
+         ],
+         [
+          "2026-09",
+          "6.071",
+          "17.718",
+          "118,1"
+         ]
+        ],
+        "widths": [
+         0.25,
+         0.27,
+         0.28,
+         0.2
+        ],
+        "status_col": null
+       },
+       {
+        "t": "table",
+        "title": null,
+        "columns": [
+         "Korelasi bulanan (n=9)",
+         "r"
+        ],
+        "rows": [
+         [
+          "IHSG – IKK",
+          "0,91"
+         ],
+         [
+          "IKK – USD/IDR",
+          "−0,96"
+         ],
+         [
+          "IHSG – USD/IDR",
+          "−0,88"
+         ]
+        ],
+        "widths": [
+         0.75,
+         0.25
+        ],
+        "status_col": null
+       },
+       {
+        "t": "table",
+        "title": null,
+        "columns": [
+         "Investasi (Rp T)",
+         "Total",
+         "PMA",
+         "PMA yoy %"
+        ],
+        "rows": [
+         [
+          "TW I-2026",
+          "498,8",
+          "250,0",
+          "+7,2"
+         ],
+         [
+          "TW II-2026",
+          "511,8",
+          "257,7",
+          "+7,1"
+         ],
+         [
+          "TW III-2026",
+          "528,7",
+          "270,2",
+          "+7,6"
+         ]
+        ],
+        "widths": [
+         0.34,
+         0.22,
+         0.22,
+         0.22
+        ],
+        "status_col": null
+       }
+      ],
+      [
+       {
+        "t": "cards",
+        "title": "Jalur transmisi finansial → riil",
+        "grid": 2,
+        "items": [
+         {
+          "title": "1. Arus modal",
+          "text": "Jual bersih asing Rp94,87 T YTD; estimasi pasif US$4–5,6 miliar bila Standalone ^34,32^."
+         },
+         {
+          "title": "2. Kurs & yield",
+          "text": "Rupiah −7,3% sejak 27/1; yield SBN naik, biaya utang naik (Fitch) ^33,36^."
+         },
+         {
+          "title": "3. Efek kekayaan",
+          "text": "Kekayaan konglomerat −US$5,9 miliar dalam 2 hari; investor ritel merugi ^72^."
+         },
+         {
+          "title": "4. Keyakinan",
+          "text": "IKK turun 9 poin (127 → 118), tetapi masih optimis (>100) ^38^."
+         }
+        ]
+       },
+       {
+        "t": "callout",
+        "style": "dark",
+        "text": "**Korelasi ≠ kausalitas.** Korelasi IHSG–IKK 0,91 (n=9) sangat tinggi tetapi indikatif. Keduanya juga dipengaruhi harga pangan, PHK, suku bunga, dan dolar AS. Tidak ada bukti bahwa MSCI menyebabkan turunnya IKK. Yang dapat dikatakan: penurunan pasar saham dan keyakinan konsumen bergerak searah."
+       },
+       {
+        "t": "bullets",
+        "title": null,
+        "items": [
+         "**Investasi riil tetap tumbuh** (PMA +7,1–7,6% yoy). Investor langsung (FDI) dan investor portofolio merespons secara berbeda.",
+         "**Fiskal:** respons Presiden berupa “penghematan besar-besaran”; Kemenkeu memaknainya sebagai disiplin anggaran ^25,40^.",
+         "**Data belum tersedia:** IKK Oktober, PDB Q3, dan arus asing harian resmi."
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "t_section",
+   "no": "05",
+   "label": "RESPONS PUBLIK",
+   "title": "Respons Publik: Metode BAKOM DAILY",
+   "blocks": [
+    {
+     "t": "kpis",
+     "items": [
+      {
+       "value": "PRS −16,3",
+       "text": "Cenderung kontra. PRS = 0,6·C* + 0,2·S* + 0,2·H*. MoE komentar ±17,9 (tidak indikatif) ^65^.",
+       "dark": true
+      },
+      {
+       "value": "C* −31,4",
+       "text": "300 komentar TikTok → 238 valid setelah pembersihan (maks 3/akun, 20/post, tanpa duplikat; I/B dibuang) ^64^."
+      },
+      {
+       "value": "S* +3,2 · H* +9,3",
+       "text": "S: 144 post X + caption TikTok. H = MAS 24 jam, 66 judul berita unik (bobot tier) ^61,62,64^."
+      },
+      {
+       "value": "Viral 64,7 (Mid)",
+       "text": "Indeks 73,4 · momentum 51,5. Berita 24 jam 66, X 24 jam 519 ^61,62^."
+      }
+     ]
+    },
+    {
+     "t": "cols",
+     "widths": [
+      1.1,
+      1
+     ],
+     "columns": [
+      [
+       {
+        "t": "chart",
+        "kind": "hbars",
+        "caption": null,
+        "title": "Komponen PRS (setelah shrinkage)",
+        "rows": [
+         {
+          "label": "C* komentar",
+          "value": -31.4
+         },
+         {
+          "label": "S* caption/post",
+          "value": 3.2
+         },
+         {
+          "label": "H* MAS",
+          "value": 9.3
+         },
+         {
+          "label": "PRS",
+          "value": -16.3,
+          "strong": true
+         }
+        ],
+        "x": [
+         -50,
+         30
+        ],
+        "height": 110
+       },
+       {
+        "t": "chart",
+        "kind": "bars",
+        "caption": null,
+        "title": "MAS harian (estimasi)",
+        "bars": [
+         {
+          "label": "16/10",
+          "values": [
+           12
+          ]
+         },
+         {
+          "label": "17/10",
+          "values": [
+           2
+          ]
+         },
+         {
+          "label": "18/10",
+          "values": [
+           22
+          ]
+         },
+         {
+          "label": "19/10",
+          "values": [
+           26
+          ]
+         },
+         {
+          "label": "20/10",
+          "values": [
+           30
+          ]
+         },
+         {
+          "label": "21/10",
+          "values": [
+           43.4
+          ]
+         },
+         {
+          "label": "22/10",
+          "values": [
+           20
+          ]
+         },
+         {
+          "label": "23/10",
+          "values": [
+           15
+          ]
+         },
+         {
+          "label": "24/10",
+          "values": [
+           8
+          ]
+         }
+        ],
+        "height": 110,
+        "signed": true
+       },
+       {
+        "t": "p",
+        "text": "PRS dan komponen per fase. Fase 1: 16–19/10, Fase 2: 20–24/10."
+       },
+       {
+        "t": "chart",
+        "kind": "bars",
+        "caption": null,
+        "title": "Judul berita “MSCI” unik per bulan, 2026",
+        "bars": [
+         {
+          "label": "Jan",
+          "values": [
+           37
+          ]
+         },
+         {
+          "label": "Feb",
+          "values": [
+           60
+          ]
+         },
+         {
+          "label": "Mar",
+          "values": [
+           3
+          ]
+         },
+         {
+          "label": "Apr",
+          "values": [
+           14
+          ]
+         },
+         {
+          "label": "Mei",
+          "values": [
+           19
+          ]
+         },
+         {
+          "label": "Jun",
+          "values": [
+           44
+          ]
+         },
+         {
+          "label": "Jul",
+          "values": [
+           7
+          ]
+         },
+         {
+          "label": "Agu",
+          "values": [
+           14
+          ]
+         },
+         {
+          "label": "Sep",
+          "values": [
+           4
+          ]
+         },
+         {
+          "label": "Okt",
+          "values": [
+           744
+          ]
+         }
+        ],
+        "height": 110,
+        "highlight_last": true
+       },
+       {
+        "t": "chart",
+        "kind": "bars",
+        "caption": null,
+        "title": "Post X per hari (WIB)",
+        "bars": [
+         {
+          "label": "18/10",
+          "values": [
+           590
+          ]
+         },
+         {
+          "label": "19/10",
+          "values": [
+           1344
+          ]
+         },
+         {
+          "label": "20/10",
+          "values": [
+           732
+          ]
+         },
+         {
+          "label": "21/10",
+          "values": [
+           1459
+          ]
+         },
+         {
+          "label": "22/10",
+          "values": [
+           1339
+          ]
+         },
+         {
+          "label": "23/10",
+          "values": [
+           627
+          ]
+         },
+         {
+          "label": "24/10",
+          "values": [
+           345
+          ]
+         }
+        ],
+        "height": 110
+       },
+       {
+        "t": "p",
+        "text": "Volume percakapan X per hari (WIB, 7 hari terakhir) dan judul berita unik “MSCI” per bulan ^61,62^."
+       }
+      ],
+      [
+       {
+        "t": "bullets",
+        "title": "Apa yang terjadi",
+        "items": [
+         "**Fase 1 (pasca-anjlok): PRS −27,2**, komentar C −53,1. Publik menyalahkan pemerintah atas kerugian dan “kebobolan”.",
+         "**Fase 2 (pidato Presiden, bantahan GIC, langkah OJK): PRS −4,6.** Media lebih positif (H +26,1) karena bingkai kedaulatan dan tindakan regulator. MAS harian tertinggi 21/10 (+43,4).",
+         "**Narasi dominan:** (1) konspirasi Singapura/GIC; (2) Haji Isam/BYAN disalahkan lalu dibela oleh tagar terkoordinasi; (3) “rakyat tidak main saham”; (4) ejekan terhadap “tidak takut”; (5) seruan mundur; (6) slogan kedaulatan."
+        ]
+       },
+       {
+        "t": "quote",
+        "text": "KATANYA MAU INVESTOR PERCAYA, TAPI KALAU PIDATO DIA SEAKAN-AKAN GAK BUTUH ASING",
+        "by": "Komentar TikTok, kode K"
+       },
+       {
+        "t": "quote",
+        "text": "kalau dah urusan harkat dan martabat bangsa....gw ikutan bela… merdeka !!!!",
+        "by": "Komentar TikTok, kode P"
+       },
+       {
+        "t": "callout",
+        "style": "note",
+        "text": "**Sinyal amplifikasi.** (a) Video akun *investpemula08* (230 pengikut, 217,5 rb tayangan, 18 dari 20 komentar pro). Tanpa video ini C = −45,0. (b) 6 post X dikode B (akun 0 pengikut, tagar #HajiIsam #Byan #DaulatEnergi seragam). Indikasi koordinasi, bukan bukti."
+       },
+       {
+        "t": "p",
+        "text": "SMAS proxy (arah agenda konten TikTok berbobot tayangan): +7,7 → shrink +6,0 (n=36 video, 9,27 juta tayangan). BAKOM belum memiliki rumus resmi untuk SMAS."
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "t_section",
+   "no": "06",
+   "label": "DAMPAK KE PTS PRESIDEN",
+   "title": "Dampak ke PTS Presiden (Kepercayaan/Kepuasan Publik)",
+   "blocks": [
+    {
+     "t": "callout",
+     "style": "accent",
+     "text": "**Asumsi:** “PTS Presiden” kami tafsirkan sebagai tingkat kepercayaan/kepuasan publik terhadap Presiden Prabowo (approval). Jika yang dimaksud indikator internal lain, bagian ini perlu disesuaikan. **Semua survei yang tersedia dilakukan sebelum 15/10/2026**, sehingga dampak guncangan Oktober belum terukur dan analisis di bawah bersifat **indikatif**."
+    },
+    {
+     "t": "chart",
+     "kind": "lines",
+     "caption": "Kepuasan terhadap kinerja Presiden (survei publik) dan garis peristiwa MSCI E1–E6 ^57,58,59,60^.",
+     "x": [
+      "Okt 25",
+      "Nov",
+      "Des",
+      "Jan 26",
+      "Feb",
+      "Mar",
+      "Apr",
+      "Mei",
+      "Jun",
+      "Jul",
+      "Agu",
+      "Sep",
+      "Okt 26",
+      "Nov"
+     ],
+     "series": [
+      {
+       "name": "SMRC",
+       "values": [
+        null,
+        81.2,
+        null,
+        null,
+        null,
+        66.4,
+        null,
+        null,
+        null,
+        51.1,
+        null,
+        null,
+        null
+       ],
+       "color": "red",
+       "points": true,
+       "connect": true
+      },
+      {
+       "name": "Indikator",
+       "values": [
+        77.7,
+        null,
+        null,
+        79.9,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+       ],
+       "color": "blue",
+       "points": true,
+       "connect": true
+      },
+      {
+       "name": "Lab. Suara Indonesia",
+       "values": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        78.7,
+        null,
+        null,
+        null
+       ],
+       "color": "gold",
+       "points": true
+      },
+      {
+       "name": "Parameter Politik Indonesia",
+       "values": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        65.2
+       ],
+       "color": "green",
+       "points": true
+      }
+     ],
+     "events": [
+      {
+       "i": 3.9,
+       "label": "E1"
+      },
+      {
+       "i": 6.7,
+       "label": "E2"
+      },
+      {
+       "i": 7.4,
+       "label": "E3"
+      },
+      {
+       "i": 8.8,
+       "label": "E4"
+      },
+      {
+       "i": 10.4,
+       "label": "E5"
+      },
+      {
+       "i": 12.5,
+       "label": "E6"
+      }
+     ],
+     "y": [
+      40,
+      90
+     ],
+     "height": 200,
+     "legend": "inside",
+     "value_labels": true
+    },
+    {
+     "t": "cols",
+     "widths": [
+      1,
+      1
+     ],
+     "columns": [
+      [
+       {
+        "t": "table",
+        "title": null,
+        "columns": [
+         "Lembaga",
+         "Periode lapangan",
+         "% puas",
+         "Src"
+        ],
+        "rows": [
+         [
+          "Indikator",
+          "Okt 2025",
+          "77,7",
+          "59"
+         ],
+         [
+          "SMRC",
+          "Nov 2025",
+          "81,2",
+          "58"
+         ],
+         [
+          "Indikator",
+          "15–21 Jan 2026 (pra-E1)",
+          "79,9",
+          "59"
+         ],
+         [
+          "SMRC",
+          "Mar 2026",
+          "66,4",
+          "58"
+         ],
+         [
+          "SMRC",
+          "5–19 Jul 2026 (n=749, ±3,7)",
+          "**51,1**",
+          "58"
+         ],
+         [
+          "Lab. Suara Indonesia*",
+          "21–28 Jul 2026",
+          "78,7",
+          "60"
+         ],
+         [
+          "Parameter Politik Indonesia",
+          "26/9–6/10/2026 (n=1.200)",
+          "**65,2**",
+          "57"
+         ]
+        ],
+        "widths": [
+         0.36,
+         0.38,
+         0.14,
+         0.12
+        ],
+        "status_col": null
+       },
+       {
+        "t": "p",
+        "text": "*“LSI” di sini adalah Laboratorium Suara Indonesia, bukan Lembaga Survei Indonesia. Survei antar-lembaga berbeda metode dan tidak dapat dibandingkan langsung."
+       }
+      ],
+      [
+       {
+        "t": "bullets",
+        "title": "Penilaian indikatif",
+        "items": [
+         "**Tren sebelum guncangan sudah menurun:** SMRC −30 poin dalam 9 bulan, terutama karena penilaian ekonomi dan penegakan hukum. Episode MSCI Jan–Feb jatuh tepat di periode ini, tetapi survei tidak mengisolasi efeknya.",
+         "**Guncangan Oktober menyentuh “kompetensi ekonomi”**, dimensi yang paling rapuh. PRS −16,3 dan komentar C −34 menunjukkan tekanan ke bawah.",
+         "**Penyangga:** bingkai kedaulatan efektif di media (MAS 21/10 +43,4) dan di sebagian basis pendukung. Investor ritel saham hanya segmen kecil dari pemilih.",
+         "**Perkiraan arah:** tekanan negatif moderat pada survei November/Desember, terutama di kelompok urban, berpendidikan, dan kelas menengah. Besarannya belum dapat diestimasi dan perlu survei pasca-guncangan."
+        ]
+       },
+       {
+        "t": "callout",
+        "style": "dark",
+        "text": "**Risiko terbesar bagi PTS** bukan keputusan MSCI itu sendiri, melainkan kesan pemerintah tidak kompak (Presiden menantang, teknokrat mengakui) dan dampak lanjutan ke rupiah dan harga."
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "t_section",
+   "no": "07",
+   "label": "ANALISIS JARINGAN",
+   "title": "Analisis Jaringan MSCI: Indonesia, Asia Tenggara, Global",
+   "blocks": [
+    {
+     "t": "p",
+     "text": "Jaringan aktor terdokumentasi (relasi: regulasi, kepemilikan, konsultasi, tudingan, bantahan, arus dana). Disusun dari sumber laporan ini, bukan peta lengkap."
+    },
+    {
+     "t": "chart",
+     "kind": "radial",
+     "caption": null,
+     "network": {
+      "center": "MSCI Inc.",
+      "groups": [
+       {
+        "name": "Regulator & pemerintah Indonesia",
+        "color": "navy",
+        "nodes": [
+         "OJK",
+         "BEI/IDX",
+         "KSEI",
+         "Presiden Prabowo",
+         "Danantara",
+         "Kemenkeu",
+         "BI",
+         "DEN"
+        ]
+       },
+       {
+        "name": "Emiten / konstituen",
+        "color": "gold",
+        "nodes": [
+         "9 konstituen MSCI Indonesia",
+         "BREN",
+         "DSSA",
+         "CUAN",
+         "AMMN",
+         "TPIA"
+        ]
+       },
+       {
+        "name": "Asia Tenggara",
+        "color": "teal",
+        "nodes": [
+         "Singapura (DM)",
+         "GIC/Temasek",
+         "Malaysia",
+         "Thailand",
+         "Bangkok (pertemuan)"
+        ]
+       },
+       {
+        "name": "Pemegang saham & ETF",
+        "color": "blue",
+        "nodes": [
+         "BlackRock (7,5%)",
+         "Vanguard",
+         "State Street",
+         "iShares EIDO",
+         "ETF berlisensi MSCI US$2,9 T AUM"
+        ]
+       },
+       {
+        "name": "Investor & bank",
+        "color": "red",
+        "nodes": [
+         "Investor institusi (konsultasi)",
+         "UBS",
+         "Goldman Sachs",
+         "FTSE Russell"
+        ]
+       }
+      ]
+     },
+     "height": 330
+    },
+    {
+     "t": "cols",
+     "widths": [
+      1,
+      1
+     ],
+     "columns": [
+      [
+       {
+        "t": "table",
+        "title": null,
+        "columns": [
+         "Node",
+         "Kelompok",
+         "Degree",
+         "Betweenness"
+        ],
+        "rows": [
+         [
+          "**MSCI Inc.**",
+          "core",
+          "0,74",
+          "0,92"
+         ],
+         [
+          "9 konstituen MSCI Indonesia",
+          "idx",
+          "0,14",
+          "0,13"
+         ],
+         [
+          "Danantara",
+          "idg",
+          "0,12",
+          "0,07"
+         ],
+         [
+          "Presiden Prabowo",
+          "idg",
+          "0,12",
+          "0,10"
+         ],
+         [
+          "Investor institusi (konsultasi)",
+          "sell",
+          "0,10",
+          "0,09"
+         ],
+         [
+          "BEI/IDX",
+          "idg",
+          "0,10",
+          "0,00"
+         ],
+         [
+          "BlackRock (7,5%)",
+          "own",
+          "0,07",
+          "0,04"
+         ],
+         [
+          "iShares EIDO",
+          "etf",
+          "0,07",
+          "0,01"
+         ],
+         [
+          "ETF berlisensi MSCI US$2,9 T AUM",
+          "etf",
+          "0,07",
+          "0,04"
+         ],
+         [
+          "Singapura (DM)",
+          "sea",
+          "0,07",
+          "0,00"
+         ]
+        ],
+        "widths": [
+         0.48,
+         0.18,
+         0.15,
+         0.19
+        ],
+        "status_col": null
+       }
+      ],
+      [
+       {
+        "t": "bullets",
+        "title": null,
+        "items": [
+         "**Lapis Indonesia:** MSCI berinteraksi langsung dengan OJK, BEI, dan KSEI (konsultasi, data free float). Presiden, Danantara, Kemenkeu, dan BI berada satu langkah di belakang regulator. Emiten konglomerasi (BREN, DSSA, CUAN, AMMN, TPIA) menjadi objek kebijakan lewat penghapusan indeks dan sanksi.",
+         "**Lapis Asia Tenggara:** Singapura muncul sebagai simpul narasi (tudingan GIC/Temasek, dibantah) sekaligus pusat operasional regional MSCI. Pertemuan pemerintah–Danantara–MSCI berlangsung di Bangkok ^19^. Malaysia dan Thailand adalah pesaing alokasi dana EM ASEAN.",
+         "**Lapis global:** pemegang saham MSCI (BlackRock, Vanguard, State Street) sekaligus penerbit ETF yang mengikuti indeks MSCI, termasuk EIDO (iShares/BlackRock). Bank (UBS, Goldman) menjadi saluran informasi investor. FTSE Russell bergerak paralel.",
+         "**MSCI adalah broker struktural** (betweenness 0,92): hampir semua jalur antara regulator Indonesia dan investor global melewatinya."
+        ]
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "t_section",
+   "no": "08",
+   "label": "SIAPA DI BELAKANG MSCI",
+   "title": "Siapa di Belakang MSCI? Fakta vs Spekulasi",
+   "blocks": [
+    {
+     "t": "cols",
+     "widths": [
+      1,
+      1
+     ],
+     "columns": [
+      [
+       {
+        "t": "chart",
+        "kind": "hbars",
+        "caption": "Pemegang saham institusional terbesar MSCI Inc. (13F, 30/6/2026). Kepemilikan institusional 92,4% ^55^.",
+        "title": "Pemegang 13F terbesar MSCI Inc. (30/6/2026)",
+        "rows": [
+         {
+          "label": "BlackRock",
+          "value": 7.51,
+          "tone": "strong"
+         },
+         {
+          "label": "Vanguard Capital Mgmt",
+          "value": 6.38,
+          "tone": "strong"
+         },
+         {
+          "label": "Vanguard Portfolio Mgmt",
+          "value": 5.72,
+          "tone": "strong"
+         },
+         {
+          "label": "BAMCO (Baron)",
+          "value": 4.41,
+          "tone": "light"
+         },
+         {
+          "label": "State Street",
+          "value": 4.39,
+          "tone": "strong"
+         },
+         {
+          "label": "Morgan Stanley",
+          "value": 2.92,
+          "tone": "red"
+         },
+         {
+          "label": "T. Rowe Price",
+          "value": 2.82,
+          "tone": "light"
+         },
+         {
+          "label": "Geode Capital",
+          "value": 2.68,
+          "tone": "strong"
+         },
+         {
+          "label": "Viking Global",
+          "value": 1.59,
+          "tone": "light"
+         },
+         {
+          "label": "Principal Financial",
+          "value": 1.55,
+          "tone": "light"
+         },
+         {
+          "label": "Norges Bank",
+          "value": 1.18,
+          "tone": "light"
+         }
+        ],
+        "x": [
+         0,
+         8
+        ],
+        "unit": "%",
+        "height": 230
+       },
+       {
+        "t": "bullets",
+        "title": "Dewan direksi (calon RUPS 2026)",
+        "items": [
+         "Henry A. Fernandez (Chairman & CEO), Robert G. Ashe, Robin Matlock, Jacques Perold, Sandy Rattray, Linda Riefler, Michelle Seitz, Marcus Smith, Rajat Taneja, Paula Volent, June Yang ^54^."
+        ]
+       },
+       {
+        "t": "bullets",
+        "title": "Warisan Morgan Stanley",
+        "items": [
+         "Morgan Stanley memegang MSCI hingga pelepasan penuh pada 2009. Kini Morgan Stanley hanya salah satu pemegang 13F (2,92%) tanpa kendali ^53,55^."
+        ]
+       }
+      ],
+      [
+       {
+        "t": "table",
+        "title": null,
+        "columns": [
+         "Klaim",
+         "Status",
+         "Catatan"
+        ],
+        "rows": [
+         [
+          "MSCI dimiliki manajer aset besar AS",
+          "FAKTA",
+          "BlackRock 7,5%, Vanguard ~12,1% (2 entitas), State Street 4,4%. Pola umum saham S&P 500, bukan kendali."
+         ],
+         [
+          "MSCI mendapat untung dari indeks",
+          "FAKTA",
+          "Pendapatan Indeks US$1,79 miliar (FY2025) berasal dari lisensi dan langganan, termasuk biaya berbasis AUM ETF."
+         ],
+         [
+          "Pemegang saham mengarahkan keputusan klasifikasi",
+          "TIDAK TERBUKTI",
+          "Klasifikasi diputuskan lewat konsultasi publik dan komite indeks MSCI. Tidak ada bukti intervensi pemegang saham."
+         ],
+         [
+          "GIC/Temasek menekan MSCI",
+          "DIBANTAH",
+          "Tudingan M. Lutfi. GIC dan Temasek membantah (“*patently untrue*”) ^27,28^."
+         ],
+         [
+          "Akuisisi BYAN oleh Haji Isam memicu MSCI",
+          "TIDAK TERBUKTI",
+          "Opini media/analis ^50^. Dokumen MSCI tidak menyebut BYAN; MSCI menyoroti HSC dan konsentrasi kepemilikan secara umum ^2^."
+         ],
+         [
+          "Investor global “bersekongkol” menjatuhkan IHSG",
+          "SPEKULASI",
+          "Narasi media sosial. Justru investor menekan MSCI agar menjelaskan langkahnya ^24^."
+         ],
+         [
+          "Ada kepentingan geopolitik",
+          "TERBUKA",
+          "Dibahas akademisi (UMY), tanpa bukti dokumenter [belum terverifikasi]."
+         ]
+        ],
+        "widths": [
+         0.32,
+         0.22,
+         0.46
+        ],
+        "status_col": 1
+       },
+       {
+        "t": "callout",
+        "style": "dark",
+        "text": "**Kesimpulan:** “Di belakang MSCI” secara faktual adalah **kepemilikan institusional yang tersebar** dan **klien investor** (manajer aset, dana pensiun, dana kekayaan negara) yang membayar MSCI untuk standar investabilitas. Kepentingan mereka adalah pasar yang bisa dibeli dan dijual secara adil, bukan menjatuhkan negara tertentu. Klaim konspirasi **tidak didukung bukti**."
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "t_section",
+   "no": "09",
+   "label": "KESIMPULAN & REKOMENDASI",
+   "title": "Kesimpulan dan Rekomendasi",
+   "blocks": [
+    {
+     "t": "cards",
+     "title": null,
+     "grid": 3,
+     "accent": true,
+     "items": [
+      {
+       "title": "1. Masalahnya tata kelola pasar",
+       "text": "MSCI konsisten selama sembilan bulan: free float, transparansi kepemilikan, dan penegakan HSC. Reformasi regulasi sudah berjalan, tetapi penegakan dan rekam jejak belum meyakinkan."
+      },
+      {
+       "title": "2. Dampak finansial besar, riil moderat",
+       "text": "Kapitalisasi MSCI Indonesia −55%, IHSG −37,8% YTD, jual bersih asing Rp94,87 T. IKK turun tetapi masih optimis, dan PMA tetap tumbuh."
+      },
+      {
+       "title": "3. Risiko politik dari dua suara",
+       "text": "Bingkai “tidak takut” efektif di media, tetapi publik daring cenderung kontra (PRS −16,3) dan investor membaca inkonsistensi."
+      }
+     ]
+    },
+    {
+     "t": "cols",
+     "widths": [
+      1,
+      1
+     ],
+     "columns": [
+      [
+       {
+        "t": "numbered",
+        "title": "Untuk Bakom / komunikasi pemerintah",
+        "items": [
+         "**Satu pintu, satu narasi:** “Reformasi pasar modal untuk melindungi investor Indonesia”. Hindari bingkai konfrontasi dengan MSCI atau negara tetangga.",
+         "**Selaraskan Presiden dan teknokrat:** pesan Presiden berikutnya sebaiknya menegaskan dukungan pada penegakan OJK, misalnya “tidak takut, karena kita bersih-bersih”.",
+         "**Jangan mengamplifikasi konspirasi** (GIC/Temasek, BYAN). Hindari buzzer, karena pola amplifikasi terkoordinasi mudah terdeteksi dan merusak kredibilitas.",
+         "**Bahasa rakyat:** jelaskan kaitan pasar modal dengan dana pensiun, BPJS, dan rupiah, untuk menjawab narasi “rakyat tidak main saham”.",
+         "**Pantau harian** PRS, MAS, dan Viral Meter hingga keputusan Juni 2027, serta luruskan hoaks kurs (mis. “Rp20.000”)."
+        ]
+       }
+      ],
+      [
+       {
+        "t": "numbered",
+        "title": "Untuk OJK / BEI / KSEI",
+        "items": [
+         "**Tanggapan konsultasi berbasis data** sebelum 30/4/2027: daftar kasus HSC yang ditindak, denda yang dibayar, dan data free float terverifikasi.",
+         "**Data terbuka bulanan:** kepemilikan ≥1% dan free float per emiten dalam format yang dapat diverifikasi MSCI.",
+         "**Penegakan yang terlihat:** percepat kasus BREN/DSSA/CUAN dan HSC lainnya, dengan tenggat dan sanksi yang jelas.",
+         "**Saluran rutin dengan MSCI dan FTSE**, agar tidak ada lagi “tidak menerima peringatan”.",
+         "**Demutualisasi BEI** dan perlindungan investor ritel dengan peta jalan yang dipublikasikan."
+        ]
+       },
+       {
+        "t": "callout",
+        "style": "dark",
+        "text": "**Skenario hingga 30/6/2027:** (a) tetap EM bila penegakan terbukti; (b) Frontier sebagai kompromi; (c) Standalone bila tidak ada kemajuan. Preseden media menunjukkan peluang selamat kecil ^42,69^ [belum terverifikasi]."
+       }
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "type": "t_section",
+   "no": "10",
+   "label": "METODOLOGI & SUMBER",
+   "title": "Metodologi, Keterbatasan, dan Sumber",
+   "blocks": [
+    {
+     "t": "cols",
+     "widths": [
+      1.25,
+      1
+     ],
+     "columns": [
+      [
+       {
+        "t": "bullets",
+        "title": "Alur data",
+        "items": [
+         "**Pasar:** harga harian Yahoo Finance (yfinance) 1/6/2025–23/10/2026. Enam titik outlier USD/IDR (deviasi >1,5% dari median 7 hari) dibuang. Event study memakai model pasar EIDO vs EEM dengan estimasi [−120,−21].",
+         "**Riil:** IKK BI, investasi BKPM, korelasi bulanan n=9 (indikatif).",
+         "**Media:** Google News RSS (11 kueri × ID/EN). Judul unik dikode P/K/N/I/B terhadap pemerintah, lalu dibobot tier (Nasional/Asing 1,0; Daerah 0,75; Publik 0,5).",
+         "**Sosial:** X API (117 post, hitungan 7 hari), TikTok via Apify (36 video, 300 komentar), dikode manual. PRS, MAS, dan Viral Meter mengikuti metode BAKOM DAILY; SMAS memakai proxy."
+        ],
+        "small": true
+       }
+      ],
+      [
+       {
+        "t": "callout",
+        "style": "dark",
+        "text": "**Keterbatasan:** hitungan X hanya 7 hari (puncak 15–17/10 tidak tercakup); IG/YouTube tidak di-scrape; belum ada survei approval pasca-15/10; yield SBN berupa angka titik; tidak ada seri arus asing harian resmi; jaringan SNA disusun dari sumber laporan, bukan data relasional lengkap.",
+        "small": true
+       }
+      ]
+     ]
+    },
+    {
+     "t": "sources",
+     "title": "Sumber",
+     "items": [
+      {
+       "n": 1,
+       "text": "MSCI, “MSCI Launches Consultation on a Proposal to Reclassify Indonesia…”, siaran pers 15/10/2026",
+       "url": "https://ir.msci.com/news-releases/news-release-details/msci-…"
+      },
+      {
+       "n": 2,
+       "text": "MSCI, Consultation on Potential Reclassification of Indonesia (dokumen konsultasi, Okt 2026)",
+       "url": "https://www.msci.com/downloads/documents/indexes/consultatio…"
+      },
+      {
+       "n": 3,
+       "text": "MSCI, pengumuman hasil konsultasi free float Indonesia, 27/1/2026",
+       "url": "https://app2.msci.com/webapp/index_ann/DocGet?format=html&la…"
+      },
+      {
+       "n": 4,
+       "text": "Kompas.com, “MSCI uji wacana gunakan data KSEI untuk estimasi free float”, 28/10/2025",
+       "url": "https://money.kompas.com/read/2025/10/28/120051226/msci-uji-…"
+      },
+      {
+       "n": 5,
+       "text": "The Straits Times, “Indonesian stocks plunge 7% after MSCI warning on investability”, 28/1/2026",
+       "url": "https://www.straitstimes.com/business/companies-markets/indo…"
+      },
+      {
+       "n": 6,
+       "text": "CNA, “Top Indonesian financial regulators quit after US$80 billion market meltdown”, 30/1/2026",
+       "url": "https://www.channelnewsasia.com/asia/top-indonesian-financia…"
+      },
+      {
+       "n": 7,
+       "text": "The Business Times, “MSCI warning helps Indonesia… finance minister says”, 3/2/2026",
+       "url": "https://www.businesstimes.com.sg/international/asean/msci-wa…"
+      },
+      {
+       "n": 8,
+       "text": "OJK, siaran pers bersama OJK–BEI–KSEI: percepat reformasi integritas pasar modal, 9/2/2026",
+       "url": "https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/O…"
+      },
+      {
+       "n": 9,
+       "text": "Jakarta Globe, “After MSCI’s Warning, FTSE Pauses Indonesia Index Moves”, 24/2/2026 (via Google News)",
+       "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxQb0tLRi1…"
+      },
+      {
+       "n": 10,
+       "text": "Jakarta Globe, “Prabowo ‘Furious’ Over Stock Market Rout After MSCI Warning, Brother Says”, 11/2/2026 (via Google News)",
+       "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOY3VoQVB…"
+      },
+      {
+       "n": 11,
+       "text": "“Indonesia cuts shareholder disclosure threshold to 1%…”, 3/3/2026 (via Google News)",
+       "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxQTVhmX3R…"
+      },
+      {
+       "n": 12,
+       "text": "OJK, “OJK, BEI dan KSEI Tuntaskan Empat Agenda Reformasi Transparansi Pasar Modal”, 8/4/2026",
+       "url": "https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/O…"
+      },
+      {
+       "n": 13,
+       "text": "Reuters, “MSCI extends review of Indonesian stock market reforms to June”, 21/4/2026",
+       "url": "https://www.reuters.com/world/asia-pacific/msci-extends-revi…"
+      },
+      {
+       "n": 14,
+       "text": "Reuters, “Indonesian stocks slide after MSCI removes six companies…”, 13/5/2026",
+       "url": "https://www.reuters.com/world/asia-pacific/indonesian-stocks…"
+      },
+      {
+       "n": 15,
+       "text": "MSCI, siaran pers 2026 Market Classification Review, 23/6/2026",
+       "url": "https://www.msci.com/downloads/documents/press-releases/medi…"
+      },
+      {
+       "n": 16,
+       "text": "Indonesia Business Post, “MSCI keeps Indonesia as emerging market, freeze remains”, Agt 2026",
+       "url": "https://indonesiabusinesspost.com/7152/markets-and-finance/m…"
+      },
+      {
+       "n": 17,
+       "text": "ANTARA, “MSCI buka konsultasi turunkan pasar modal RI ke standalone market”, 16/10/2026",
+       "url": "https://www.antaranews.com/berita/5790309/msci-buka-konsulta…"
+      },
+      {
+       "n": 18,
+       "text": "Bloomberg, “Indonesia Caught Off Guard by Surprise MSCI Downgrade Warning”, 16/10/2026 (via Google News)— https://news.google.com/rss/articles/CBMitgFBVV95cUxQdEJRNk5…",
+       "url": ""
+      },
+      {
+       "n": 19,
+       "text": "Jakarta Globe, “Indonesia Surprised by MSCI Downgrade Despite Bangkok Talks”, 16/10/2026 (via Google News)— https://news.google.com/rss/articles/CBMilwFBVV95cUxNdjNjMTZ…",
+       "url": ""
+      },
+      {
+       "n": 20,
+       "text": "OJK, “OJK Delivers Sanction Letters to DSSA, CUAN, BREN”, Okt 2026",
+       "url": "https://ojk.go.id/en/berita-dan-kegiatan/siaran-pers/Pages/O…"
+      },
+      {
+       "n": 21,
+       "text": "CNBC Indonesia, “80 saham HSC didepak dari IHSG…”, 19/10/2026",
+       "url": "https://www.cnbcindonesia.com/market/20261019183007-17-77763…"
+      },
+      {
+       "n": 22,
+       "text": "Suara.com, “BEI klaim bukan kasta terendah…”, 16/10/2026",
+       "url": "https://www.suara.com/bisnis/2026/10/16/135502/bei-klaim-buk…"
+      },
+      {
+       "n": 23,
+       "text": "investor.id, “BEI Akui Tak Dapat Peringatan MSCI Sebelum Pengumuman Standalone Market”, 19/10/2026 (via Google News)",
+       "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQZkRTMml…"
+      },
+      {
+       "n": 24,
+       "text": "NDTV Profit/Bloomberg, “MSCI pressed by investors to justify drastic Indonesia warning”, 20/10/2026",
+       "url": "https://www.ndtvprofit.com/markets/msci-pressed-by-investors…"
+      },
+      {
+       "n": 25,
+       "text": "detikNews, “Prabowo beri pesan ke MSCI: bangsa Indonesia tidak takut dan tak akan gentar”, 21/10/2026",
+       "url": "https://news.detik.com/berita/d-8717637/prabowo-beri-pesan-k…"
+      },
+      {
+       "n": 26,
+       "text": "Kompas.com, “Said Abdullah: MSCI bukan nabi…”, 18/10/2026",
+       "url": "https://nasional.kompas.com/read/2026/10/18/11460031/said-ab…"
+      },
+      {
+       "n": 27,
+       "text": "The Straits Times, “GIC, Temasek deny allegations of pressuring MSCI to downgrade Indonesia”, 21/10/2026",
+       "url": "https://www.straitstimes.com/business/gic-temasek-deny-alleg…"
+      },
+      {
+       "n": 28,
+       "text": "Tirto.id, “BEI-OJK ogah respons tudingan eks Mendag Lutfi ke Singapura-MSCI”, 21/10/2026 (via Google News)— https://news.google.com/rss/articles/CBMijwFBVV95cUxOZFpYb00…",
+       "url": ""
+      },
+      {
+       "n": 29,
+       "text": "CNN Indonesia, “Eks Wamenlu Dino wanti-wanti status RI di MSCI: siasati, bukan dilawan”, 24/10/2026",
+       "url": "https://www.cnnindonesia.com/ekonomi/20261024111814-92-14191…"
+      },
+      {
+       "n": 30,
+       "text": "CNBC Indonesia, “Airlangga buka suara soal MSCI, soroti free float 15% & demutualisasi”, 23/10/2026",
+       "url": "https://www.cnbcindonesia.com/market/20261023133013-17-77890…"
+      },
+      {
+       "n": 31,
+       "text": "detikFinance, “Bos Danantara minta peringatan MSCI jangan dianggap enteng”, 22/10/2026",
+       "url": "https://finance.detik.com/bursa-dan-valas/d-8718773/bos-dana…"
+      },
+      {
+       "n": 32,
+       "text": "IDNFinancials, “Goldman Sachs: MSCI threat could trigger US$5.6 billion in outflows”, Okt 2026",
+       "url": "https://www.idnfinancials.com/news/70484/goldman-sachs-msci-…"
+      },
+      {
+       "n": 33,
+       "text": "IDNFinancials, “Fitch outlines impact of Indonesia downgrade by MSCI”, 23/10/2026",
+       "url": "https://www.idnfinancials.com/news/70732/fitch-outlines-impa…"
+      },
+      {
+       "n": 34,
+       "text": "IDX Channel, “Aksi jual investor asing tembus Rp94,87 triliun sepanjang 2026”, 24/10/2026",
+       "url": "https://www.idxchannel.com/market-news/aksi-jual-investor-as…"
+      },
+      {
+       "n": 35,
+       "text": "Bank Indonesia, siaran pers RDG 20–21 Oktober 2026",
+       "url": "https://www.bi.go.id/en/publikasi/ruang-media/news-release/P…"
+      },
+      {
+       "n": 36,
+       "text": "CNBC Indonesia Research, “Yield surat utang pemerintah naik tajam…”, 22/10/2026",
+       "url": "https://www.cnbcindonesia.com/research/20261022102127-128-77…"
+      },
+      {
+       "n": 37,
+       "text": "Kementerian Investasi/BKPM, siaran pers realisasi investasi TW III 2026",
+       "url": "https://bkpm.go.id/id/info/siaran-pers/dua-tahun-pemerintaha…"
+      },
+      {
+       "n": 38,
+       "text": "Bank Indonesia, Survei Konsumen September 2026 (siaran pers)",
+       "url": "https://www.bi.go.id/id/publikasi/ruang-media/news-release/P…"
+      },
+      {
+       "n": 39,
+       "text": "Kompas.com, “Ketua OJK beri penjelasan ke Prabowo soal anjloknya IHSG karena MSCI”, 23/10/2026 (via GoogleNews)",
+       "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOS0d3YWp…"
+      },
+      {
+       "n": 40,
+       "text": "Bisnis.com, “Suahasil ungkap maksud Prabowo lakukan penghematan di tengah sorotan MSCI”, 22/10/2026 (viaGoogle News)",
+       "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNTVprdGx…"
+      },
+      {
+       "n": 41,
+       "text": "Financial Times, “Indonesia should heed MSCI’s warning” (editorial), 21/10/2026 (via Google News)",
+       "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxQaFJhd1d…"
+      },
+      {
+       "n": 42,
+       "text": "Bisnis.com, “Preseden historis MSCI: 83% konsultasi downgrade berujung penurunan status”, 16/10/2026 (via Google News)",
+       "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxOSFhXeHN…"
+      },
+      {
+       "n": 43,
+       "text": "Bisnis.com, “Analis Alethia Capital: langkah MSCI … terlalu ekstrem”, 20/10/2026 (via Google News)",
+       "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxOaGU0YTd…"
+      },
+      {
+       "n": 44,
+       "text": "“Indonesia needs stricter enforcement to mitigate MSCI downgrade risk: Macquarie Capital”, 20/10/2026 (via Google News)",
+       "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxQalg1Tll…"
+      },
+      {
+       "n": 45,
+       "text": "“INDEF desak OJK percepat reformasi pasar modal…”, 20/10/2026 (via Google News)",
+       "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxNd083SUl…"
+      },
+      {
+       "n": 46,
+       "text": "InvestorTrust, “Batavia AM: status standalone MSCI tak berarti investor asing hengkang”, 21/10/2026 (via Google News)",
+       "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPYkpCV3M…"
+      },
+      {
+       "n": 47,
+       "text": "ANTARA, “Prabowo terima saran DEN soal MSCI, reformasi pasar modal berlanjut”, 20/10/2026 (via Google News)",
+       "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQSGFzaG5…"
+      },
+      {
+       "n": 48,
+       "text": "Warta Ekonomi, “Prabowo bilang tak takut MSCI, ekonom AS ini langsung beri respons menohok”, 23/10/2026 (via Google News)",
+       "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQX3NRSkl…"
+      },
+      {
+       "n": 49,
+       "text": "Energy World Indonesia, “MSCI Standalone, Rupiah Tembus Rp20.000”, 19/10/2026 (via Google News)",
+       "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNOGViV2x…"
+      },
+      {
+       "n": 50,
+       "text": "“Akuisisi BYAN oleh Haji Isam dinilai jadi pemicu MSCI…”, 18/10/2026 (via Google News)",
+       "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxOdDR3ajh…"
+      },
+      {
+       "n": 51,
+       "text": "MSCI, hasil keuangan Q4 & FY2025",
+       "url": "https://ir.msci.com/news-releases/news-release-details/msci-…"
+      },
+      {
+       "n": 52,
+       "text": "MSCI, hasil keuangan Q3 2026",
+       "url": "https://ir.msci.com/news-releases/news-release-details/msci-…"
+      },
+      {
+       "n": 53,
+       "text": "Wikipedia, “MSCI” (sejarah korporasi: Capital International, Morgan Stanley, Barra, IPO 2007, pemisahan 2009)— https://en.wikipedia.org/wiki/MSCI",
+       "url": ""
+      },
+      {
+       "n": 54,
+       "text": "MSCI, Proxy Statement 2026 (SEC EDGAR)",
+       "url": "https://www.sec.gov/Archives/edgar/data/1408198/000140819826…"
+      },
+      {
+       "n": 55,
+       "text": "Business Quant, kepemilikan institusional MSCI (13F per 30/6/2026)",
+       "url": "https://businessquant.com/stocks/msci/institutional-ownership/"
+      },
+      {
+       "n": 56,
+       "text": "MSCI, Market Classification framework",
+       "url": "https://www.msci.com/indexes/index-resources/market-classification"
+      },
+      {
+       "n": 57,
+       "text": "ANTARA, “Survei PPI: 65,2 persen puas kinerja Presiden Prabowo”, Okt 2026",
+       "url": "https://www.antaranews.com/berita/5794757/survei-ppi-652-per…"
+      },
+      {
+       "n": 58,
+       "text": "Saiful Mujani (SMRC), “Kepuasan publik … menurun tajam, dari 81,2 menjadi 51,1 persen”, Jul 2026",
+       "url": "https://saifulmujani.com/kepuasan-publik-terhadap-kinerja-pr…"
+      },
+      {
+       "n": 59,
+       "text": "detikNews, “Survei Indikator Politik: kepuasan kinerja Presiden Prabowo 79,9%”, Feb 2026",
+       "url": "https://news.detik.com/berita/d-8346552/survei-indikator-pol…"
+      },
+      {
+       "n": 60,
+       "text": "RRI, “Survei LSI (Laboratorium Suara Indonesia): kepuasan … 78,7 persen”, Agt 2026",
+       "url": "https://rri.co.id/nasional/2632000/survei-lsi-kepuasan-publi…"
+      },
+      {
+       "n": 61,
+       "text": "X API (pencarian & hitungan post terbaru, 7 hari), diakses 24/10/2026",
+       "url": "https://x.com/search?q=MSCI%20Indonesia"
+      },
+      {
+       "n": 62,
+       "text": "Google News RSS, 11 kueri × 2 lokal (ID/EN), diakses 24/10/2026",
+       "url": "https://news.google.com/"
+      },
+      {
+       "n": 63,
+       "text": "Yahoo Finance via yfinance: ^JKSE, IDR=X, EIDO, EEM, MSCI, saham LQ, ^GSPC, DXY (diambil 24/10/2026)",
+       "url": "https://finance.yahoo.com/quote/%5EJKSE/"
+      },
+      {
+       "n": 64,
+       "text": "Apify clockworks/tiktok-scraper & tiktok-comments-scraper (36 video, 300 komentar), 24/10/2026",
+       "url": "https://apify.com/clockworks/tiktok-scraper"
+      },
+      {
+       "n": 65,
+       "text": "Metodologi BAKOM DAILY (PRS, MAS, Viral Meter) – dokumen kerja internal",
+       "url": ""
+      },
+      {
+       "n": 66,
+       "text": "Bloomberg, “Indonesia unveils $117 million in fines after MSCI warning”, 17/10/2026 (via Google News)",
+       "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQdWk3dl8…"
+      },
+      {
+       "n": 67,
+       "text": "detikFinance, “336 investor asing colek OJK usai MSCI buka opsi bursa RI turun kasta”, 22/10/2026 (via Google News)",
+       "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxOaFM4RFg…"
+      },
+      {
+       "n": 68,
+       "text": "CNBC Indonesia, “MSCI mau turunkan status RI, Kemlu siapkan jurus ini”, 22/10/2026 (via Google News)",
+       "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNTUFXMVN…"
+      },
+      {
+       "n": 69,
+       "text": "Emitennews, “Konsultasi MSCI dimulai, rekam jejak hanya Peru & Nigeria yang selamat”, 16/10/2026 (via GoogleNews)",
+       "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxQTU1vblF…"
+      },
+      {
+       "n": 70,
+       "text": "The Jakarta Post, “IDX director steps down after stocks plunge amid MSCI warning”, 30/1/2026 (via Google News)",
+       "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPM1ZMMFN…"
+      },
+      {
+       "n": 71,
+       "text": "Kumparan, “OJK bantah reformasi baru jalan usai ancaman standalone market MSCI”, 20/10/2026 (via Google News)",
+       "url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxNRnM0UFp…"
+      },
+      {
+       "n": 72,
+       "text": "Bloomberg, “Indonesia’s richest billionaires lose $5.9 billion as MSCI warning triggers record two-day…”, 21/10/2026 (via Google News)",
+       "url": "https://news.google.com/rss/articles/CBMi2wFBVV95cUxOV0ZVam5…"
+      },
+      {
+       "n": 73,
+       "text": "FRED, OECD Consumer Confidence Indonesia (CCRETT01IDM661N)",
+       "url": "https://fred.stlouisfed.org/series/CCRETT01IDM661N"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
