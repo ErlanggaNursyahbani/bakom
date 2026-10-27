@@ -67,11 +67,12 @@ export const STAGES: readonly { stage: JobStage; label: string; until: number }[
   { stage: "pdf", label: "Membuat PDF", until: 100 },
 ];
 
-export const PUBLICATION: Record<Publication, { tone: ChipTone; label: string }> = {
-  private: { tone: "neutral", label: "Privat" },
-  in_review: { tone: "gold", label: "Menunggu persetujuan" },
-  published: { tone: "positive", label: "Terbit" },
-  rejected: { tone: "negative", label: "Ditolak" },
+/** label = the preview; short = the narrow Riwayat list. */
+export const PUBLICATION: Record<Publication, { tone: ChipTone; label: string; short: string }> = {
+  private: { tone: "neutral", label: "Privat", short: "Privat" },
+  in_review: { tone: "gold", label: "Menunggu persetujuan", short: "Diajukan" },
+  published: { tone: "positive", label: "Terbit", short: "Terbit" },
+  rejected: { tone: "negative", label: "Ditolak", short: "Ditolak" },
 };
 
 export const TOPIC_MIN = 3;

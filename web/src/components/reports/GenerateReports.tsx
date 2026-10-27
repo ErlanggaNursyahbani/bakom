@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { FileBarChart2, Landmark, Newspaper, Search, Sparkles, type LucideIcon } from "lucide-react";
-import { Chip, SectionPanel } from "@/components/ui";
+import { Clock, FileBarChart2, Landmark, Newspaper, Search, Sparkles, type LucideIcon } from "lucide-react";
+import { Button, Chip, SectionPanel } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { fmtDate, fmtDateTime, fmtNumber } from "@/lib/format";
 import { generateReportAction } from "@/lib/reports/generate-actions";
@@ -18,7 +18,11 @@ function JobChip({ job }: { job: ReportJob }) {
   if (job.status === "failed") return <Chip tone="negative" dot>Gagal</Chip>;
   if (job.status !== "done") return <Chip tone="accent" dot>Disusun</Chip>;
   const p = PUBLICATION[job.publication];
-  return <Chip tone={p.tone} dot>{p.label}</Chip>;
+  return (
+    <Chip tone={p.tone} dot title={p.label}>
+      {p.short}
+    </Chip>
+  );
 }
 
 /**
@@ -56,66 +60,65 @@ export function GenerateReports({
             const Icon = ICON[g.kind];
             return (
               <li key={g.kind} className="rounded-[var(--radius-md)] px-2 py-3 transition-colors duration-[var(--dur-fast)] hover:bg-sunken">
-                <div className="flex items-start gap-3">
-                  <Icon aria-hidden className="mt-0.5 size-[18px] shrink-0 text-accent-fg" />
-                  <form action={generateReportAction} className="flex min-w-0 flex-1 flex-wrap items-start gap-x-3 gap-y-2.5">
-                    <div className="min-w-0 flex-[1_1_14rem]">
-                      <h3 className="flex flex-wrap items-baseline gap-x-2 font-display text-base font-extrabold text-fg">
-                        {g.label}
-                        <span className="meta">{g.format}</span>
-                      </h3>
-                      <p className="text-sm text-fg-muted">{g.description}</p>
-                    </div>
-                    <input type="hidden" name="jenis" value={g.kind} />
-                    <input type="hidden" name="d" value={date} />
-                    {g.input && (
-                      <div className="basis-full">
-                        {g.input === "issue" ? (
-                          <>
-                            <label htmlFor={`gen-${g.kind}`} className="sr-only">
-                              Isu untuk {g.label}
-                            </label>
-                            <select id={`gen-${g.kind}`} name="isu" required disabled={!g.ready || issues.length === 0} className={cn(fieldCls, "max-w-[20rem]")}>
-                              {issues.map((i) => (
-                                <option key={i.key} value={i.key}>
-                                  {i.name}
-                                  {i.vm !== null ? ` · VM ${fmtNumber(i.vm, { digits: 1 })}` : ""}
-                                </option>
-                              ))}
-                            </select>
-                          </>
-                        ) : (
-                          <>
-                            <label htmlFor={`gen-${g.kind}`} className="sr-only">
-                              Topik untuk {g.label}
-                            </label>
-                            <input
-                              id={`gen-${g.kind}`}
-                              name="topik"
-                              required
-                              minLength={TOPIC_MIN}
-                              maxLength={TOPIC_MAX}
-                              disabled={!g.ready}
-                              placeholder="mis. reaksi publik soal harga cabai pekan ini"
-                              className={fieldCls}
-                            />
-                          </>
-                        )}
-                      </div>
+                {/* One shape per row: title + description left, the action in a fixed slot right (aligned with the title),
+                    the row's input underneath. A report whose template is still coming shows no input. */}
+                <form action={generateReportAction} className="grid grid-cols-[18px_minmax(0,1fr)] gap-x-3 gap-y-2.5 sm:grid-cols-[18px_minmax(0,1fr)_auto]">
+                  <Icon aria-hidden className={cn("mt-0.5 size-[18px]", g.ready ? "text-accent-fg" : "text-fg-subtle")} />
+                  <div className="min-w-0">
+                    <h3 className="flex flex-wrap items-baseline gap-x-2 font-display text-base font-extrabold text-fg">
+                      {g.label}
+                      <span className="meta">{g.format}</span>
+                    </h3>
+                    <p className="text-sm text-fg-muted">{g.description}</p>
+                  </div>
+                  <div className="col-start-2 sm:col-start-3 sm:row-start-1">
+                    {g.ready ? (
+                      <SubmitButton size="sm" variant="primary" icon={<Sparkles aria-hidden />} className="w-28 justify-center">
+                        Generate
+                      </SubmitButton>
+                    ) : (
+                      <Button size="sm" variant="secondary" disabled icon={<Clock aria-hidden />} className="w-28 justify-center" title="Template laporan ini sedang dibuat">
+                        Segera
+                      </Button>
                     )}
-                    <div className="flex items-center gap-2">
-                      {g.ready ? (
-                        <SubmitButton size="sm" variant="primary" icon={<Sparkles aria-hidden />}>
-                          Generate
-                        </SubmitButton>
+                  </div>
+                  <input type="hidden" name="jenis" value={g.kind} />
+                  <input type="hidden" name="d" value={date} />
+                  {g.ready && g.input && (
+                    <div className="col-start-2 sm:col-span-2">
+                      {g.input === "issue" ? (
+                        <>
+                          <label htmlFor={`gen-${g.kind}`} className="sr-only">
+                            Isu untuk {g.label}
+                          </label>
+                          <select id={`gen-${g.kind}`} name="isu" required disabled={issues.length === 0} className={fieldCls}>
+                            {issues.map((i) => (
+                              <option key={i.key} value={i.key}>
+                                {i.name}
+                                {i.vm !== null ? ` · VM ${fmtNumber(i.vm, { digits: 1 })}` : ""}
+                              </option>
+                            ))}
+                          </select>
+                        </>
                       ) : (
-                        <Chip tone="neutral" title="Template laporan ini sedang dibuat">
-                          Segera
-                        </Chip>
+                        <>
+                          <label htmlFor={`gen-${g.kind}`} className="sr-only">
+                            Topik untuk {g.label}
+                          </label>
+                          <input
+                            id={`gen-${g.kind}`}
+                            name="topik"
+                            required
+                            minLength={TOPIC_MIN}
+                            maxLength={TOPIC_MAX}
+                            placeholder="mis. reaksi publik soal harga cabai pekan ini"
+                            className={fieldCls}
+                          />
+                        </>
                       )}
                     </div>
-                  </form>
-                </div>
+                  )}
+                </form>
               </li>
             );
           })}
@@ -133,7 +136,7 @@ export function GenerateReports({
                 href={`/laporan?d=${j.editionDate}&laporan=${j.id}#generate`}
                 aria-current={j.id === selected ? "true" : undefined}
                 className={cn(
-                  "flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[var(--radius-md)] border px-2 py-2 transition-colors duration-[var(--dur-fast)]",
+                  "grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 rounded-[var(--radius-md)] border px-2 py-2 transition-colors duration-[var(--dur-fast)]",
                   j.id === selected ? "border-accent-line bg-accent-soft" : "border-transparent hover:bg-sunken",
                 )}
               >
@@ -142,8 +145,10 @@ export function GenerateReports({
                     {specOf(j.kind).label}
                     {j.params.request ? ` · ${j.params.request}` : ""}
                   </span>
+                  {/* two fixed lines, so every row has the same shape whatever the chip's width */}
+                  <span className="meta block">Edisi {fmtDate(j.editionDate)}</span>
                   <span className="meta block">
-                    Edisi {fmtDate(j.editionDate)} · {fmtDateTime(j.createdAt)}
+                    Dibuat {fmtDateTime(j.createdAt)}
                     {j.requestedBy !== userId ? ` · ${j.requesterName}` : ""}
                   </span>
                 </span>
