@@ -5771,6 +5771,699 @@
    ],
    "reading_note": "Cara membaca: PTS = ½ MAS + ½ PRS; bila komentar warganet tipis, bobot PRS diturunkan sebanding kecukupan data dan nilai ditandai * (indikatif). Hijau = pro (≥ +20 tua, ≥ +10 muda), merah = kontra (≤ −20 tua, ≤ −10 muda), abu-abu = berimbang. Jabatan dibaca sebagai pemegang jabatan selama periode; Menkeu mencakup pergantian pejabat dalam periode ini.",
    "footnote": "Sumber: judul berita daring dan unggahan serta komentar publik 23 Jul – 23 Okt 2026 yang menyebut jabatan/nama tokoh; komentar dibaca dan diberi label satu per satu (pro/kontra/netral; tidak relevan, spam, dan unggahan terkoordinasi dibuang). Hitungan PTS dari edisi Peta Tokoh 3 Bulan 23 Okt (belum diperbarui hari ini). * = indikatif."
+  },
+  {
+   "type": "peta_kanal_media",
+   "ref_page": 22,
+   "header": {
+    "eyebrow": "PETA KANAL MEDIA",
+    "title": "TVRI News, Rakyat Merdeka, Investortrust, dan Tirto memuat judul paling pro; KompasTV, Warta Ekonomi, Pikiran Rakyat, dan Tribunnews paling kritis",
+    "icon": "globe-chat"
+   },
+   "intro": "Posisi logo: ke kanan = makin banyak memberitakan isu pemerintah; ke atas = Media Agenda Score makin pro (intensi redaksi judul berita). Garis putus-putus = median volume. Titik kecil menunjukkan posisi tepat bila logo digeser agar tidak bertumpuk.",
+   "scatter": {
+    "x_label": "Jumlah berita 48 jam (skala log)",
+    "y_label": "MAS (Media Agenda Score): intensi redaksi judul, −100 kontra s.d. +100 pro",
+    "x_scale": "log",
+    "x_min": 6,
+    "x_max": 95,
+    "x_ticks": [
+     7,
+     10,
+     15,
+     20,
+     30,
+     50,
+     70
+    ],
+    "y_min": -60,
+    "y_max": 100,
+    "fixed_y": true,
+    "y_ticks": [
+     -60,
+     -40,
+     -20,
+     0,
+     20,
+     40,
+     60,
+     80,
+     100
+    ],
+    "median_x": 12,
+    "quadrants": {
+     "tl": "Volume kecil · judul cenderung pro",
+     "tr": "Volume besar · judul cenderung pro",
+     "bl": "Volume kecil · judul cenderung kontra",
+     "br": "Volume besar · judul cenderung kontra"
+    },
+    "points": [
+     {
+      "name": "TVRI News",
+      "berita": 7,
+      "score": 71.4
+     },
+     {
+      "name": "garuda.tv",
+      "berita": 9,
+      "score": 62
+     },
+     {
+      "name": "semaraknews.co.id",
+      "berita": 7,
+      "score": 58
+     },
+     {
+      "name": "Nasional Update",
+      "berita": 10,
+      "score": 52
+     },
+     {
+      "name": "beritakota.id",
+      "berita": 7,
+      "score": 45
+     },
+     {
+      "name": "akurat.co",
+      "berita": 7,
+      "score": 37
+     },
+     {
+      "name": "rmoljabar.id",
+      "berita": 8,
+      "score": 40
+     },
+     {
+      "name": "politikindonesia.id",
+      "berita": 9,
+      "score": 31
+     },
+     {
+      "name": "feedberry.com",
+      "berita": 7,
+      "score": 24
+     },
+     {
+      "name": "infoindonesia.id",
+      "berita": 11,
+      "score": 25
+     },
+     {
+      "name": "cirebontimes.com",
+      "berita": 7,
+      "score": 15
+     },
+     {
+      "name": "konteks.co.id",
+      "berita": 8,
+      "score": 17
+     },
+     {
+      "name": "harianterbit.com",
+      "berita": 11,
+      "score": 12
+     },
+     {
+      "name": "kendaripos.fajar.co.id",
+      "berita": 8,
+      "score": 4
+     },
+     {
+      "name": "bontangpost.id",
+      "berita": 7,
+      "score": 0
+     },
+     {
+      "name": "Republika",
+      "berita": 8,
+      "score": -12
+     },
+     {
+      "name": "teras.id",
+      "berita": 7,
+      "score": -23
+     },
+     {
+      "name": "indopolitika.com",
+      "berita": 10,
+      "score": -15
+     },
+     {
+      "name": "afu.id",
+      "berita": 11,
+      "score": -3
+     },
+     {
+      "name": "voi.id",
+      "berita": 8,
+      "score": -28
+     },
+     {
+      "name": "beritanasional.com",
+      "berita": 7,
+      "score": -33
+     },
+     {
+      "name": "pilihanindonesia.com",
+      "berita": 9,
+      "score": -37
+     },
+     {
+      "name": "journalistindependent.com",
+      "berita": 11,
+      "score": -30
+     },
+     {
+      "name": "Law-Justice",
+      "berita": 12,
+      "score": -52
+     },
+     {
+      "name": "Tirto",
+      "berita": 12,
+      "score": 45.5
+     },
+     {
+      "name": "aktual.com",
+      "berita": 12,
+      "score": 63
+     },
+     {
+      "name": "news.harianjogja.com",
+      "berita": 13,
+      "score": 70
+     },
+     {
+      "name": "industry.co.id",
+      "berita": 12,
+      "score": 55
+     },
+     {
+      "name": "owrite.id",
+      "berita": 12,
+      "score": 40
+     },
+     {
+      "name": "koranbumn.com",
+      "berita": 13,
+      "score": 46
+     },
+     {
+      "name": "pojoksatu.id",
+      "berita": 14,
+      "score": 31
+     },
+     {
+      "name": "Koran Jakarta",
+      "berita": 14,
+      "score": 22
+     },
+     {
+      "name": "Liputan6",
+      "berita": 13,
+      "score": 5
+     },
+     {
+      "name": "Okezone",
+      "berita": 14,
+      "score": -7
+     },
+     {
+      "name": "monitorindonesia.com",
+      "berita": 14,
+      "score": -20
+     },
+     {
+      "name": "korankota.com",
+      "berita": 16,
+      "score": -36
+     },
+     {
+      "name": "ketik.com",
+      "berita": 16,
+      "score": 55
+     },
+     {
+      "name": "fajar.co.id",
+      "berita": 17,
+      "score": 41
+     },
+     {
+      "name": "suaralandak.co.id",
+      "berita": 17,
+      "score": 28
+     },
+     {
+      "name": "pantau.com",
+      "berita": 17,
+      "score": 20
+     },
+     {
+      "name": "ntvnews.id",
+      "berita": 17,
+      "score": 4
+     },
+     {
+      "name": "suaragarut.id",
+      "berita": 17,
+      "score": -17
+     },
+     {
+      "name": "Beritasatu",
+      "berita": 18,
+      "score": -13.3
+     },
+     {
+      "name": "Merdeka.com",
+      "berita": 19,
+      "score": -50
+     },
+     {
+      "name": "Rakyat Merdeka",
+      "berita": 21,
+      "score": 47.4
+     },
+     {
+      "name": "Investortrust",
+      "berita": 19,
+      "score": 46.2
+     },
+     {
+      "name": "SINDOnews",
+      "berita": 20,
+      "score": 47
+     },
+     {
+      "name": "JPNN",
+      "berita": 19,
+      "score": 38
+     },
+     {
+      "name": "CNBC Indonesia",
+      "berita": 21,
+      "score": 20
+     },
+     {
+      "name": "RMOL",
+      "berita": 20,
+      "score": 10
+     },
+     {
+      "name": "Bloomberg Technoz",
+      "berita": 22,
+      "score": -5
+     },
+     {
+      "name": "CNN Indonesia",
+      "berita": 22,
+      "score": -15
+     },
+     {
+      "name": "Pikiran Rakyat",
+      "berita": 21,
+      "score": -15.0
+     },
+     {
+      "name": "VIVA",
+      "berita": 23,
+      "score": 42.1
+     },
+     {
+      "name": "iNews",
+      "berita": 24,
+      "score": 20.0
+     },
+     {
+      "name": "kumparan",
+      "berita": 24,
+      "score": 14.3
+     },
+     {
+      "name": "Investor Daily",
+      "berita": 23,
+      "score": 20
+     },
+     {
+      "name": "gadget.qoo10.co.id",
+      "berita": 24,
+      "score": 5
+     },
+     {
+      "name": "inilah.com",
+      "berita": 25,
+      "score": -6
+     },
+     {
+      "name": "Warta Ekonomi",
+      "berita": 27,
+      "score": -18.2
+     },
+     {
+      "name": "Suara.com",
+      "berita": 30,
+      "score": 34.6
+     },
+     {
+      "name": "lensahukum.co.id",
+      "berita": 31,
+      "score": 18.2
+     },
+     {
+      "name": "Disway",
+      "berita": 33,
+      "score": -3.2
+     },
+     {
+      "name": "Kontan",
+      "berita": 32,
+      "score": 4
+     },
+     {
+      "name": "Media Indonesia",
+      "berita": 32,
+      "score": 13.6
+     },
+     {
+      "name": "Metro TV",
+      "berita": 37,
+      "score": 20.0
+     },
+     {
+      "name": "Bisnis.com",
+      "berita": 39,
+      "score": 28.0
+     },
+     {
+      "name": "inforiau.co",
+      "berita": 32,
+      "score": 15
+     },
+     {
+      "name": "chatnews.id",
+      "berita": 40,
+      "score": 13.3
+     },
+     {
+      "name": "ANTARA",
+      "berita": 47,
+      "score": 23.9
+     },
+     {
+      "name": "RRI",
+      "berita": 48,
+      "score": 16.2
+     },
+     {
+      "name": "detikcom",
+      "berita": 44,
+      "score": -2.6
+     },
+     {
+      "name": "demokratis.co.id",
+      "berita": 47,
+      "score": 7.9
+     },
+     {
+      "name": "KompasTV",
+      "berita": 46,
+      "score": -31.1
+     },
+     {
+      "name": "Kompas.com",
+      "berita": 69,
+      "score": 11.4
+     },
+     {
+      "name": "Jawa Pos",
+      "berita": 72,
+      "score": 4.3
+     },
+     {
+      "name": "Tribunnews",
+      "berita": 84,
+      "score": -12.8
+     }
+    ]
+   },
+   "callouts": [
+    {
+     "tone": "pos",
+     "title": "Penguat judul pro",
+     "text": "TVRI News (+71,4), Rakyat Merdeka (+47,4), Investortrust (+46,2), Tirto (+45,5), dan VIVA (+42,1) paling banyak memuat capaian program, bantahan isu Dubes Singapura, pasokan BBM, dan penegakan hukum. ANTARA (+23,9) dan RRI (+16,2) juga cenderung pro."
+    },
+    {
+     "tone": "neg",
+     "title": "Perlu pendekatan khusus",
+     "text": "KompasTV (−31,1), Warta Ekonomi (−18,2), Pikiran Rakyat (−15,0), Beritasatu (−13,3), dan Tribunnews (−12,8) lebih kritis, terutama soal ijazah Wapres, kabut asap, MBG, dan kinerja kabinet."
+    }
+   ],
+   "footnote": "Sumber: berita daring 48 jam; media dengan sedikitnya 7 berita. Situs pemerintah (.go.id) tidak dimasukkan. Logo: favicon situs resmi media dan Wikimedia Commons (kredit di halaman Sumber). Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
+  },
+  {
+   "type": "kanal_media_rincian",
+   "ref_page": 23,
+   "intro": null,
+   "header": {
+    "eyebrow": "PETA KANAL MEDIA (RINCIAN)",
+    "title": "Judul media publik lebih pro daripada media nasional swasta; situs pemerintah jadi kanal tambahan",
+    "icon": "globe-chat"
+   },
+   "bars": {
+    "title": "18 MEDIA DENGAN BERITA TERBANYAK",
+    "x_max": 160,
+    "x_step": 20,
+    "legend": {
+     "neg": "Judul kontra",
+     "neu": "Netral",
+     "pos": "Judul pro"
+    },
+    "rows": [
+     {
+      "name": "Tribunnews",
+      "neg": 37,
+      "neu": 92,
+      "pos": 18,
+      "score": -12.8
+     },
+     {
+      "name": "Jawa Pos",
+      "neg": 11,
+      "neu": 43,
+      "pos": 14,
+      "score": 4.3
+     },
+     {
+      "name": "ANTARA",
+      "neg": 3,
+      "neu": 29,
+      "pos": 14,
+      "score": 23.9
+     },
+     {
+      "name": "KompasTV",
+      "neg": 15,
+      "neu": 27,
+      "pos": 2,
+      "score": -31.1
+     },
+     {
+      "name": "Kompas.com",
+      "neg": 3,
+      "neu": 33,
+      "pos": 8,
+      "score": 11.4
+     },
+     {
+      "name": "demokratis.co.id",
+      "neg": 7,
+      "neu": 21,
+      "pos": 10,
+      "score": 7.9
+     },
+     {
+      "name": "detikcom",
+      "neg": 11,
+      "neu": 17,
+      "pos": 10,
+      "score": -2.6
+     },
+     {
+      "name": "RRI",
+      "neg": 3,
+      "neu": 25,
+      "pos": 9,
+      "score": 16.2
+     },
+     {
+      "name": "Disway",
+      "neg": 8,
+      "neu": 15,
+      "pos": 7,
+      "score": -3.2
+     },
+     {
+      "name": "Metro TV",
+      "neg": 2,
+      "neu": 19,
+      "pos": 8,
+      "score": 20.0
+     },
+     {
+      "name": "chatnews.id",
+      "neg": 4,
+      "neu": 17,
+      "pos": 8,
+      "score": 13.3
+     },
+     {
+      "name": "Suara.com",
+      "neg": 1,
+      "neu": 14,
+      "pos": 10,
+      "score": 34.6
+     },
+     {
+      "name": "Bisnis.com",
+      "neg": 2,
+      "neu": 14,
+      "pos": 9,
+      "score": 28.0
+     },
+     {
+      "name": "Warta Ekonomi",
+      "neg": 6,
+      "neu": 13,
+      "pos": 2,
+      "score": -18.2
+     },
+     {
+      "name": "lensahukum.co.id",
+      "neg": 3,
+      "neu": 11,
+      "pos": 9,
+      "score": 18.2
+     },
+     {
+      "name": "Media Indonesia",
+      "neg": 4,
+      "neu": 11,
+      "pos": 8,
+      "score": 13.6
+     },
+     {
+      "name": "kumparan",
+      "neg": 3,
+      "neu": 12,
+      "pos": 7,
+      "score": 14.3
+     },
+     {
+      "name": "iNews",
+      "neg": 3,
+      "neu": 11,
+      "pos": 7,
+      "score": 20.0
+     }
+    ]
+   },
+   "jenis": {
+    "title": "MAS (MEDIA AGENDA SCORE) MENURUT JENIS MEDIA",
+    "rows": [
+     {
+      "label": "Media publik",
+      "sublabel": "ANTARA, RRI, TVRI, InfoPublik",
+      "pos": 38.0,
+      "neu": 58.0,
+      "neg": 4.0,
+      "score": 22.9
+     },
+     {
+      "label": "Media nasional swasta",
+      "sublabel": "Kompas, detikcom, Tempo, CNN, dll.",
+      "pos": 22.0,
+      "neu": 59.0,
+      "neg": 19.0,
+      "score": 5.0
+     },
+     {
+      "label": "Media lain dan daerah",
+      "sublabel": "portal daerah dan situs berita lain",
+      "pos": 24.0,
+      "neu": 60.0,
+      "neg": 16.0,
+      "score": 8.9
+     }
+    ],
+    "note": "Situs pemerintah (.go.id) juga aktif memberitakan program: semua judulnya pro atau netral (MAS +51,9). Kanal ini tidak dimasukkan ke peta media agar perbandingan tetap adil, tetapi berguna sebagai sumber kutipan bagi media."
+   },
+   "perhatian": {
+    "title": "YANG PERLU DIPERHATIKAN",
+    "bullets": [
+     "Tribunnews: volume terbesar dengan MAS −12,8; siapkan paket data dan narasumber cepat untuk MBG, kabut asap, dan isu kabinet.",
+     "KompasTV (−31,1) kritis lewat talkshow soal Wapres: kirim jawaban hukum satu pintu dan narasumber yang siap tampil.",
+     "Media ekonomi seperti Bisnis.com (+28,0) dan Investortrust (+46,2) relatif pro; manfaatkan untuk data IHSG, investasi, dan pasokan BBM."
+    ]
+   },
+   "table": {
+    "title": "ISU YANG PALING SERING DIANGKAT MEDIA UTAMA",
+    "columns": [
+     "Media",
+     "MAS",
+     "Isu terbanyak (porsi berita media tsb.)",
+     "Isu dengan judul kontra terbanyak"
+    ],
+    "rows": [
+     {
+      "media": "Tribunnews",
+      "score": -12.8,
+      "klaster_terbanyak": "Ijazah Wapres (17%), Korupsi & Penegakan Hukum (11%)",
+      "paling_negatif": "Ijazah Wapres (14 judul kontra)"
+     },
+     {
+      "media": "Jawa Pos",
+      "score": 4.3,
+      "klaster_terbanyak": "Kekeringan, Banjir & Longsor (19%), BBM & Hilirisasi (17%)",
+      "paling_negatif": "Kekeringan, Banjir & Longsor (5 judul kontra)"
+     },
+     {
+      "media": "ANTARA",
+      "score": 23.9,
+      "klaster_terbanyak": "Karhutla & Kabut Asap (15%), Swasembada & Harga Pangan (13%)",
+      "paling_negatif": "Karhutla & Kabut Asap (1 judul kontra)"
+     },
+     {
+      "media": "KompasTV",
+      "score": -31.1,
+      "klaster_terbanyak": "Ijazah Wapres (58%), Karhutla & Kabut Asap (24%)",
+      "paling_negatif": "Ijazah Wapres (10 judul kontra)"
+     },
+     {
+      "media": "Kompas.com",
+      "score": 11.4,
+      "klaster_terbanyak": "IHSG, MSCI & Rupiah (27%), RI–Singapura: Isu Dubes & Ekspor Gas (16%)",
+      "paling_negatif": "Ijazah Wapres (2 judul kontra)"
+     },
+     {
+      "media": "demokratis.co.id",
+      "score": 7.9,
+      "klaster_terbanyak": "IHSG, MSCI & Rupiah (61%), BBM & Hilirisasi (8%)",
+      "paling_negatif": "IHSG, MSCI & Rupiah (3 judul kontra)"
+     },
+     {
+      "media": "detikcom",
+      "score": -2.6,
+      "klaster_terbanyak": "Sekolah Rakyat (24%), Ijazah Wapres (13%)",
+      "paling_negatif": "Ijazah Wapres (4 judul kontra)"
+     },
+     {
+      "media": "RRI",
+      "score": 16.2,
+      "klaster_terbanyak": "Program MBG (16%), Karhutla & Kabut Asap (11%)",
+      "paling_negatif": "Program MBG (1 judul kontra)"
+     }
+    ]
+   },
+   "footnote": "Sumber: berita daring 48 jam. Angka di ujung batang = MAS media tersebut (bobot sama dalam satu media). Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
   }
  ]
 }

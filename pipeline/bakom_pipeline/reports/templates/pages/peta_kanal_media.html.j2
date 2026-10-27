@@ -18,7 +18,7 @@
 {% endfor %}
 {% set q = s.quadrants %}
 <div class="pk-chart">{{ chart.scatter_logos(pts, width=493, height=422, x_label=s.x_label, y_label=s.y_label,
-  quadrants=(q.tl, q.tr, q.bl, q.br)) | safe }}</div>
+  quadrants=(q.tl, q.tr, q.bl, q.br), y_range=(s.y_min, s.y_max) if s.fixed_y is defined and s.fixed_y else none) | safe }}</div>
 {% set TONE = {"pos": "var(--green)", "neg": "var(--red)", "neu": "var(--grey)"} %}
 <div class="pk-callouts">
 {% for b in page.callouts %}

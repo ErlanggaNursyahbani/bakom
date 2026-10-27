@@ -676,8 +676,8 @@ def network(nodes, edges, width=600, height=540):
 def scatter_logos(points, width=560, height=440, x_label="Jumlah berita (skala log)",
                   y_label="Score Narasi Positif (positif − negatif, % berita)",
                   quadrants=("Volume kecil · cenderung positif", "Volume besar · cenderung positif",
-                             "Volume kecil · cenderung kritis", "Volume besar · cenderung kritis")):
-    """Media map (Media p13, MBG p16): log-x volume vs score. points = [{name, x, y, logo?: data URI,
+                             "Volume kecil · cenderung kritis", "Volume besar · cenderung kritis"), y_range=None):
+    """Media map (Media p13, MBG p16, Media v2 p22): log-x volume vs score; y_range = (lo, hi) fixes the y axis. points = [{name, x, y, logo?: data URI,
     badge?: text for outlets without a usable icon, tone}]. Tiles overlapping each other are pushed
     apart; a moved tile keeps a small dot at its true position and a leader line to it."""
     pts = [p for p in points if p.get("x", 0) > 0]
@@ -692,6 +692,8 @@ def scatter_logos(points, width=560, height=440, x_label="Jumlah berita (skala l
     step = 20 if span <= 180 else 50
     lo = math.floor((min(ys + [0]) - 5) / step) * step
     hi = math.ceil((max(ys + [0]) + 5) / step) * step
+    if y_range:
+        lo, hi = y_range
     sx = lambda v: x0 + (math.log10(v) - lx_lo) / (lx_hi - lx_lo) * (x1 - x0)
     sy = lambda v: y1 - (v - lo) / (hi - lo) * (y1 - y0)
     body = [f'<g transform="translate(10 {_f((y0 + y1) / 2)}) rotate(-90)">{_t(0, 0, y_label, 7, MUTED, "middle")}</g>',

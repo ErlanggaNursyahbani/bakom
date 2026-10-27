@@ -385,7 +385,67 @@ p21 = {"type": "tokoh_pts", "ref_page": 21,
        "reading_note": "Cara membaca: PTS = ½ MAS + ½ PRS; bila komentar warganet tipis, bobot PRS diturunkan sebanding kecukupan data dan nilai ditandai * (indikatif). Hijau = pro (≥ +20 tua, ≥ +10 muda), merah = kontra (≤ −20 tua, ≤ −10 muda), abu-abu = berimbang. Jabatan dibaca sebagai pemegang jabatan selama periode; Menkeu mencakup pergantian pejabat dalam periode ini.",
        "footnote": "Sumber: judul berita daring dan unggahan serta komentar publik 23 Jul – 23 Okt 2026 yang menyebut jabatan/nama tokoh; komentar dibaca dan diberi label satu per satu (pro/kontra/netral; tidak relevan, spam, dan unggahan terkoordinasi dibuang). Hitungan PTS dari edisi Peta Tokoh 3 Bulan 23 Okt (belum diperbarui hari ini). * = indikatif."}
 
-PAGES = [p2, p3, p4] + parsed("ms_p5_9.json") + [p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20, p21]
+# p22: outlets (berita 48 jam, MAS); MAS from the page text where printed, the rest read off the chart's exact-position dots
+P22 = [("TVRI News", 7, 71.4), ("garuda.tv", 9, 62), ("semaraknews.co.id", 7, 58), ("Nasional Update", 10, 52), ("beritakota.id", 7, 45),
+       ("akurat.co", 7, 37), ("rmoljabar.id", 8, 40), ("politikindonesia.id", 9, 31), ("feedberry.com", 7, 24), ("infoindonesia.id", 11, 25),
+       ("cirebontimes.com", 7, 15), ("konteks.co.id", 8, 17), ("harianterbit.com", 11, 12), ("kendaripos.fajar.co.id", 8, 4), ("bontangpost.id", 7, 0),
+       ("Republika", 8, -12), ("teras.id", 7, -23), ("indopolitika.com", 10, -15), ("afu.id", 11, -3), ("voi.id", 8, -28),
+       ("beritanasional.com", 7, -33), ("pilihanindonesia.com", 9, -37), ("journalistindependent.com", 11, -30), ("Law-Justice", 12, -52),
+       ("Tirto", 12, 45.5), ("aktual.com", 12, 63), ("news.harianjogja.com", 13, 70), ("industry.co.id", 12, 55), ("owrite.id", 12, 40),
+       ("koranbumn.com", 13, 46), ("pojoksatu.id", 14, 31), ("Koran Jakarta", 14, 22), ("Liputan6", 13, 5), ("Okezone", 14, -7),
+       ("monitorindonesia.com", 14, -20), ("korankota.com", 16, -36), ("ketik.com", 16, 55), ("fajar.co.id", 17, 41), ("suaralandak.co.id", 17, 28),
+       ("pantau.com", 17, 20), ("ntvnews.id", 17, 4), ("suaragarut.id", 17, -17), ("Beritasatu", 18, -13.3), ("Merdeka.com", 19, -50),
+       ("Rakyat Merdeka", 21, 47.4), ("Investortrust", 19, 46.2), ("SINDOnews", 20, 47), ("JPNN", 19, 38), ("CNBC Indonesia", 21, 20),
+       ("RMOL", 20, 10), ("Bloomberg Technoz", 22, -5), ("CNN Indonesia", 22, -15), ("Pikiran Rakyat", 21, -15.0), ("VIVA", 23, 42.1),
+       ("iNews", 24, 20.0), ("kumparan", 24, 14.3), ("Investor Daily", 23, 20), ("gadget.qoo10.co.id", 24, 5), ("inilah.com", 25, -6),
+       ("Warta Ekonomi", 27, -18.2), ("Suara.com", 30, 34.6), ("lensahukum.co.id", 31, 18.2), ("Disway", 33, -3.2), ("Kontan", 32, 4),
+       ("Media Indonesia", 32, 13.6), ("Metro TV", 37, 20.0), ("Bisnis.com", 39, 28.0), ("inforiau.co", 32, 15), ("chatnews.id", 40, 13.3),
+       ("ANTARA", 47, 23.9), ("RRI", 48, 16.2), ("detikcom", 44, -2.6), ("demokratis.co.id", 47, 7.9), ("KompasTV", 46, -31.1),
+       ("Kompas.com", 69, 11.4), ("Jawa Pos", 72, 4.3), ("Tribunnews", 84, -12.8)]
+p22 = {"type": "peta_kanal_media", "ref_page": 22,
+       "header": H("PETA KANAL MEDIA", "TVRI News, Rakyat Merdeka, Investortrust, dan Tirto memuat judul paling pro; KompasTV, Warta Ekonomi, Pikiran Rakyat, dan Tribunnews paling kritis", "globe-chat"),
+       "intro": "Posisi logo: ke kanan = makin banyak memberitakan isu pemerintah; ke atas = Media Agenda Score makin pro (intensi redaksi judul berita). Garis putus-putus = median volume. Titik kecil menunjukkan posisi tepat bila logo digeser agar tidak bertumpuk.",
+       "scatter": {"x_label": "Jumlah berita 48 jam (skala log)", "y_label": "MAS (Media Agenda Score): intensi redaksi judul, −100 kontra s.d. +100 pro",
+                   "x_scale": "log", "x_min": 6, "x_max": 95, "x_ticks": [7, 10, 15, 20, 30, 50, 70], "y_min": -60, "y_max": 100, "fixed_y": True,
+                   "y_ticks": [-60, -40, -20, 0, 20, 40, 60, 80, 100], "median_x": 12,
+                   "quadrants": {"tl": "Volume kecil · judul cenderung pro", "tr": "Volume besar · judul cenderung pro",
+                                 "bl": "Volume kecil · judul cenderung kontra", "br": "Volume besar · judul cenderung kontra"},
+                   "points": [{"name": n, "berita": b, "score": m} for n, b, m in P22]},
+       "callouts": [{"tone": "pos", "title": "Penguat judul pro", "text": "TVRI News (+71,4), Rakyat Merdeka (+47,4), Investortrust (+46,2), Tirto (+45,5), dan VIVA (+42,1) paling banyak memuat capaian program, bantahan isu Dubes Singapura, pasokan BBM, dan penegakan hukum. ANTARA (+23,9) dan RRI (+16,2) juga cenderung pro."},
+                    {"tone": "neg", "title": "Perlu pendekatan khusus", "text": "KompasTV (−31,1), Warta Ekonomi (−18,2), Pikiran Rakyat (−15,0), Beritasatu (−13,3), dan Tribunnews (−12,8) lebih kritis, terutama soal ijazah Wapres, kabut asap, MBG, dan kinerja kabinet."}],
+       "footnote": "Sumber: berita daring 48 jam; media dengan sedikitnya 7 berita. Situs pemerintah (.go.id) tidak dimasukkan. Logo: favicon situs resmi media dan Wikimedia Commons (kredit di halaman Sumber). " + READ}
+
+B23 = [("Tribunnews", 37, 92, 18, -12.8), ("Jawa Pos", 11, 43, 14, 4.3), ("ANTARA", 3, 29, 14, 23.9), ("KompasTV", 15, 27, 2, -31.1),
+       ("Kompas.com", 3, 33, 8, 11.4), ("demokratis.co.id", 7, 21, 10, 7.9), ("detikcom", 11, 17, 10, -2.6), ("RRI", 3, 25, 9, 16.2),
+       ("Disway", 8, 15, 7, -3.2), ("Metro TV", 2, 19, 8, 20.0), ("chatnews.id", 4, 17, 8, 13.3), ("Suara.com", 1, 14, 10, 34.6),
+       ("Bisnis.com", 2, 14, 9, 28.0), ("Warta Ekonomi", 6, 13, 2, -18.2), ("lensahukum.co.id", 3, 11, 9, 18.2),
+       ("Media Indonesia", 4, 11, 8, 13.6), ("kumparan", 3, 12, 7, 14.3), ("iNews", 3, 11, 7, 20.0)]
+T23 = [("Tribunnews", -12.8, "Ijazah Wapres (17%), Korupsi & Penegakan Hukum (11%)", "Ijazah Wapres (14 judul kontra)"),
+       ("Jawa Pos", 4.3, "Kekeringan, Banjir & Longsor (19%), BBM & Hilirisasi (17%)", "Kekeringan, Banjir & Longsor (5 judul kontra)"),
+       ("ANTARA", 23.9, "Karhutla & Kabut Asap (15%), Swasembada & Harga Pangan (13%)", "Karhutla & Kabut Asap (1 judul kontra)"),
+       ("KompasTV", -31.1, "Ijazah Wapres (58%), Karhutla & Kabut Asap (24%)", "Ijazah Wapres (10 judul kontra)"),
+       ("Kompas.com", 11.4, "IHSG, MSCI & Rupiah (27%), RI–Singapura: Isu Dubes & Ekspor Gas (16%)", "Ijazah Wapres (2 judul kontra)"),
+       ("demokratis.co.id", 7.9, "IHSG, MSCI & Rupiah (61%), BBM & Hilirisasi (8%)", "IHSG, MSCI & Rupiah (3 judul kontra)"),
+       ("detikcom", -2.6, "Sekolah Rakyat (24%), Ijazah Wapres (13%)", "Ijazah Wapres (4 judul kontra)"),
+       ("RRI", 16.2, "Program MBG (16%), Karhutla & Kabut Asap (11%)", "Program MBG (1 judul kontra)")]
+p23 = {"type": "kanal_media_rincian", "ref_page": 23, "intro": None,
+       "header": H("PETA KANAL MEDIA (RINCIAN)", "Judul media publik lebih pro daripada media nasional swasta; situs pemerintah jadi kanal tambahan", "globe-chat"),
+       "bars": {"title": "18 MEDIA DENGAN BERITA TERBANYAK", "x_max": 160, "x_step": 20, "legend": {"neg": "Judul kontra", "neu": "Netral", "pos": "Judul pro"},
+                "rows": [{"name": n, "neg": a, "neu": b, "pos": c, "score": m} for n, a, b, c, m in B23]},
+       "jenis": {"title": "MAS (MEDIA AGENDA SCORE) MENURUT JENIS MEDIA",
+                 "rows": [{"label": "Media publik", "sublabel": "ANTARA, RRI, TVRI, InfoPublik", "pos": 38.0, "neu": 58.0, "neg": 4.0, "score": 22.9},
+                          {"label": "Media nasional swasta", "sublabel": "Kompas, detikcom, Tempo, CNN, dll.", "pos": 22.0, "neu": 59.0, "neg": 19.0, "score": 5.0},
+                          {"label": "Media lain dan daerah", "sublabel": "portal daerah dan situs berita lain", "pos": 24.0, "neu": 60.0, "neg": 16.0, "score": 8.9}],
+                 "note": "Situs pemerintah (.go.id) juga aktif memberitakan program: semua judulnya pro atau netral (MAS +51,9). Kanal ini tidak dimasukkan ke peta media agar perbandingan tetap adil, tetapi berguna sebagai sumber kutipan bagi media."},
+       "perhatian": {"title": "YANG PERLU DIPERHATIKAN", "bullets": [
+           "Tribunnews: volume terbesar dengan MAS −12,8; siapkan paket data dan narasumber cepat untuk MBG, kabut asap, dan isu kabinet.",
+           "KompasTV (−31,1) kritis lewat talkshow soal Wapres: kirim jawaban hukum satu pintu dan narasumber yang siap tampil.",
+           "Media ekonomi seperti Bisnis.com (+28,0) dan Investortrust (+46,2) relatif pro; manfaatkan untuk data IHSG, investasi, dan pasokan BBM."]},
+       "table": {"title": "ISU YANG PALING SERING DIANGKAT MEDIA UTAMA", "columns": ["Media", "MAS", "Isu terbanyak (porsi berita media tsb.)", "Isu dengan judul kontra terbanyak"],
+                 "rows": [{"media": m, "score": v, "klaster_terbanyak": a, "paling_negatif": b} for m, v, a, b in T23]},
+       "footnote": "Sumber: berita daring 48 jam. Angka di ujung batang = MAS media tersebut (bobot sama dalam satu media). " + READ}
+
+PAGES = [p2, p3, p4] + parsed("ms_p5_9.json") + [p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20, p21, p22, p23]
 
 data = {
     "kind": "media_v2", "date": "2026-10-26", "date_label": "Senin, 26 Oktober 2026", "data_as_of": "26 Okt 2026, 06.30 WIB",
