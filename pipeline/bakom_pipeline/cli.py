@@ -320,7 +320,7 @@ def cmd_report(args: argparse.Namespace) -> int:
         raise SystemExit("--store hanya untuk laporan yang dibangun dari DB (tanpa --fixture dan --html-only)")
     day = args.date or datetime.now(WIB).date().isoformat()
     con = None
-    builder = {"daily": "daily", "media": "media", "mbg": "media"}.get(args.kind)
+    builder = {"daily": "daily", "media": "media", "mbg": "media", "media_v2": "media_v2"}.get(args.kind)
     if args.fixture:
         with open(args.fixture, encoding="utf-8") as f:
             data = json.load(f)

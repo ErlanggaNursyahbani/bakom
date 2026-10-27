@@ -10,7 +10,7 @@ from psycopg.rows import dict_row
 
 from bakom_pipeline.config import WIB, env
 from bakom_pipeline.reports import build_common as b
-from bakom_pipeline.reports import build_daily, build_media, clusters, screenshots, writer
+from bakom_pipeline.reports import build_daily, build_media, build_media_v2, clusters, screenshots, writer
 
 
 # ---------------------------------------------------------------------------- clusters
@@ -234,3 +234,13 @@ def test_build_media_matches_fixture_shape(con, fixture_json, kind):
         assert sebaran["chart"]["rows"][0] == {"label": "Jawa Barat", "pos": 2, "neu": 0, "neg": 4}
     assert klaster["total"]["score"] == b.score(b.counts([{"sentiment": "positif"}] * 2 + [{"sentiment": "negatif"}] * 4
                                                          + ([{"sentiment": "netral"}] * 4 if kind == "media" else [])))
+
+
+def test_build_media_v2_matches_fixture_shape(con, fixture_json):
+    data = build_media_v2.build(con, DAY, {})
+    ref = {p["type"]: p for p in fixture_json("reports/media_v2_26okt.json")["pages"]}
+    for p in data["pages"]:
+        assert not _shape(p, ref[p["type"]]), p["type"]
+    assert data["date"] == DAY and data["pages"][0]["type"] == "ringkasan_eksekutif"
+    klaster = next(p for p in data["pages"] if p["type"] == "analisis_klaster")
+    assert all(c["prs"] is None for c in klaster["clusters"])  # no comment data: PRS pending

@@ -1,4 +1,4 @@
-{#- Media v2 p17: top 3 klaster per tokoh per month (share + MAS), then "Cara membaca pergeseran" bullets. -#}
+{#- Media v2 p17: top 3 klaster per tokoh per month (share + MAS), then "Cara membaca pergeseran" bullets; a month without data = "—". -#}
 {% import "_components.html.j2" as c %}
 <style>
 .tk { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 4pt; }
@@ -22,7 +22,7 @@
   <tbody>
   {% for r in page.rows %}
     <tr><td class="who">{{ r.tokoh }}</td>
-    {% for m in r.months %}<td>{% for k in m %}<b>{{ k.pct }}%</b> {{ k.klaster }} <span class="{{ chart.tone(k.mas) }}">{{ '±0,0' if k.mas == 0 else chart.score_text(k.mas) }}{{ '*' if k.ind }}</span><br>{% endfor %}</td>{% endfor %}</tr>
+    {% for m in r.months %}<td>{% if not m %}—{% endif %}{% for k in m %}<b>{{ k.pct }}%</b> {{ k.klaster }} <span class="{{ chart.tone(k.mas) }}">{{ '±0,0' if k.mas == 0 else chart.score_text(k.mas) }}{{ '*' if k.ind }}</span><br>{% endfor %}</td>{% endfor %}</tr>
   {% endfor %}
   </tbody>
 </table>

@@ -1,5 +1,5 @@
 {#- Media v2 p15: MAS per tokoh per month (cells tinted by tone, stronger past ±20), the month-3-minus-1 change
-    (▼ red / ▲ green from 5 points, grey below; `delta` from unrounded values when given) and the month-3 trigger. rows ordered by the change. -#}
+    (▼ red / ▲ green from 5 points, grey below; `delta` from unrounded values when given; a None month = "—") and the month-3 trigger. rows ordered by the change. -#}
 {% import "_components.html.j2" as c %}
 <style>
 .tb { width: 100%; border-collapse: collapse; table-layout: fixed; }
@@ -18,16 +18,17 @@
 .tb .trig { font-size: 7pt; }
 </style>
 {{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
-{% macro cell(v, ind) %}{% set t = chart.tone(v) %}<td class="n t-{{ t }}{{ ' strong' if v|abs >= 30 and t != 'neu' }}">{{ chart.score_text(v, ind) }}</td>{% endmacro %}
+{% macro cell(v, ind) %}{% set t = chart.tone(v) %}<td class="n t-{{ t }}{{ ' strong' if v is not none and v|abs >= 30 and t != 'neu' }}">{{ chart.score_text(v, ind) }}</td>{% endmacro %}
 <table class="tb">
   <colgroup><col style="width: 76pt"><col style="width: 100pt"><col style="width: 50pt"><col style="width: 50pt"><col style="width: 50pt"><col style="width: 44pt"><col></colgroup>
   <thead><tr>{% for h in page.columns %}<th class="{{ 'n' if 2 <= loop.index0 <= 5 }}">{{ h.label }}{% if h.sub is defined %}<small>{{ h.sub }}</small>{% endif %}</th>{% endfor %}</tr></thead>
   <tbody>
   {% for r in page.rows %}
-    {% set d = r.delta if r.delta is defined else r.m3 - r.m1 %}
+    {% set d = r.delta if r.delta is defined else (none if r.m1 is none or r.m3 is none else r.m3 - r.m1) %}
     <tr><td class="who">{{ r.jabatan }}</td><td class="holder">{{ r.holder }}</td>
       {{ cell(r.m1, r.ind1) }}{{ cell(r.m2, r.ind2) }}{{ cell(r.m3, r.ind3) }}
-      <td class="n {{ 'd-flat' if d|abs < 5 else ('d-up' if d > 0 else 'd-down') }}">{{ '▲' if d > 0 else '▼' }} {{ chart.num(d|abs) }}</td>
+      {% if d is none %}<td class="n d-flat">—</td>{% else %}
+      <td class="n {{ 'd-flat' if d|abs < 5 else ('d-up' if d > 0 else 'd-down') }}">{{ '▲' if d > 0 else '▼' }} {{ chart.num(d|abs) }}</td>{% endif %}
       <td class="trig">{{ r.trigger }}</td></tr>
   {% endfor %}
   </tbody>
