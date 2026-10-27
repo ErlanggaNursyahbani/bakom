@@ -389,7 +389,11 @@ def cmd_worker(args: argparse.Namespace) -> int:
     """Work the on-demand report queue of /laporan (report_jobs); --once stops when it is empty."""
     from .reports import worker
 
-    n = worker.loop(db.connect(), once=args.once)  # loop closes the connection it ends with
+    try:
+        n = worker.loop(db.connect(), once=args.once)  # loop closes the connection it ends with
+    except psycopg.errors.UndefinedTable as exc:  # exit; launchd restarts it after ThrottleInterval, no hot loop
+        log.error("tabel antrean laporan belum ada (jalankan migrasi 023_report_jobs di database ini): %s", exc)
+        return 1
     print(json.dumps({"jobs": n}))
     return 0
 

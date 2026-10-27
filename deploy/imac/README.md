@@ -4,7 +4,7 @@ Runbook memindahkan pipeline produksi dari laptop ke iMac OLRANGE (Tailscale `10
 **langsung ke Neon** (database produksi yang dibaca Vercel). Tidak ada lagi salin penuh `bakom_dev` → Neon dari
 laptop: salinan penuh menghapus akun, persetujuan dan laporan terbit yang dibuat di dashboard live.
 
-Empat tugas launchd (LaunchAgent, jalan di sesi pengguna yang login):
+Lima tugas launchd (LaunchAgent, jalan di sesi pengguna yang login):
 
 | Label | Jadwal | Perintah | Isi |
 |---|---|---|---|
@@ -12,13 +12,14 @@ Empat tugas launchd (LaunchAgent, jalan di sesi pengguna yang login):
 | `com.bakom.search` | tiap 15 menit (+ saat dimuat) | `run-with-keys.sh search` | Google News + GDELT 1 jam terakhir → label + skor bila ada artikel baru |
 | `com.bakom.daily-report` | 07.10 WIB | `pipeline/run-daily.sh` | tarik Apify (berbayar, dibatasi) → tutup edisi (`freeze`) → label sisa → `rescore` → bangun 3 PDF (narasi lewat Claude Code) → simpan **langsung terbit** di `generated_reports` |
 | `com.bakom.deliver` | tiap 10 menit | `run-with-keys.sh deliver` | kirim PDF yang baru **terbit** sebagai **DM Lark ke Erlangga** (penerima tetap di kode, tidak bisa diubah lewat pengaturan) |
+| `com.bakom.report-worker` | selalu jalan (`KeepAlive`, + saat dimuat) | `run-with-keys.sh worker` | kerjakan antrean **Generate** di /laporan (`report_jobs`, Laporan v2): data → narasi (Claude Code) → HTML → PDF, cek antrean tiap 30 detik. **Butuh migrasi `023_report_jobs.sql` di Neon dulu**; tanpa tabel itu worker keluar dengan pesan jelas di log dan launchd mencobanya lagi tiap 5 menit (`ThrottleInterval`) |
 
 Tarikan Apify harian (disetujui pengguna): TikTok, Instagram, YouTube, Threads, X, masing-masing maks. 100 item dari
 24 jam terakhir; setiap run dibatasi server-side dengan `maxTotalChargeUsd` (estimasi biaya konektor). Platform yang
 gagal dicatat di log lalu dilewati; laporan tetap dibuat. Cek perkiraan biaya tanpa memanggil Apify:
 `BAKOM_APIFY_ENABLED=1 deploy/imac/neon-env.sh pipeline/run-with-keys.sh apify --platform x --max-items 100 --since 1d --dry-run`.
 
-Keempatnya dijalankan lewat `deploy/imac/neon-env.sh`, yang mengisi `DATABASE_URL` dari Keychain. Semua langkah
+Kelimanya dijalankan lewat `deploy/imac/neon-env.sh`, yang mengisi `DATABASE_URL` dari Keychain. Semua langkah
 tulis memakai kunci DB yang sama (`pg_try_advisory_lock`), jadi `feed`, `search` dan `daily-report` tidak menulis bersamaan.
 Laporan harian **langsung terbit** (`run-daily.sh` men-set `BAKOM_REPORTS_AUTO_PUBLISH=1`): semua peran (termasuk
 Viewer) bisa mengunduhnya di Overview (**Unduh Daily Brief**, mengikuti tanggal di bilah atas) dan di **Laporan →
@@ -39,7 +40,7 @@ jadi `curl | bash` tidak bisa):
 otomatis, `pmset`), lalu `git pull` (bila repo berubah, versi terbaru installer dijalankan ulang otomatis), membuat
 `pipeline/.venv` + `pip install -e pipeline`, menanyakan item Keychain langkah 4 yang belum ada (input tersembunyi),
 mengecek `claude -p` dan `lark-cli doctor`, menjalankan uji mandiri baca-saja (Daily Brief kemarin dari Neon, tanpa
-narasi, tanpa `--store`, ke `/tmp/bakom-selftest-<tanggal>`), lalu memasang ketiga tugas launchd **setelah konfirmasi
+narasi, tanpa `--store`, ke `/tmp/bakom-selftest-<tanggal>`), lalu memasang tugas launchd **setelah konfirmasi
 `ya`** (`com.bakom.feed` langsung menulis ke Neon, jadi laptop harus sudah berhenti; lihat langkah 7). Di akhir ada
 ringkasan OK / yang masih harus dilakukan; ulangi perintah yang sama setelah membereskannya.
 `--dry-run` mencetak langkah tanpa mengubah apa pun dan tanpa menyentuh Keychain; `--yes` memasang launchd tanpa
@@ -55,7 +56,7 @@ sudo systemsetup -gettimezone
 
 - Python 3.12+ (`brew install python@3.12`), Node 20+ (`brew install node`).
 - **Claude Code CLI** untuk narasi laporan (`claude -p`, memakai login Claude Code, bukan API key), terpasang di
-  `~/.local/bin` (PATH plist `feed`, `search` dan `daily-report` sudah memuatnya) dan login di akun macOS pipeline:
+  `~/.local/bin` (PATH plist `feed`, `search`, `daily-report` dan `report-worker` sudah memuatnya) dan login di akun macOS pipeline:
   ```bash
   curl -fsSL https://claude.ai/install.sh | bash   # memasang ~/.local/bin/claude
   claude                                           # sekali, interaktif: /login, lalu keluar
@@ -143,7 +144,8 @@ itu, lalu `bootstrap` lagi.
 
 1. Di laptop: hentikan semua penjadwal yang menulis ke Neon (Prefect `serve`, cron, skrip salin penuh). Mulai saat
    ini jangan pernah menyalin `bakom_dev` ke Neon lagi.
-2. Pastikan migrasi Neon sudah sampai `021_generated_reports.sql` (dijalankan bersama deploy web yang memuat kodenya).
+2. Pastikan migrasi Neon sudah sampai `021_generated_reports.sql` (dijalankan bersama deploy web yang memuat kodenya),
+   dan `023_report_jobs.sql` sebelum `com.bakom.report-worker` dipasang.
 3. Di iMac: langkah 6. `com.bakom.feed` langsung berjalan sekali (`RunAtLoad`).
 4. Besok pagi 07.10 WIB: cek log `daily-report`, lalu buka dashboard **Laporan → Laporan harian**: harus ada 3 laporan
    terbit, dan dalam 10 menit DM Lark berisi 3 PDF.
@@ -162,12 +164,12 @@ Alternatif tanpa mengubah pengaturan sistem: `caffeinate -dimsu &` di sesi login
 
 | Apa | Perintah |
 |---|---|
-| Log | `~/Library/Logs/bakom/{feed,search,daily-report,deliver}.log` (`tail -f ~/Library/Logs/bakom/daily-report.log`) |
+| Log | `~/Library/Logs/bakom/{feed,search,daily-report,deliver,report-worker}.log` (`tail -f ~/Library/Logs/bakom/daily-report.log`) |
 | Status tugas | `launchctl print gui/$(id -u)/com.bakom.daily-report \| grep -E 'state\|last exit'` |
 | Jalankan sekarang | `launchctl kickstart gui/$(id -u)/com.bakom.feed` |
 | Status pipeline | `deploy/imac/neon-env.sh pipeline/run-with-keys.sh status` (juga `/admin/kesehatan` di dashboard) |
 | Hentikan satu | `launchctl bootout gui/$(id -u)/com.bakom.deliver` |
-| Hentikan semua | `for l in feed search daily-report deliver; do launchctl bootout gui/$(id -u)/com.bakom.$l; done` |
+| Hentikan semua | `for l in feed search daily-report deliver report-worker; do launchctl bootout gui/$(id -u)/com.bakom.$l; done` |
 | Ulang laporan satu tanggal | **Tarik** dulu di /laporan, lalu `deploy/imac/neon-env.sh pipeline/run-daily.sh 2026-10-23` (menimpa draf/ditolak, **tidak pernah** yang terbit; ikut menarik Apify lagi) |
 
 Log tidak dirotasi otomatis; kosongkan bila besar: `: > ~/Library/Logs/bakom/feed.log`.

@@ -13,9 +13,9 @@ set -o pipefail
 
 REPO_SLUG="ErlanggaNursyahbani/bakom"
 REPO="${BAKOM_DIR:-$HOME/bakom}"
-LABELS="feed search daily-report deliver"
+LABELS="feed search daily-report deliver report-worker"
 KEYCHAIN_ITEMS="bakom-neon-url bakom-typesafe bakom-apify bakom-citizen-hmac"
-# Same PATH the plists give the jobs (feed, search and daily-report put ~/.local/bin first for claude).
+# Same PATH the plists give the jobs (feed, search, daily-report and report-worker put ~/.local/bin first for claude).
 PLIST_PATH="$HOME/.local/bin:$HOME/.npm-global/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 export PATH="$PLIST_PATH:$PATH"
 
@@ -256,7 +256,7 @@ else
 fi
 
 # ---------------------------------------------------------------------------------------------------------------
-head_ "7. Tugas launchd (com.bakom.feed, search, daily-report, deliver)"
+head_ "7. Tugas launchd (com.bakom.feed, search, daily-report, deliver, report-worker)"
 LA_DIR="$HOME/Library/LaunchAgents"
 GUI="gui/$(id -u)"
 RENDER_DIR="$(mktemp -d "${TMPDIR:-/tmp}/bakom-plist.XXXXXX")"
@@ -284,6 +284,7 @@ if [ -n "$pending" ]; then
   elif is_tty; then
     echo "  Memasang tugas berarti com.bakom.feed LANGSUNG menulis ke Neon, dan 07.10 WIB menarik Apify (berbayar)."
     echo "  Pastikan laptop sudah berhenti menulis ke Neon (README langkah 7)."
+    echo "  com.bakom.report-worker butuh migrasi 023_report_jobs di Neon (tanpa itu ia keluar dan dicoba lagi tiap 5 menit)."
     read -r -p "  Pasang sekarang? ketik 'ya': " reply
     [ "$reply" = "ya" ] && load=1
   fi
@@ -311,7 +312,7 @@ echo "================ RINGKASAN ================"
 echo "OK (${#OKS[@]}):"
 for m in "${OKS[@]}"; do echo "  - $m"; done
 if [ "${#TODOS[@]}" -eq 0 ]; then
-  echo "Semua siap. Log: ~/Library/Logs/bakom/{feed,search,daily-report,deliver}.log"
+  echo "Semua siap. Log: ~/Library/Logs/bakom/{feed,search,daily-report,deliver,report-worker}.log"
 else
   echo "MASIH PERLU DILAKUKAN (${#TODOS[@]}):"
   i=1
