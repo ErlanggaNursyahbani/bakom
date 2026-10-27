@@ -622,8 +622,9 @@ def pg_regex(rx: re.Pattern) -> str:
 
 def variants(rx: re.Pattern) -> list[str]:
     r"""The names a build_common._words pattern matches, single-spaced: r'(?<!\w)(?:Prabowo\s+Subianto|Prabowo)(?!\w)'
-    -> ['Prabowo Subianto', 'Prabowo']."""
-    alts = rx.pattern.removeprefix(r"(?<!\w)(?:").removesuffix(r")(?!\w)").split("|")
+    -> ['Prabowo Subianto', 'Prabowo'] (the guards around a title, b.ALIAS_PRE / b.ALIAS_POST, are dropped)."""
+    pat = rx.pattern.replace(b.ALIAS_PRE, "").replace(b.ALIAS_POST, "")
+    alts = pat.removeprefix(r"(?<!\w)(?:").removesuffix(r")(?!\w)").split("|")
     return [re.sub(r"\\(.)", r"\1", a.replace(r"\s+", " ")) for a in alts]
 
 
@@ -633,9 +634,17 @@ def _sql(officials: list[dict], gov: list[dict], start: datetime, end: datetime,
     far cheaper in Postgres than one regex per official."""
     names = [(v, jabatan_of(o["position"])) for o in gov for v in variants(o["pattern"])]
     allfull = "|".join(f"(?:{pg_regex(o['full'])})" for o in officials)
-    anypat = "|".join(f"(?:{pg_regex(o['pattern'])})" for o in gov)
+    # Postgres lookbehinds are slow, so the titles lose their ALIAS_PRE guard and a title after a guard word ("mantan
+    # Kapolri", "Wakil Menko Pangan" unless that is a title itself) is blanked with the full names instead
+    anypat = "|".join(f"(?:{pg_regex(o['pattern']).replace(b.ALIAS_PRE, '')})" for o in gov)
+    titles = [t for o in gov for t in o.get("titles", [])]
+    after: dict[tuple, list[str]] = {}
+    for w in b.ALIAS_PREFIXES:
+        after.setdefault(tuple(t for t in titles if f"{w} {t}" not in titles), []).append(w)
+    prefixed = "|".join(rf"\m(?:{'|'.join(ws)})\s+{pg_regex(b._words(list(ts)))}" for ts, ws in after.items() if ts)
     p = {"nv": [n for n, _ in names], "nj": [j for _, j in names], "wo": list(weights), "ww": list(weights.values()),
-         "start": start, "end": end, "allfull": allfull, "anypat": anypat, "capfull": f"({allfull})", "cappat": f"({anypat})"}
+         "start": start, "end": end, "allfull": allfull, "anypat": anypat, "capfull": f"({allfull})", "cappat": f"({anypat})",
+         "blank": f"{allfull}|{prefixed}" if prefixed else allfull}
     case = _cluster_case(p)
     sql = f"""
 with n(v, jabatan) as (select * from unnest(%(nv)s::text[], %(nj)s::text[])),
@@ -644,7 +653,7 @@ a as (select distinct on (lower(title), lower(coalesce(outlet, ''))) id, title, 
              title || ' ' || coalesce(snippet, '') as t, {case} as cluster
       from articles where published_at > %(start)s and published_at <= %(end)s and title is not null
       order by lower(title), lower(coalesce(outlet, '')), published_at, id),
-x as materialized (select a.*, regexp_replace(a.t, %(allfull)s, ' ', 'g') as bt from a where a.t ~ %(anypat)s),
+x as materialized (select a.*, regexp_replace(a.t, %(blank)s, ' ', 'g') as bt from a where a.t ~ %(anypat)s),
 hit as (select x.id, (regexp_matches(x.t, %(capfull)s, 'g'))[1] as v from x
         union all select x.id, (regexp_matches(x.bt, %(cappat)s, 'g'))[1] from x),
 m as materialized (

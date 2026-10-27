@@ -115,6 +115,10 @@ def test_speaker_must_speak_not_just_be_named():
     assert build_pejabat.speaks(_a("Api meluas", "Lahan terbakar bertambah, kata Kepala BNPB."), bnpb) is not None
     assert build_pejabat.speaks(_a("Mendagri: Bantuan Presiden Rp1,24 Triliun disalurkan"), pres) is None
     assert build_pejabat.speaks(_a("BNPB Pelajari Laporan Gugurnya Petugas"), bnpb) is None
+    tito = b._words(["Muhammad Tito Karnavian"], ["Menteri Dalam Negeri", "Mendagri"])
+    assert build_pejabat.speaks(_a("Mendagri: Bantuan Presiden Rp1,24 Triliun disalurkan"), tito) == 0
+    assert build_pejabat.speaks(_a("Bantuan Rp1,24 Triliun, Mendagri Minta Keselamatan Jadi Prioritas"), tito) is not None
+    assert build_pejabat.speaks(_a("Mendagri Tinjau Lokasi Karhutla"), tito) is None  # named by title, not speaking
 
 
 def test_vm_estimate_uses_the_score_formula():
