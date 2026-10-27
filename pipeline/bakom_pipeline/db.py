@@ -13,7 +13,12 @@ from .config import database_url
 def connect(url: str | None = None) -> psycopg.Connection:
     """Autocommit connection: data writes open their own `with con.transaction()`, so a
     failed step rolls back its data but its pipeline_runs row still lands."""
-    return psycopg.connect(url or database_url(), autocommit=True, row_factory=dict_row)
+    # TCP keepalives: a long ingest sits idle while it waits on slow feeds (GDELT 429 back-off) and Neon
+    # or a NAT drops idle connections ("the connection is closed").
+    return psycopg.connect(
+        url or database_url(), autocommit=True, row_factory=dict_row,
+        keepalives=1, keepalives_idle=30, keepalives_interval=10, keepalives_count=5,
+    )
 
 
 def track(con: psycopg.Connection | None, flow: str, meta: dict, body: Callable[[], dict]) -> dict:
@@ -33,14 +38,23 @@ def track(con: psycopg.Connection | None, flow: str, meta: dict, body: Callable[
         out, status, error = {}, "failed", f"{type(exc).__name__}: {exc}"[:2000]
     result = {"flow": flow, "status": status, "error": error, **out}
     if con is not None:
-        extra = {k: v for k, v in out.items() if k not in ("rows_in", "rows_out")}
-        con.execute(
-            """update pipeline_runs set finished_at = now(), status = %s, rows_in = %s,
-                 rows_out = %s, error = %s, meta = meta || %s where id = %s""",
-            (status, out.get("rows_in"), out.get("rows_out"), error, Jsonb(_jsonable(extra)), run_id),
-        )
+        if con.closed:  # dropped while the body ran: bookkeeping must still land
+            with connect() as fresh:
+                _finish(fresh, status, out, error, run_id)
+            result["run_id"] = run_id
+            return result
+        _finish(con, status, out, error, run_id)
         result["run_id"] = run_id
     return result
+
+
+def _finish(con: psycopg.Connection, status: str, out: dict, error: str | None, run_id: int) -> None:
+    extra = {k: v for k, v in out.items() if k not in ("rows_in", "rows_out")}
+    con.execute(
+        """update pipeline_runs set finished_at = now(), status = %s, rows_in = %s,
+             rows_out = %s, error = %s, meta = meta || %s where id = %s""",
+        (status, out.get("rows_in"), out.get("rows_out"), error, Jsonb(_jsonable(extra)), run_id),
+    )
 
 
 def source_ok(con: psycopg.Connection, source: str, items_24h: int | None) -> None:
