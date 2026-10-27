@@ -4,7 +4,7 @@
 {{ c.section_header(h.eyebrow, h.title, h.icon) }}
 {% set three = page.columns == 3 %}
 {#- column width (pt) and panel size (px) per grid: 4 columns = Media v2 (19 isu) -#}
-{% set col_w, panel_w, panel_h = {4: (124, 150, 150), 3: (163, 197, 173)}.get(page.columns, (232, 280, 142)) %}
+{% set col_w, panel_w, panel_h = {4: (124, 150, 142), 3: (163, 197, 173)}.get(page.columns, (232, 280, 142)) %}
 <style>
 .lk-grid { display: grid; margin: 30pt 0 0 17pt; }
 .lk-grid svg { display: block; width: 100%; height: auto; }
