@@ -4369,6 +4369,844 @@
     }
    ],
    "footnote": "Sumber: judul berita daring 30 Jul – 26 Okt 2026 (pagi) dari agregator berita publik, maks. 40 judul per tokoh per pekan; Bulan 1 = 30 Jul–28 Agu, Bulan 2 = 29 Agu–27 Sep, Bulan 3 = 28 Sep–26 Okt; pekan terakhir (22–26 Okt) masih berjalan. MAS (Media Agenda Score) tokoh = intensi redaksi judul berita yang menyebut jabatan/nama tokoh, berbobot jenis media; −100 kontra s.d. +100 pro pemerintah. * = indikatif (judul sedikit). Reaksi warganet, PRS (Public Reaction Score), dan skor gabungan PTS (Perception Total Score) untuk tokoh yang sama ada di halaman PTS pada akhir bagian ini."
+  },
+  {
+   "type": "tokoh_klaster",
+   "ref_page": 17,
+   "header": {
+    "eyebrow": "PETA TOKOH 3 BULAN · 30 JUL – 26 OKT 2026",
+    "title": "Menteri ATR/BPN tersedot ke klaster korupsi; karhutla mendominasi judul Menhut dan menyeret Menkes pada bulan ketiga; judul Kepala Bakom ikut masuk isu Istana dan Wapres",
+    "icon": "users"
+   },
+   "intro": "Tiga klaster teratas per tokoh per bulan. Persentase = porsi judul tokoh di klaster itu; angka berwarna = MAS (Media Agenda Score) judul tokoh di klaster tersebut.",
+   "columns": [
+    "Tokoh",
+    "Bulan 1 · 30 Jul–28 Agu",
+    "Bulan 2 · 29 Agu–27 Sep",
+    "Bulan 3 · 28 Sep–26 Okt"
+   ],
+   "rows": [
+    {
+     "tokoh": "Menteri ATR/BPN",
+     "months": [
+      [
+       {
+        "pct": 62,
+        "klaster": "Pertanahan",
+        "mas": 9.6,
+        "ind": false
+       },
+       {
+        "pct": 10,
+        "klaster": "Internasional",
+        "mas": 5.6,
+        "ind": true
+       },
+       {
+        "pct": 6,
+        "klaster": "Istana & Kabinet",
+        "mas": 15.4,
+        "ind": true
+       }
+      ],
+      [
+       {
+        "pct": 53,
+        "klaster": "Korupsi & Hukum",
+        "mas": -0.9,
+        "ind": false
+       },
+       {
+        "pct": 13,
+        "klaster": "Pertanahan",
+        "mas": -7.2,
+        "ind": false
+       },
+       {
+        "pct": 11,
+        "klaster": "Politik & Ormas",
+        "mas": -4.4,
+        "ind": false
+       }
+      ],
+      [
+       {
+        "pct": 82,
+        "klaster": "Korupsi & Hukum",
+        "mas": 1.4,
+        "ind": false
+       },
+       {
+        "pct": 3,
+        "klaster": "Internasional",
+        "mas": -21.1,
+        "ind": true
+       },
+       {
+        "pct": 3,
+        "klaster": "Istana & Kabinet",
+        "mas": -25.0,
+        "ind": true
+       }
+      ]
+     ]
+    },
+    {
+     "tokoh": "Mensos",
+     "months": [
+      [
+       {
+        "pct": 25,
+        "klaster": "Bansos",
+        "mas": 12.4,
+        "ind": false
+       },
+       {
+        "pct": 17,
+        "klaster": "Layanan Dasar",
+        "mas": 21.1,
+        "ind": false
+       },
+       {
+        "pct": 17,
+        "klaster": "Politik & Ormas",
+        "mas": 15.9,
+        "ind": false
+       }
+      ],
+      [
+       {
+        "pct": 29,
+        "klaster": "Bansos",
+        "mas": 20.3,
+        "ind": false
+       },
+       {
+        "pct": 25,
+        "klaster": "Politik & Ormas",
+        "mas": 10.1,
+        "ind": false
+       },
+       {
+        "pct": 23,
+        "klaster": "Layanan Dasar",
+        "mas": 28.3,
+        "ind": false
+       }
+      ],
+      [
+       {
+        "pct": 33,
+        "klaster": "Layanan Dasar",
+        "mas": 9.4,
+        "ind": false
+       },
+       {
+        "pct": 24,
+        "klaster": "Bansos",
+        "mas": 24.5,
+        "ind": false
+       },
+       {
+        "pct": 8,
+        "klaster": "Korupsi & Hukum",
+        "mas": 20.0,
+        "ind": true
+       }
+      ]
+     ]
+    },
+    {
+     "tokoh": "Kepala Bakom",
+     "months": [
+      [
+       {
+        "pct": 29,
+        "klaster": "Komunikasi Pemerintah",
+        "mas": 26.3,
+        "ind": false
+       },
+       {
+        "pct": 15,
+        "klaster": "Layanan Dasar",
+        "mas": 20.0,
+        "ind": true
+       },
+       {
+        "pct": 8,
+        "klaster": "Internasional",
+        "mas": 50.0,
+        "ind": true
+       }
+      ],
+      [
+       {
+        "pct": 21,
+        "klaster": "Komunikasi Pemerintah",
+        "mas": 6.8,
+        "ind": false
+       },
+       {
+        "pct": 13,
+        "klaster": "Karhutla & Bencana",
+        "mas": -13.0,
+        "ind": true
+       },
+       {
+        "pct": 11,
+        "klaster": "Internasional",
+        "mas": -10.0,
+        "ind": true
+       }
+      ],
+      [
+       {
+        "pct": 23,
+        "klaster": "Komunikasi Pemerintah",
+        "mas": 6.0,
+        "ind": false
+       },
+       {
+        "pct": 21,
+        "klaster": "Istana & Kabinet",
+        "mas": -14.7,
+        "ind": false
+       },
+       {
+        "pct": 10,
+        "klaster": "Wapres Gibran",
+        "mas": -9.5,
+        "ind": false
+       }
+      ]
+     ]
+    },
+    {
+     "tokoh": "Menhut",
+     "months": [
+      [
+       {
+        "pct": 42,
+        "klaster": "Karhutla & Bencana",
+        "mas": 22.4,
+        "ind": false
+       },
+       {
+        "pct": 27,
+        "klaster": "Korupsi & Hukum",
+        "mas": -2.8,
+        "ind": false
+       },
+       {
+        "pct": 6,
+        "klaster": "Kehutanan & Lingkungan",
+        "mas": 43.5,
+        "ind": true
+       }
+      ],
+      [
+       {
+        "pct": 74,
+        "klaster": "Karhutla & Bencana",
+        "mas": 10.9,
+        "ind": false
+       },
+       {
+        "pct": 6,
+        "klaster": "Internasional",
+        "mas": -6.7,
+        "ind": true
+       },
+       {
+        "pct": 3,
+        "klaster": "Istana & Kabinet",
+        "mas": -16.7,
+        "ind": true
+       }
+      ],
+      [
+       {
+        "pct": 51,
+        "klaster": "Karhutla & Bencana",
+        "mas": 7.0,
+        "ind": false
+       },
+       {
+        "pct": 17,
+        "klaster": "Kehutanan & Lingkungan",
+        "mas": 12.0,
+        "ind": false
+       },
+       {
+        "pct": 6,
+        "klaster": "Evaluasi 2 Tahun",
+        "mas": -67.6,
+        "ind": true
+       }
+      ]
+     ]
+    },
+    {
+     "tokoh": "Menkes",
+     "months": [
+      [
+       {
+        "pct": 50,
+        "klaster": "Layanan Dasar",
+        "mas": 2.5,
+        "ind": false
+       },
+       {
+        "pct": 16,
+        "klaster": "Karhutla & Bencana",
+        "mas": 11.2,
+        "ind": false
+       },
+       {
+        "pct": 6,
+        "klaster": "IHSG & Danantara",
+        "mas": 0.0,
+        "ind": true
+       }
+      ],
+      [
+       {
+        "pct": 38,
+        "klaster": "Layanan Dasar",
+        "mas": -1.1,
+        "ind": false
+       },
+       {
+        "pct": 10,
+        "klaster": "Karhutla & Bencana",
+        "mas": 0.0,
+        "ind": true
+       },
+       {
+        "pct": 10,
+        "klaster": "Internasional",
+        "mas": -2.4,
+        "ind": true
+       }
+      ],
+      [
+       {
+        "pct": 30,
+        "klaster": "Layanan Dasar",
+        "mas": 14.4,
+        "ind": false
+       },
+       {
+        "pct": 27,
+        "klaster": "Karhutla & Bencana",
+        "mas": -22.8,
+        "ind": false
+       },
+       {
+        "pct": 9,
+        "klaster": "Internasional",
+        "mas": 28.3,
+        "ind": false
+       }
+      ]
+     ]
+    },
+    {
+     "tokoh": "CEO Danantara",
+     "months": [
+      [
+       {
+        "pct": 41,
+        "klaster": "IHSG & Danantara",
+        "mas": 40.7,
+        "ind": false
+       },
+       {
+        "pct": 18,
+        "klaster": "Hilirisasi",
+        "mas": 55.6,
+        "ind": true
+       },
+       {
+        "pct": 13,
+        "klaster": "Internasional",
+        "mas": 22.2,
+        "ind": true
+       }
+      ],
+      [
+       {
+        "pct": 30,
+        "klaster": "IHSG & Danantara",
+        "mas": 16.7,
+        "ind": false
+       },
+       {
+        "pct": 23,
+        "klaster": "Hilirisasi",
+        "mas": 22.4,
+        "ind": true
+       },
+       {
+        "pct": 17,
+        "klaster": "Fiskal & Ekonomi",
+        "mas": 24.2,
+        "ind": true
+       }
+      ],
+      [
+       {
+        "pct": 39,
+        "klaster": "IHSG & Danantara",
+        "mas": -17.6,
+        "ind": false
+       },
+       {
+        "pct": 23,
+        "klaster": "Hilirisasi",
+        "mas": 32.6,
+        "ind": false
+       },
+       {
+        "pct": 11,
+        "klaster": "BBM & Energi",
+        "mas": 14.3,
+        "ind": true
+       }
+      ]
+     ]
+    },
+    {
+     "tokoh": "Menkeu",
+     "months": [
+      [
+       {
+        "pct": 72,
+        "klaster": "Fiskal & Ekonomi",
+        "mas": 16.3,
+        "ind": false
+       },
+       {
+        "pct": 10,
+        "klaster": "BBM & Energi",
+        "mas": 16.4,
+        "ind": false
+       },
+       {
+        "pct": 6,
+        "klaster": "Karhutla & Bencana",
+        "mas": 19.4,
+        "ind": true
+       }
+      ],
+      [
+       {
+        "pct": 58,
+        "klaster": "Fiskal & Ekonomi",
+        "mas": 7.3,
+        "ind": false
+       },
+       {
+        "pct": 13,
+        "klaster": "Istana & Kabinet",
+        "mas": -26.4,
+        "ind": false
+       },
+       {
+        "pct": 8,
+        "klaster": "IHSG & Danantara",
+        "mas": 0.0,
+        "ind": true
+       }
+      ],
+      [
+       {
+        "pct": 49,
+        "klaster": "Fiskal & Ekonomi",
+        "mas": 38.4,
+        "ind": false
+       },
+       {
+        "pct": 16,
+        "klaster": "Istana & Kabinet",
+        "mas": -4.3,
+        "ind": false
+       },
+       {
+        "pct": 11,
+        "klaster": "Kopdes Merah Putih",
+        "mas": 43.7,
+        "ind": false
+       }
+      ]
+     ]
+    },
+    {
+     "tokoh": "Mensesneg",
+     "months": [
+      [
+       {
+        "pct": 47,
+        "klaster": "Istana & Kabinet",
+        "mas": 11.2,
+        "ind": false
+       },
+       {
+        "pct": 28,
+        "klaster": "Karhutla & Bencana",
+        "mas": 36.8,
+        "ind": false
+       },
+       {
+        "pct": 11,
+        "klaster": "Korupsi & Hukum",
+        "mas": 48.3,
+        "ind": false
+       }
+      ],
+      [
+       {
+        "pct": 75,
+        "klaster": "Istana & Kabinet",
+        "mas": -34.8,
+        "ind": false
+       },
+       {
+        "pct": 13,
+        "klaster": "Fiskal & Ekonomi",
+        "mas": 0.0,
+        "ind": true
+       },
+       {
+        "pct": 7,
+        "klaster": "Karhutla & Bencana",
+        "mas": 46.7,
+        "ind": true
+       }
+      ],
+      [
+       {
+        "pct": 78,
+        "klaster": "Istana & Kabinet",
+        "mas": 19.0,
+        "ind": false
+       },
+       {
+        "pct": 20,
+        "klaster": "Karhutla & Bencana",
+        "mas": 13.0,
+        "ind": true
+       },
+       {
+        "pct": 2,
+        "klaster": "Wapres Gibran",
+        "mas": 0.0,
+        "ind": true
+       }
+      ]
+     ]
+    }
+   ],
+   "notes_title": "CARA MEMBACA PERGESERAN",
+   "notes": [
+    {
+     "lead": "Menteri ATR/BPN",
+     "text": "bulan pertama didominasi klaster pertanahan; sejak bulan kedua judul bergeser ke korupsi dan pada bulan ketiga delapan dari sepuluh judul berada di klaster korupsi, seiring pengusutan KPK atas suap HGB."
+    },
+    {
+     "lead": "Menhut",
+     "text": "bulan pertama terbagi antara karhutla dan korupsi (pemeriksaan KPK); bulan kedua karhutla mendominasi; pada bulan ketiga MAS judul karhutla Menhut turun mendekati berimbang seiring desakan mundur."
+    },
+    {
+     "lead": "Kepala Bakom & Menkes",
+     "text": "Kepala Bakom tetap paling banyak di klaster komunikasi pemerintah, tetapi bulan ketiga judulnya ikut masuk isu Istana dan Wapres dengan MAS kontra. Menkes terseret klaster karhutla (imbauan kesehatan, ISPA akibat kabut asap)."
+    },
+    {
+     "lead": "CEO Danantara & Menkeu",
+     "text": "tetap di klaster pasar, investasi, dan fiskal; yang berubah adalah arah narasinya: judul IHSG untuk CEO Danantara berbalik kontra setelah IHSG anjlok, sedangkan Menkeu baru ditopang kepastian gaji ASN lewat bank."
+    }
+   ],
+   "footnote": "MAS per klaster dengan * = kurang dari 15 judul. Sisa persentase = klaster lain atau isu lain. Sumber: judul berita daring 30 Jul – 26 Okt 2026 (pagi) dari agregator berita publik, maks. 40 judul per tokoh per pekan; Bulan 1 = 30 Jul–28 Agu, Bulan 2 = 29 Agu–27 Sep, Bulan 3 = 28 Sep–26 Okt; pekan terakhir (22–26 Okt) masih berjalan. MAS (Media Agenda Score) tokoh = intensi redaksi judul berita yang menyebut jabatan/nama tokoh, berbobot jenis media; −100 kontra s.d. +100 pro pemerintah. * = indikatif (judul sedikit)."
+  },
+  {
+   "type": "tokoh_profil",
+   "ref_page": 18,
+   "header": {
+    "eyebrow": "PETA TOKOH 3 BULAN · 30 JUL – 26 OKT 2026 · PROFIL",
+    "title": "Kepala Bakom, Wapres, Menhut, dan Menteri ATR/BPN: sorotan tata kelola, polemik ijazah, karhutla, dan kasus KPK membalik narasi yang semula pro",
+    "icon": "users"
+   },
+   "cards": [
+    {
+     "jabatan": "Kepala Bakom",
+     "holder": "Qodari → Syahganda Nainggolan (dilantik 2 Okt)",
+     "months": [
+      {
+       "mas": 13.8,
+       "ind": true
+      },
+      {
+       "mas": 4.8,
+       "ind": false
+      },
+      {
+       "mas": -3.8,
+       "ind": false
+      }
+     ],
+     "klaster": "Komunikasi Pemerintah 23%; Istana & Kabinet 16%; Karhutla & Bencana 9%",
+     "text": "Bulan pertama judul tentang Bakom cenderung pro karena memuat capaian pemerintah, lalu melandai pada bulan kedua. Sejak 25 Sep, sorotan gaya hidup seorang pejabat Bakom dan isu anggaran iklan menggeser narasi. Pergantian Kepala Bakom (2 Okt) menambah perhatian; setelah itu ucapan soal asap dan oksigen dikritik pakar, politikus Malaysia, dan media asing (13–14 Okt). Pada 22–23 Okt Bakom tampil sebagai pihak yang \"membuka pintu kritik\" dan menyebut wajar warga marah soal MBG; judulnya ditulis datar, belum cukup memulihkan MAS.",
+     "headlines": [
+      {
+       "tone": "Kontra",
+       "title": "Pernyataan Kepala Bakom soal Asap Karhutla dan Oksigen Disorot Media Asing",
+       "meta": "13 Okt · VIVA"
+      },
+      {
+       "tone": "Pro",
+       "title": "Jelang 2 Tahun Prabowo-Gibran, BAKOM RI: Investasi Jadi Mesin Baru Pertumbuhan",
+       "meta": "25 Sep · Jawa Pos"
+      }
+     ]
+    },
+    {
+     "jabatan": "Wapres",
+     "holder": "Gibran Rakabuming Raka",
+     "months": [
+      {
+       "mas": -3.0,
+       "ind": false
+      },
+      {
+       "mas": -17.9,
+       "ind": false
+      },
+      {
+       "mas": -24.8,
+       "ind": false
+      }
+     ],
+     "klaster": "Wapres Gibran 87%; Karhutla & Bencana 5%; Evaluasi 2 Tahun 2%",
+     "text": "Judul kontra menumpuk sejak gugatan ijazah ke PTUN (akhir Agustus) dan gugatan syarat pendidikan ke MK (10 Sep). Pekan 17–30 Sep menjadi titik terendah tiga bulan. Putusan MK (7 Okt) sempat meredakan, tetapi desakan 150 guru besar agar Wapres mundur (20 Okt) dan laporan surat keterangan ke Bareskrim menarik MAS kembali turun. Hampir sembilan dari sepuluh judul tentang Wapres berada di klaster ijazah dan jabatan, sehingga kerja lapangan nyaris tidak terlihat.",
+     "headlines": [
+      {
+       "tone": "Kontra",
+       "title": "Daftar Nama 150 Guru Besar yang Desak Gibran Mundur, 'Mengetuk Hati Presiden Prabowo Cegah Cacat Moral di Birokrasi Tertinggi'",
+       "meta": "20 Okt · Warta Ekonomi"
+      },
+      {
+       "tone": "Pro",
+       "title": "Gibran Hormati Putusan MK, Tetap Fokus Sukseskan Visi-Misi Prabowo",
+       "meta": "7 Okt · Kompas.id"
+      }
+     ]
+    },
+    {
+     "jabatan": "Menhut",
+     "holder": "Raja Juli Antoni",
+     "months": [
+      {
+       "mas": 15.5,
+       "ind": false
+      },
+      {
+       "mas": 3.7,
+       "ind": false
+      },
+      {
+       "mas": -0.5,
+       "ind": false
+      }
+     ],
+     "klaster": "Karhutla & Bencana 56%; Korupsi & Hukum 10%; Kehutanan & Lingkungan 9%",
+     "text": "Agustus diwarnai pemeriksaan KPK soal pertemuan dengan Bupati Kuansing, tetapi judulnya diberitakan datar. Narasi baru berbalik saat karhutla meluas pada Oktober: legislator, BEM, HMI, dan GMNI mendesak Menhut mundur, dan \"rapor merah\" muncul di survei kinerja menteri. Judul pro datang dari operasi pemadaman, penurunan titik panas, dan pembekuan izin perusahaan.",
+     "headlines": [
+      {
+       "tone": "Kontra",
+       "title": "Karhutla Terus Berulang, Legislator PKS Desak Menhut Raja Juli Antoni Mundur",
+       "meta": "19 Okt · JPNN"
+      },
+      {
+       "tone": "Pro",
+       "title": "Hotspot Turun 84 Titik, Menhut Perkuat Operasi Karhutla",
+       "meta": "18 Okt · TVRI News"
+      }
+     ]
+    },
+    {
+     "jabatan": "Menteri ATR/BPN",
+     "holder": "Nusron Wahid",
+     "months": [
+      {
+       "mas": 10.8,
+       "ind": false
+      },
+      {
+       "mas": -1.5,
+       "ind": false
+      },
+      {
+       "mas": -1.3,
+       "ind": false
+      }
+     ],
+     "klaster": "Korupsi & Hukum 52%; Pertanahan 20%; Politik & Ormas 6%",
+     "text": "Bulan pertama, judul didominasi layanan pertanahan dan penertiban kavling laut Batam, dengan MAS pro. Awal September nama menteri disebut dalam sidang korupsi kuota haji dan KPK menyatakan menindaklanjuti. Pada 15–16 Sep, OTT KPK menjerat empat orang kepercayaan menteri sebagai tersangka suap HGB. Desakan pemeriksaan dan pencopotan dari pegiat antikorupsi membuat delapan dari sepuluh judul bulan ketiga masuk klaster korupsi. Pernyataan \"hormati proses hukum\" belum cukup mengimbangi.",
+     "headlines": [
+      {
+       "tone": "Kontra",
+       "title": "Abraham Samad Nilai KPK Harus Segera Periksa Nusron: Copot dari Kabinet",
+       "meta": "24 Sep · KompasTV"
+      },
+      {
+       "tone": "Pro",
+       "title": "Menteri ATR/ BPN Hormati Proses Hukum KPK dan Pastikan Pelayanan Tetap Berjalan",
+       "meta": "29 Sep · RRI"
+      }
+     ]
+    }
+   ],
+   "footnote": "Profil = rangkuman 3 bulan dari judul berita. Label Pro/Kontra = intensi redaksi judul terhadap pemerintah (klasifikasi otomatis, kamus bersama laporan harian); \"buka berita\" = tautan ke sumber. Sumber: judul berita daring 30 Jul – 26 Okt 2026 (pagi) dari agregator berita publik, maks. 40 judul per tokoh per pekan; Bulan 1 = 30 Jul–28 Agu, Bulan 2 = 29 Agu–27 Sep, Bulan 3 = 28 Sep–26 Okt; pekan terakhir (22–26 Okt) masih berjalan. MAS (Media Agenda Score) tokoh = intensi redaksi judul berita yang menyebut jabatan/nama tokoh, berbobot jenis media; −100 kontra s.d. +100 pro pemerintah. * = indikatif (judul sedikit)."
+  },
+  {
+   "type": "tokoh_profil",
+   "ref_page": 19,
+   "header": {
+    "eyebrow": "PETA TOKOH 3 BULAN · 30 JUL – 26 OKT 2026 · PROFIL",
+    "title": "Menteri ESDM dan CEO Danantara tergerus BBM langka dan anjloknya IHSG; Kepala BGN dan Menkeu pulih lewat data capaian dan kepastian anggaran",
+    "icon": "users"
+   },
+   "cards": [
+    {
+     "jabatan": "Menteri ESDM",
+     "holder": "Bahlil Lahadalia",
+     "months": [
+      {
+       "mas": 20.9,
+       "ind": false
+      },
+      {
+       "mas": 10.7,
+       "ind": false
+      },
+      {
+       "mas": 9.9,
+       "ind": false
+      }
+     ],
+     "klaster": "BBM & Energi 52%; Hilirisasi 10%; Istana & Kabinet 10%",
+     "text": "Bulan pertama Menteri ESDM diberitakan pro karena harga BBM dan LPG subsidi tidak naik (dipuji Presiden) serta listrik 1.400 desa. Bulan ketiga turun karena rangkap jabatan Menko yang disorot sebagai pemborosan, kelangkaan BBM di Bali dan daerah, YLKI meminta pencopotan, serta survei CELIOS dan Voxpol yang menempatkannya sebagai menteri berkinerja terburuk. Peresmian proyek gas di Kaltim (22 Okt) dan laporan stok BBM aman kepada Presiden (23 Okt) mulai menahan penurunan.",
+     "headlines": [
+      {
+       "tone": "Kontra",
+       "title": "Hasil Survei CELIOS: Bahlil, Pigai dan Raja Juli Jadi Tiga Menteri dengan Kinerja Terburuk",
+       "meta": "14 Okt · Merdekanews.co"
+      },
+      {
+       "tone": "Pro",
+       "title": "Bahlil Resmikan Aliran Gas Perdana di Kaltim, Produksi Bisa 750 MMSCFD",
+       "meta": "22 Okt · CNBC Indonesia"
+      }
+     ]
+    },
+    {
+     "jabatan": "CEO Danantara",
+     "holder": "Rosan Roeslani",
+     "months": [
+      {
+       "mas": 34.5,
+       "ind": true
+      },
+      {
+       "mas": 23.3,
+       "ind": false
+      },
+      {
+       "mas": 3.1,
+       "ind": false
+      }
+     ],
+     "klaster": "IHSG & Danantara 37%; Hilirisasi 22%; BBM & Energi 6%",
+     "text": "Judul tentang CEO Danantara pro pada dua bulan pertama, antara lain lewat peluncuran DSI untuk tata kelola ekspor SDA dan penilaian \"dua besar menteri terbaik\". Pada 16 Okt, IHSG anjlok sekitar 11% dan CEO Danantara mendatangi BEI. Ucapan bahwa kejatuhan itu adalah \"opportunity\" dikutip luas, sehingga MAS bulan ketiga turun mendekati berimbang, penurunan terdalam di antara 16 tokoh. Data investasi hilirisasi menjadi penopang utama.",
+     "headlines": [
+      {
+       "tone": "Kontra",
+       "title": "IHSG Anjlok 11 Persen, CEO Danantara Malah Sebut sebagai Opportunity",
+       "meta": "16 Okt · Jawa Pos"
+      },
+      {
+       "tone": "Pro",
+       "title": "Rosan Roeslani: Investasi Hilirisasi Sudah Capai 35% dari Total Investasi",
+       "meta": "8 Okt · Kontan"
+      }
+     ]
+    },
+    {
+     "jabatan": "Kepala BGN",
+     "holder": "Sudaryono",
+     "months": [
+      {
+       "mas": -3.3,
+       "ind": false
+      },
+      {
+       "mas": -7.4,
+       "ind": false
+      },
+      {
+       "mas": 20.0,
+       "ind": false
+      }
+     ],
+     "klaster": "MBG 98%; Karhutla & Bencana 1%; Evaluasi 2 Tahun 0%",
+     "text": "September menjadi titik rawan: Kepala BGN dinilai menuding guru dan wartawan atas kasus keracunan MBG, lalu didesak mundur oleh P2G dan PWI. Ia juga menyebut pengkritik Presiden di dunia maya sebagai \"robot\". Oktober berbalik pro: klaim kenaikan konsumsi protein anak, peresmian SPPG di wilayah 3T, dan efisiensi anggaran. Perhatian ke kasus korupsi bergeser ke eks Kepala BGN yang dilimpahkan ke pengadilan.",
+     "headlines": [
+      {
+       "tone": "Kontra",
+       "title": "Tuding Guru dan Media ‘Goreng’ Isu Keracunan MBG, Kepala BGN Didesak Mundur",
+       "meta": "16 Sep · indoposco.id"
+      },
+      {
+       "tone": "Pro",
+       "title": "Kepala BGN: Konsumsi protein anak meningkat berkat Program MBG",
+       "meta": "13 Okt · ANTARA"
+      }
+     ]
+    },
+    {
+     "jabatan": "Menkeu",
+     "holder": "Purbaya Yudhi Sadewa → Suahasil Nazara (dilantik 14 Sep)",
+     "months": [
+      {
+       "mas": 16.1,
+       "ind": false
+      },
+      {
+       "mas": 1.2,
+       "ind": false
+      },
+      {
+       "mas": 30.1,
+       "ind": false
+      }
+     ],
+     "klaster": "Fiskal & Ekonomi 60%; Istana & Kabinet 10%; IHSG & Danantara 6%",
+     "text": "Bulan pertama Menkeu diberitakan pro lewat pertumbuhan ekonomi 5,29%, jaminan harga Pertalite tidak naik, dan target pertumbuhan 6%. Pencopotan mendadak saat rapat di DPD (14 Sep) memunculkan judul tentang konflik internal dan etika kekuasaan. Menkeu baru memulihkan narasi lewat kepastian anggaran, defisit yang terkendali, dan penegasan bahwa gaji ASN tetap dibayar lewat bank; pada 23 Okt Menkeu melantik lima pejabat eselon I baru.",
+     "headlines": [
+      {
+       "tone": "Kontra",
+       "title": "Purbaya Dicopot, Konflik Internal Kemenkeu hingga Restitusi Pajak Jadi Pemicu?",
+       "meta": "15 Sep · Kontan"
+      },
+      {
+       "tone": "Pro",
+       "title": "Menkeu Suahasil Tegaskan Gaji PNS Tetap Disalurkan Lewat Bank, Bukan Kopdes",
+       "meta": "20 Okt · Kompas.com"
+      }
+     ]
+    }
+   ],
+   "footnote": "Profil = rangkuman 3 bulan dari judul berita. Label Pro/Kontra = intensi redaksi judul terhadap pemerintah (klasifikasi otomatis, kamus bersama laporan harian); \"buka berita\" = tautan ke sumber. Sumber: judul berita daring 30 Jul – 26 Okt 2026 (pagi) dari agregator berita publik, maks. 40 judul per tokoh per pekan; Bulan 1 = 30 Jul–28 Agu, Bulan 2 = 29 Agu–27 Sep, Bulan 3 = 28 Sep–26 Okt; pekan terakhir (22–26 Okt) masih berjalan. MAS (Media Agenda Score) tokoh = intensi redaksi judul berita yang menyebut jabatan/nama tokoh, berbobot jenis media; −100 kontra s.d. +100 pro pemerintah. * = indikatif (judul sedikit)."
   }
  ]
 }

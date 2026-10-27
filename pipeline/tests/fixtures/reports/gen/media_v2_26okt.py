@@ -329,7 +329,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def parsed(name):  # pages parsed from the reference text by parse_*.py (scratch helpers)
     return json.load(open(os.path.join(HERE, name), encoding="utf-8"))
 
-PAGES = [p2, p3, p4] + parsed("ms_p5_9.json") + [p10, p11, p12, p13, p14, p15, p16]
+T17 = parsed("ms_p17_19.json")
+p17 = {"type": "tokoh_klaster", "ref_page": 17,
+       "header": H("PETA TOKOH 3 BULAN · 30 JUL – 26 OKT 2026", "Menteri ATR/BPN tersedot ke klaster korupsi; karhutla mendominasi judul Menhut dan menyeret Menkes pada bulan ketiga; judul Kepala Bakom ikut masuk isu Istana dan Wapres", "users"),
+       "intro": "Tiga klaster teratas per tokoh per bulan. Persentase = porsi judul tokoh di klaster itu; angka berwarna = MAS (Media Agenda Score) judul tokoh di klaster tersebut.",
+       "columns": ["Tokoh", "Bulan 1 · 30 Jul–28 Agu", "Bulan 2 · 29 Agu–27 Sep", "Bulan 3 · 28 Sep–26 Okt"],
+       "rows": T17["p17"]["rows"], "notes_title": "CARA MEMBACA PERGESERAN", "notes": T17["p17"]["notes"],
+       "footnote": T17["p17"]["footnote"]}
+prof = lambda n, eyebrow: {"type": "tokoh_profil", "ref_page": n, "header": H(eyebrow, T17[f"p{n}"]["title"], "users"),
+                           "cards": T17[f"p{n}"]["cards"], "footnote": T17[f"p{n}"]["footnote"]}
+p18 = prof(18, "PETA TOKOH 3 BULAN · 30 JUL – 26 OKT 2026 · PROFIL")
+p19 = prof(19, "PETA TOKOH 3 BULAN · 30 JUL – 26 OKT 2026 · PROFIL")
+
+PAGES = [p2, p3, p4] + parsed("ms_p5_9.json") + [p10, p11, p12, p13, p14, p15, p16, p17, p18, p19]
 
 data = {
     "kind": "media_v2", "date": "2026-10-26", "date_label": "Senin, 26 Oktober 2026", "data_as_of": "26 Okt 2026, 06.30 WIB",

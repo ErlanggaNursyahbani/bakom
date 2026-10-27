@@ -1,0 +1,30 @@
+{#- Media v2 p17: top 3 klaster per tokoh per month (share + MAS), then "Cara membaca pergeseran" bullets. -#}
+{% import "_components.html.j2" as c %}
+<style>
+.tk { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 4pt; }
+.tk th { background: var(--navy); color: #fff; font-size: 7.4pt; text-align: left; padding: 5pt 6pt; }
+.tk td { font-size: 7.2pt; line-height: 1.45; padding: 5pt 6pt; border-bottom: 0.5pt solid var(--line); vertical-align: middle; }
+.tk tbody tr:nth-child(even) td { background: var(--zebra); }
+.tk .who { font-weight: 700; color: var(--navy); font-size: 7.8pt; }
+.tk b { color: var(--navy); }
+.tk .pos { color: var(--green); font-weight: 700; } .tk .neg { color: var(--red); font-weight: 700; } .tk .neu { color: #6B7685; }
+.tk-notes { margin-top: 14pt; }
+.tk-notes ul { list-style: none; margin-top: 7pt; font-size: 8.1pt; line-height: 1.32; }
+.tk-notes li + li { margin-top: 5pt; }
+.tk-notes li::before { content: "•"; color: var(--gold); margin-right: 4pt; }
+.tk-notes li b { color: var(--navy); }
+</style>
+{{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
+{{ c.intro(page.intro) }}
+<table class="tk">
+  <colgroup><col style="width: 84pt"><col><col><col></colgroup>
+  <thead><tr>{% for h in page.columns %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for r in page.rows %}
+    <tr><td class="who">{{ r.tokoh }}</td>
+    {% for m in r.months %}<td>{% for k in m %}<b>{{ k.pct }}%</b> {{ k.klaster }} <span class="{{ chart.tone(k.mas) }}">{{ '±0,0' if k.mas == 0 else chart.score_text(k.mas) }}{{ '*' if k.ind }}</span><br>{% endfor %}</td>{% endfor %}</tr>
+  {% endfor %}
+  </tbody>
+</table>
+<div class="tk-notes">{{ c.eyebrow(page.notes_title) }}
+  <ul>{% for n in page.notes %}<li><b>{{ n.lead }}:</b> {{ n.text }}</li>{% endfor %}</ul></div>

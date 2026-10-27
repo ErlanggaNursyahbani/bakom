@@ -1,0 +1,639 @@
+[
+ {
+  "type": "berita_kunci",
+  "ref_page": 5,
+  "header": {
+   "eyebrow": "BERITA KUNCI",
+   "title": "93,7% dukung CKG, pekerja informal belum terlindungi; isu Dubes Singapura dibantah, ekspor gas dipangkas; Palangka Raya darurat asap, 243 tersangka karhutla",
+   "icon": "document"
+  },
+  "category_label": "Kategori",
+  "sentiment_label": "Narasi",
+  "intro": null,
+  "sections": [
+   {
+    "group": null,
+    "heading": "KESEHATAN: CKG & BPJS",
+    "articles": [
+     {
+      "title": "93,7% Masyarakat Dukung Program Cek Kesehatan Gratis",
+      "bullets": [
+       "Survei: 93,7% masyarakat mendukung Cek Kesehatan Gratis (Metro TV); CKG disebut menjangkau 109 juta orang dan kasus TB turun (Bisnis.com). Presiden meminta para menteri menjalani cek kesehatan menyeluruh (Tribunnews).",
+       "Di media sosial beredar kabar \"BPJS dihapus\" (satu video sekitar 334 ribu tayang; komentar warga mayoritas cemas); dalam jendela pantau belum ada berita daring maupun klarifikasi resmi yang membahasnya. IDI meminta subsidi negara sekitar Rp50 triliun untuk BPJS Kesehatan (linggaupos.bacakoran.co)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-25",
+      "sentiment": "Positif",
+      "source": "Metro TV (metrotvnews.com)",
+      "category": "Kesehatan: CKG & BPJS"
+     },
+     {
+      "title": "Pekerja Informal Banyak Belum Tercover BPJS Ketenagakerjaan, Nuroji Soroti Nasib Ojol hingga Pedagang Kecil - disway.id",
+      "bullets": [
+       "Pekerja informal, termasuk ojol dan pedagang kecil, banyak yang belum tercakup BPJS Ketenagakerjaan (Disway).",
+       "Di daerah, keluhan warga soal bansos dan BPJS dijawab langsung kepala daerah (targetnews.id); DPR dan BPJS Kesehatan menyosialisasikan JKN dan CKG di Agam (harianhaluan.com)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-26",
+      "sentiment": "Negatif",
+      "source": "Disway (disway.id)",
+      "category": "Kesehatan: CKG & BPJS"
+     }
+    ]
+   },
+   {
+    "group": null,
+    "heading": "RI–SINGAPURA: ISU DUBES & EKSPOR GAS",
+    "articles": [
+     {
+      "title": "Dino Patti Bantah Isu Bertemu Dubes Singapura: 100 Persen Fiktif",
+      "bullets": [
+       "Dino Patti Djalal menyebut kabar dirinya dan Saiful Mujani menemui Dubes Singapura \"100 persen fiktif\" (Tirto, owrite.id); Kedubes Singapura juga membantah dan menyebutnya disinformasi (Pikiran Rakyat).",
+       "Gerindra menyatakan mendalami indikasi campur tangan asing (Pikiran Rakyat); sebagian media mempertanyakan urgensinya karena menyasar tokoh pengkritik (indopolitika.com)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-25",
+      "sentiment": "Positif",
+      "source": "Tirto (tirto.id)",
+      "category": "RI–Singapura: Isu Dubes & Ekspor Gas"
+     },
+     {
+      "title": "Ekspor Gas ke Singapura Dipangkas 31 BBTUD, Aspermigas Soroti Risiko Investasi - kumparan.com",
+      "bullets": [
+       "Ekspor gas ke Singapura dipangkas 31 BBTUD; Aspermigas menyoroti risikonya bagi iklim investasi (kumparan). Menteri ESDM tidak khawatir aksi balasan (Kompas.id).",
+       "Di media sosial, video tentang pemangkasan ekspor gas ini ditonton sekitar 1,6 juta kali; komentar warga cenderung mendukung langkah pemerintah."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-25",
+      "sentiment": "Negatif",
+      "source": "kumparan (kumparan.com)",
+      "category": "RI–Singapura: Isu Dubes & Ekspor Gas"
+     }
+    ]
+   },
+   {
+    "group": null,
+    "heading": "KARHUTLA & KABUT ASAP",
+    "articles": [
+     {
+      "title": "Palangka Raya Darurat Karhutla: Udara Beracun hingga Ekonomi Warga Terpukul",
+      "bullets": [
+       "Kabut asap masih menyelimuti Palangka Raya dengan jarak pandang 100 meter (aktualita.co, detikcom); PM2.5 disebut tembus 2.000 mikrogram (demokratis.co.id); udara Singapura masuk level tidak sehat (kendaripos.fajar.co.id).",
+       "Nyaris 3.000 jadwal penerbangan terganggu (indoaviation.asia); Greenpeace mendesak pencabutan izin konsesi dan mengkritik imbauan adaptasi asap (GenPI.co)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-24",
+      "sentiment": "Negatif",
+      "source": "Investor Daily (investor.id)",
+      "category": "Karhutla & Kabut Asap"
+     },
+     {
+      "title": "Kebakaran Hutan Capai 41.554 Hektare, 243 Orang dan 14 Korporasi Ditetapkan sebagai Tersangka",
+      "bullets": [
+       "Kebakaran mencapai 41.554 hektare; 243 orang dan 14 korporasi ditetapkan tersangka (kendaripos.fajar.co.id; laporan Kapolri 24 Okt menyebut 13 korporasi); DPR mendukung Polri menjerat korporasi termasuk perusahaan asing (inforiau.co).",
+       "BNPB menebar garam untuk hujan buatan di Jatim (deliknews.com); TNI mengirim 4,6 ton dry ice ke Banjarmasin dan Palembang (jurnalpatrolinews.co.id); kabut di Palembang mulai menipis (Metro TV)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-25",
+      "sentiment": "Positif",
+      "source": "kendaripos.fajar.co.id",
+      "category": "Karhutla & Kabut Asap"
+     }
+    ]
+   }
+  ],
+  "footnote": "Ringkasan disusun dari judul dan cuplikan berita; angka sesuai sumber. Kutipan media sosial dari komentar warga yang dihimpun untuk PRS. Tautan lengkap tiap berita ada di halaman Sumber dan Tautan."
+ },
+ {
+  "type": "berita_kunci",
+  "ref_page": 6,
+  "header": {
+   "eyebrow": "BERITA KUNCI (LANJUTAN)",
+   "title": "66% puas Presiden, ekonomi 5,45%; IHSG naik 4,9% sepekan; ijazah Wapres dibawa ke DPR",
+   "icon": "document"
+  },
+  "category_label": "Kategori",
+  "sentiment_label": "Narasi",
+  "intro": null,
+  "sections": [
+   {
+    "group": null,
+    "heading": "SIDANG KABINET & 2 TAHUN",
+    "articles": [
+     {
+      "title": "Survei IPO: 66 Persen Publik Puas dengan Kinerja Presiden Prabowo - kumparan.com",
+      "bullets": [
+       "Survei IPO: 66% publik puas kinerja Presiden (kumparan, beritanasional.com) dan 71% tidak puas kinerja Wapres (kendaripos.fajar.co.id); Gerindra memuncaki elektabilitas partai 23,1% (kumparan).",
+       "Survei yang sama memberi rapor merah penegakan hukum dan mencatat 58% responden sulit memenuhi kebutuhan pokok (mnctrijaya.com, inibalikpapan.com)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-24",
+      "sentiment": "Positif",
+      "source": "kumparan (kumparan.com)",
+      "category": "Sidang Kabinet & 2 Tahun"
+     },
+     {
+      "title": "Menko Airlangga Laporkan Ekonomi Indonesia Tumbuh 5,45 Persen kepada Prabowo",
+      "bullets": [
+       "Menko Perekonomian melaporkan ekonomi tumbuh 5,45% (Suara.com); Presiden menginstruksikan pencabutan konsesi SDA yang tidak produktif (suarapemerintah.id).",
+       "Realisasi investasi dua tahun Rp3.923 triliun, menyerap 5,48 juta tenaga kerja (konteks.co.id, faktakalbar.id)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-24",
+      "sentiment": "Positif",
+      "source": "Suara.com (suara.com)",
+      "category": "Sidang Kabinet & 2 Tahun"
+     }
+    ]
+   },
+   {
+    "group": null,
+    "heading": "IHSG, MSCI & RUPIAH",
+    "articles": [
+     {
+      "title": "IHSG Menguat 4,9% Sepekan, Transaksi Harian Tembus Rp20,34 Triliun - Bisnis.com",
+      "bullets": [
+       "IHSG menguat 4,9% sepekan ke 5.439 dengan kapitalisasi pasar Rp9.583 triliun (Bisnis.com, SINDOnews); OJK menilai pasar modal tetap kuat (Beritasatu).",
+       "Catatan: asing tetap jual bersih Rp6,67 triliun (chatnews.id); IHSG disebut terburuk sepanjang 2026 (Investortrust); BEI mengeluarkan 82 saham HSC dari IHSG mulai 2 November (pojoksatu.id)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-24",
+      "sentiment": "Positif",
+      "source": "Bisnis.com (market.bisnis.com)",
+      "category": "IHSG, MSCI & Rupiah"
+     },
+     {
+      "title": "Danantara Sudah Tutup 364 BUMN, Rosan Roeslani: Target Akhir Tahun 700 Perusahaan",
+      "bullets": [
+       "Danantara sudah menutup 364 BUMN dan menargetkan 700 hingga akhir 2026 (VIVA, Kompas.com); laba ditargetkan Rp334 triliun (CNBC Indonesia).",
+       "Kritik: Tempo menyoroti \"korupsi tanpa kerugian negara demi bisnis Danantara\"; Mardani Ali Sera meminta pengawasan ketat (GenPI.co)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-24",
+      "sentiment": "Netral",
+      "source": "VIVA (viva.co.id)",
+      "category": "IHSG, MSCI & Rupiah"
+     }
+    ]
+   },
+   {
+    "group": null,
+    "heading": "IJAZAH WAPRES",
+    "articles": [
+     {
+      "title": "PDIP Siap Dialog dengan PKS Tindaklanjuti Ijazah Gibran, Hasto: Pelanggaran Etika Serius",
+      "bullets": [
+       "PKS menggalang fraksi DPR membahas ijazah Wapres dan PDIP siap berdialog (detikcom, KompasTV); Forum Guru Besar mendesak Wapres mundur lewat surat terbuka (korankota.com).",
+       "Gerindra menegaskan Presiden tidak berwenang memberhentikan Wapres (Tribunnews); Jokowi menyebut polemik ijazah \"operasi politik\" (detikcom)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-25",
+      "sentiment": "Negatif",
+      "source": "KompasTV (kompas.tv)",
+      "category": "Ijazah Wapres"
+     },
+     {
+      "title": "Terima Jajaran UTDI Wapres Dukung Santri Belajar Teknologi Digital",
+      "bullets": [
+       "Wapres mendukung santri belajar teknologi digital (Rakyat Merdeka, tangselpos.id).",
+       "Kuasa hukum Wapres menyatakan dokumen pendidikan akan diperlihatkan di hadapan hakim (KompasTV)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-24",
+      "sentiment": "Positif",
+      "source": "Rakyat Merdeka (rm.id)",
+      "category": "Ijazah Wapres"
+     }
+    ]
+   }
+  ],
+  "footnote": "Ringkasan disusun dari judul dan cuplikan berita; angka sesuai sumber. Kutipan media sosial dari komentar warga yang dihimpun untuk PRS. Tautan lengkap tiap berita ada di halaman Sumber dan Tautan."
+ },
+ {
+  "type": "berita_kunci",
+  "ref_page": 7,
+  "header": {
+   "eyebrow": "BERITA KUNCI (LANJUTAN)",
+   "title": "Stok BBM aman, penyaluran disorot; krisis air di Klaten dan Jabar; gaji ASN tetap lewat bank; setahun Sekolah Rakyat, kasus Jember",
+   "icon": "document"
+  },
+  "category_label": "Kategori",
+  "sentiment_label": "Narasi",
+  "intro": null,
+  "sections": [
+   {
+    "group": null,
+    "heading": "BBM & HILIRISASI",
+    "articles": [
+     {
+      "title": "Bahlil Pastikan Stok BBM Nasional Aman, Pertalite Cukup 16-18 Hari",
+      "bullets": [
+       "Menteri ESDM memastikan stok BBM nasional aman, Pertalite cukup 16–18 hari (ketik.com, Metro TV); PNBP ESDM ditargetkan Rp165 triliun dan surplus Rp30 triliun membantu menambal subsidi BBM (VIVA, DDTCNews).",
+       "Pertamina menambah pasokan, mobil tangki, dan jam operasional SPBU, termasuk SPBU modular (Kontan, Jawa Pos, indoposco.id)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-25",
+      "sentiment": "Positif",
+      "source": "ketik.com",
+      "category": "BBM & Hilirisasi"
+     },
+     {
+      "title": "Wakil Ketua DPRD Jatim: Kepastian Ketersediaan Stok BBM Harus Diikuti Kelancaran Penyaluran ke SPBU",
+      "bullets": [
+       "DPRD Jatim mengingatkan kepastian stok harus diikuti kelancaran penyaluran ke SPBU (lentera.co); DPR meminta pengawasan ditingkatkan untuk mencegah antrean (Rakyat Merdeka).",
+       "Aliansi mahasiswa di Makassar menyoroti batalnya kehadiran Menteri ESDM (iNews); hilirisasi disebut melesat (Metro TV)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-26",
+      "sentiment": "Netral",
+      "source": "lentera.co",
+      "category": "BBM & Hilirisasi"
+     }
+    ]
+   },
+   {
+    "group": null,
+    "heading": "KEKERINGAN, BANJIR & LONGSOR",
+    "articles": [
+     {
+      "title": "Krisis Air Bersih Klaten: 19.065 Warga di 19 Desa Terdampak Kekeringan",
+      "bullets": [
+       "Krisis air bersih melanda 19.065 warga Klaten (Media Indonesia) dan 12.820 warga Tangerang Selatan; DPRD Banten mendorong modifikasi cuaca (Disway).",
+       "Saat Jawa panas hingga 36 derajat, Sumatera Utara justru siaga cuaca ekstrem (VIVA); pola cuaca yang berlawanan menuntut pesan siaga yang berbeda per daerah."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-25",
+      "sentiment": "Negatif",
+      "source": "Media Indonesia (mediaindonesia.com)",
+      "category": "Kekeringan, Banjir & Longsor"
+     },
+     {
+      "title": "Kekeringan di Jawa Barat Meluas ke 27 Daerah, 44,6 Juta Liter Air Bersih Disalurkan",
+      "bullets": [
+       "Kekeringan di Jawa Barat meluas ke 27 daerah; 44,6 juta liter air bersih sudah disalurkan (Media Indonesia).",
+       "Distribusi air bersih menjadi bukti kehadiran pemerintah yang paling mudah ditampilkan sebelum hujan merata."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-25",
+      "sentiment": "Positif",
+      "source": "Media Indonesia (mediaindonesia.com)",
+      "category": "Kekeringan, Banjir & Longsor"
+     }
+    ]
+   },
+   {
+    "group": null,
+    "heading": "KOPDES & GAJI ASN",
+    "articles": [
+     {
+      "title": "Keberadaan Kopdes Merah Putih Berisiko Gerus Pasar UMKM dan Warung Rakyat",
+      "bullets": [
+       "Kontan dan ekonom Paramadina menyoroti risiko Kopdes bagi UMKM dan warung; wacana gaji ASN lewat Kopdes ditolak Ketua DPRD Maluku (infomalukunews.com) dan dipertanyakan (Tribunnews).",
+       "Di Banyuwangi 91 KDKMP belum siap beroperasi karena SLF dan PBG (Jawa Pos); Wamenkop mengakui ada lokasi tak strategis dan akan dievaluasi (Liputan6)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-24",
+      "sentiment": "Negatif",
+      "source": "Kontan (nasional.kontan.co.id)",
+      "category": "Kopdes & Gaji ASN"
+     },
+     {
+      "title": "6 Fakta Gaji ASN Tidak Disalurkan Lewat Kopdes, Ini Penjelasan Menkeu Suahasil",
+      "bullets": [
+       "Menkeu menegaskan gaji ASN tidak disalurkan lewat Kopdes (RCTI+); 259 gerai Kopdes di Gresik rampung (ANTARA).",
+       "KDMP Tukangkayu Banyuwangi dijadikan percontohan dan dinilai sesuai regulasi oleh Kemenko PMK (Merdeka.com, smol.id)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-25",
+      "sentiment": "Positif",
+      "source": "rctiplus.com",
+      "category": "Kopdes & Gaji ASN"
+     }
+    ]
+   },
+   {
+    "group": null,
+    "heading": "SEKOLAH RAKYAT",
+    "articles": [
+     {
+      "title": "Setahun Sekolah Rakyat, Kemensos Bakal Resmikan 100 Gedung di Makassar",
+      "bullets": [
+       "Setahun Sekolah Rakyat: Kemensos akan meresmikan 100 gedung (detikcom); siswa berprestasi di BBNKT Award (detikcom, JPNN).",
+       "Di media sosial, video siswa Sekolah Rakyat yang menjawab mahasiswa pengkritik program meraih sekitar 14,7 ribu interaksi; komentar warga mayoritas membela program."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-25",
+      "sentiment": "Positif",
+      "source": "detikcom (news.detik.com)",
+      "category": "Sekolah Rakyat"
+     },
+     {
+      "title": "Komisi X DPR Desak Kepala Sekolah Rakyat Jember Bertanggung Jawab",
+      "bullets": [
+       "Komisi X DPR mendesak Kepala Sekolah Rakyat Jember bertanggung jawab atas dugaan penganiayaan siswa (jatimnow.com); Polres Jember memeriksa lima saksi (Jawa Pos).",
+       "Kehadiran kadet Unhan di Sekolah Rakyat ikut disorot (Kompas.com)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-25",
+      "sentiment": "Negatif",
+      "source": "jatimnow.com",
+      "category": "Sekolah Rakyat"
+     }
+    ]
+   }
+  ],
+  "footnote": "Ringkasan disusun dari judul dan cuplikan berita; angka sesuai sumber. Kutipan media sosial dari komentar warga yang dihimpun untuk PRS. Tautan lengkap tiap berita ada di halaman Sumber dan Tautan."
+ },
+ {
+  "type": "berita_kunci",
+  "ref_page": 8,
+  "header": {
+   "eyebrow": "BERITA KUNCI (LANJUTAN)",
+   "title": "Presiden akui kekurangan MBG; KPK tahan 7 tersangka, Menteri ATR/BPN mangkir; 178 ribu guru honorer menanti; BEM UI ajak aksi 28 Okt; kredit rakyat Rp400 T",
+   "icon": "document"
+  },
+  "category_label": "Kategori",
+  "sentiment_label": "Narasi",
+  "intro": null,
+  "sections": [
+   {
+    "group": null,
+    "heading": "PROGRAM MBG",
+    "articles": [
+     {
+      "title": "Prabowo Akui MBG Banyak Kekurangan, 353 Orang Dipecat Secara Tidak Hormat",
+      "bullets": [
+       "Presiden mengakui MBG banyak kekurangan dan memerintahkan pelanggar dipecat; 353 orang diberhentikan tidak hormat (KompasTV, indoposco.id); Kepala SPPG Kalijaga 5 Cirebon dicopot (detikcom).",
+       "Korban dugaan keracunan di Kota Cirebon 432 orang, mayoritas sudah pulih (Kompas.com); survei IPO mencatat 52% responden tidak puas dengan MBG (politikindonesia.id)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-24",
+      "sentiment": "Negatif",
+      "source": "KompasTV (kompas.tv)",
+      "category": "Program MBG"
+     },
+     {
+      "title": "BGN Luncurkan Transformasi MBG 2.0, Perkuat Keamanan Pangan dan Pengawasan Dapur - radarseluma.disway.com",
+      "bullets": [
+       "BGN meluncurkan MBG 2.0 untuk memperkuat keamanan pangan dan pengawasan dapur (radarseluma.disway.id); posyandu dilibatkan mengawasi dapur (InfoPublik); BPOM memeriksa 198 SPPG (harianjogja.com).",
+       "BGN mengubah skema insentif dapur dengan proyeksi penghematan hampir Rp3 triliun (kilasjatim.com) dan menanggung biaya berobat korban Cirebon (Beritasatu)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-24",
+      "sentiment": "Positif",
+      "source": "Disway (radarseluma.disway.id)",
+      "category": "Program MBG"
+     }
+    ]
+   },
+   {
+    "group": null,
+    "heading": "KORUPSI & PENEGAKAN HUKUM",
+    "articles": [
+     {
+      "title": "Pengamat Desak Prabowo Ganti Nusron Wahid usai Dua Kali Mangkir dari Panggilan KPK",
+      "bullets": [
+       "Menteri ATR/BPN dua kali tidak memenuhi panggilan KPK; pengamat mendesak penggantian (Tribunnews).",
+       "Usulan redefinisi korupsi ditolak Nasir Djamil (inilah.com); di media sosial, komentar warga paling banyak menyorot wacana perubahan definisi korupsi."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-25",
+      "sentiment": "Negatif",
+      "source": "Tribunnews (wow.tribunnews.com)",
+      "category": "Korupsi & Penegakan Hukum"
+     },
+     {
+      "title": "KPK Tahan Tujuh Tersangka Korupsi Proyek Jalan BBPJN Sumut, Fee Diduga Capai Rp8,37 Miliar",
+      "bullets": [
+       "KPK menahan tujuh tersangka korupsi proyek jalan BBPJN Sumut (hariansib.com) dan menyita mobil dalam kasus dana BNPB (SINDOnews).",
+       "Tim 9 Kejagung didesak memeriksa bos Sinar Mas terkait eks Jampidsus (monitorindonesia.com)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-24",
+      "sentiment": "Positif",
+      "source": "hariansib.com",
+      "category": "Korupsi & Penegakan Hukum"
+     }
+    ]
+   },
+   {
+    "group": null,
+    "heading": "GURU, HONORER & CPNS",
+    "articles": [
+     {
+      "title": "Pemerataan Pendidikan dan Kesejahteraan Guru di Era Prabowo Diapresiasi",
+      "bullets": [
+       "Pemerataan pendidikan dan kesejahteraan guru di era Presiden Prabowo diapresiasi (akurat.co).",
+       "Sekitar 178 ribu guru honorer menanti kepastian; formasi CPNS 2027 belum tentu menampung semua (akurat.co). Komentar warga menagih insentif yang belum cair."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-25",
+      "sentiment": "Netral",
+      "source": "akurat.co",
+      "category": "Guru, Honorer & CPNS"
+     }
+    ]
+   },
+   {
+    "group": null,
+    "heading": "DEMO 2 TAHUN & 28 OKT",
+    "articles": [
+     {
+      "title": "Sindir Dua Tahun Pemerintahan Prabowo-Gibran Nol Pencapaian, BEM UI Ajak Aksi 28 Oktober",
+      "bullets": [
+       "BEM UI menyebut dua tahun pemerintahan \"nol pencapaian\" dan mengajak aksi 28 Oktober (pojoksatu.id); seruan aksi yang sama ramai di media sosial.",
+       "YLBHI mengkritik tindak kekerasan saat aksi unjuk rasa (Media Indonesia); BEM UI menggandeng kampus Semarang–Yogyakarta untuk aksi di Ibu Kota (Tribunnews)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-26",
+      "sentiment": "Negatif",
+      "source": "pojoksatu.id",
+      "category": "Demo 2 Tahun & 28 Okt"
+     }
+    ]
+   },
+   {
+    "group": null,
+    "heading": "STIMULUS & KREDIT RAKYAT",
+    "articles": [
+     {
+      "title": "Prabowo Targetkan Penyaluran Kredit Rakyat Capai Rp400 T Tahun Depan",
+      "bullets": [
+       "Presiden menargetkan kredit rakyat Rp400 triliun tahun depan (DDTCNews); bantuan beras disalurkan untuk 33,2 juta penerima (ANTARA).",
+       "Dana Rp31,8 triliun untuk bansos dan diskon Nataru disiapkan (Metro TV); paket ini belum banyak dikaitkan dengan keluhan harga di lapangan."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-24",
+      "sentiment": "Positif",
+      "source": "news.ddtc.co.id",
+      "category": "Stimulus & Kredit Rakyat"
+     }
+    ]
+   }
+  ],
+  "footnote": "Ringkasan disusun dari judul dan cuplikan berita; angka sesuai sumber. Kutipan media sosial dari komentar warga yang dihimpun untuk PRS. Tautan lengkap tiap berita ada di halaman Sumber dan Tautan."
+ },
+ {
+  "type": "berita_kunci",
+  "ref_page": 9,
+  "header": {
+   "eyebrow": "BERITA KUNCI (LANJUTAN)",
+   "title": "1,16 ton ketamin; stok beras rekor, cabai Rp102 ribu; rumah capai 1,79 juta unit; desakan evaluasi kabinet",
+   "icon": "document"
+  },
+  "category_label": "Kategori",
+  "sentiment_label": "Narasi",
+  "intro": null,
+  "sections": [
+   {
+    "group": null,
+    "heading": "NARKOBA & JUDI ONLINE",
+    "articles": [
+     {
+      "title": "Kapolri Sebut Pengungkapan 1,16 Ton Narkoba di Medan Selamatkan Kerugian Rehabilitasi Rp116 Triliun",
+      "bullets": [
+       "Kapolri mengungkap 1,16 ton ketamin senilai Rp3,48 triliun di perairan Belawan dan laboratorium sabu di Aceh (ketik.com, batamtoday.com); Dasco dan Habiburokhman mengapresiasi (Suara.com).",
+       "Pengungkapan ini disebut menyelamatkan potensi biaya rehabilitasi Rp116 triliun (ketik.com)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-24",
+      "sentiment": "Positif",
+      "source": "ketik.com",
+      "category": "Narkoba & Judi Online"
+     }
+    ]
+   },
+   {
+    "group": null,
+    "heading": "SWASEMBADA & HARGA PANGAN",
+    "articles": [
+     {
+      "title": "Dua Tahun Pemerintahan Prabowo, Stok Beras Nasional Capai Rekor Tertinggi Sepanjang Sejarah",
+      "bullets": [
+       "Stok beras nasional disebut rekor tertinggi (harianbatakpos.com); swasembada 8 komoditas dan cadangan 5,2 juta ton (portal7.co.id); program swasembada didukung 89,8% masyarakat (Media Indonesia).",
+       "Bulog menyalurkan bantuan pangan Okt–Des (mistar.id)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-25",
+      "sentiment": "Positif",
+      "source": "harianbatakpos.com",
+      "category": "Swasembada & Harga Pangan"
+     },
+     {
+      "title": "Harga Cabai Rawit Merah Tembus Rp102.950 per Kg, Ini Daftar Harga Pangan",
+      "bullets": [
+       "Harga cabai rawit merah tembus Rp102.950/kg (prudensi.com, detikcom, Bloomberg Technoz); daya beli warga Kaltim turun, \"dulu 10 kg beras, kini 5 kg\" (Tribunnews).",
+       "Impor beras disebut tembus 7 juta ton (masakini.co); komentar warga paling banyak mengeluhkan belanja harian."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-25",
+      "sentiment": "Negatif",
+      "source": "prudensi.com",
+      "category": "Swasembada & Harga Pangan"
+     }
+    ]
+   },
+   {
+    "group": null,
+    "heading": "3 JUTA RUMAH",
+    "articles": [
+     {
+      "title": "Dua Tahun Berjalan, Program 3 Juta Rumah Kementerian PKP Capai 1.790.081 Unit",
+      "bullets": [
+       "Program 3 juta rumah mencapai 1,79 juta unit (beritakota.id, Okezone); Mendagri mempermudah regulasi rumah MBR, BPHTB dan PBG digratiskan (Kompas.com, navigasi.co.id).",
+       "Isu ini paling pro di media (MAS tertinggi di antara 19 isu), tetapi masih jarang dibicarakan warga."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-24",
+      "sentiment": "Positif",
+      "source": "beritakota.id",
+      "category": "3 Juta Rumah"
+     }
+    ]
+   },
+   {
+    "group": null,
+    "heading": "RESHUFFLE & KINERJA MENTERI",
+    "articles": [
+     {
+      "title": "Bukan Sekadar Ganti Menteri, Formappi Desak Prabowo Evaluasi Kinerja Kabinet",
+      "bullets": [
+       "Spekulasi reshuffle menguat: Formappi mendesak evaluasi kinerja kabinet (inilah.com); pengamat mengusulkan Menteri ATR/BPN dan Menhut diganti (Tribunnews, inilah.com).",
+       "Survei IPO menempatkan Mentan Amran sebagai menteri berkinerja terbaik; Menhut dan Menteri HAM dinilai terburuk (Tirto)."
+      ],
+      "author": null,
+      "editor": null,
+      "url": "",
+      "date": "2026-10-26",
+      "sentiment": "Negatif",
+      "source": "inilah.com",
+      "category": "Reshuffle & Kinerja Menteri"
+     }
+    ]
+   }
+  ],
+  "footnote": "Ringkasan disusun dari judul dan cuplikan berita; angka sesuai sumber. Kutipan media sosial dari komentar warga yang dihimpun untuk PRS. Tautan lengkap tiap berita ada di halaman Sumber dan Tautan."
+ }
+]

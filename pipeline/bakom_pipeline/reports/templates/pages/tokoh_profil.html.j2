@@ -1,0 +1,41 @@
+{#- Media v2 p18-p19: four tokoh profiles (2 x 2): MAS per month, main klaster, 3-month narrative, key headlines. -#}
+{% import "_components.html.j2" as c %}
+<style>
+.tp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; margin-top: 4pt; }
+.tp { border: 0.6pt solid var(--line); }
+.tp-head { background: var(--navy); color: #fff; padding: 5pt 7pt 6pt; }
+.tp-head h3 { font-size: 9pt; }
+.tp-head small { display: block; font-size: 6.6pt; color: var(--gold-hi); font-weight: 600; margin-top: 1pt; }
+.tp-body { padding: 7pt; }
+.tp-months { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3pt; }
+.tp-m { text-align: center; padding: 3pt 0 4pt; background: #F1F3F6; }
+.tp-m small { display: block; font-size: 5.8pt; color: var(--muted); }
+.tp-m b { font-size: 8.4pt; color: #6B7685; }
+.tp-m.pos { background: #E3F0EE; } .tp-m.pos b { color: var(--green); }
+.tp-m.neg { background: #FBE9E7; } .tp-m.neg b { color: var(--red); }
+.tp-k { margin-top: 6pt; font-size: 6.9pt; font-weight: 700; color: var(--gold-dark); }
+.tp-text { margin-top: 5pt; font-size: 7.5pt; line-height: 1.38; }
+.tp-heads { margin-top: 7pt; }
+.tp-heads h4 { font-size: 6.8pt; color: var(--gold-dark); margin-bottom: 4pt; }
+.tp-h { display: grid; grid-template-columns: 30pt 1fr; column-gap: 6pt; margin-top: 5pt; }
+.tp-h .chip { width: 30pt; height: 12pt; font-size: 6pt; }
+.tp-h p { font-size: 7.3pt; font-weight: 700; color: var(--navy); line-height: 1.3; }
+.tp-h small { display: block; font-size: 6pt; font-weight: 400; color: var(--muted); margin-top: 1.5pt; }
+.tp-h small u { color: #1A3FD6; }
+</style>
+{{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
+<div class="tp-grid">
+{% for t in page.cards %}
+  <div class="tp">
+    <div class="tp-head"><h3>{{ t.jabatan }}</h3><small>{{ t.holder }}</small></div>
+    <div class="tp-body">
+      <div class="tp-months">{% for m in t.months %}<div class="tp-m {{ chart.tone(m.mas) }}"><small>Bulan {{ loop.index }}</small><b>MAS {{ chart.score_text(m.mas, m.ind) }}</b></div>{% endfor %}</div>
+      <p class="tp-k">Klaster utama: {{ t.klaster }}</p>
+      <p class="tp-text">{{ t.text }}</p>
+      <div class="tp-heads"><h4>JUDUL KUNCI</h4>
+        {% for h in t.headlines %}<div class="tp-h">{{ c.chip(h.tone, "red" if h.tone == "Kontra" else "teal") }}<p>{{ h.title }}<small>{{ h.meta }} · <u>buka berita</u></small></p></div>{% endfor %}
+      </div>
+    </div>
+  </div>
+{% endfor %}
+</div>

@@ -8,5 +8,5 @@
 {{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
 {{ c.intro(page.intro) }}
 <div class="tm-grid">
-{% for p in page.panels %}<div>{{ chart.line_band(dict(p, x_labels=page.x_labels), width=300, height=178)|safe }}</div>{% endfor %}
+{% for p in page.panels %}<div>{{ chart.line_band(dict(p, x_labels=page.x_labels), width=300, height=168)|safe }}</div>{% endfor %}
 </div>
