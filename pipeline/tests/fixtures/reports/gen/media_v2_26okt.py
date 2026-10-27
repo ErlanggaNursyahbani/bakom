@@ -277,12 +277,41 @@ p14 = {"type": "peta_tokoh", "ref_page": 14,
                    {"lead": "Karhutla & Bencana", "text": "mengikat Menhut, Menkes, Seskab, dan Mensesneg; MAS klaster +13,7, ditopang judul operasi pemadaman."}],
        "footnote": "Klaster 3 bulan sama dengan 12 klaster Media Summary edisi pagi (belum dipetakan ulang ke 19 isu), ditambah Fiskal & Ekonomi serta Bansos untuk rentang 3 bulan. Inisial = jabatan berganti pemegang dalam periode ini atau foto tidak tersedia. Foto: Wikimedia Commons (kredit di halaman Sumber). Sumber: judul berita daring 30 Jul – 26 Okt 2026 (pagi) dari agregator berita publik, maks. 40 judul per tokoh per pekan; Bulan 1 = 30 Jul–28 Agu, Bulan 2 = 29 Agu–27 Sep, Bulan 3 = 28 Sep–26 Okt; pekan terakhir (22–26 Okt) masih berjalan. MAS (Media Agenda Score) tokoh = intensi redaksi judul berita yang menyebut jabatan/nama tokoh, berbobot jenis media; −100 kontra s.d. +100 pro pemerintah. * = indikatif (judul sedikit). Reaksi warganet, PRS (Public Reaction Score), dan skor gabungan PTS (Perception Total Score) untuk tokoh yang sama ada di halaman PTS pada akhir bagian ini."}
 
+R15 = [  # jabatan, pemegang, bulan 1, 2, 3 (* = indikatif in the month), pemicu bulan 3
+    ("CEO Danantara", "Rosan Roeslani", (34.5, True), (23.3, False), (3.1, False), "IHSG anjlok ±11% (16 Okt) dan ucapan \"opportunity\""),
+    ("Wapres", "Gibran Rakabuming Raka", (-3.0, False), (-17.9, False), (-24.8, False), "Gugatan syarat pendidikan di MK, desakan 150 guru besar agar mundur"),
+    ("Kepala Bakom", "Qodari → Syahganda Nainggolan (dilantik 2 Okt)", (13.8, True), (4.8, False), (-3.8, False), "Sorotan gaya hidup pejabat Bakom, pergantian kepala, ucapan asap & oksigen; kini \"buka pintu kritik\""),
+    ("Menhut", "Raja Juli Antoni", (15.5, False), (3.7, False), (-0.5, False), "Desakan mundur karena karhutla dari DPR dan mahasiswa; survei \"menteri terburuk\""),
+    ("Menteri ATR/BPN", "Nusron Wahid", (10.8, False), (-1.5, False), (-1.3, False), "KPK usut suap HGB, orang kepercayaan menteri terseret; dua kali tak hadiri panggilan KPK"),
+    ("Menteri ESDM", "Bahlil Lahadalia", (20.9, False), (10.7, False), (9.9, False), "BBM langka, rangkap jabatan Menko, survei \"menteri terburuk\"; jaminan stok BBM dan kilang Balikpapan 99% menahan"),
+    ("Mensesneg", "Prasetyo Hadi", (24.0, False), (-21.6, True), (17.4, False), "Juru bicara OMC karhutla dan HUT Presiden; sempat terseret kisah pencopotan Menkeu"),
+    ("Mensos", "Saifullah Yusuf (Gus Ipul)", (18.2, False), (18.8, False), (17.5, False), "Sorotan dana Muktamar NU dan survei kinerja menteri; Sekolah Rakyat menopang"),
+    ("Kapolri", "Listyo Sigit Prabowo → Suyudi Ario Seto (dilantik 1 Okt)", (17.9, False), (17.5, False), (18.0, False), "Pelantikan Kapolri baru (1 Okt); 11 korporasi tersangka karhutla (22 Okt)"),
+    ("Presiden", "Prabowo Subianto", (18.7, False), (6.2, False), (18.9, False), "Rapor 2 tahun dan IHSG menahan; pendidikan gratis dan hilirisasi menopang"),
+    ("Mentan", "Andi Amran Sulaiman", (24.9, False), (25.7, False), (25.2, False), "Swasembada dan beras fortifikasi; stabil pro", 0.4),
+    ("Menkes", "Budi Gunadi Sadikin", (2.5, False), (1.3, False), (6.0, False), "Pencalonan Dirjen WHO dan kenaikan influenza; stabil berimbang"),
+    ("Menkop", "Ferry Juliantono", (21.9, False), (20.0, False), (26.2, False), "Kopdes dan usulan gaji PNS lewat koperasi"),
+    ("Menkeu", "Purbaya Yudhi Sadewa → Suahasil Nazara (dilantik 14 Sep)", (16.1, False), (1.2, False), (30.1, False), "Pencopotan Menkeu (14 Sep); Menkeu baru tegaskan gaji ASN lewat bank, rombak 5 pejabat eselon I (23 Okt)"),
+    ("Seskab", "Teddy Indra Wijaya", (8.3, False), (0.8, False), (24.9, False), "Penyampai instruksi Presiden: pendidikan gratis, kampung nelayan, hilirisasi"),
+    ("Kepala BGN", "Sudaryono", (-3.3, False), (-7.4, False), (20.0, False), "Klaim protein anak naik dan SPPG 3T; kasus eks Kepala BGN ke pengadilan"),
+]
+FN3 = ("Sumber: judul berita daring 30 Jul – 26 Okt 2026 (pagi) dari agregator berita publik, maks. 40 judul per tokoh per pekan; Bulan 1 = 30 Jul–28 Agu, Bulan 2 = 29 Agu–27 Sep, Bulan 3 = 28 Sep–26 Okt; pekan terakhir (22–26 Okt) masih berjalan. "
+       "MAS (Media Agenda Score) tokoh = intensi redaksi judul berita yang menyebut jabatan/nama tokoh, berbobot jenis media; −100 kontra s.d. +100 pro pemerintah. * = indikatif (judul sedikit). "
+       "Reaksi warganet, PRS (Public Reaction Score), dan skor gabungan PTS (Perception Total Score) untuk tokoh yang sama ada di halaman PTS pada akhir bagian ini.")
+p15 = {"type": "tokoh_bulanan", "ref_page": 15,
+       "header": H("PETA TOKOH 3 BULAN · 30 JUL – 26 OKT 2026", "Wapres satu-satunya tokoh dengan MAS (Media Agenda Score) negatif di ketiga bulan; 6 tokoh turun 7 poin atau lebih, Kepala BGN dan Seskab naik paling tinggi", "users"),
+       "columns": [{"label": "Tokoh"}, {"label": "Pemegang jabatan (sesuai pemberitaan)"}, {"label": "Bulan 1", "sub": "Jul–Agu"},
+                   {"label": "Bulan 2", "sub": "Agu–Sep"}, {"label": "Bulan 3", "sub": "Sep–Okt"}, {"label": "Selisih", "sub": "Bln 3−1"},
+                   {"label": "Pemicu utama bulan ketiga"}],
+       "rows": [{"jabatan": j, "holder": h, "m1": a[0], "ind1": a[1], "m2": b[0], "ind2": b[1], "m3": c[0], "ind3": c[1], "trigger": t, **({"delta": x[0]} if x else {})} for j, h, a, b, c, t, *x in R15],
+       "footnote": "Urut dari penurunan terbesar. Warna sel: hijau = cenderung pro (+20 ke atas), abu-abu = berimbang, merah = cenderung kontra (−10 ke bawah). " + FN3}
+
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 def parsed(name):  # pages parsed from the reference text by parse_*.py (scratch helpers)
     return json.load(open(os.path.join(HERE, name), encoding="utf-8"))
 
-PAGES = [p2, p3, p4] + parsed("ms_p5_9.json") + [p10, p11, p12, p13, p14]
+PAGES = [p2, p3, p4] + parsed("ms_p5_9.json") + [p10, p11, p12, p13, p14, p15]
 
 data = {
     "kind": "media_v2", "date": "2026-10-26", "date_label": "Senin, 26 Oktober 2026", "data_as_of": "26 Okt 2026, 06.30 WIB",

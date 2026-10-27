@@ -3670,6 +3670,222 @@
     }
    ],
    "footnote": "Klaster 3 bulan sama dengan 12 klaster Media Summary edisi pagi (belum dipetakan ulang ke 19 isu), ditambah Fiskal & Ekonomi serta Bansos untuk rentang 3 bulan. Inisial = jabatan berganti pemegang dalam periode ini atau foto tidak tersedia. Foto: Wikimedia Commons (kredit di halaman Sumber). Sumber: judul berita daring 30 Jul – 26 Okt 2026 (pagi) dari agregator berita publik, maks. 40 judul per tokoh per pekan; Bulan 1 = 30 Jul–28 Agu, Bulan 2 = 29 Agu–27 Sep, Bulan 3 = 28 Sep–26 Okt; pekan terakhir (22–26 Okt) masih berjalan. MAS (Media Agenda Score) tokoh = intensi redaksi judul berita yang menyebut jabatan/nama tokoh, berbobot jenis media; −100 kontra s.d. +100 pro pemerintah. * = indikatif (judul sedikit). Reaksi warganet, PRS (Public Reaction Score), dan skor gabungan PTS (Perception Total Score) untuk tokoh yang sama ada di halaman PTS pada akhir bagian ini."
+  },
+  {
+   "type": "tokoh_bulanan",
+   "ref_page": 15,
+   "header": {
+    "eyebrow": "PETA TOKOH 3 BULAN · 30 JUL – 26 OKT 2026",
+    "title": "Wapres satu-satunya tokoh dengan MAS (Media Agenda Score) negatif di ketiga bulan; 6 tokoh turun 7 poin atau lebih, Kepala BGN dan Seskab naik paling tinggi",
+    "icon": "users"
+   },
+   "columns": [
+    {
+     "label": "Tokoh"
+    },
+    {
+     "label": "Pemegang jabatan (sesuai pemberitaan)"
+    },
+    {
+     "label": "Bulan 1",
+     "sub": "Jul–Agu"
+    },
+    {
+     "label": "Bulan 2",
+     "sub": "Agu–Sep"
+    },
+    {
+     "label": "Bulan 3",
+     "sub": "Sep–Okt"
+    },
+    {
+     "label": "Selisih",
+     "sub": "Bln 3−1"
+    },
+    {
+     "label": "Pemicu utama bulan ketiga"
+    }
+   ],
+   "rows": [
+    {
+     "jabatan": "CEO Danantara",
+     "holder": "Rosan Roeslani",
+     "m1": 34.5,
+     "ind1": true,
+     "m2": 23.3,
+     "ind2": false,
+     "m3": 3.1,
+     "ind3": false,
+     "trigger": "IHSG anjlok ±11% (16 Okt) dan ucapan \"opportunity\""
+    },
+    {
+     "jabatan": "Wapres",
+     "holder": "Gibran Rakabuming Raka",
+     "m1": -3.0,
+     "ind1": false,
+     "m2": -17.9,
+     "ind2": false,
+     "m3": -24.8,
+     "ind3": false,
+     "trigger": "Gugatan syarat pendidikan di MK, desakan 150 guru besar agar mundur"
+    },
+    {
+     "jabatan": "Kepala Bakom",
+     "holder": "Qodari → Syahganda Nainggolan (dilantik 2 Okt)",
+     "m1": 13.8,
+     "ind1": true,
+     "m2": 4.8,
+     "ind2": false,
+     "m3": -3.8,
+     "ind3": false,
+     "trigger": "Sorotan gaya hidup pejabat Bakom, pergantian kepala, ucapan asap & oksigen; kini \"buka pintu kritik\""
+    },
+    {
+     "jabatan": "Menhut",
+     "holder": "Raja Juli Antoni",
+     "m1": 15.5,
+     "ind1": false,
+     "m2": 3.7,
+     "ind2": false,
+     "m3": -0.5,
+     "ind3": false,
+     "trigger": "Desakan mundur karena karhutla dari DPR dan mahasiswa; survei \"menteri terburuk\""
+    },
+    {
+     "jabatan": "Menteri ATR/BPN",
+     "holder": "Nusron Wahid",
+     "m1": 10.8,
+     "ind1": false,
+     "m2": -1.5,
+     "ind2": false,
+     "m3": -1.3,
+     "ind3": false,
+     "trigger": "KPK usut suap HGB, orang kepercayaan menteri terseret; dua kali tak hadiri panggilan KPK"
+    },
+    {
+     "jabatan": "Menteri ESDM",
+     "holder": "Bahlil Lahadalia",
+     "m1": 20.9,
+     "ind1": false,
+     "m2": 10.7,
+     "ind2": false,
+     "m3": 9.9,
+     "ind3": false,
+     "trigger": "BBM langka, rangkap jabatan Menko, survei \"menteri terburuk\"; jaminan stok BBM dan kilang Balikpapan 99% menahan"
+    },
+    {
+     "jabatan": "Mensesneg",
+     "holder": "Prasetyo Hadi",
+     "m1": 24.0,
+     "ind1": false,
+     "m2": -21.6,
+     "ind2": true,
+     "m3": 17.4,
+     "ind3": false,
+     "trigger": "Juru bicara OMC karhutla dan HUT Presiden; sempat terseret kisah pencopotan Menkeu"
+    },
+    {
+     "jabatan": "Mensos",
+     "holder": "Saifullah Yusuf (Gus Ipul)",
+     "m1": 18.2,
+     "ind1": false,
+     "m2": 18.8,
+     "ind2": false,
+     "m3": 17.5,
+     "ind3": false,
+     "trigger": "Sorotan dana Muktamar NU dan survei kinerja menteri; Sekolah Rakyat menopang"
+    },
+    {
+     "jabatan": "Kapolri",
+     "holder": "Listyo Sigit Prabowo → Suyudi Ario Seto (dilantik 1 Okt)",
+     "m1": 17.9,
+     "ind1": false,
+     "m2": 17.5,
+     "ind2": false,
+     "m3": 18.0,
+     "ind3": false,
+     "trigger": "Pelantikan Kapolri baru (1 Okt); 11 korporasi tersangka karhutla (22 Okt)"
+    },
+    {
+     "jabatan": "Presiden",
+     "holder": "Prabowo Subianto",
+     "m1": 18.7,
+     "ind1": false,
+     "m2": 6.2,
+     "ind2": false,
+     "m3": 18.9,
+     "ind3": false,
+     "trigger": "Rapor 2 tahun dan IHSG menahan; pendidikan gratis dan hilirisasi menopang"
+    },
+    {
+     "jabatan": "Mentan",
+     "holder": "Andi Amran Sulaiman",
+     "m1": 24.9,
+     "ind1": false,
+     "m2": 25.7,
+     "ind2": false,
+     "m3": 25.2,
+     "ind3": false,
+     "trigger": "Swasembada dan beras fortifikasi; stabil pro",
+     "delta": 0.4
+    },
+    {
+     "jabatan": "Menkes",
+     "holder": "Budi Gunadi Sadikin",
+     "m1": 2.5,
+     "ind1": false,
+     "m2": 1.3,
+     "ind2": false,
+     "m3": 6.0,
+     "ind3": false,
+     "trigger": "Pencalonan Dirjen WHO dan kenaikan influenza; stabil berimbang"
+    },
+    {
+     "jabatan": "Menkop",
+     "holder": "Ferry Juliantono",
+     "m1": 21.9,
+     "ind1": false,
+     "m2": 20.0,
+     "ind2": false,
+     "m3": 26.2,
+     "ind3": false,
+     "trigger": "Kopdes dan usulan gaji PNS lewat koperasi"
+    },
+    {
+     "jabatan": "Menkeu",
+     "holder": "Purbaya Yudhi Sadewa → Suahasil Nazara (dilantik 14 Sep)",
+     "m1": 16.1,
+     "ind1": false,
+     "m2": 1.2,
+     "ind2": false,
+     "m3": 30.1,
+     "ind3": false,
+     "trigger": "Pencopotan Menkeu (14 Sep); Menkeu baru tegaskan gaji ASN lewat bank, rombak 5 pejabat eselon I (23 Okt)"
+    },
+    {
+     "jabatan": "Seskab",
+     "holder": "Teddy Indra Wijaya",
+     "m1": 8.3,
+     "ind1": false,
+     "m2": 0.8,
+     "ind2": false,
+     "m3": 24.9,
+     "ind3": false,
+     "trigger": "Penyampai instruksi Presiden: pendidikan gratis, kampung nelayan, hilirisasi"
+    },
+    {
+     "jabatan": "Kepala BGN",
+     "holder": "Sudaryono",
+     "m1": -3.3,
+     "ind1": false,
+     "m2": -7.4,
+     "ind2": false,
+     "m3": 20.0,
+     "ind3": false,
+     "trigger": "Klaim protein anak naik dan SPPG 3T; kasus eks Kepala BGN ke pengadilan"
+    }
+   ],
+   "footnote": "Urut dari penurunan terbesar. Warna sel: hijau = cenderung pro (+20 ke atas), abu-abu = berimbang, merah = cenderung kontra (−10 ke bawah). Sumber: judul berita daring 30 Jul – 26 Okt 2026 (pagi) dari agregator berita publik, maks. 40 judul per tokoh per pekan; Bulan 1 = 30 Jul–28 Agu, Bulan 2 = 29 Agu–27 Sep, Bulan 3 = 28 Sep–26 Okt; pekan terakhir (22–26 Okt) masih berjalan. MAS (Media Agenda Score) tokoh = intensi redaksi judul berita yang menyebut jabatan/nama tokoh, berbobot jenis media; −100 kontra s.d. +100 pro pemerintah. * = indikatif (judul sedikit). Reaksi warganet, PRS (Public Reaction Score), dan skor gabungan PTS (Perception Total Score) untuk tokoh yang sama ada di halaman PTS pada akhir bagian ini."
   }
  ]
 }
