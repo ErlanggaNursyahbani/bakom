@@ -18,7 +18,7 @@ preview + download  ◀──poll/serve──  report_jobs (done)  ◀──  wo
 | Card UI (inputs, Generate button, Riwayat) | `web/src/components/reports/GenerateReports.tsx` |
 | Input validation, queueing, Terbitkan / review | `web/src/lib/reports/generate-actions.ts` |
 | Preview, progress, download | `GeneratePreview.tsx`, `generate-route.ts` |
-| Job table | `db/migrations/022_report_jobs.sql` |
+| Job table | `db/migrations/023_report_jobs.sql` |
 | Worker (claims jobs, runs the stages) | `pipeline/bakom_pipeline/reports/worker.py` |
 | Data builder per report (DB → JSON) | `BUILDERS` in `worker.py` (to be written) |
 | JSON contract per report | `pipeline/tests/fixtures/reports/<kind>_26okt.json` (Analisis Topik: `topik_msci_24okt.json`) |
@@ -69,7 +69,7 @@ Each report is a list of pages; each page has a `type`, and the template `pages/
 
 **Add:**
 1. `generate.ts`: add to `GENERATE_KINDS` and `GENERATE` (label, page count/format, description, `ready`, optional `input`).
-2. `db/migrations/0xx_*.sql`: widen the `report_jobs.kind` CHECK (new migration; never edit 022).
+2. `db/migrations/0xx_*.sql`: widen the `report_jobs.kind` CHECK (new migration; never edit 023).
 3. `render.py`: add to `REPORTS` (file name, footer, `dir` for its own frame if needed). Add it to the CLI `--kind` choices in `cli.py`.
 4. Templates, fixture, builder, `writer.py` fields, tests: as in section 2.
 5. Keep `ready: false` until it renders correctly; the card then shows a disabled "Segera" button.

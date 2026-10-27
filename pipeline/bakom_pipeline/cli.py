@@ -2,6 +2,7 @@
 | rescore [--dry-run] | label-oneshot FILE [--dry-run] | realtime | search | freeze | retention | status | serve
 | apify --platform tiktok|instagram|x|facebook|youtube|threads --max-items N [--since 24h] [--dry-run]  (locked, see apify.py)
 | report --kind daily|media|mbg|daily_lite|media_v2|pejabat [--date YYYY-MM-DD] [--fixture PATH] [--out DIR] [--store] [--html-only]
+| media-sync (--date YYYY-MM-DD | --days N) [--kind media|mbg]   (/media dashboard rows, see reports/media_sync.py)
 | worker [--once]"""
 import argparse
 import json
@@ -9,7 +10,9 @@ import logging
 import os
 import sys
 import time
-from datetime import datetime
+from datetime import date, datetime, timedelta
+
+import psycopg
 
 from . import apify, backfill, db, ingest, label, realtime, retention, score
 from .config import WIB, now_utc, parse_since
@@ -22,7 +25,7 @@ MAX_BACKFILL_DAYS = 30  # raw pulls are kept 30 days (docs/ops/klasifikasi-data.
 RUN_LOCK_KEY = 4_206_943
 SEARCH_LOCK_WAIT_S = 4 * 60   # search pulls first, then waits this long for a realtime run to finish
 FREEZE_LOCK_WAIT_S = 10 * 60
-LOCKED_FLOWS = [*STEPS, "backfill", "search", "freeze", "rescore", "label-oneshot"]  # every flow that only writes while holding RUN_LOCK_KEY
+LOCKED_FLOWS = [*STEPS, "backfill", "search", "freeze", "rescore", "label-oneshot", "media-sync"]  # every flow that only writes while holding RUN_LOCK_KEY
 log = logging.getLogger("bakom_pipeline")
 
 
@@ -63,6 +66,26 @@ def mark_stale_runs(con) -> int:
     ).rowcount
 
 
+class LockLost(Exception):
+    """The connection holding RUN_LOCK_KEY dropped and another run took the lock meanwhile."""
+
+
+def _revive(con):
+    """Return `con` if it still answers, else a fresh connection holding the run lock again. The lock went
+    with the dropped session, so a `search` may hold it now: wait for it like `search` waits, else LockLost."""
+    try:
+        con.execute("select 1")
+        return con
+    except psycopg.OperationalError:
+        log.warning("koneksi database terputus selama langkah panjang; menyambung ulang")
+        con.close()
+        fresh = db.connect()
+        if not take_lock(fresh, SEARCH_LOCK_WAIT_S):
+            fresh.close()
+            raise LockLost
+        return fresh
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     since = parse_since(args.since)
     steps = [s.strip() for s in args.steps.split(",") if s.strip()]
@@ -83,9 +106,15 @@ def cmd_run(args: argparse.Namespace) -> int:
             keys = hot_issue_keys(con)
             results.append(db.track(writer, "ingest", meta, lambda: ingest.run(writer, since, keys)))
         if "label" in steps:
+            con = _revive(con)  # the ingest can outlast Neon's idle timeout
+            writer = None if args.dry_run else con
             results.append(db.track(writer, "label", meta, lambda: label.run(con, dry_run=args.dry_run, limit=args.limit)))
         if "score" in steps:
+            con = _revive(con)
+            writer = None if args.dry_run else con
             results.append(db.track(writer, "score", meta, lambda: score.run(con, dry_run=args.dry_run)))
+    except LockLost:
+        log.warning("run lain memegang kunci setelah koneksi terputus; langkah sisanya dilewati")
     finally:
         con.close()
     return report(results)
@@ -136,6 +165,7 @@ def cmd_search(_args: argparse.Namespace) -> int:
             pulled = realtime.pull_search(keys)
         except Exception as exc:  # noqa: BLE001 - recorded as the failed `search` row below
             pulled = exc
+        con = db.alive(con)  # idle through the pull, which can outlast Neon's idle timeout
         if not take_lock(con, SEARCH_LOCK_WAIT_S):
             log.warning("run lain masih berjalan; hasil pencarian ini dilewati (run berikutnya mencakup jendelanya)")
             return 0
@@ -156,6 +186,7 @@ def cmd_backfill(args: argparse.Namespace) -> int:
     writer = None if args.dry_run else con
     today = datetime.now(WIB).date()
     meta = {"days": args.days, "today": today.isoformat(), "dry_run": args.dry_run}
+    results = []
     try:
         if not take_lock(con):
             log.error("run lain masih berjalan; coba lagi setelah selesai")
@@ -164,14 +195,18 @@ def cmd_backfill(args: argparse.Namespace) -> int:
             log.warning("%s baris pipeline_runs yang macet di 'running' ditandai gagal", stale)
         keys = [r["key"] for r in con.execute("select key from issues where active order by key").fetchall()
                 if r["key"] in ISSUES]
-        results = [
-            db.track(writer, "backfill", {**meta, "step": "ingest"},
-                     lambda: backfill.ingest(con, writer, keys, today, args.days)),
-            db.track(writer, "backfill", {**meta, "step": "label"},
-                     lambda: label.run(con, dry_run=args.dry_run, limit=args.limit)),
-            db.track(writer, "backfill", {**meta, "step": "score"},
-                     lambda: backfill.score_days(con, today, args.days, args.dry_run)),
-        ]
+        results.append(db.track(writer, "backfill", {**meta, "step": "ingest"},
+                                lambda: backfill.ingest(con, writer, keys, today, args.days)))
+        con = _revive(con)  # the ingest can outlast Neon's idle timeout
+        writer = None if args.dry_run else con
+        results.append(db.track(writer, "backfill", {**meta, "step": "label"},
+                                lambda: label.run(con, dry_run=args.dry_run, limit=args.limit)))
+        con = _revive(con)
+        writer = None if args.dry_run else con
+        results.append(db.track(writer, "backfill", {**meta, "step": "score"},
+                                lambda: backfill.score_days(con, today, args.days, args.dry_run)))
+    except LockLost:
+        log.warning("run lain memegang kunci setelah koneksi terputus; langkah sisanya dilewati")
     finally:
         con.close()
     print(json.dumps(results, indent=1, ensure_ascii=False, default=str))
@@ -313,6 +348,8 @@ def cmd_report(args: argparse.Namespace) -> int:
             with open(path, "rb") as f:
                 out["stored_id"] = store.save(con, args.kind, out["date"], name, f.read(), data,
                                               data.get("narrative_source", "template"))
+            if args.kind != "daily":  # the /media rows of this edition; a failure is logged, the stored PDF stays
+                out["media_sync"] = media_sync_locked(con, [out["date"]], (args.kind,))[0]
     finally:
         if con is not None:
             con.close()
@@ -320,15 +357,39 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def media_sync_locked(con, dates: list[str], kinds: tuple[str, ...]) -> list[dict]:
+    """reports/media_sync.sync per date under RUN_LOCK_KEY (held until `con` closes; one transaction per date),
+    each a `media-sync` run row."""
+    from .reports import media_sync
+
+    if not take_lock(con, SEARCH_LOCK_WAIT_S):
+        log.error("run lain masih berjalan; media-sync dilewati")
+        return [{"flow": "media-sync", "status": "failed", "error": "kunci run dipegang proses lain"}]
+    if stale := mark_stale_runs(con):
+        log.warning("%s baris pipeline_runs yang macet di 'running' ditandai gagal", stale)
+    return [db.track(con, "media-sync", {"date": d, "kinds": list(kinds)}, lambda d=d: media_sync.sync(con, d, kinds))
+            for d in dates]
+
+
+def cmd_media_sync(args: argparse.Namespace) -> int:
+    """Write the /media dashboard rows (clusters, outlet_stats, daily series) of pipeline editions, without a PDF."""
+    if (args.date is None) == (args.days is None):
+        raise SystemExit("pakai salah satu: --date YYYY-MM-DD atau --days N")
+    if args.days is not None and not 1 <= args.days <= MAX_BACKFILL_DAYS:
+        raise SystemExit(f"--days harus 1..{MAX_BACKFILL_DAYS}")
+    today = datetime.now(WIB).date()
+    dates = [args.date] if args.date else [(today - timedelta(days=k)).isoformat() for k in range(args.days - 1, -1, -1)]
+    kinds = (args.kind,) if args.kind else ("media", "mbg")
+    with db.connect() as con:
+        results = media_sync_locked(con, dates, kinds)
+    print(json.dumps(results, indent=1, ensure_ascii=False, default=str))
+    return 0 if all(r["status"] == "ok" for r in results) else 1
+
 def cmd_worker(args: argparse.Namespace) -> int:
     """Work the on-demand report queue of /laporan (report_jobs); --once stops when it is empty."""
     from .reports import worker
 
-    con = db.connect()
-    try:
-        n = worker.loop(con, once=args.once)
-    finally:
-        con.close()
+    n = worker.loop(db.connect(), once=args.once)  # loop closes the connection it ends with
     print(json.dumps({"jobs": n}))
     return 0
 
@@ -417,6 +478,12 @@ def main(argv: list[str] | None = None) -> int:
     rp.add_argument("--store", action="store_true", help="simpan PDF sebagai draft di generated_reports (tanpa --fixture)")
     rp.add_argument("--html-only", action="store_true", help="tulis HTML saja, tanpa Chrome")
     rp.set_defaults(func=cmd_report)
+    ms = sub.add_parser("media-sync", help="tulis baris dasbor /media (klaster, media, seri harian) edisi pipeline, tanpa PDF")
+    ms.add_argument("--date", type=lambda v: date.fromisoformat(v).isoformat(), help="satu edisi YYYY-MM-DD")
+    ms.add_argument("--days", type=int, help=f"N edisi terakhir s.d. hari ini WIB (1..{MAX_BACKFILL_DAYS})")
+    ms.add_argument("--kind", choices=["media", "mbg"], help="satu cakupan saja (default keduanya)")
+    ms.set_defaults(func=cmd_media_sync)
+
     wk = sub.add_parser("worker", help="kerjakan antrean laporan Generate di /laporan (report_jobs), berulang")
     wk.add_argument("--once", action="store_true", help="berhenti saat antrean kosong")
     wk.set_defaults(func=cmd_worker)

@@ -7,10 +7,10 @@ import { DatePicker, type DayKind } from "./DatePicker";
 
 const LATEST = "2026-10-22";
 const DAYS = new Map<string, DayKind>([
-  ["2026-10-15", "pipeline"],
-  ["2026-10-20", "curated"],
-  ["2026-10-21", "pipeline"],
-  [LATEST, "pipeline"],
+  ["2026-10-15", "auto"],
+  ["2026-10-20", "complete"],
+  ["2026-10-21", "auto"],
+  [LATEST, "auto"],
 ]);
 
 beforeAll(() => {
@@ -50,6 +50,14 @@ describe("DatePicker presets and ranges", () => {
     expect(onChange).not.toHaveBeenCalled();
     fireEvent.click(day(20));
     expect(onChange).toHaveBeenCalledWith({ mode: "day", date: "2026-10-20" });
+  });
+
+  it("names each day's edition kind and lists both in the legend", () => {
+    open({ mode: "day", date: LATEST });
+    expect(day(20)).toHaveAccessibleName(/edisi lengkap, 3 PDF terbit dan semua sumber masuk/);
+    expect(day(21)).toHaveAccessibleName(/edisi otomatis, PDF atau sumber belum lengkap/);
+    expect(screen.getByText("· 3 PDF terbit, semua sumber")).toBeInTheDocument();
+    expect(screen.getByText("· PDF atau sumber belum lengkap")).toBeInTheDocument();
   });
 
   it("Rentang picks two ends in any order, across days without an edition", () => {

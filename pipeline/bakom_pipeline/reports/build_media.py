@@ -38,24 +38,8 @@ SHARE_COLORS = ["neg", "orange", "teal", "navy", "gold"]
 
 
 def build(con: psycopg.Connection, day: str | date, kind: str = "media") -> dict:
-    cfg = CFG[kind]
-    day = b.as_day(day)
-    end = b.as_of(con, day)
-    start = end - timedelta(hours=cfg["focus_h"])
-    days = b.day_range(day, cfg["days"])
-    ctx_start = min(start, datetime.combine(days[0], time(0), WIB)) if kind == "media" else end - timedelta(days=30)
-    every = [a for a in b.articles(con, ctx_start, end) if _in_corpus(a, kind)]
-    for a in every:
-        a["cluster"] = cl.mbg_cluster(b.text(a)) if kind == "mbg" else cl.media_cluster(a["issue_key"], b.text(a))
-    rows = [a for a in every if a["published_at"] > start]
-    posts = [p for p in b.social(con, end - timedelta(days=7), end)
-             if kind == "media" or p["issue_key"] == "mbg" or match_issues(p["text"] or "", {"mbg"})]
-    meta = b.issues(con)
-    ctx = {"kind": kind, "cfg": cfg, "day": day, "end": end, "start": start, "days": days, "rows": rows,
-           "every": every, "posts": [p for p in posts if p["published_at"] > start], "posts_7d": posts, "meta": meta, "clusters": _clusters(rows, kind, meta),
-           "officials": b.officials(con), "institutions": b.institutions(con),
-           "period": f"{b.span(start.astimezone(WIB).date(), day)} {day.year}"}
-    ctx["tokoh"] = _tokoh(ctx)
+    ctx = context(con, day, kind)
+    cfg, day, days, end = ctx["cfg"], ctx["day"], ctx["days"], ctx["end"]
     pages = [_ringkasan(ctx)]
     if kind == "mbg":
         pages.append(_ringkasan_sentimen(ctx))
@@ -76,6 +60,29 @@ def build(con: psycopg.Connection, day: str | date, kind: str = "media") -> dict
             "_sumber": b.sources([(c["label"], c["rows"], []) for c in ctx["clusters"]]
                                  + [("Media sosial", [], ctx["posts"])], n_posts=8)}
     return writer.write(data)
+
+
+def context(con: psycopg.Connection, day: str | date, kind: str) -> dict:
+    """Corpus, clusters and windows of one edition: what every page (and reports/media_sync.py) reads."""
+    cfg = CFG[kind]
+    day = b.as_day(day)
+    end = b.as_of(con, day)
+    start = end - timedelta(hours=cfg["focus_h"])
+    days = b.day_range(day, cfg["days"])
+    ctx_start = min(start, datetime.combine(days[0], time(0), WIB)) if kind == "media" else end - timedelta(days=30)
+    every = [a for a in b.articles(con, ctx_start, end) if _in_corpus(a, kind)]
+    for a in every:
+        a["cluster"] = cl.mbg_cluster(b.text(a)) if kind == "mbg" else cl.media_cluster(a["issue_key"], b.text(a))
+    rows = [a for a in every if a["published_at"] > start]
+    posts = [p for p in b.social(con, end - timedelta(days=7), end)
+             if kind == "media" or p["issue_key"] == "mbg" or match_issues(p["text"] or "", {"mbg"})]
+    meta = b.issues(con)
+    ctx = {"kind": kind, "cfg": cfg, "day": day, "end": end, "start": start, "days": days, "rows": rows,
+           "every": every, "posts": [p for p in posts if p["published_at"] > start], "posts_7d": posts, "meta": meta, "clusters": _clusters(rows, kind, meta),
+           "officials": b.officials(con), "institutions": b.institutions(con),
+           "period": f"{b.span(start.astimezone(WIB).date(), day)} {day.year}"}
+    ctx["tokoh"] = _tokoh(ctx)
+    return ctx
 
 
 def build_media(con: psycopg.Connection, day: str) -> dict:
@@ -555,8 +562,8 @@ def _medsos(ctx: dict) -> dict:
                                  for p in posts[:4]] or ["Belum ada unggahan terpetakan."]},
             "themes": {"title": "UNGGAHAN DENGAN SUKA TERBANYAK", "items": themes},
             "notes": {"title": "CATATAN UNTUK BAKOM" + (" DAN BGN" if ctx["kind"] == "mbg" else ""),
-                      "bullets": [f"Unggahan dengan suka terbanyak: {meta.get(posts[0]['issue_key'], {}).get('short') or posts[0]['platform']}"
-                                  f" ({b.fmt(posts[0]['likes'], 0)} suka, {b.fmt(posts[0]['views'], 0)} tayangan)."] * bool(posts)
+                      "bullets": ([f"Unggahan dengan suka terbanyak: {meta.get(posts[0]['issue_key'], {}).get('short') or posts[0]['platform']}"
+                                   f" ({b.fmt(posts[0]['likes'], 0)} suka, {b.fmt(posts[0]['views'], 0)} tayangan)."] if posts else [])
                                  + [f"Sentimen dan pro/kontra unggahan: {b.PENDING.lower()}; angka di halaman ini hanya volume dan interaksi."]},
             "footnote": "Sumber: unggahan publik (Apify: TikTok, Instagram, X, Threads, YouTube) yang terpetakan ke isu.",
             "intro": None}

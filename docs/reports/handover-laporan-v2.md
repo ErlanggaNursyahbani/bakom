@@ -12,7 +12,7 @@ Branch `feat/laporan-v2`, one PR. Kemal built the report side (layouts, charts, 
 | Analisis Topik | 9–13 pp, A4 portrait, block-based (free-text topic) | `topik_msci_24okt.json` | live |
 
 - Each fixture transcribes a client reference report (26 Okt 2026 PDFs; Analisis Topik: the 24 Okt MSCI sample). Generators for them are in `pipeline/tests/fixtures/reports/gen/`. Values that the references showed only as chart images are estimates.
-- `/laporan` → Generate laporan: job queue (`report_jobs`, migration 022), worker stages data → narasi → html → pdf with a real progress bar, sandboxed preview, Unduh PDF, Salin ringkasan WA, Terbitkan (private to the requester until a different reviewer approves).
+- `/laporan` → Generate laporan: job queue (`report_jobs`, migration 023), worker stages data → narasi → html → pdf with a real progress bar, sandboxed preview, Unduh PDF, Salin ringkasan WA, Terbitkan (private to the requester until a different reviewer approves).
 - Wording: `claude -p` rewrites the narrative fields (about 1–3 min per report). A number guard drops any sentence with a number that is not in the data.
 - Tests: `pipeline` 233 pass; web report unit tests pass. Three integration tests in `quick-reports.int.test.ts` fail on `main` too (seed data), unrelated.
 

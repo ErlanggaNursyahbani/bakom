@@ -208,7 +208,10 @@ def ingest(con: psycopg.Connection, writer: psycopg.Connection | None, keys: lis
     pdays = pull_days(today, days)
     jobs = [(d.isoformat(), k, gnews_query(ISSUES[k]["keywords"], d)) for d in pdays for k in keys]
     n_rows, n_per_day, n_errors, n_ok = pull_gnews(http, jobs, raw_dir)
-    g_rows, points, g_per_day, g_errors, g_ok = pull_gdelt(gdelt_client or gdelt.Client(http), keys, pdays, raw_dir)
+    client = gdelt_client or gdelt.Client(http, pace_file=raw_dir / gdelt.PACE_FILE)
+    g_rows, points, g_per_day, g_errors, g_ok = pull_gdelt(client, keys, pdays, raw_dir)
+    con = db.alive(con)  # the pulls above take many minutes; a dropped connection must not lose them
+    writer = None if writer is None else con
     rows = drop_seen_titles(dedupe(g_rows + n_rows), known_titles(con))
     gdelt_status = "ok" if not g_errors else "degraded" if g_ok else "failed"
     inserted = 0

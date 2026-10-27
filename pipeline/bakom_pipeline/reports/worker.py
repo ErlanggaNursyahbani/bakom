@@ -1,4 +1,4 @@
-"""Report worker (Laporan v2): claims on-demand jobs that /laporan queued in report_jobs (migration 022), builds the
+"""Report worker (Laporan v2): claims on-demand jobs that /laporan queued in report_jobs (migration 023), builds the
 report in four stages and writes progress and the result back to the same row, so the page can show a progress bar
 and then the preview. Claims use FOR UPDATE SKIP LOCKED, so several workers may run; a job left 'running' by a worker
 that died fails after STALE_MIN minutes.
@@ -17,6 +17,7 @@ from pathlib import Path
 import psycopg
 from psycopg.types.json import Jsonb
 
+from .. import db
 from ..config import env
 from . import render, writer
 
@@ -76,13 +77,15 @@ def rich_plain(s: str) -> str:
     return re.sub(r"\s*\^[\d,\s]+\^", "", re.sub(r"\*\*?(.+?)\*\*?", r"\1", s))
 
 
-def run(con: psycopg.Connection, job: dict) -> None:
-    """Build one claimed job to the end; a failure is written to the row, never raised."""
+def run(con: psycopg.Connection, job: dict) -> psycopg.Connection:
+    """Build one claimed job to the end; a failure is written to the row, never raised. Returns the connection to
+    keep using: the narasi stage waits minutes on Claude Code, and Neon may drop the idle one meanwhile."""
     jid = job["id"]
     try:
         data, sample = build(con, job)
         progress(con, jid, "narasi")
         data = writer.write(data, on_progress=lambda done, total: progress(con, jid, "narasi", done / total))
+        con = db.alive(con)
         progress(con, jid, "html")
         html = render.render_html(job["kind"], data)
         progress(con, jid, "pdf")
@@ -98,20 +101,27 @@ def run(con: psycopg.Connection, job: dict) -> None:
         log.info("laporan %s #%s selesai (%d KB%s)", job["kind"], jid, len(pdf) // 1024, ", data contoh" if sample else "")
     except Exception as exc:  # noqa: BLE001 - the row is the error report the page shows
         log.exception("laporan #%s gagal", jid)
+        con = db.alive(con)
         con.execute("update report_jobs set status = 'failed', finished_at = now(), error = %s where id = %s",
                     (f"{type(exc).__name__}: {exc}"[:500], jid))
+    return con
 
 
 def loop(con: psycopg.Connection, once: bool = False, poll_s: float = 3.0) -> int:
-    """Work the queue; once=True stops when it is empty. Returns the number of jobs run."""
+    """Work the queue; once=True stops when it is empty. Returns the number of jobs run. A dropped connection is
+    replaced (db.alive) before each poll; the last one is closed on return."""
     done = 0
-    while True:
-        reap(con)
-        job = claim(con)
-        if job:
-            run(con, job)
-            done += 1
-        elif once:
-            return done
-        else:
-            time.sleep(poll_s)
+    try:
+        while True:
+            con = db.alive(con)
+            reap(con)
+            job = claim(con)
+            if job:
+                con = run(con, job)
+                done += 1
+            elif once:
+                return done
+            else:
+                time.sleep(poll_s)
+    finally:
+        con.close()

@@ -3,7 +3,7 @@ import { can, type Role } from "@/lib/auth/capabilities";
 
 /**
  * "Generate laporan" (Laporan v2): on-demand reports in the format of the client's reference PDFs, queued in
- * report_jobs (migration 022) and built by the pipeline worker (pipeline/bakom_pipeline/reports/worker.py). Pure rules
+ * report_jobs (migration 023) and built by the pipeline worker (pipeline/bakom_pipeline/reports/worker.py). Pure rules
  * shared by /laporan, the server actions and the download routes.
  */
 

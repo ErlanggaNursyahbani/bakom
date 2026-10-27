@@ -1,3 +1,5 @@
+import os
+import time
 from datetime import datetime, timedelta, timezone
 
 import httpx
@@ -75,6 +77,19 @@ def test_gdelt_client_backs_off_on_429_then_blocks():
     with pytest.raises(RuntimeError, match="dilewati"):
         client.timeline("x")
     assert len(calls) == gdelt.ATTEMPTS  # blocked: no further request
+
+
+def test_gdelt_pace_file_spaces_calls_across_processes(tmp_path):
+    """`run` and `search` are separate processes on one IP: the shared pace file makes the second wait."""
+    pace = tmp_path / gdelt.PACE_FILE
+    http = httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(200, text="")))
+    pace.touch()
+    os.utime(pace, (time.time() - 60, time.time() - 60))  # last call a minute ago: no wait
+    first, second = [], []
+    gdelt.Client(http, sleep=first.append, pace_file=pace).artlist("x", "24h")
+    gdelt.Client(http, sleep=second.append, pace_file=pace).artlist("x", "24h")  # a new client = another process
+    assert first == []
+    assert len(second) == 1 and gdelt.MIN_INTERVAL_S - 2 < second[0] <= gdelt.MIN_INTERVAL_S
 
 
 def test_gdelt_empty_body_means_no_match():

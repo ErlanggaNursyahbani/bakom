@@ -202,7 +202,7 @@ def test_fetch_starts_capped_run_polls_and_reads_dataset():
     assert run["status"] == "SUCCEEDED" and len(items) == 1
     start, poll, data = calls
     assert start.url.path == "/v2/acts/clockworks~tiktok-scraper/runs"
-    assert start.url.params["maxItems"] == "100" and start.url.params["maxTotalChargeUsd"] == "0.405"
+    assert start.url.params["maxItems"] == "100" and start.url.params["maxTotalChargeUsd"] == "0.5"  # estimate 0.405, floored
     assert json.loads(start.content) == {"x": 1}
     assert poll.url.path == "/v2/actor-runs/run1" and data.url.path == "/v2/datasets/ds1/items"
     assert data.url.params["limit"] == "100"
@@ -449,4 +449,10 @@ def test_fetch_caps_x_charge_by_its_queries():
     payload = {"searchTerms": ["a", "b"], "sort": "Latest", "maxItems": 100}
     apify.fetch(apify_mock(calls, [x_item()]), "x", payload, 100, "tok-secret")
     assert calls[0].url.path == "/v2/acts/apidojo~twitter-scraper-lite/runs"
-    assert calls[0].url.params["maxTotalChargeUsd"] == "0.072"
+    assert calls[0].url.params["maxTotalChargeUsd"] == "0.5"  # estimate 0.072 is below Apify's $0.50 minimum
+
+
+def test_fetch_keeps_an_estimate_above_the_apify_minimum():
+    calls = []
+    apify.fetch(apify_mock(calls, [tiktok_item()]), "tiktok", {"x": 1}, 500, "tok-secret")
+    assert calls[0].url.params["maxTotalChargeUsd"] == "2.005"
