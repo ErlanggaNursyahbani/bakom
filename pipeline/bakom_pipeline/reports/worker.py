@@ -24,7 +24,7 @@ STALE_MIN = 20
 # stage -> (start %, end %): the bar moves inside a stage as its work reports progress
 STAGES = {"data": (0, 20), "narasi": (20, 70), "html": (70, 85), "pdf": (85, 100)}
 FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "reports"
-FIXTURE = {"daily_lite": "daily_lite_26okt.json"}
+FIXTURE = {"daily_lite": "daily_lite_26okt.json", "media_v2": "media_v2_26okt.json"}
 BUILDERS: dict = {}  # kind -> fn(con, day: str, params: dict) -> report data; filled as the DB builders land
 
 

@@ -1,0 +1,116 @@
+{
+ "27": {
+  "title": "Rekomendasi per isu: prioritaskan kesehatan (CKG & BPJS), karhutla, MBG, demo 28 Okt, dan harga pangan",
+  "intro": "Versi lengkap dari kotak Arahan di halaman Ringkasan Eksekutif. Prioritas berdasarkan PRS (reaksi publik), MAS (judul berita), dan risiko eskalasi menjelang aksi 28 Oktober.",
+  "cards": [
+   {
+    "cluster": "Kesehatan: CKG & BPJS",
+    "priority": "Prioritas Tinggi",
+    "tujuan": "Mencegah kabar \"BPJS dihapus\" berkembang menjadi kecemasan layanan kesehatan.",
+    "pesan_kunci": "JKN tetap berjalan; cara cek status kepesertaan; capaian CKG yang didukung 93,7% warga.",
+    "kanal": "ANTARA, RRI, Metro TV, kanal resmi BPJS Kesehatan, media lokal.",
+    "juru_bicara": "Dirut BPJS Kesehatan; Menkes.",
+    "waktu": "26 Okt, sebelum 12.00 WIB.",
+    "kpi": "Klarifikasi resmi terbit kurang dari 12 jam; PRS kesehatan kembali positif (kini −10,7)."
+   },
+   {
+    "cluster": "Karhutla & Kabut Asap",
+    "priority": "Prioritas Tinggi",
+    "tujuan": "Menurunkan tekanan publik atas kabut asap dengan bukti penanganan yang terukur.",
+    "pesan_kunci": "Negara hadir di lokasi: hujan buatan dan armada udara ditambah, layanan kesehatan disiapkan, korporasi pelaku ditindak.",
+    "kanal": "ANTARA, RRI, Metro TV, KompasTV, detikcom; media lokal Kalteng, Kalsel, Sumsel; infografik harian.",
+    "juru_bicara": "Menhut; Kepala BNPB; Menkes; Kapolri untuk penegakan hukum.",
+    "waktu": "Update harian 10.00 WIB.",
+    "kpi": "Dalam 72 jam PRS karhutla membaik (kini −30,0*) dan berita gangguan penerbangan menurun."
+   },
+   {
+    "cluster": "Program MBG",
+    "priority": "Prioritas Tinggi",
+    "tujuan": "Mengubah pengakuan kekurangan MBG menjadi bukti perbaikan.",
+    "pesan_kunci": "Keselamatan anak nomor satu: MBG 2.0, dapur diawasi posyandu dan BPOM, SPPG lalai disanksi.",
+    "kanal": "Kompas.com, KompasTV, detikcom, Tribunnews, media lokal Jabar dan Jatim, RRI.",
+    "juru_bicara": "Kepala BGN; BPOM; kepala daerah.",
+    "waktu": "Maksimal 24 jam per kasus.",
+    "kpi": "Tidak ada kasus keracunan baru tanpa respons resmi 24 jam; PRS MBG membaik (kini −38,9*)."
+   },
+   {
+    "cluster": "Demo 2 Tahun & 28 Okt",
+    "priority": "Prioritas Tinggi",
+    "tujuan": "Meredam narasi \"nol pencapaian\" menjelang aksi 28 Oktober.",
+    "pesan_kunci": "66% puas, dan pekerjaan rumah dijawab: harga pokok, lapangan kerja, penegakan hukum.",
+    "kanal": "ANTARA, RRI, Kompas.com, Metro TV, kanal kampus; paket data per daerah.",
+    "juru_bicara": "Kepala Bakom; Menko Perekonomian; Mendikti; Kapolri.",
+    "waktu": "26–28 Okt.",
+    "kpi": "Aksi 28 Okt tertib (PRS demo kini −16,4*); PRS sidang kabinet & 2 tahun membaik (kini −6,4)."
+   },
+   {
+    "cluster": "Swasembada & Harga Pangan",
+    "priority": "Prioritas Sedang",
+    "tujuan": "Menjembatani klaim stok beras rekor dengan keluhan harga harian warga.",
+    "pesan_kunci": "Stok aman dan bantuan beras untuk 33,2 juta penerima; operasi pasar cabai dan telur di daerah termahal.",
+    "kanal": "ANTARA, detikcom, Kompas.com, media lokal; infografik harga mingguan.",
+    "juru_bicara": "Menko Pangan; Kepala Bapanas; Mentan.",
+    "waktu": "Sepekan, menjelang Nataru.",
+    "kpi": "PRS pangan membaik (kini −39,7*); berita harga cabai mereda."
+   }
+  ],
+  "footnote": "Rekomendasi ini bahan pertimbangan pimpinan, bukan keputusan. KPI dipantau melalui pemantauan media harian berikutnya. Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
+ },
+ "28": {
+  "title": "Rekomendasi lanjutan: korupsi, RI–Singapura, ijazah Wapres, reshuffle, dan Sekolah Rakyat",
+  "intro": null,
+  "cards": [
+   {
+    "cluster": "Korupsi & Penegakan Hukum",
+    "priority": "Prioritas Sedang",
+    "tujuan": "Menjaga kepercayaan bahwa pemberantasan korupsi tidak melemah.",
+    "pesan_kunci": "Penindakan berjalan (KPK tahan 7 tersangka); wacana redefinisi korupsi tidak mengurangi penindakan.",
+    "kanal": "ANTARA, Kompas.com, Tempo, Tirto.",
+    "juru_bicara": "Mensesneg; Menkum; KPK sesuai kewenangan.",
+    "waktu": "Sepekan.",
+    "kpi": "PRS korupsi membaik (kini −41,1); tidak ada pernyataan pejabat yang saling bertentangan."
+   },
+   {
+    "cluster": "RI–Singapura: Isu Dubes & Ekspor Gas",
+    "priority": "Prioritas Sedang",
+    "tujuan": "Menjaga isu Singapura tetap pada kebijakan energi, bukan isu campur tangan asing.",
+    "pesan_kunci": "Pemangkasan ekspor gas untuk kebutuhan dalam negeri; hubungan bilateral tetap baik.",
+    "kanal": "Kontan, Bisnis.com, Kompas.id, kumparan.",
+    "juru_bicara": "Menteri ESDM; Kemlu; SKK Migas.",
+    "waktu": "Sepekan.",
+    "kpi": "PRS isu Singapura bertahan positif (kini +18,7); isu pertemuan Dubes tidak berlanjut."
+   },
+   {
+    "cluster": "Ijazah Wapres",
+    "priority": "Prioritas Sedang",
+    "tujuan": "Menjaga isu ijazah dan hak angket di jalur hukum dan konstitusional.",
+    "pesan_kunci": "Pemerintah menghormati proses hukum, putusan MK, dan mekanisme DPR.",
+    "kanal": "ANTARA, situs pemerintah, kanal cek fakta.",
+    "juru_bicara": "Setwapres; kuasa hukum.",
+    "waktu": "Mengikuti perkembangan DPR dan PTUN.",
+    "kpi": "Hoaks terkait Wapres diluruskan kurang dari 12 jam (PRS kini −13,6*)."
+   },
+   {
+    "cluster": "Reshuffle & Kinerja Menteri",
+    "priority": "Prioritas Sedang",
+    "tujuan": "Mencegah spekulasi reshuffle menggeser agenda capaian.",
+    "pesan_kunci": "Evaluasi kabinet adalah hak Presiden; fokus pada kerja dan hasil.",
+    "kanal": "ANTARA, Kompas.com, Metro TV, Tribunnews.",
+    "juru_bicara": "Mensesneg; Seskab.",
+    "waktu": "Sepekan.",
+    "kpi": "Judul spekulasi reshuffle tidak bertambah (PRS kini −28,2*)."
+   },
+   {
+    "cluster": "Sekolah Rakyat",
+    "priority": "Prioritas Rendah",
+    "tujuan": "Memperluas dukungan warga yang muncul di media sosial terhadap Sekolah Rakyat.",
+    "pesan_kunci": "Setahun Sekolah Rakyat: 100 gedung, prestasi siswa; kasus Jember ditangani tuntas.",
+    "kanal": "Kanal resmi Kemensos, detikcom, media lokal; kisah siswa dan orang tua.",
+    "juru_bicara": "Mensos; kepala sekolah; siswa.",
+    "waktu": "Sepekan.",
+    "kpi": "PRS Sekolah Rakyat bertahan positif (kini +32,7)."
+   }
+  ],
+  "footnote": "Rekomendasi ini bahan pertimbangan pimpinan, bukan keputusan. KPI dipantau melalui pemantauan media harian berikutnya. Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
+ }
+}

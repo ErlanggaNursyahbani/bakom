@@ -36,7 +36,7 @@ export const GENERATE: readonly GenerateSpec[] = [
     label: "Media Summary",
     format: "31 hal · potret",
     description: "Skor isu, berita kunci, linimasa 7 hari, peta tokoh 3 bulan, kanal media, percakapan media sosial, rekomendasi.",
-    ready: false,
+    ready: true,
   },
   {
     kind: "pejabat",

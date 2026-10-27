@@ -490,7 +490,49 @@ p25 = {"type": "medsos_lanjutan", "ref_page": 25,
        "reading_note": "Cara membaca: batang/kolom PRS = Public Reaction Score (komentar warga 60%, judul unggahan 20%, judul berita 20%); belah ketupat/kolom MAS = Media Agenda Score topik 24 jam, yaitu intensi redaksi judul berita. PRS edisi ini memakai tambahan komentar video sehingga dapat berbeda dari Daily Brief Lite. Keduanya −100 kontra s.d. +100 pro pemerintah; * = indikatif. Viral Meter (0–100) dari suka, komentar, dan bagikan; 70–100 tinggi dan perlu segera diperhatikan.",
        "footnote": "Kutipan ditulis apa adanya. Persentase dan skor dihitung dari komentar yang relevan; komentar seragam/terindikasi bot dikeluarkan. " + READ}
 
-PAGES = [p2, p3, p4] + parsed("ms_p5_9.json") + [p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20, p21, p22, p23, p24, p25]
+W26P = [("perkuat", 13.1, 0), ("dukung", 7.6, 0.2), ("capai", 7.3, 0), ("apresiasi", 7.3, 0), ("swasembada", 3.3, 0), ("puas", 3.3, 0),
+        ("terbaik", 2.5, 0), ("jaga", 1.8, 1.9), ("aman", 1.5, 0.3), ("dorong", 0.4, 0.3), ("stabilitas", 0.2, 0.2), ("tindak", 0.0, 0.3)]
+W26N = [("soroti", 11.5, 0.2), ("desak", 9.3, 0.2), ("polemik", 7.9, 0), ("krisis", 5.6, 0), ("kritik", 3.9, 0), ("evaluasi", 2.3, 0.4),
+        ("belum", 1.7, 1.7), ("gaji", 1.1, 1.0), ("risiko", 1.1, 0), ("diduga", 0.8, 0.4), ("beban", 0.6, 0.2), ("dibatalkan", 0.0, 0)]
+PS26 = [("ESDM & Pertamina", 20.1, 22.9, 45, 83, 14), ("Polri", 19.5, 8.2, 33, 83, 21), ("Danantara", 13.8, 15.9, 17, 77, 3), ("KPK", 13.2, -2.0, 7, 77, 10),
+        ("OJK & BEI", 6.8, 22.8, 12, 34, 2), ("BNPB/BPBD", 6.4, 5.4, 5, 38, 2), ("Kemenkes", 3.6, 0.0, 4, 17, 4), ("BGN", 3.3, 7.0, 5, 14, 4),
+        ("Kementan, Bapanas & Bulog", 2.9, 55.9, 13, 5, 3), ("Bakom", 2.2, 45.6, 7, 8, 0), ("Kemensos", 2.2, 86.5, 14, 1, 0), ("Kemenkeu", 2.0, 34.0, 7, 7, 2),
+        ("Kejaksaan", 1.5, 0.0, 0, 8, 1), ("Kementerian PKP", 1.2, 100.0, 7, 0, 0), ("Istana & Setneg/Seskab", 0.6, -25.0, 1, 1, 2),
+        ("Kemenhut", 0.4, -10.0, 0, 1, 2), ("Kemenkop", 0.3, 0.0, 0, 2, 0)]
+p26 = {"type": "analisis_tambahan", "ref_page": 26,
+       "header": H("ANALISIS TAMBAHAN", "Judul pro membingkai rumah, bantahan isu Dubes Singapura, dan hilirisasi; judul kontra membingkai harga cabai, ijazah Wapres, dan partai oposisi", "search"),
+       "kata_pembingkai": {"title": "1 · KATA PEMBINGKAI JUDUL", "caption": "Persen judul yang memuat kata tersebut (batang tipis abu-abu = persen di kubu lawan).",
+                           "positif": {"title": "Judul berita pro", "x_max": 16, "x_ticks": [0, 2, 4, 6, 8, 10, 12, 14, 16], "rows": [{"word": w, "pct": a, "pct_lawan": b} for w, a, b in W26P]},
+                           "negatif": {"title": "Judul berita kontra", "x_max": 14, "x_ticks": [0, 2, 4, 6, 8, 10, 12, 14], "rows": [{"word": w, "pct": a, "pct_lawan": b} for w, a, b in W26N]},
+                           "note": "Di luar kata penilai pada grafik, judul pro paling khas memuat \"rumah\", \"MBR\", \"hilirisasi\", serta \"Dino\", \"Mujani\", dan \"Kedubes\" (bantahan isu Dubes Singapura). Judul kontra paling khas memuat \"cabai\", \"rawit\", \"telur\", \"PDIP\", \"PKS\", \"ijazah\", dan \"Jokowi\". Perluasan isu menambah kritik soal harga pangan; kritik politik tetap bertumpu pada isu Wapres."},
+       "pangsa_suara": {"title": "2 · PANGSA SUARA KEMENTERIAN/LEMBAGA", "caption": "Persen sebutan · Media Agenda Score (MAS)", "score_prefix": "MAS ",
+                        "x_max": 200, "x_step": 50, "rows": [{"label": l, "pct": p, "score": m, "pos": a, "neu": b, "neg": c} for l, p, m, a, b, c in PS26],
+                        "bullets": ["ESDM & Pertamina (20,1%), Polri (19,5%), Danantara (13,8%), dan KPK (13,2%) paling sering disebut.",
+                                    "Bakom menjadi lembaga kesepuluh tersering (2,2%) dengan MAS +45,6, lewat penguatan humas daerah, penyatuan narasi pusat–daerah, dorongan bagi hasil yang adil antara platform teknologi besar dan media, serta sosialisasi kenaikan gaji guru non-ASN.",
+                                    "KPK (−2,0) banyak disebut dengan judul hampir berimbang. ESDM & Pertamina (+22,9), OJK & BEI (+22,8), Danantara (+15,9), dan Polri (+8,2) cenderung pro; Kemenkes (±0,0) dan BGN (+7,0) berimbang di judul, padahal isu kesehatan dan MBG paling diperhatikan warga.",
+                                    "Kemensos (MAS +86,5) dan Kementan, Bapanas & Bulog (+55,9) sangat pro tetapi masing-masing hanya 2,2% dan 2,9% sebutan: capaian Sekolah Rakyat dan stok pangan perlu lebih banyak juru bicara."]},
+       "usulan": {"title": "USULAN ANALISIS BERIKUTNYA", "items": [
+           {"title": "Peta aksi 28 Oktober", "text": "Memetakan seruan aksi kampus per kota, tuntutan utama, dan respons resmi."},
+           {"title": "Kabar \"BPJS dihapus\"", "text": "Melacak asal dan sebaran kabar \"BPJS dihapus\" serta klarifikasi resmi bila terbit."},
+           {"title": "Harga pangan per daerah", "text": "Menyandingkan harga cabai, telur, dan beras per provinsi dengan percakapan warga."},
+           {"title": "Dampak asap dan kekeringan", "text": "Menghitung gangguan penerbangan, sekolah daring, ISPA, dan desa krisis air per daerah."}]},
+       "footnote": "Sumber: judul dan cuplikan berita daring 48 jam. Pangsa suara dihitung dari sebutan nama lembaga; satu berita bisa menyebut lebih dari satu lembaga."}
+REK = parsed("ms_p27_28.json")
+rek = lambda n, eyebrow: {"type": "rekomendasi", "ref_page": n, "header": H(eyebrow, REK[str(n)]["title"], "flag"),
+                          "intro": REK[str(n)]["intro"], "cards": REK[str(n)]["cards"], "footnote": REK[str(n)]["footnote"]}
+p27 = rek(27, "REKOMENDASI KOMUNIKASI BAKOM")
+p28 = rek(28, "REKOMENDASI KOMUNIKASI BAKOM (LANJUTAN)")
+
+SRC = parsed("ms_p29_31.json")
+p29 = {"type": "sumber_tautan", "ref_page": 29, "intro": None, "header": H("SUMBER DAN TAUTAN", SRC["29"]["title"], "share"),
+       "items": SRC["29"]["items"], "footnote": SRC["29"]["footnote"] or None}
+p30 = {"type": "sumber_tautan", "ref_page": 30, "intro": None, "header": H("SUMBER DAN TAUTAN (LANJUTAN)", SRC["30"]["title"], "share"),
+       "items": SRC["30"]["items"], "footnote": SRC["30"]["footnote"]}
+p31 = {"type": "sumber_kredit", "ref_page": 31, "intro": None, "footnote": None, "header": H("SUMBER DAN TAUTAN (LANJUTAN)", SRC["31"]["title"], "share"),
+       "photos": {"title": "FOTO TOKOH · WIKIMEDIA COMMONS", "items": SRC["31"]["photos"]},
+       "logos": {"title": "LOGO MEDIA", "text": SRC["31"]["logos"]}, "data": {"title": "DATA DAN IKON", "text": SRC["31"]["data"]}}
+
+PAGES = [p2, p3, p4] + parsed("ms_p5_9.json") + [p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20, p21, p22, p23, p24, p25, p26, p27, p28, p29, p30, p31]
 
 data = {
     "kind": "media_v2", "date": "2026-10-26", "date_label": "Senin, 26 Oktober 2026", "data_as_of": "26 Okt 2026, 06.30 WIB",

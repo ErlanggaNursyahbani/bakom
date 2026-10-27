@@ -68,6 +68,15 @@ FIELDS = {
     "lite_tabel_isu": {"title": TL, "rows.*.isu": 75, "rows.*.ringkasan": 350},
     "lite_tabel_ringkas": {"title": TL, "rows.*.ringkasan": 190},
     "lite_isu_kritis": {"headline": 120, "analisis.*": 300, "rekomendasi.*": 200},
+    # Media Summary v2 (26 Okt reference): new page types; shared types use their entries above.
+    "tokoh_bulanan": {"header.title": TL, "rows.*.trigger": 110},
+    "tokoh_mingguan": {"header.title": TL},
+    "tokoh_klaster": {"header.title": TL, "notes.*.text": 260},
+    "tokoh_profil": {"header.title": TL, "cards.*.text": 640},
+    "tokoh_arahan": {"header.title": TL, "rows.*.kondisi": 120, "rows.*.arahan": 260},
+    "tokoh_pts": {"header.title": TL, "lede": 520},
+    "medsos_skor": {"header.title": TL, "lede": 520, "viral.text": 200},
+    "medsos_lanjutan": {"header.title": TL, "after": 260, "notes.*": 300},
 }
 BRIEF = """Kamu penulis laporan Kedeputian I Badan Komunikasi Pemerintah RI (Bakom) untuk pimpinan. Tulis ulang setiap
 teks di "fields" (kunci = path, "asli" = teks deterministik, "tentang" = isu/klaster/kartu yang dimaksud, "maks" =
@@ -149,18 +158,39 @@ def _about(obj, path: list[str]) -> str | None:
     return best
 
 
+# Per report kind: longer limits where that edition's pages carry longer text (about 10% above the reference's
+# longest field). Keys: page type -> pattern -> limit; "*" = every page type, "_cover" = the cover.
+KIND_LIMITS = {
+    "media_v2": {
+        "*": {"header.title": 190},
+        "_cover": {"cover.lede": 490},
+        "ringkasan_eksekutif": {"lede": 1090, "temuan_kunci.*.text": 430},
+        "peta_sentimen": {"overall.bullets.*": 245},
+        "linimasa_7hari": {"note": 500},
+        "peta_tokoh": {"intro": 370},
+        "tokoh_bulanan": {"rows.*.trigger": 125},
+        "peta_kanal_media": {"callouts.*.text": 275},
+        "kanal_media_rincian": {"jenis.note": 245},
+        "analisis_tambahan": {"kata_pembingkai.note": 390, "pangsa_suara.bullets.*": 285},
+    },
+}
+
+
 def fields(data: dict) -> dict[str, dict]:
     """{'pages.0.summary': {asli, maks, tentang}, ...}: the narrative fields of the report."""
     out = {}
 
-    def add(root, pat, limit, prefix):
+    extra = KIND_LIMITS.get(data.get("kind"), {})
+
+    def add(root, pat, limit, prefix, ptype="_cover"):
+        limit = max(limit, extra.get(ptype, {}).get(pat, 0), extra.get("*", {}).get(pat, 0) if ptype != "_cover" else 0)
         for p in _expand(root, pat.split("."), []):
             out[".".join(prefix + p)] = {"asli": _get(root, p), "maks": limit, "tentang": _about(root, p)}
     for pat, limit in FIELDS.get(f"_cover_{data.get('kind')}", FIELDS["_cover"]).items():
         add(data, pat, limit, [])
     for n, page in enumerate(data["pages"]):
         for pat, limit in FIELDS.get(page["type"], {}).items():
-            add(page, pat, limit, ["pages", str(n)])
+            add(page, pat, limit, ["pages", str(n)], page["type"])
     return out
 
 
