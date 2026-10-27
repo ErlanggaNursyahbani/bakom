@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { buildCommands } from "./commands";
 
 const editions = [
-  { date: "2026-10-22", kind: "pipeline" as const },
-  { date: "2026-10-20", kind: "curated" as const },
-  { date: "2026-10-19", kind: "curated" as const },
+  { date: "2026-10-22", kind: "pipeline" as const, complete: false },
+  { date: "2026-10-20", kind: "curated" as const, complete: false },
+  { date: "2026-10-19", kind: "curated" as const, complete: false },
 ];
 const base = { isAdmin: false, canProfile: true, canDraft: true, editions, pathname: "/isu", search: new URLSearchParams("d=2026-10-20"), hits: [] };
 const groups = (q: string, extra = {}) => [...new Set(buildCommands({ ...base, q, ...extra }).map((c) => c.group))];

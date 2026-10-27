@@ -65,6 +65,7 @@ ACTORS = {
 }
 X_ITEM_TIERS = ((5, 0.0004), (10, 0.0008), (30, 0.0012), (100, 0.0016))  # (max queries in the run, $ per tweet)
 X_ITEM_TOP_USD = 0.002  # more than 100 queries
+MIN_CHARGE_CAP_USD = 0.50  # Apify refuses a run whose maxTotalChargeUsd is lower (max-total-charge-usd-below-minimum)
 THREADS_MAX_QUERIES = 20  # the actor fails a run with more search keywords
 
 # Officials, institutions and media whose handle may be stored (lowercase, no @). Add only reviewed accounts.
@@ -196,7 +197,7 @@ def fetch(http: httpx.Client, platform: str, payload: dict, max_items: int, toke
           clock=time.monotonic) -> tuple[dict, list[dict]]:
     """Start the run (capped by maxItems and maxTotalChargeUsd), wait for it, return (run, dataset items)."""
     actor = ACTORS[platform]["actor"]
-    cap_usd = estimate_usd(platform, max_items, n_queries(payload))
+    cap_usd = max(MIN_CHARGE_CAP_USD, estimate_usd(platform, max_items, n_queries(payload)))
     params = {"maxItems": max_items, "maxTotalChargeUsd": cap_usd, "waitForFinish": 60}
     run = _call(http, "POST", f"/acts/{actor}/runs", token, params=params, json=payload)["data"]
     deadline = clock() + POLL_DEADLINE_S
@@ -402,6 +403,7 @@ def run(con: psycopg.Connection, platform: str, issue_keys: list[str], max_items
         prov = {"actor": ACTORS[platform]["actor"], "apify_run_id": apify_run["id"], "fetched_at": fetched.isoformat()}
         mapped = [map_item(platform, i, key, set(issue_keys), now - since, prov) for i in items]
         rows = list({(r["platform"], r["external_id"]): r for r in mapped if r}.values())
+        con = db.alive(con)  # the paid run can take many minutes; a dropped connection must not lose its items
         inserted = upsert(con, rows)
         if apify_run["status"] != "SUCCEEDED":  # its paid items are stored above; the run still counts as failed
             raise RuntimeError(f"run Apify {apify_run['id']} berakhir {apify_run['status']}; "

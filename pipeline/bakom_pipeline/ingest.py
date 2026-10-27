@@ -203,12 +203,14 @@ def run(con: psycopg.Connection | None, since: timedelta, issue_keys: list[str],
     http = http or httpx.Client()
     keys = [k for k in issue_keys if k in ISSUES]
     rss_rows, rss_status, _ = pull_rss(http, since, raw_dir)
-    g_rows, points, g_recent, g_errors = pull_gdelt(gdelt_client or gdelt.Client(http), keys, since, raw_dir)
+    client = gdelt_client or gdelt.Client(http, pace_file=raw_dir / gdelt.PACE_FILE)
+    g_rows, points, g_recent, g_errors = pull_gdelt(client, keys, since, raw_dir)
     g_ok = len(g_errors) < len(keys)
     rows = dedupe(rss_rows + g_rows)
     failed = sorted(s for s, v in rss_status.items() if isinstance(v, str)) + (["gdelt"] if g_errors else [])
     inserted, pruned = 0, 0
     if con is not None:
+        con = db.alive(con)  # the pulls above take minutes; a dropped connection must not lose them
         pruned = prune_raw(raw_dir)
         inserted = upsert_articles(con, rows)
         upsert_series(con, points)

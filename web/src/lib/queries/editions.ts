@@ -48,3 +48,26 @@ export async function listEditionDays(db: Sql = defaultSql): Promise<EditionDay[
     select date, case when provenance ? 'pipeline' then 'pipeline' else 'curated' end as kind
     from editions where date + time '07:00' <= (now() at time zone 'Asia/Jakarta') order by date desc`;
 }
+
+/**
+ * Editions shown as "Edisi lengkap" in the calendar: all three daily PDFs (daily, media, mbg) are
+ * published, and the Daily Brief's windows (build_daily.py) hold data from every source: ≥ 1 RSS article and
+ * ≥ 1 GDELT/Google News article in the news window (D-1 07.00, D 07.00] WIB, ≥ 1 Apify social post in the
+ * 48-hour social window (D-2 07.00, D 07.00]. Only days with three published PDFs are probed (reports are
+ * pruned after 90 days), each probe an index range scan that stops at the first hit.
+ */
+export async function listCompleteDays(db: Sql = defaultSql): Promise<string[]> {
+  const rows = await db<{ date: string }[]>`
+    with pdf as (
+      select edition_date as date, (edition_date + time '07:00') at time zone 'Asia/Jakarta' as t
+      from generated_reports where status = 'published'
+      group by edition_date having count(distinct kind) = 3
+    )
+    select date from pdf
+    where exists (select 1 from articles where source = 'pipeline:rss'
+                  and published_at > t - interval '24 hours' and published_at <= t)
+      and exists (select 1 from articles where source in ('pipeline:gdelt', 'pipeline:gnews')
+                  and published_at > t - interval '24 hours' and published_at <= t)
+      and exists (select 1 from social_posts where published_at > t - interval '48 hours' and published_at <= t)`;
+  return rows.map((r) => r.date);
+}

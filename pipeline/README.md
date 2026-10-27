@@ -41,6 +41,7 @@ Environment:
 .venv/bin/python -m bakom_pipeline status                    # last runs, sources, article counts
 .venv/bin/python -m bakom_pipeline backfill --days 7         # rebuild the last 7 days (see Backfill)
 .venv/bin/python -m bakom_pipeline rescore [--dry-run]       # re-tag issues, re-score every pipeline edition (see Calibration)
+.venv/bin/python -m bakom_pipeline media-sync --days 7      # /media rows of the last 7 editions, no PDF (or --date D, --kind media|mbg)
 ```
 
 Every command prints one JSON result per step and exits 1 when a step failed. A failed step never
@@ -181,6 +182,17 @@ row) and `issue:<key>:vm` (one point per issue per edition: a rescore replaces t
 
 **`editions` + `issue_snapshots`**: see Score.
 
+**`/media` dashboard rows** (`reports/media_sync.py`; `report --kind media|mbg --store` writes them for its date, `media-sync`
+without a PDF): per pipeline edition D and scope (`media` → `umum`, `mbg` → `mbg`) the `clusters` (keys and names from
+`reports/clusters.py`, `share_pct`, Score Narasi Positif, top positive/critical headline) and the top 20 `outlet_stats`
+(articles, score, volume rank, note), with `provenance = {"pipeline": "media-sync", "report", "n", "labelled", "pos",
+"neu", "neg"}`, plus the report timeline's daily `series` points `ms-score-narasi-harian` / `ms-volume-berita-harian`
+(media) and `mbg-score-narasi-harian` / `mbg-volume-medsos-harian` (mbg; Apify posts per day), `ts` = the WIB day 00.00,
+no point on a day without labelled articles (score) or items (volume). Curated data is never touched: no write for a
+curated edition, a scope with a curated cluster/outlet row on D is skipped, and a series point is only replaced when its
+`provenance` (migration 022) has `pipeline`. One transaction per date, under the run lock; reruns replace the pipeline's
+own rows.
+
 ## Label (Jev)
 
 `label.py` ports the request/response shapes of `orbita/ops/stance.py` and `classify.py`: one POST
@@ -304,7 +316,7 @@ Every run costs money, so the command is locked:
 - it refuses unless `BAKOM_APIFY_ENABLED=1` **and** `APIFY_TOKEN` are set (process env only; the runner
   reads the token from the Keychain item `bakom-apify`), also for `--dry-run`;
 - `--max-items` is required, 1..500, and is sent to Apify as `maxItems` plus `maxTotalChargeUsd` = the
-  estimate below, so Apify itself stops the run at that cost;
+  estimate below (at least $0.50, Apify's minimum per run), so Apify itself stops the run at that cost;
 - `--dry-run` reads the active issues from the DB and prints actor, input, window, estimated cost and
   whether the pseudonym key is usable. It makes no call to Apify;
 - it is **not** on the Prefect schedule.
@@ -348,7 +360,7 @@ those actors the estimate is an upper bound; paid plans are cheaper.
 | 480 (7-day backfill, 30 per active issue) | $1.93 | $1.25 | $0.83 | $3.36 | $1.92 | $1.44 |
 | 500 (ceiling) | $2.01 | $1.30 | $0.86 | $3.50 | $2.00 | $1.50 |
 
-`maxTotalChargeUsd` is the estimate, so a costlier rate than the one above ends the run early (fewer
+`maxTotalChargeUsd` is the estimate (raised to Apify's $0.50 minimum per run for a small run), so a costlier rate than the one above ends the run early (fewer
 items, never more cost).
 
 Input: one query per active issue (its first keyword in `issues.py`; for Instagram the keyword without
