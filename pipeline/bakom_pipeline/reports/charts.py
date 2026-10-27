@@ -192,7 +192,7 @@ def donut(segments, center_label="", center_sub="", size=150, ring=0.3, center_c
 
 # ---------- horizontal bars ----------
 
-def hbar_stacked_sentiment(rows, columns=(), mode="share", width=560):
+def hbar_stacked_sentiment(rows, columns=(), mode="share", width=560, legend=None, pitch=24):
     """mode "share": 100% bars neg|neu|pos with "%" inside, plus right columns (Media p3, MBG p4).
     rows = [{label, pos, neu, neg, cols: [str | {text, tone}]}], columns = header strings ("\\n" ok).
     mode "count": Daily p3 porsi & sentimen; rows also carry `end` ("19,3%"), see hbar_count_sentiment."""
@@ -200,7 +200,7 @@ def hbar_stacked_sentiment(rows, columns=(), mode="share", width=560):
         return hbar_count_sentiment(rows, order=("pos", "neu", "neg"), width=width, axis=False, label_size=7)
     if not rows:
         return _empty(width, 120, "Sentimen per klaster")
-    size, pitch, bh, col_w = 8.5, 24, 15, 50
+    size, bh, col_w = 8.5, round(pitch * 0.62), 50  # pitch: row height (19 isu on Media v2 p3 need 17)
     label_w = min(width * 0.38, max(tw(r["label"], size) for r in rows) + 12)
     head_h = 8 + 10 * max((h.count("\n") + 1 for h in columns), default=0)
     x0, x1 = label_w, width - len(columns) * col_w - 6
@@ -222,7 +222,8 @@ def hbar_stacked_sentiment(rows, columns=(), mode="share", width=560):
             body.append(_t(x1 + 10 + i * col_w, cy, cell["text"], 8, TONE_TEXT[cell["tone"]] if colored else MUTED,
                            weight=800 if colored else 400))
         y += pitch
-    items = [("Negatif/kontra", NEG), ("Netral", NEU), ("Positif/pro", POS)]
+    names = legend or ("Negatif/kontra", "Netral", "Positif/pro")  # legend = (neg, neu, pos) labels
+    items = list(zip(names, (NEG, NEU, POS)))
     body += _legend((x0 + x1) / 2 - _legend_w(items) / 2, y + 18, items)
     return _svg(width, y + 30, body, "Sentimen per klaster")
 
@@ -757,6 +758,11 @@ QUAD = {  # quadrant: (background, bubble, label colour)
     "pantau": ("#EEF1F5", "#A3ACBB", "#7D8796"), "peluang": ("#FBF1DE", "#C89B34", "#B8912F"),
 }
 QUAD_NAME = {"krisis": "KRISIS PRIORITAS", "amplifikasi": "AMPLIFIKASI", "pantau": "PANTAU", "peluang": "PELUANG"}
+
+
+def score_text(v, indicative=False):
+    """A MAS/PRS cell: +6,8 / −30,0* (* = indikatif); None = no data yet ("—")."""
+    return "—" if v is None else snum(v) + ("*" if indicative else "")
 
 
 def snum(v, d=1):

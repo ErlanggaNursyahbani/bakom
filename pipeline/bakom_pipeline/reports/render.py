@@ -22,6 +22,9 @@ REPORTS = {
               "footer": "BAKOM RI - Kedeputian I - Media Summary - Halaman {n} dari {total}"},
     "mbg": {"file": "Media_Summary_MBG", "accent": "teal",
             "footer": "BAKOM RI · Media Summary MBG/BGN - {date} · Halaman {n} dari {total}"},
+    # 26 Okt 2026 Media Summary v2: the same A4 portrait frame and page types as "media", with PRS and MAS.
+    "media_v2": {"file": "Media_Summary", "accent": "gold",
+                 "footer": "BAKOM RI - Kedeputian I - Media Summary - Halaman {n} dari {total}"},
     # 26 Okt 2026 reference: A4 landscape, own frame and page types under templates/lite/.
     "daily_lite": {"file": "Daily_Brief", "suffix": "_Lite", "accent": "gold", "dir": "lite/",
                    "footer": "BAKOM RI · Kedeputian I · Daily Brief Lite · Halaman {n}"},

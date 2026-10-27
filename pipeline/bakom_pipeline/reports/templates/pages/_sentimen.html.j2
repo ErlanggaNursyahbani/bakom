@@ -29,7 +29,7 @@
       {"value": o.pos, "color": chart.SENT.pos},
       {"value": o.neu, "color": chart.SENT.neu, "label_color": chart.NAVY},
       {"value": o.neg, "color": chart.SENT.neg}],
-    center_label=chart.signed(o.score), center_sub=o.score_caption, size=151.4, ring=0.3,
+    center_label=o.center if o.center is defined else chart.signed(o.score), center_sub=o.score_caption, size=151.4, ring=0.3,
     center_color=chart.TONE_TEXT[t], center_size=20.7)|safe }}</div>
   <div class="sn-ov-text">
     <h3>{{ o.title }}</h3>
