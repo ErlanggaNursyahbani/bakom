@@ -1,10 +1,10 @@
 """Report worker (Laporan v2): claims on-demand jobs that /laporan queued in report_jobs (migration 023), builds the
 report in four stages and writes progress and the result back to the same row, so the page can show a progress bar
 and then the preview. Claims use FOR UPDATE SKIP LOCKED, so several workers may run; a job left 'running' by a worker
-that died fails after STALE_MIN minutes. The idle queue is polled every POLL_S seconds, not every few: each poll is
-a query that keeps the Neon compute awake (billed by the hour it runs), and a job waiting up to 30 s is small next
-to a build of minutes. Neon only suspends after its idle delay (default 5 min), so a poll shorter than that still
-prevents suspension; 30 s cuts the queries tenfold against the earlier 3 s.
+that died fails after STALE_MIN minutes. The idle queue is polled every POLL_S seconds with the connection closed in
+between: each poll is a query that keeps the Neon compute awake (billed by the hour it runs), and Neon only suspends
+after its idle delay (default 5 min), so the poll is longer than that. A queued job therefore waits up to 6 minutes
+before it starts.
 
 Data: a kind with a builder in BUILDERS is built from the DB. In development only (BAKOM_REPORTS_SAMPLE=1), a kind
 without one renders its fixture (the reference report), marked sample=true and labelled "Data contoh" in the preview;
@@ -26,7 +26,7 @@ from . import render, writer
 
 log = logging.getLogger(__name__)
 STALE_MIN = 20
-POLL_S = 30.0
+POLL_S = 360.0
 # stage -> (start %, end %): the bar moves inside a stage as its work reports progress
 STAGES = {"data": (0, 20), "narasi": (20, 70), "html": (70, 85), "pdf": (85, 100)}
 FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "reports"
@@ -126,6 +126,7 @@ def loop(con: psycopg.Connection, once: bool = False, poll_s: float = POLL_S) ->
             elif once:
                 return done
             else:
+                con.close()  # db.alive reconnects at the next poll
                 time.sleep(poll_s)
     finally:
         con.close()
