@@ -15,6 +15,7 @@
 .km-c p { margin-top: 4pt; } .km-c u { margin-top: auto; font-size: 6.6pt; color: #1A3FD6; }
 </style>
 <div class="box-side beige km-trig"><b>Pernyataan pemicu:</b> {{ page.trigger }}</div>
+{% if page.clusters %}
 <div class="km-cols">
   <div><div class="label">KLUSTER TEMA KOMENTAR (% komentar · total suka)</div>
     {% set mx = page.clusters | map(attribute="pct") | max %}
@@ -29,3 +30,4 @@
     <div class="km-grid">{% for c in page.comments %}<div class="km-c"><small><b>♥ {{ c.likes }} suka</b> · {{ c.replies }} balasan · {{ c.when }}</small>
       <p>"{{ c.text }}"</p><u>buka balasan ↗</u></div>{% endfor %}</div></div>
 </div>
+{% else %}<div class="pending">{{ page.pending }}</div>{% endif %}

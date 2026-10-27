@@ -57,6 +57,7 @@ table.pj tbody tr:nth-child(even) td { background: var(--zebra); }
 table.pj td.b { font-weight: 700; color: var(--navy); }
 .arah { display: inline-block; font-size: 6.8pt; font-weight: 700; padding: 2pt 5pt; }
 .arah.menekan { background: var(--red-soft); color: var(--red); } .arah.sejalan { background: var(--teal-soft); color: var(--green); }
+.pending { background: var(--mist); border: 0.6pt dashed var(--grey); color: var(--muted); padding: 10pt 12pt; font-size: 9pt; }
 .arah.selaras { background: var(--gold-soft); color: var(--gold-dark); }
 
 /* On screen only (the /laporan preview iframe): slides as separate sheets. Print (the PDF) is unchanged. */
