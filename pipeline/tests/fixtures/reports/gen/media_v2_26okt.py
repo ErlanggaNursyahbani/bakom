@@ -101,7 +101,64 @@ p4 = {"type": "analisis_klaster", "ref_page": 4,
                    for l, po, prs, i, mas, a, b in ROWS4],
       "footnote": "Sumber: berita daring 48 jam (24–26 Okt 2026); isi narasi diringkas dari judul dan isi berita, tautan di halaman Sumber. * = indikatif. " + READ}
 
-PAGES = [p2, p3, p4]
+
+DAYS10 = [("19 Okt", 320, 835, 145, 11.5), ("20 Okt", 310, 840, 180, 8.4), ("21 Okt", 280, 770, 160, 8.5), ("22 Okt", 225, 795, 170, 3.8),
+          ("23 Okt", 215, 685, 170, 2.8), ("24 Okt", 165, 445, 115, 6.6), ("25 Okt", 165, 395, 80, 12.6), ("26 Okt (pagi)", 25, 25, 8, 23.6)]
+p10 = {"type": "linimasa_7hari", "ref_page": 10,
+       "header": H("LINIMASA 7 HARI", "MAS (Media Agenda Score) harian terendah pada 23 Okt, lalu naik pada 24–25 Okt seiring survei IPO, program rumah, dan data investasi", "clock"),
+       "intro": "Jumlah judul berita per hari menurut intensi redaksi (batang) dan Media Agenda Score harian (garis), 19–26 Oktober 2026. 26 Okt hanya mencakup 00.00–06.15 WIB.",
+       "chart": {"line_label": "Media Agenda Score (MAS) harian", "y_max": 1400, "y_step": 200,
+                 "legend": {"pos": "Judul pro", "neu": "Netral", "neg": "Judul kontra"},
+                 "days": [{"label": l, "pos": a, "neu": b, "neg": c, "score": m} for l, a, b, c, m in DAYS10]},
+       "triggers_title": "PERISTIWA PEMICU",
+       "triggers": [{"date": d, "text": t, "tag": g} for d, t, g in [
+           ("19 Okt", "Jelang dua tahun: survei kepuasan dirilis; ratas karhutla di Istana.", "Survei"),
+           ("20 Okt", "Genap dua tahun: demo mahasiswa di banyak kota; IHSG melonjak hampir 6%.", "Puncak"),
+           ("21 Okt", "Sidang Kabinet Paripurna dua tahun; 103 siswa Cisarua diduga keracunan MBG; Kapolri: 243 orang dan 13 korporasi tersangka karhutla.", "Kabinet"),
+           ("22 Okt", "Parlemen Malaysia kritik kabut asap; demo Unhas ricuh; Menteri ESDM ancam setop ekspor gas.", "Demo"),
+           ("23 Okt", "Presiden akui kekurangan MBG; Kepala SPPG Cirebon dicopot; 150 guru besar desak Wapres mundur.", "MAS terendah"),
+           ("24 Okt", "Survei IPO: 66% puas Presiden, 71% tidak puas Wapres; korban MBG Cirebon 432 orang; 1,16 ton ketamin; 3 juta rumah capai 1,79 juta unit.", "Survei"),
+           ("25 Okt", "PKS dan PDIP bahas ijazah Wapres di DPR; isu pertemuan Dubes Singapura dibantah; ekspor gas dipangkas 31 BBTUD; krisis air Klaten; kabut asap ganggu hampir 3.000 penerbangan.", "MAS naik"),
+           ("26 Okt pagi", "BEM UI sebut dua tahun \"nol pencapaian\" dan ajak aksi 28 Okt; survei IPO: 52% tidak puas MBG.", "Hari ini")]],
+       "note": "Catatan: linimasa memakai korpus edisi pagi agar sebanding; judul perluasan 19 isu (25–26 Okt) tidak dihitung di sini. Data 19 Okt berasal dari korpus edisi 20 Okt, 20 Okt dari edisi 21 Okt, 21 Okt dari edisi 22 Okt, 22 Okt dari edisi 23 Okt, 23 Okt dari edisi 24 Okt, 24 Okt dari edisi 25 Okt, dan 25–26 Okt dari penelusuran baru, sehingga volume harian tidak sebanding secara mutlak. Gunakan grafik ini untuk melihat kapan isu muncul dan arah narasinya.",
+       "footnote": "Sumber: berita daring 19–26 Okt 2026, hasil penelusuran mesin pencari berita. MAS harian = intensi redaksi judul berita hari itu, berbobot jenis media. " + READ}
+
+# p11: values read off the reference's small multiples (estimates; the PDF prints them only as bars)
+PANELS = [  # label, MAS 7 hari, y_max, [(pos, neu, neg) x 8 days], [(day index, trigger)]
+    ("BPJS & CKG", 22.1, 100, [(22,27,2),(8,23,2),(8,23,0),(4,40,1),(8,31,2),(9,23,1),(7,20,3),(1,3,0)], []),
+    ("RI–Singapura", -0.4, 60, [(0,0,0),(0,0,0),(0,5,2),(3,21,1),(0,8,1),(0,9,1),(4,22,3),(0,1,0)], [(3, "Ancam setop ekspor gas"), (6, "Kedubes: \"disinformasi\"")]),
+    ("Karhutla & Kabut Asap", -14.8, 400, [(15,120,35),(15,80,40),(25,80,35),(10,70,40),(10,85,35),(5,55,25),(10,50,5),(2,5,2)], [(2, "243 orang + 13 korporasi"), (6, "~3.000 penerbangan")]),
+    ("Sidang Kabinet & 2 Tahun", 22.9, 500, [(75,85,15),(75,120,25),(75,120,25),(40,70,25),(35,65,10),(35,35,10),(25,30,3),(0,0,0)], [(2, "Sidang Kabinet"), (5, "Survei IPO 66% puas")]),
+    ("IHSG, MSCI & Rupiah", 9.0, 400, [(10,130,25),(30,130,10),(15,60,10),(25,135,10),(25,80,5),(25,65,2),(15,35,2),(0,3,0)], [(1, "IHSG naik hampir 6%")]),
+    ("Ijazah Wapres", -27.0, 140, [(7,28,17),(5,22,25),(3,33,14),(3,35,22),(8,40,17),(3,23,15),(4,30,15),(0,3,2)], [(4, "Guru besar desak mundur"), (6, "PKS–PDIP bahas di DPR")]),
+    ("BBM & Hilirisasi", 29.8, 400, [(75,95,8),(60,75,2),(30,45,3),(25,60,3),(30,55,3),(10,55,2),(25,35,2),(3,3,0)], []),
+    ("Kekeringan, Banjir & Longsor", 0.0, 17.5, [(1,4,3),(1,6,1),(1,5,0),(1,2,0),(0,1,0),(1,2,0),(0,2,0),(0,0,0)], []),
+    ("Kopdes & Gaji ASN", 12.3, 140, [(15,45,7),(17,43,5),(20,42,4),(12,38,4),(8,32,6),(10,17,8),(5,34,5),(2,0,0)], []),
+    ("Sekolah Rakyat", 16.2, 175, [(12,55,0),(7,66,3),(9,50,2),(12,55,5),(9,34,1),(15,25,0),(14,24,1),(0,0,0)], []),
+    ("Program MBG", -4.9, 350, [(20,70,10),(20,75,10),(30,115,20),(20,75,15),(25,60,50),(5,40,20),(5,30,10),(1,5,0)], [(2, "Keracunan Cisarua"), (4, "Presiden akui kekurangan")]),
+    ("Korupsi & Hukum", 6.6, 400, [(20,75,8),(20,105,8),(45,110,20),(30,100,10),(15,75,8),(5,40,3),(3,20,5),(0,0,0)], []),
+    ("Guru, Honorer & CPNS", 25.7, 8, [(0,0,0),(0,3,0),(0,0,0),(2,0,0),(1,0,0),(1,0,0),(0,3,1),(0,0,0)], []),
+    ("Demo 2 Tahun & 28 Okt", -31.5, 175, [(0,38,8),(2,42,32),(3,20,10),(2,20,13),(0,20,10),(0,7,0),(0,1,0),(0,1,0)], []),
+    ("Stimulus & Kredit Rakyat", 47.5, 15, [(3,4,0),(3,1,0),(1,3,0),(0,1,0),(5,0,0),(1,1,0),(0,1,1),(0,0,0)], []),
+    ("Narkoba & Judi Online", 13.5, 120, [(5,8,1),(1,2,0),(1,3,0),(1,1,0),(12,45,3),(5,23,5),(5,10,1),(2,3,0)], [(4, "1,16 ton ketamin")]),
+    ("Harga Pangan", 52.3, 70, [(17,13,2),(20,12,0),(15,5,2),(19,9,4),(10,9,3),(14,6,0),(7,6,0),(0,0,0)], []),
+    ("3 Juta Rumah", 49.8, 70, [(0,9,0),(10,4,2),(0,10,0),(0,0,0),(0,0,0),(9,6,1),(20,11,0),(0,0,0)], [(5, "1,79 juta unit")]),
+    ("Reshuffle & Menteri", 2.4, 50, [(11,10,3),(5,11,1),(0,9,5),(0,8,2),(0,6,2),(0,12,3),(7,8,4),(0,0,0)], [(6, "Spekulasi reshuffle")]),
+]
+p11 = {"type": "linimasa_per_klaster", "ref_page": 11,
+       "header": H("LINIMASA PER ISU", "Sidang kabinet, korupsi, dan MBG memuncak 21 Okt; narkoba melonjak 23 Okt; isu RI–Singapura naik 22 dan 25 Okt; karhutla tinggi sepanjang pekan", "clock"),
+       "intro": "Jumlah judul berita harian per isu: hijau = judul pro, abu-abu = netral, merah = judul kontra. Label emas menandai peristiwa pemicu.",
+       "columns": 4, "x_labels": ["19", "20", "21", "22", "23", "24", "25", "26p"], "score_label": "MAS 7 hari",
+       "panels": [{"label": l, "score_7d": m, "y_max": y, "series": [{"pos": a, "neu": b, "neg": c} for a, b, c in ser],
+                   "annotations": [{"index": i, "text": t} for i, t in ann]} for l, m, y, ser, ann in PANELS],
+       "footnote": "Sumber: berita daring 19–26 Okt 2026 (\"26p\" = 26 Okt pagi). Skala sumbu tiap panel berbeda; \"MAS 7 hari\" = Media Agenda Score isu selama 19–26 Okt; isu bervolume sangat kecil tetap ditampilkan. " + READ}
+
+import os
+HERE = os.path.dirname(os.path.abspath(__file__))
+def parsed(name):  # pages parsed from the reference text by parse_*.py (scratch helpers)
+    return json.load(open(os.path.join(HERE, name), encoding="utf-8"))
+
+PAGES = [p2, p3, p4] + parsed("ms_p5_9.json") + [p10, p11]
 
 data = {
     "kind": "media_v2", "date": "2026-10-26", "date_label": "Senin, 26 Oktober 2026", "data_as_of": "26 Okt 2026, 06.30 WIB",

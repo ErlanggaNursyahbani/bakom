@@ -3,12 +3,14 @@
 {% set h = page.header %}
 {{ c.section_header(h.eyebrow, h.title, h.icon) }}
 {% set three = page.columns == 3 %}
+{#- column width (pt) and panel size (px) per grid: 4 columns = Media v2 (19 isu) -#}
+{% set col_w, panel_w, panel_h = {4: (124, 150, 150), 3: (163, 197, 173)}.get(page.columns, (232, 280, 142)) %}
 <style>
 .lk-grid { display: grid; margin: 30pt 0 0 17pt; }
 .lk-grid svg { display: block; width: 100%; height: auto; }
 </style>
 <div style="margin-top: -2.3pt">{{ c.intro(page.intro) }}</div>
-<div class="lk-grid" style="grid-template-columns: repeat({{ page.columns }}, {{ 163 if three else 232 }}pt)">
+<div class="lk-grid" style="grid-template-columns: repeat({{ page.columns }}, {{ col_w }}pt)">
 {% for p in page.panels %}
   {% set days = [] %}{% for s in p.series %}{% set _ = days.append(dict(s, label=page.x_labels[loop.index0])) %}{% endfor %}
   {#- trigger labels longer than 15 characters break into two lines at the space nearest the middle, as in the reference -#}
@@ -22,7 +24,7 @@
     {% endfor %}{% endif %}
     {% set _ = notes.append({"day": a.index, "text": ns.text}) %}
   {% endfor %}
-  <div>{{ chart.small_multiple({"title": p.label, "score": p.score_7d, "days": days, "annotations": notes, "ymax": p.y_max},
-      width=197 if three else 280, height=173 if three else 142)|safe }}</div>
+  <div>{{ chart.small_multiple({"title": p.label, "score": p.score_7d, "score_label": page.score_label, "days": days, "annotations": notes, "ymax": p.y_max},
+      width=panel_w, height=panel_h)|safe }}</div>
 {% endfor %}
 </div>

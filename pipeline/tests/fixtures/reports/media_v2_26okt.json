@@ -518,6 +518,1768 @@
     }
    ],
    "footnote": "Sumber: berita daring 48 jam (24–26 Okt 2026); isi narasi diringkas dari judul dan isi berita, tautan di halaman Sumber. * = indikatif. Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
+  },
+  {
+   "type": "berita_kunci",
+   "ref_page": 5,
+   "header": {
+    "eyebrow": "BERITA KUNCI",
+    "title": "93,7% dukung CKG, pekerja informal belum terlindungi; isu Dubes Singapura dibantah, ekspor gas dipangkas; Palangka Raya darurat asap, 243 tersangka karhutla",
+    "icon": "document"
+   },
+   "category_label": "Kategori",
+   "sentiment_label": "Narasi",
+   "intro": null,
+   "sections": [
+    {
+     "group": null,
+     "heading": "KESEHATAN: CKG & BPJS",
+     "articles": [
+      {
+       "title": "93,7% Masyarakat Dukung Program Cek Kesehatan Gratis",
+       "bullets": [
+        "Survei: 93,7% masyarakat mendukung Cek Kesehatan Gratis (Metro TV); CKG disebut menjangkau 109 juta orang dan kasus TB turun (Bisnis.com). Presiden meminta para menteri menjalani cek kesehatan menyeluruh (Tribunnews).",
+        "Di media sosial beredar kabar \"BPJS dihapus\" (satu video sekitar 334 ribu tayang; komentar warga mayoritas cemas); dalam jendela pantau belum ada berita daring maupun klarifikasi resmi yang membahasnya. IDI meminta subsidi negara sekitar Rp50 triliun untuk BPJS Kesehatan (linggaupos.bacakoran.co)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-25",
+       "sentiment": "Positif",
+       "source": "Metro TV (metrotvnews.com)",
+       "category": "Kesehatan: CKG & BPJS"
+      },
+      {
+       "title": "Pekerja Informal Banyak Belum Tercover BPJS Ketenagakerjaan, Nuroji Soroti Nasib Ojol hingga Pedagang Kecil - disway.id",
+       "bullets": [
+        "Pekerja informal, termasuk ojol dan pedagang kecil, banyak yang belum tercakup BPJS Ketenagakerjaan (Disway).",
+        "Di daerah, keluhan warga soal bansos dan BPJS dijawab langsung kepala daerah (targetnews.id); DPR dan BPJS Kesehatan menyosialisasikan JKN dan CKG di Agam (harianhaluan.com)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-26",
+       "sentiment": "Negatif",
+       "source": "Disway (disway.id)",
+       "category": "Kesehatan: CKG & BPJS"
+      }
+     ]
+    },
+    {
+     "group": null,
+     "heading": "RI–SINGAPURA: ISU DUBES & EKSPOR GAS",
+     "articles": [
+      {
+       "title": "Dino Patti Bantah Isu Bertemu Dubes Singapura: 100 Persen Fiktif",
+       "bullets": [
+        "Dino Patti Djalal menyebut kabar dirinya dan Saiful Mujani menemui Dubes Singapura \"100 persen fiktif\" (Tirto, owrite.id); Kedubes Singapura juga membantah dan menyebutnya disinformasi (Pikiran Rakyat).",
+        "Gerindra menyatakan mendalami indikasi campur tangan asing (Pikiran Rakyat); sebagian media mempertanyakan urgensinya karena menyasar tokoh pengkritik (indopolitika.com)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-25",
+       "sentiment": "Positif",
+       "source": "Tirto (tirto.id)",
+       "category": "RI–Singapura: Isu Dubes & Ekspor Gas"
+      },
+      {
+       "title": "Ekspor Gas ke Singapura Dipangkas 31 BBTUD, Aspermigas Soroti Risiko Investasi - kumparan.com",
+       "bullets": [
+        "Ekspor gas ke Singapura dipangkas 31 BBTUD; Aspermigas menyoroti risikonya bagi iklim investasi (kumparan). Menteri ESDM tidak khawatir aksi balasan (Kompas.id).",
+        "Di media sosial, video tentang pemangkasan ekspor gas ini ditonton sekitar 1,6 juta kali; komentar warga cenderung mendukung langkah pemerintah."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-25",
+       "sentiment": "Negatif",
+       "source": "kumparan (kumparan.com)",
+       "category": "RI–Singapura: Isu Dubes & Ekspor Gas"
+      }
+     ]
+    },
+    {
+     "group": null,
+     "heading": "KARHUTLA & KABUT ASAP",
+     "articles": [
+      {
+       "title": "Palangka Raya Darurat Karhutla: Udara Beracun hingga Ekonomi Warga Terpukul",
+       "bullets": [
+        "Kabut asap masih menyelimuti Palangka Raya dengan jarak pandang 100 meter (aktualita.co, detikcom); PM2.5 disebut tembus 2.000 mikrogram (demokratis.co.id); udara Singapura masuk level tidak sehat (kendaripos.fajar.co.id).",
+        "Nyaris 3.000 jadwal penerbangan terganggu (indoaviation.asia); Greenpeace mendesak pencabutan izin konsesi dan mengkritik imbauan adaptasi asap (GenPI.co)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-24",
+       "sentiment": "Negatif",
+       "source": "Investor Daily (investor.id)",
+       "category": "Karhutla & Kabut Asap"
+      },
+      {
+       "title": "Kebakaran Hutan Capai 41.554 Hektare, 243 Orang dan 14 Korporasi Ditetapkan sebagai Tersangka",
+       "bullets": [
+        "Kebakaran mencapai 41.554 hektare; 243 orang dan 14 korporasi ditetapkan tersangka (kendaripos.fajar.co.id; laporan Kapolri 24 Okt menyebut 13 korporasi); DPR mendukung Polri menjerat korporasi termasuk perusahaan asing (inforiau.co).",
+        "BNPB menebar garam untuk hujan buatan di Jatim (deliknews.com); TNI mengirim 4,6 ton dry ice ke Banjarmasin dan Palembang (jurnalpatrolinews.co.id); kabut di Palembang mulai menipis (Metro TV)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-25",
+       "sentiment": "Positif",
+       "source": "kendaripos.fajar.co.id",
+       "category": "Karhutla & Kabut Asap"
+      }
+     ]
+    }
+   ],
+   "footnote": "Ringkasan disusun dari judul dan cuplikan berita; angka sesuai sumber. Kutipan media sosial dari komentar warga yang dihimpun untuk PRS. Tautan lengkap tiap berita ada di halaman Sumber dan Tautan."
+  },
+  {
+   "type": "berita_kunci",
+   "ref_page": 6,
+   "header": {
+    "eyebrow": "BERITA KUNCI (LANJUTAN)",
+    "title": "66% puas Presiden, ekonomi 5,45%; IHSG naik 4,9% sepekan; ijazah Wapres dibawa ke DPR",
+    "icon": "document"
+   },
+   "category_label": "Kategori",
+   "sentiment_label": "Narasi",
+   "intro": null,
+   "sections": [
+    {
+     "group": null,
+     "heading": "SIDANG KABINET & 2 TAHUN",
+     "articles": [
+      {
+       "title": "Survei IPO: 66 Persen Publik Puas dengan Kinerja Presiden Prabowo - kumparan.com",
+       "bullets": [
+        "Survei IPO: 66% publik puas kinerja Presiden (kumparan, beritanasional.com) dan 71% tidak puas kinerja Wapres (kendaripos.fajar.co.id); Gerindra memuncaki elektabilitas partai 23,1% (kumparan).",
+        "Survei yang sama memberi rapor merah penegakan hukum dan mencatat 58% responden sulit memenuhi kebutuhan pokok (mnctrijaya.com, inibalikpapan.com)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-24",
+       "sentiment": "Positif",
+       "source": "kumparan (kumparan.com)",
+       "category": "Sidang Kabinet & 2 Tahun"
+      },
+      {
+       "title": "Menko Airlangga Laporkan Ekonomi Indonesia Tumbuh 5,45 Persen kepada Prabowo",
+       "bullets": [
+        "Menko Perekonomian melaporkan ekonomi tumbuh 5,45% (Suara.com); Presiden menginstruksikan pencabutan konsesi SDA yang tidak produktif (suarapemerintah.id).",
+        "Realisasi investasi dua tahun Rp3.923 triliun, menyerap 5,48 juta tenaga kerja (konteks.co.id, faktakalbar.id)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-24",
+       "sentiment": "Positif",
+       "source": "Suara.com (suara.com)",
+       "category": "Sidang Kabinet & 2 Tahun"
+      }
+     ]
+    },
+    {
+     "group": null,
+     "heading": "IHSG, MSCI & RUPIAH",
+     "articles": [
+      {
+       "title": "IHSG Menguat 4,9% Sepekan, Transaksi Harian Tembus Rp20,34 Triliun - Bisnis.com",
+       "bullets": [
+        "IHSG menguat 4,9% sepekan ke 5.439 dengan kapitalisasi pasar Rp9.583 triliun (Bisnis.com, SINDOnews); OJK menilai pasar modal tetap kuat (Beritasatu).",
+        "Catatan: asing tetap jual bersih Rp6,67 triliun (chatnews.id); IHSG disebut terburuk sepanjang 2026 (Investortrust); BEI mengeluarkan 82 saham HSC dari IHSG mulai 2 November (pojoksatu.id)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-24",
+       "sentiment": "Positif",
+       "source": "Bisnis.com (market.bisnis.com)",
+       "category": "IHSG, MSCI & Rupiah"
+      },
+      {
+       "title": "Danantara Sudah Tutup 364 BUMN, Rosan Roeslani: Target Akhir Tahun 700 Perusahaan",
+       "bullets": [
+        "Danantara sudah menutup 364 BUMN dan menargetkan 700 hingga akhir 2026 (VIVA, Kompas.com); laba ditargetkan Rp334 triliun (CNBC Indonesia).",
+        "Kritik: Tempo menyoroti \"korupsi tanpa kerugian negara demi bisnis Danantara\"; Mardani Ali Sera meminta pengawasan ketat (GenPI.co)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-24",
+       "sentiment": "Netral",
+       "source": "VIVA (viva.co.id)",
+       "category": "IHSG, MSCI & Rupiah"
+      }
+     ]
+    },
+    {
+     "group": null,
+     "heading": "IJAZAH WAPRES",
+     "articles": [
+      {
+       "title": "PDIP Siap Dialog dengan PKS Tindaklanjuti Ijazah Gibran, Hasto: Pelanggaran Etika Serius",
+       "bullets": [
+        "PKS menggalang fraksi DPR membahas ijazah Wapres dan PDIP siap berdialog (detikcom, KompasTV); Forum Guru Besar mendesak Wapres mundur lewat surat terbuka (korankota.com).",
+        "Gerindra menegaskan Presiden tidak berwenang memberhentikan Wapres (Tribunnews); Jokowi menyebut polemik ijazah \"operasi politik\" (detikcom)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-25",
+       "sentiment": "Negatif",
+       "source": "KompasTV (kompas.tv)",
+       "category": "Ijazah Wapres"
+      },
+      {
+       "title": "Terima Jajaran UTDI Wapres Dukung Santri Belajar Teknologi Digital",
+       "bullets": [
+        "Wapres mendukung santri belajar teknologi digital (Rakyat Merdeka, tangselpos.id).",
+        "Kuasa hukum Wapres menyatakan dokumen pendidikan akan diperlihatkan di hadapan hakim (KompasTV)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-24",
+       "sentiment": "Positif",
+       "source": "Rakyat Merdeka (rm.id)",
+       "category": "Ijazah Wapres"
+      }
+     ]
+    }
+   ],
+   "footnote": "Ringkasan disusun dari judul dan cuplikan berita; angka sesuai sumber. Kutipan media sosial dari komentar warga yang dihimpun untuk PRS. Tautan lengkap tiap berita ada di halaman Sumber dan Tautan."
+  },
+  {
+   "type": "berita_kunci",
+   "ref_page": 7,
+   "header": {
+    "eyebrow": "BERITA KUNCI (LANJUTAN)",
+    "title": "Stok BBM aman, penyaluran disorot; krisis air di Klaten dan Jabar; gaji ASN tetap lewat bank; setahun Sekolah Rakyat, kasus Jember",
+    "icon": "document"
+   },
+   "category_label": "Kategori",
+   "sentiment_label": "Narasi",
+   "intro": null,
+   "sections": [
+    {
+     "group": null,
+     "heading": "BBM & HILIRISASI",
+     "articles": [
+      {
+       "title": "Bahlil Pastikan Stok BBM Nasional Aman, Pertalite Cukup 16-18 Hari",
+       "bullets": [
+        "Menteri ESDM memastikan stok BBM nasional aman, Pertalite cukup 16–18 hari (ketik.com, Metro TV); PNBP ESDM ditargetkan Rp165 triliun dan surplus Rp30 triliun membantu menambal subsidi BBM (VIVA, DDTCNews).",
+        "Pertamina menambah pasokan, mobil tangki, dan jam operasional SPBU, termasuk SPBU modular (Kontan, Jawa Pos, indoposco.id)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-25",
+       "sentiment": "Positif",
+       "source": "ketik.com",
+       "category": "BBM & Hilirisasi"
+      },
+      {
+       "title": "Wakil Ketua DPRD Jatim: Kepastian Ketersediaan Stok BBM Harus Diikuti Kelancaran Penyaluran ke SPBU",
+       "bullets": [
+        "DPRD Jatim mengingatkan kepastian stok harus diikuti kelancaran penyaluran ke SPBU (lentera.co); DPR meminta pengawasan ditingkatkan untuk mencegah antrean (Rakyat Merdeka).",
+        "Aliansi mahasiswa di Makassar menyoroti batalnya kehadiran Menteri ESDM (iNews); hilirisasi disebut melesat (Metro TV)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-26",
+       "sentiment": "Netral",
+       "source": "lentera.co",
+       "category": "BBM & Hilirisasi"
+      }
+     ]
+    },
+    {
+     "group": null,
+     "heading": "KEKERINGAN, BANJIR & LONGSOR",
+     "articles": [
+      {
+       "title": "Krisis Air Bersih Klaten: 19.065 Warga di 19 Desa Terdampak Kekeringan",
+       "bullets": [
+        "Krisis air bersih melanda 19.065 warga Klaten (Media Indonesia) dan 12.820 warga Tangerang Selatan; DPRD Banten mendorong modifikasi cuaca (Disway).",
+        "Saat Jawa panas hingga 36 derajat, Sumatera Utara justru siaga cuaca ekstrem (VIVA); pola cuaca yang berlawanan menuntut pesan siaga yang berbeda per daerah."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-25",
+       "sentiment": "Negatif",
+       "source": "Media Indonesia (mediaindonesia.com)",
+       "category": "Kekeringan, Banjir & Longsor"
+      },
+      {
+       "title": "Kekeringan di Jawa Barat Meluas ke 27 Daerah, 44,6 Juta Liter Air Bersih Disalurkan",
+       "bullets": [
+        "Kekeringan di Jawa Barat meluas ke 27 daerah; 44,6 juta liter air bersih sudah disalurkan (Media Indonesia).",
+        "Distribusi air bersih menjadi bukti kehadiran pemerintah yang paling mudah ditampilkan sebelum hujan merata."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-25",
+       "sentiment": "Positif",
+       "source": "Media Indonesia (mediaindonesia.com)",
+       "category": "Kekeringan, Banjir & Longsor"
+      }
+     ]
+    },
+    {
+     "group": null,
+     "heading": "KOPDES & GAJI ASN",
+     "articles": [
+      {
+       "title": "Keberadaan Kopdes Merah Putih Berisiko Gerus Pasar UMKM dan Warung Rakyat",
+       "bullets": [
+        "Kontan dan ekonom Paramadina menyoroti risiko Kopdes bagi UMKM dan warung; wacana gaji ASN lewat Kopdes ditolak Ketua DPRD Maluku (infomalukunews.com) dan dipertanyakan (Tribunnews).",
+        "Di Banyuwangi 91 KDKMP belum siap beroperasi karena SLF dan PBG (Jawa Pos); Wamenkop mengakui ada lokasi tak strategis dan akan dievaluasi (Liputan6)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-24",
+       "sentiment": "Negatif",
+       "source": "Kontan (nasional.kontan.co.id)",
+       "category": "Kopdes & Gaji ASN"
+      },
+      {
+       "title": "6 Fakta Gaji ASN Tidak Disalurkan Lewat Kopdes, Ini Penjelasan Menkeu Suahasil",
+       "bullets": [
+        "Menkeu menegaskan gaji ASN tidak disalurkan lewat Kopdes (RCTI+); 259 gerai Kopdes di Gresik rampung (ANTARA).",
+        "KDMP Tukangkayu Banyuwangi dijadikan percontohan dan dinilai sesuai regulasi oleh Kemenko PMK (Merdeka.com, smol.id)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-25",
+       "sentiment": "Positif",
+       "source": "rctiplus.com",
+       "category": "Kopdes & Gaji ASN"
+      }
+     ]
+    },
+    {
+     "group": null,
+     "heading": "SEKOLAH RAKYAT",
+     "articles": [
+      {
+       "title": "Setahun Sekolah Rakyat, Kemensos Bakal Resmikan 100 Gedung di Makassar",
+       "bullets": [
+        "Setahun Sekolah Rakyat: Kemensos akan meresmikan 100 gedung (detikcom); siswa berprestasi di BBNKT Award (detikcom, JPNN).",
+        "Di media sosial, video siswa Sekolah Rakyat yang menjawab mahasiswa pengkritik program meraih sekitar 14,7 ribu interaksi; komentar warga mayoritas membela program."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-25",
+       "sentiment": "Positif",
+       "source": "detikcom (news.detik.com)",
+       "category": "Sekolah Rakyat"
+      },
+      {
+       "title": "Komisi X DPR Desak Kepala Sekolah Rakyat Jember Bertanggung Jawab",
+       "bullets": [
+        "Komisi X DPR mendesak Kepala Sekolah Rakyat Jember bertanggung jawab atas dugaan penganiayaan siswa (jatimnow.com); Polres Jember memeriksa lima saksi (Jawa Pos).",
+        "Kehadiran kadet Unhan di Sekolah Rakyat ikut disorot (Kompas.com)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-25",
+       "sentiment": "Negatif",
+       "source": "jatimnow.com",
+       "category": "Sekolah Rakyat"
+      }
+     ]
+    }
+   ],
+   "footnote": "Ringkasan disusun dari judul dan cuplikan berita; angka sesuai sumber. Kutipan media sosial dari komentar warga yang dihimpun untuk PRS. Tautan lengkap tiap berita ada di halaman Sumber dan Tautan."
+  },
+  {
+   "type": "berita_kunci",
+   "ref_page": 8,
+   "header": {
+    "eyebrow": "BERITA KUNCI (LANJUTAN)",
+    "title": "Presiden akui kekurangan MBG; KPK tahan 7 tersangka, Menteri ATR/BPN mangkir; 178 ribu guru honorer menanti; BEM UI ajak aksi 28 Okt; kredit rakyat Rp400 T",
+    "icon": "document"
+   },
+   "category_label": "Kategori",
+   "sentiment_label": "Narasi",
+   "intro": null,
+   "sections": [
+    {
+     "group": null,
+     "heading": "PROGRAM MBG",
+     "articles": [
+      {
+       "title": "Prabowo Akui MBG Banyak Kekurangan, 353 Orang Dipecat Secara Tidak Hormat",
+       "bullets": [
+        "Presiden mengakui MBG banyak kekurangan dan memerintahkan pelanggar dipecat; 353 orang diberhentikan tidak hormat (KompasTV, indoposco.id); Kepala SPPG Kalijaga 5 Cirebon dicopot (detikcom).",
+        "Korban dugaan keracunan di Kota Cirebon 432 orang, mayoritas sudah pulih (Kompas.com); survei IPO mencatat 52% responden tidak puas dengan MBG (politikindonesia.id)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-24",
+       "sentiment": "Negatif",
+       "source": "KompasTV (kompas.tv)",
+       "category": "Program MBG"
+      },
+      {
+       "title": "BGN Luncurkan Transformasi MBG 2.0, Perkuat Keamanan Pangan dan Pengawasan Dapur - radarseluma.disway.com",
+       "bullets": [
+        "BGN meluncurkan MBG 2.0 untuk memperkuat keamanan pangan dan pengawasan dapur (radarseluma.disway.id); posyandu dilibatkan mengawasi dapur (InfoPublik); BPOM memeriksa 198 SPPG (harianjogja.com).",
+        "BGN mengubah skema insentif dapur dengan proyeksi penghematan hampir Rp3 triliun (kilasjatim.com) dan menanggung biaya berobat korban Cirebon (Beritasatu)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-24",
+       "sentiment": "Positif",
+       "source": "Disway (radarseluma.disway.id)",
+       "category": "Program MBG"
+      }
+     ]
+    },
+    {
+     "group": null,
+     "heading": "KORUPSI & PENEGAKAN HUKUM",
+     "articles": [
+      {
+       "title": "Pengamat Desak Prabowo Ganti Nusron Wahid usai Dua Kali Mangkir dari Panggilan KPK",
+       "bullets": [
+        "Menteri ATR/BPN dua kali tidak memenuhi panggilan KPK; pengamat mendesak penggantian (Tribunnews).",
+        "Usulan redefinisi korupsi ditolak Nasir Djamil (inilah.com); di media sosial, komentar warga paling banyak menyorot wacana perubahan definisi korupsi."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-25",
+       "sentiment": "Negatif",
+       "source": "Tribunnews (wow.tribunnews.com)",
+       "category": "Korupsi & Penegakan Hukum"
+      },
+      {
+       "title": "KPK Tahan Tujuh Tersangka Korupsi Proyek Jalan BBPJN Sumut, Fee Diduga Capai Rp8,37 Miliar",
+       "bullets": [
+        "KPK menahan tujuh tersangka korupsi proyek jalan BBPJN Sumut (hariansib.com) dan menyita mobil dalam kasus dana BNPB (SINDOnews).",
+        "Tim 9 Kejagung didesak memeriksa bos Sinar Mas terkait eks Jampidsus (monitorindonesia.com)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-24",
+       "sentiment": "Positif",
+       "source": "hariansib.com",
+       "category": "Korupsi & Penegakan Hukum"
+      }
+     ]
+    },
+    {
+     "group": null,
+     "heading": "GURU, HONORER & CPNS",
+     "articles": [
+      {
+       "title": "Pemerataan Pendidikan dan Kesejahteraan Guru di Era Prabowo Diapresiasi",
+       "bullets": [
+        "Pemerataan pendidikan dan kesejahteraan guru di era Presiden Prabowo diapresiasi (akurat.co).",
+        "Sekitar 178 ribu guru honorer menanti kepastian; formasi CPNS 2027 belum tentu menampung semua (akurat.co). Komentar warga menagih insentif yang belum cair."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-25",
+       "sentiment": "Netral",
+       "source": "akurat.co",
+       "category": "Guru, Honorer & CPNS"
+      }
+     ]
+    },
+    {
+     "group": null,
+     "heading": "DEMO 2 TAHUN & 28 OKT",
+     "articles": [
+      {
+       "title": "Sindir Dua Tahun Pemerintahan Prabowo-Gibran Nol Pencapaian, BEM UI Ajak Aksi 28 Oktober",
+       "bullets": [
+        "BEM UI menyebut dua tahun pemerintahan \"nol pencapaian\" dan mengajak aksi 28 Oktober (pojoksatu.id); seruan aksi yang sama ramai di media sosial.",
+        "YLBHI mengkritik tindak kekerasan saat aksi unjuk rasa (Media Indonesia); BEM UI menggandeng kampus Semarang–Yogyakarta untuk aksi di Ibu Kota (Tribunnews)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-26",
+       "sentiment": "Negatif",
+       "source": "pojoksatu.id",
+       "category": "Demo 2 Tahun & 28 Okt"
+      }
+     ]
+    },
+    {
+     "group": null,
+     "heading": "STIMULUS & KREDIT RAKYAT",
+     "articles": [
+      {
+       "title": "Prabowo Targetkan Penyaluran Kredit Rakyat Capai Rp400 T Tahun Depan",
+       "bullets": [
+        "Presiden menargetkan kredit rakyat Rp400 triliun tahun depan (DDTCNews); bantuan beras disalurkan untuk 33,2 juta penerima (ANTARA).",
+        "Dana Rp31,8 triliun untuk bansos dan diskon Nataru disiapkan (Metro TV); paket ini belum banyak dikaitkan dengan keluhan harga di lapangan."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-24",
+       "sentiment": "Positif",
+       "source": "news.ddtc.co.id",
+       "category": "Stimulus & Kredit Rakyat"
+      }
+     ]
+    }
+   ],
+   "footnote": "Ringkasan disusun dari judul dan cuplikan berita; angka sesuai sumber. Kutipan media sosial dari komentar warga yang dihimpun untuk PRS. Tautan lengkap tiap berita ada di halaman Sumber dan Tautan."
+  },
+  {
+   "type": "berita_kunci",
+   "ref_page": 9,
+   "header": {
+    "eyebrow": "BERITA KUNCI (LANJUTAN)",
+    "title": "1,16 ton ketamin; stok beras rekor, cabai Rp102 ribu; rumah capai 1,79 juta unit; desakan evaluasi kabinet",
+    "icon": "document"
+   },
+   "category_label": "Kategori",
+   "sentiment_label": "Narasi",
+   "intro": null,
+   "sections": [
+    {
+     "group": null,
+     "heading": "NARKOBA & JUDI ONLINE",
+     "articles": [
+      {
+       "title": "Kapolri Sebut Pengungkapan 1,16 Ton Narkoba di Medan Selamatkan Kerugian Rehabilitasi Rp116 Triliun",
+       "bullets": [
+        "Kapolri mengungkap 1,16 ton ketamin senilai Rp3,48 triliun di perairan Belawan dan laboratorium sabu di Aceh (ketik.com, batamtoday.com); Dasco dan Habiburokhman mengapresiasi (Suara.com).",
+        "Pengungkapan ini disebut menyelamatkan potensi biaya rehabilitasi Rp116 triliun (ketik.com)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-24",
+       "sentiment": "Positif",
+       "source": "ketik.com",
+       "category": "Narkoba & Judi Online"
+      }
+     ]
+    },
+    {
+     "group": null,
+     "heading": "SWASEMBADA & HARGA PANGAN",
+     "articles": [
+      {
+       "title": "Dua Tahun Pemerintahan Prabowo, Stok Beras Nasional Capai Rekor Tertinggi Sepanjang Sejarah",
+       "bullets": [
+        "Stok beras nasional disebut rekor tertinggi (harianbatakpos.com); swasembada 8 komoditas dan cadangan 5,2 juta ton (portal7.co.id); program swasembada didukung 89,8% masyarakat (Media Indonesia).",
+        "Bulog menyalurkan bantuan pangan Okt–Des (mistar.id)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-25",
+       "sentiment": "Positif",
+       "source": "harianbatakpos.com",
+       "category": "Swasembada & Harga Pangan"
+      },
+      {
+       "title": "Harga Cabai Rawit Merah Tembus Rp102.950 per Kg, Ini Daftar Harga Pangan",
+       "bullets": [
+        "Harga cabai rawit merah tembus Rp102.950/kg (prudensi.com, detikcom, Bloomberg Technoz); daya beli warga Kaltim turun, \"dulu 10 kg beras, kini 5 kg\" (Tribunnews).",
+        "Impor beras disebut tembus 7 juta ton (masakini.co); komentar warga paling banyak mengeluhkan belanja harian."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-25",
+       "sentiment": "Negatif",
+       "source": "prudensi.com",
+       "category": "Swasembada & Harga Pangan"
+      }
+     ]
+    },
+    {
+     "group": null,
+     "heading": "3 JUTA RUMAH",
+     "articles": [
+      {
+       "title": "Dua Tahun Berjalan, Program 3 Juta Rumah Kementerian PKP Capai 1.790.081 Unit",
+       "bullets": [
+        "Program 3 juta rumah mencapai 1,79 juta unit (beritakota.id, Okezone); Mendagri mempermudah regulasi rumah MBR, BPHTB dan PBG digratiskan (Kompas.com, navigasi.co.id).",
+        "Isu ini paling pro di media (MAS tertinggi di antara 19 isu), tetapi masih jarang dibicarakan warga."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-24",
+       "sentiment": "Positif",
+       "source": "beritakota.id",
+       "category": "3 Juta Rumah"
+      }
+     ]
+    },
+    {
+     "group": null,
+     "heading": "RESHUFFLE & KINERJA MENTERI",
+     "articles": [
+      {
+       "title": "Bukan Sekadar Ganti Menteri, Formappi Desak Prabowo Evaluasi Kinerja Kabinet",
+       "bullets": [
+        "Spekulasi reshuffle menguat: Formappi mendesak evaluasi kinerja kabinet (inilah.com); pengamat mengusulkan Menteri ATR/BPN dan Menhut diganti (Tribunnews, inilah.com).",
+        "Survei IPO menempatkan Mentan Amran sebagai menteri berkinerja terbaik; Menhut dan Menteri HAM dinilai terburuk (Tirto)."
+       ],
+       "author": null,
+       "editor": null,
+       "url": "",
+       "date": "2026-10-26",
+       "sentiment": "Negatif",
+       "source": "inilah.com",
+       "category": "Reshuffle & Kinerja Menteri"
+      }
+     ]
+    }
+   ],
+   "footnote": "Ringkasan disusun dari judul dan cuplikan berita; angka sesuai sumber. Kutipan media sosial dari komentar warga yang dihimpun untuk PRS. Tautan lengkap tiap berita ada di halaman Sumber dan Tautan."
+  },
+  {
+   "type": "linimasa_7hari",
+   "ref_page": 10,
+   "header": {
+    "eyebrow": "LINIMASA 7 HARI",
+    "title": "MAS (Media Agenda Score) harian terendah pada 23 Okt, lalu naik pada 24–25 Okt seiring survei IPO, program rumah, dan data investasi",
+    "icon": "clock"
+   },
+   "intro": "Jumlah judul berita per hari menurut intensi redaksi (batang) dan Media Agenda Score harian (garis), 19–26 Oktober 2026. 26 Okt hanya mencakup 00.00–06.15 WIB.",
+   "chart": {
+    "line_label": "Media Agenda Score (MAS) harian",
+    "y_max": 1400,
+    "y_step": 200,
+    "legend": {
+     "pos": "Judul pro",
+     "neu": "Netral",
+     "neg": "Judul kontra"
+    },
+    "days": [
+     {
+      "label": "19 Okt",
+      "pos": 320,
+      "neu": 835,
+      "neg": 145,
+      "score": 11.5
+     },
+     {
+      "label": "20 Okt",
+      "pos": 310,
+      "neu": 840,
+      "neg": 180,
+      "score": 8.4
+     },
+     {
+      "label": "21 Okt",
+      "pos": 280,
+      "neu": 770,
+      "neg": 160,
+      "score": 8.5
+     },
+     {
+      "label": "22 Okt",
+      "pos": 225,
+      "neu": 795,
+      "neg": 170,
+      "score": 3.8
+     },
+     {
+      "label": "23 Okt",
+      "pos": 215,
+      "neu": 685,
+      "neg": 170,
+      "score": 2.8
+     },
+     {
+      "label": "24 Okt",
+      "pos": 165,
+      "neu": 445,
+      "neg": 115,
+      "score": 6.6
+     },
+     {
+      "label": "25 Okt",
+      "pos": 165,
+      "neu": 395,
+      "neg": 80,
+      "score": 12.6
+     },
+     {
+      "label": "26 Okt (pagi)",
+      "pos": 25,
+      "neu": 25,
+      "neg": 8,
+      "score": 23.6
+     }
+    ]
+   },
+   "triggers_title": "PERISTIWA PEMICU",
+   "triggers": [
+    {
+     "date": "19 Okt",
+     "text": "Jelang dua tahun: survei kepuasan dirilis; ratas karhutla di Istana.",
+     "tag": "Survei"
+    },
+    {
+     "date": "20 Okt",
+     "text": "Genap dua tahun: demo mahasiswa di banyak kota; IHSG melonjak hampir 6%.",
+     "tag": "Puncak"
+    },
+    {
+     "date": "21 Okt",
+     "text": "Sidang Kabinet Paripurna dua tahun; 103 siswa Cisarua diduga keracunan MBG; Kapolri: 243 orang dan 13 korporasi tersangka karhutla.",
+     "tag": "Kabinet"
+    },
+    {
+     "date": "22 Okt",
+     "text": "Parlemen Malaysia kritik kabut asap; demo Unhas ricuh; Menteri ESDM ancam setop ekspor gas.",
+     "tag": "Demo"
+    },
+    {
+     "date": "23 Okt",
+     "text": "Presiden akui kekurangan MBG; Kepala SPPG Cirebon dicopot; 150 guru besar desak Wapres mundur.",
+     "tag": "MAS terendah"
+    },
+    {
+     "date": "24 Okt",
+     "text": "Survei IPO: 66% puas Presiden, 71% tidak puas Wapres; korban MBG Cirebon 432 orang; 1,16 ton ketamin; 3 juta rumah capai 1,79 juta unit.",
+     "tag": "Survei"
+    },
+    {
+     "date": "25 Okt",
+     "text": "PKS dan PDIP bahas ijazah Wapres di DPR; isu pertemuan Dubes Singapura dibantah; ekspor gas dipangkas 31 BBTUD; krisis air Klaten; kabut asap ganggu hampir 3.000 penerbangan.",
+     "tag": "MAS naik"
+    },
+    {
+     "date": "26 Okt pagi",
+     "text": "BEM UI sebut dua tahun \"nol pencapaian\" dan ajak aksi 28 Okt; survei IPO: 52% tidak puas MBG.",
+     "tag": "Hari ini"
+    }
+   ],
+   "note": "Catatan: linimasa memakai korpus edisi pagi agar sebanding; judul perluasan 19 isu (25–26 Okt) tidak dihitung di sini. Data 19 Okt berasal dari korpus edisi 20 Okt, 20 Okt dari edisi 21 Okt, 21 Okt dari edisi 22 Okt, 22 Okt dari edisi 23 Okt, 23 Okt dari edisi 24 Okt, 24 Okt dari edisi 25 Okt, dan 25–26 Okt dari penelusuran baru, sehingga volume harian tidak sebanding secara mutlak. Gunakan grafik ini untuk melihat kapan isu muncul dan arah narasinya.",
+   "footnote": "Sumber: berita daring 19–26 Okt 2026, hasil penelusuran mesin pencari berita. MAS harian = intensi redaksi judul berita hari itu, berbobot jenis media. Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
+  },
+  {
+   "type": "linimasa_per_klaster",
+   "ref_page": 11,
+   "header": {
+    "eyebrow": "LINIMASA PER ISU",
+    "title": "Sidang kabinet, korupsi, dan MBG memuncak 21 Okt; narkoba melonjak 23 Okt; isu RI–Singapura naik 22 dan 25 Okt; karhutla tinggi sepanjang pekan",
+    "icon": "clock"
+   },
+   "intro": "Jumlah judul berita harian per isu: hijau = judul pro, abu-abu = netral, merah = judul kontra. Label emas menandai peristiwa pemicu.",
+   "columns": 4,
+   "x_labels": [
+    "19",
+    "20",
+    "21",
+    "22",
+    "23",
+    "24",
+    "25",
+    "26p"
+   ],
+   "score_label": "MAS 7 hari",
+   "panels": [
+    {
+     "label": "BPJS & CKG",
+     "score_7d": 22.1,
+     "y_max": 100,
+     "series": [
+      {
+       "pos": 22,
+       "neu": 27,
+       "neg": 2
+      },
+      {
+       "pos": 8,
+       "neu": 23,
+       "neg": 2
+      },
+      {
+       "pos": 8,
+       "neu": 23,
+       "neg": 0
+      },
+      {
+       "pos": 4,
+       "neu": 40,
+       "neg": 1
+      },
+      {
+       "pos": 8,
+       "neu": 31,
+       "neg": 2
+      },
+      {
+       "pos": 9,
+       "neu": 23,
+       "neg": 1
+      },
+      {
+       "pos": 7,
+       "neu": 20,
+       "neg": 3
+      },
+      {
+       "pos": 1,
+       "neu": 3,
+       "neg": 0
+      }
+     ],
+     "annotations": []
+    },
+    {
+     "label": "RI–Singapura",
+     "score_7d": -0.4,
+     "y_max": 60,
+     "series": [
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 5,
+       "neg": 2
+      },
+      {
+       "pos": 3,
+       "neu": 21,
+       "neg": 1
+      },
+      {
+       "pos": 0,
+       "neu": 8,
+       "neg": 1
+      },
+      {
+       "pos": 0,
+       "neu": 9,
+       "neg": 1
+      },
+      {
+       "pos": 4,
+       "neu": 22,
+       "neg": 3
+      },
+      {
+       "pos": 0,
+       "neu": 1,
+       "neg": 0
+      }
+     ],
+     "annotations": [
+      {
+       "index": 3,
+       "text": "Ancam setop ekspor gas"
+      },
+      {
+       "index": 6,
+       "text": "Kedubes: \"disinformasi\""
+      }
+     ]
+    },
+    {
+     "label": "Karhutla & Kabut Asap",
+     "score_7d": -14.8,
+     "y_max": 400,
+     "series": [
+      {
+       "pos": 15,
+       "neu": 120,
+       "neg": 35
+      },
+      {
+       "pos": 15,
+       "neu": 80,
+       "neg": 40
+      },
+      {
+       "pos": 25,
+       "neu": 80,
+       "neg": 35
+      },
+      {
+       "pos": 10,
+       "neu": 70,
+       "neg": 40
+      },
+      {
+       "pos": 10,
+       "neu": 85,
+       "neg": 35
+      },
+      {
+       "pos": 5,
+       "neu": 55,
+       "neg": 25
+      },
+      {
+       "pos": 10,
+       "neu": 50,
+       "neg": 5
+      },
+      {
+       "pos": 2,
+       "neu": 5,
+       "neg": 2
+      }
+     ],
+     "annotations": [
+      {
+       "index": 2,
+       "text": "243 orang + 13 korporasi"
+      },
+      {
+       "index": 6,
+       "text": "~3.000 penerbangan"
+      }
+     ]
+    },
+    {
+     "label": "Sidang Kabinet & 2 Tahun",
+     "score_7d": 22.9,
+     "y_max": 500,
+     "series": [
+      {
+       "pos": 75,
+       "neu": 85,
+       "neg": 15
+      },
+      {
+       "pos": 75,
+       "neu": 120,
+       "neg": 25
+      },
+      {
+       "pos": 75,
+       "neu": 120,
+       "neg": 25
+      },
+      {
+       "pos": 40,
+       "neu": 70,
+       "neg": 25
+      },
+      {
+       "pos": 35,
+       "neu": 65,
+       "neg": 10
+      },
+      {
+       "pos": 35,
+       "neu": 35,
+       "neg": 10
+      },
+      {
+       "pos": 25,
+       "neu": 30,
+       "neg": 3
+      },
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 0
+      }
+     ],
+     "annotations": [
+      {
+       "index": 2,
+       "text": "Sidang Kabinet"
+      },
+      {
+       "index": 5,
+       "text": "Survei IPO 66% puas"
+      }
+     ]
+    },
+    {
+     "label": "IHSG, MSCI & Rupiah",
+     "score_7d": 9.0,
+     "y_max": 400,
+     "series": [
+      {
+       "pos": 10,
+       "neu": 130,
+       "neg": 25
+      },
+      {
+       "pos": 30,
+       "neu": 130,
+       "neg": 10
+      },
+      {
+       "pos": 15,
+       "neu": 60,
+       "neg": 10
+      },
+      {
+       "pos": 25,
+       "neu": 135,
+       "neg": 10
+      },
+      {
+       "pos": 25,
+       "neu": 80,
+       "neg": 5
+      },
+      {
+       "pos": 25,
+       "neu": 65,
+       "neg": 2
+      },
+      {
+       "pos": 15,
+       "neu": 35,
+       "neg": 2
+      },
+      {
+       "pos": 0,
+       "neu": 3,
+       "neg": 0
+      }
+     ],
+     "annotations": [
+      {
+       "index": 1,
+       "text": "IHSG naik hampir 6%"
+      }
+     ]
+    },
+    {
+     "label": "Ijazah Wapres",
+     "score_7d": -27.0,
+     "y_max": 140,
+     "series": [
+      {
+       "pos": 7,
+       "neu": 28,
+       "neg": 17
+      },
+      {
+       "pos": 5,
+       "neu": 22,
+       "neg": 25
+      },
+      {
+       "pos": 3,
+       "neu": 33,
+       "neg": 14
+      },
+      {
+       "pos": 3,
+       "neu": 35,
+       "neg": 22
+      },
+      {
+       "pos": 8,
+       "neu": 40,
+       "neg": 17
+      },
+      {
+       "pos": 3,
+       "neu": 23,
+       "neg": 15
+      },
+      {
+       "pos": 4,
+       "neu": 30,
+       "neg": 15
+      },
+      {
+       "pos": 0,
+       "neu": 3,
+       "neg": 2
+      }
+     ],
+     "annotations": [
+      {
+       "index": 4,
+       "text": "Guru besar desak mundur"
+      },
+      {
+       "index": 6,
+       "text": "PKS–PDIP bahas di DPR"
+      }
+     ]
+    },
+    {
+     "label": "BBM & Hilirisasi",
+     "score_7d": 29.8,
+     "y_max": 400,
+     "series": [
+      {
+       "pos": 75,
+       "neu": 95,
+       "neg": 8
+      },
+      {
+       "pos": 60,
+       "neu": 75,
+       "neg": 2
+      },
+      {
+       "pos": 30,
+       "neu": 45,
+       "neg": 3
+      },
+      {
+       "pos": 25,
+       "neu": 60,
+       "neg": 3
+      },
+      {
+       "pos": 30,
+       "neu": 55,
+       "neg": 3
+      },
+      {
+       "pos": 10,
+       "neu": 55,
+       "neg": 2
+      },
+      {
+       "pos": 25,
+       "neu": 35,
+       "neg": 2
+      },
+      {
+       "pos": 3,
+       "neu": 3,
+       "neg": 0
+      }
+     ],
+     "annotations": []
+    },
+    {
+     "label": "Kekeringan, Banjir & Longsor",
+     "score_7d": 0.0,
+     "y_max": 17.5,
+     "series": [
+      {
+       "pos": 1,
+       "neu": 4,
+       "neg": 3
+      },
+      {
+       "pos": 1,
+       "neu": 6,
+       "neg": 1
+      },
+      {
+       "pos": 1,
+       "neu": 5,
+       "neg": 0
+      },
+      {
+       "pos": 1,
+       "neu": 2,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 1,
+       "neg": 0
+      },
+      {
+       "pos": 1,
+       "neu": 2,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 2,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 0
+      }
+     ],
+     "annotations": []
+    },
+    {
+     "label": "Kopdes & Gaji ASN",
+     "score_7d": 12.3,
+     "y_max": 140,
+     "series": [
+      {
+       "pos": 15,
+       "neu": 45,
+       "neg": 7
+      },
+      {
+       "pos": 17,
+       "neu": 43,
+       "neg": 5
+      },
+      {
+       "pos": 20,
+       "neu": 42,
+       "neg": 4
+      },
+      {
+       "pos": 12,
+       "neu": 38,
+       "neg": 4
+      },
+      {
+       "pos": 8,
+       "neu": 32,
+       "neg": 6
+      },
+      {
+       "pos": 10,
+       "neu": 17,
+       "neg": 8
+      },
+      {
+       "pos": 5,
+       "neu": 34,
+       "neg": 5
+      },
+      {
+       "pos": 2,
+       "neu": 0,
+       "neg": 0
+      }
+     ],
+     "annotations": []
+    },
+    {
+     "label": "Sekolah Rakyat",
+     "score_7d": 16.2,
+     "y_max": 175,
+     "series": [
+      {
+       "pos": 12,
+       "neu": 55,
+       "neg": 0
+      },
+      {
+       "pos": 7,
+       "neu": 66,
+       "neg": 3
+      },
+      {
+       "pos": 9,
+       "neu": 50,
+       "neg": 2
+      },
+      {
+       "pos": 12,
+       "neu": 55,
+       "neg": 5
+      },
+      {
+       "pos": 9,
+       "neu": 34,
+       "neg": 1
+      },
+      {
+       "pos": 15,
+       "neu": 25,
+       "neg": 0
+      },
+      {
+       "pos": 14,
+       "neu": 24,
+       "neg": 1
+      },
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 0
+      }
+     ],
+     "annotations": []
+    },
+    {
+     "label": "Program MBG",
+     "score_7d": -4.9,
+     "y_max": 350,
+     "series": [
+      {
+       "pos": 20,
+       "neu": 70,
+       "neg": 10
+      },
+      {
+       "pos": 20,
+       "neu": 75,
+       "neg": 10
+      },
+      {
+       "pos": 30,
+       "neu": 115,
+       "neg": 20
+      },
+      {
+       "pos": 20,
+       "neu": 75,
+       "neg": 15
+      },
+      {
+       "pos": 25,
+       "neu": 60,
+       "neg": 50
+      },
+      {
+       "pos": 5,
+       "neu": 40,
+       "neg": 20
+      },
+      {
+       "pos": 5,
+       "neu": 30,
+       "neg": 10
+      },
+      {
+       "pos": 1,
+       "neu": 5,
+       "neg": 0
+      }
+     ],
+     "annotations": [
+      {
+       "index": 2,
+       "text": "Keracunan Cisarua"
+      },
+      {
+       "index": 4,
+       "text": "Presiden akui kekurangan"
+      }
+     ]
+    },
+    {
+     "label": "Korupsi & Hukum",
+     "score_7d": 6.6,
+     "y_max": 400,
+     "series": [
+      {
+       "pos": 20,
+       "neu": 75,
+       "neg": 8
+      },
+      {
+       "pos": 20,
+       "neu": 105,
+       "neg": 8
+      },
+      {
+       "pos": 45,
+       "neu": 110,
+       "neg": 20
+      },
+      {
+       "pos": 30,
+       "neu": 100,
+       "neg": 10
+      },
+      {
+       "pos": 15,
+       "neu": 75,
+       "neg": 8
+      },
+      {
+       "pos": 5,
+       "neu": 40,
+       "neg": 3
+      },
+      {
+       "pos": 3,
+       "neu": 20,
+       "neg": 5
+      },
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 0
+      }
+     ],
+     "annotations": []
+    },
+    {
+     "label": "Guru, Honorer & CPNS",
+     "score_7d": 25.7,
+     "y_max": 8,
+     "series": [
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 3,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 2,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 1,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 1,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 3,
+       "neg": 1
+      },
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 0
+      }
+     ],
+     "annotations": []
+    },
+    {
+     "label": "Demo 2 Tahun & 28 Okt",
+     "score_7d": -31.5,
+     "y_max": 175,
+     "series": [
+      {
+       "pos": 0,
+       "neu": 38,
+       "neg": 8
+      },
+      {
+       "pos": 2,
+       "neu": 42,
+       "neg": 32
+      },
+      {
+       "pos": 3,
+       "neu": 20,
+       "neg": 10
+      },
+      {
+       "pos": 2,
+       "neu": 20,
+       "neg": 13
+      },
+      {
+       "pos": 0,
+       "neu": 20,
+       "neg": 10
+      },
+      {
+       "pos": 0,
+       "neu": 7,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 1,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 1,
+       "neg": 0
+      }
+     ],
+     "annotations": []
+    },
+    {
+     "label": "Stimulus & Kredit Rakyat",
+     "score_7d": 47.5,
+     "y_max": 15,
+     "series": [
+      {
+       "pos": 3,
+       "neu": 4,
+       "neg": 0
+      },
+      {
+       "pos": 3,
+       "neu": 1,
+       "neg": 0
+      },
+      {
+       "pos": 1,
+       "neu": 3,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 1,
+       "neg": 0
+      },
+      {
+       "pos": 5,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 1,
+       "neu": 1,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 1,
+       "neg": 1
+      },
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 0
+      }
+     ],
+     "annotations": []
+    },
+    {
+     "label": "Narkoba & Judi Online",
+     "score_7d": 13.5,
+     "y_max": 120,
+     "series": [
+      {
+       "pos": 5,
+       "neu": 8,
+       "neg": 1
+      },
+      {
+       "pos": 1,
+       "neu": 2,
+       "neg": 0
+      },
+      {
+       "pos": 1,
+       "neu": 3,
+       "neg": 0
+      },
+      {
+       "pos": 1,
+       "neu": 1,
+       "neg": 0
+      },
+      {
+       "pos": 12,
+       "neu": 45,
+       "neg": 3
+      },
+      {
+       "pos": 5,
+       "neu": 23,
+       "neg": 5
+      },
+      {
+       "pos": 5,
+       "neu": 10,
+       "neg": 1
+      },
+      {
+       "pos": 2,
+       "neu": 3,
+       "neg": 0
+      }
+     ],
+     "annotations": [
+      {
+       "index": 4,
+       "text": "1,16 ton ketamin"
+      }
+     ]
+    },
+    {
+     "label": "Harga Pangan",
+     "score_7d": 52.3,
+     "y_max": 70,
+     "series": [
+      {
+       "pos": 17,
+       "neu": 13,
+       "neg": 2
+      },
+      {
+       "pos": 20,
+       "neu": 12,
+       "neg": 0
+      },
+      {
+       "pos": 15,
+       "neu": 5,
+       "neg": 2
+      },
+      {
+       "pos": 19,
+       "neu": 9,
+       "neg": 4
+      },
+      {
+       "pos": 10,
+       "neu": 9,
+       "neg": 3
+      },
+      {
+       "pos": 14,
+       "neu": 6,
+       "neg": 0
+      },
+      {
+       "pos": 7,
+       "neu": 6,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 0
+      }
+     ],
+     "annotations": []
+    },
+    {
+     "label": "3 Juta Rumah",
+     "score_7d": 49.8,
+     "y_max": 70,
+     "series": [
+      {
+       "pos": 0,
+       "neu": 9,
+       "neg": 0
+      },
+      {
+       "pos": 10,
+       "neu": 4,
+       "neg": 2
+      },
+      {
+       "pos": 0,
+       "neu": 10,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 0
+      },
+      {
+       "pos": 9,
+       "neu": 6,
+       "neg": 1
+      },
+      {
+       "pos": 20,
+       "neu": 11,
+       "neg": 0
+      },
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 0
+      }
+     ],
+     "annotations": [
+      {
+       "index": 5,
+       "text": "1,79 juta unit"
+      }
+     ]
+    },
+    {
+     "label": "Reshuffle & Menteri",
+     "score_7d": 2.4,
+     "y_max": 50,
+     "series": [
+      {
+       "pos": 11,
+       "neu": 10,
+       "neg": 3
+      },
+      {
+       "pos": 5,
+       "neu": 11,
+       "neg": 1
+      },
+      {
+       "pos": 0,
+       "neu": 9,
+       "neg": 5
+      },
+      {
+       "pos": 0,
+       "neu": 8,
+       "neg": 2
+      },
+      {
+       "pos": 0,
+       "neu": 6,
+       "neg": 2
+      },
+      {
+       "pos": 0,
+       "neu": 12,
+       "neg": 3
+      },
+      {
+       "pos": 7,
+       "neu": 8,
+       "neg": 4
+      },
+      {
+       "pos": 0,
+       "neu": 0,
+       "neg": 0
+      }
+     ],
+     "annotations": [
+      {
+       "index": 6,
+       "text": "Spekulasi reshuffle"
+      }
+     ]
+    }
+   ],
+   "footnote": "Sumber: berita daring 19–26 Okt 2026 (\"26p\" = 26 Okt pagi). Skala sumbu tiap panel berbeda; \"MAS 7 hari\" = Media Agenda Score isu selama 19–26 Okt; isu bervolume sangat kecil tetap ditampilkan. Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
   }
  ]
 }

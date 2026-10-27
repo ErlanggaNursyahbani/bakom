@@ -38,6 +38,9 @@ def pct(v, d=1):
 
 
 def signed(v):
+    """+14 / −3 / 0 for whole numbers; a float keeps one decimal (+7,8 / +9,0: MAS and PRS in Media v2)."""
+    if isinstance(v, float):
+        return snum(v)
     v = round(v)
     return f"+{v}" if v > 0 else (f"−{-v}" if v < 0 else "0")
 
@@ -415,7 +418,7 @@ def _stack_bar(x, w, row, sy, base):
     return out, y
 
 
-def bars_with_line(days, width=560, height=270, line_title="Score Narasi Positif harian"):
+def bars_with_line(days, width=560, height=270, line_title="Score Narasi Positif harian", legend=None):
     """Daily stacked pos/neu/neg bars with the daily score as a gold line above (Media p9, MBG p11).
     days = [{label, pos, neu, neg, score: int | None}]."""
     if not days:
@@ -434,7 +437,8 @@ def bars_with_line(days, width=560, height=270, line_title="Score Narasi Positif
         bars, _ = _stack_bar(cx(i) - band * 0.31, band * 0.62, d, sy, y1)
         body += bars + [_t(cx(i), y1 + 11, d["label"], 7.5, MUTED, "middle")]
     body.append(_l(x0, y1, x1, y1, AXIS, 1))
-    body += _legend(x0 + 8, y0 + 4, [("Positif", POS), ("Netral", NEU), ("Negatif", NEG)], 7, 13, vertical=True)
+    names = legend or {"pos": "Positif", "neu": "Netral", "neg": "Negatif"}
+    body += _legend(x0 + 8, y0 + 4, [(names["pos"], POS), (names["neu"], NEU), (names["neg"], NEG)], 7, 13, vertical=True)
     pts = [(cx(i), d["score"]) for i, d in enumerate(days) if d.get("score") is not None]
     if pts:
         lo, hi = min(p[1] for p in pts), max(p[1] for p in pts)
@@ -463,7 +467,8 @@ def small_multiple(panel, width=210, height=170):
     score = panel.get("score")
     body = [_t(2, 7, title, 8.5, NAVY, weight=800)]
     if score is not None:
-        body.append(_t(x1, 23, f"Score Narasi Positif 7 hari {signed(score)}", 6.5, TONE_TEXT[tone(score)], "end", 800))
+        label = panel.get("score_label") or "Score Narasi Positif 7 hari"
+        body.append(_t(x1, 23, f"{label} {signed(score)}", 6.5, TONE_TEXT[tone(score)], "end", 800))
     for t in ticks:
         body += [_l(x0, sy(t), x1, sy(t), GRID, 0.7), _t(x0 - 5, sy(t), _tick(t), 6, MUTED, "end")]
     tops = []
