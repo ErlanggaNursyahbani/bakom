@@ -320,11 +320,12 @@ def cmd_report(args: argparse.Namespace) -> int:
         raise SystemExit("--store hanya untuk laporan yang dibangun dari DB (tanpa --fixture dan --html-only)")
     day = args.date or datetime.now(WIB).date().isoformat()
     con = None
-    builder = {"daily": "daily", "media": "media", "mbg": "media", "daily_lite": "daily_lite", "pejabat": "pejabat"}.get(args.kind)
+    builder = {"daily": "daily", "media": "media", "mbg": "media", "daily_lite": "daily_lite", "pejabat": "pejabat",
+               "topik": "topik"}.get(args.kind)
     if args.fixture:
         with open(args.fixture, encoding="utf-8") as f:
             data = json.load(f)
-    elif builder is None:  # media_v2, topik: templates and fixture first, the DB builders follow
+    elif builder is None:  # media_v2: templates and fixture first, the DB builders follow
         raise SystemExit(f"--kind {args.kind} belum punya builder dari DB; pakai --fixture")
     else:
         module = importlib.import_module(f".reports.build_{builder}", __package__)
@@ -334,7 +335,7 @@ def cmd_report(args: argparse.Namespace) -> int:
             if args.kind in ("daily_lite", "media_v2", "pejabat", "topik"):  # Laporan v2, then narasi as in the worker
                 from .reports import writer
 
-                data = writer.write(module.build(con, day, {"issue": args.issue}))
+                data = writer.write(module.build(con, day, {"issue": args.issue, "request": args.request or ""}))
             else:  # build_daily/build_media run the writer themselves
                 data = getattr(module, f"build_{args.kind}")(con, day)
         html = render.render_html(args.kind, data)
@@ -486,6 +487,7 @@ def main(argv: list[str] | None = None) -> int:
     rp.add_argument("--issue", help="kunci isu aktif (--kind pejabat), mis. karhutla")
     rp.add_argument("--out", default=".", help="folder keluaran (default folder kerja)")
     rp.add_argument("--store", action="store_true", help="simpan PDF sebagai draft di generated_reports (tanpa --fixture)")
+    rp.add_argument("--request", help="topik Analisis Topik (teks bebas, maks 200 karakter; --kind topik)")
     rp.add_argument("--html-only", action="store_true", help="tulis HTML saja, tanpa Chrome")
     rp.set_defaults(func=cmd_report)
     ms = sub.add_parser("media-sync", help="tulis baris dasbor /media (klaster, media, seri harian) edisi pipeline, tanpa PDF")

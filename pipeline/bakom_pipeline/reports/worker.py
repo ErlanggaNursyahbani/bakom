@@ -22,7 +22,7 @@ from psycopg.types.json import Jsonb
 
 from .. import db
 from ..config import env
-from . import build_daily_lite, build_pejabat, render, writer
+from . import build_daily_lite, build_pejabat, build_topik, render, writer
 
 log = logging.getLogger(__name__)
 STALE_MIN = 20
@@ -32,7 +32,8 @@ STAGES = {"data": (0, 20), "narasi": (20, 70), "html": (70, 85), "pdf": (85, 100
 FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "reports"
 FIXTURE = {"daily_lite": "daily_lite_26okt.json", "media_v2": "media_v2_26okt.json", "pejabat": "pejabat_karhutla_26okt.json",
            "topik": "topik_msci_24okt.json"}
-BUILDERS: dict = {"daily_lite": build_daily_lite.build, "pejabat": build_pejabat.build}  # kind -> fn(con, day: str, params: dict) -> report data
+BUILDERS: dict = {"daily_lite": build_daily_lite.build, "pejabat": build_pejabat.build,
+                  "topik": build_topik.build}  # kind -> fn(con, day: str, params: dict) -> report data
 
 
 def claim(con: psycopg.Connection) -> dict | None:
