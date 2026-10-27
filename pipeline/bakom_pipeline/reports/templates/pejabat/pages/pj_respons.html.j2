@@ -14,9 +14,9 @@
 </style>
 <p class="rs-lead"><b>{{ page.lead_label }}</b> {{ page.lead }}</p>
 <div class="rs-cols">
-  <div class="rs-a"><h4>APA YANG DITUNTUT PUBLIK</h4><ul>{% for t in page.tuntutan %}<li>{{ t }}</li>{% endfor %}</ul></div>
-  <div class="rs-b"><h4>PRAKIRAAN KONTRA-NARASI (24–72 jam)</h4>{% for k in page.kontra %}<div class="rs-k"><b>{{ k.claim }}</b>{{ k.text }}</div>{% endfor %}<small>{{ page.kontra_note }}</small></div>
-  <div class="navybox rs-c"><h4 style="font-size: 8.4pt">STRATEGI BALASAN · contoh kalimat</h4>{% for r in page.replies %}<p>{{ r }}</p>{% endfor %}
+  <div class="rs-a"><h4>APA YANG DITUNTUT PUBLIK</h4><ul>{% for t in page.tuntutan %}<li>{{ t }}</li>{% else %}<li class="pending">{{ page.pending }}</li>{% endfor %}</ul></div>
+  <div class="rs-b"><h4>PRAKIRAAN KONTRA-NARASI (24–72 jam)</h4>{% for k in page.kontra %}<div class="rs-k"><b>{{ k.claim }}</b>{{ k.text }}</div>{% else %}<p class="pending">{{ page.pending }}</p>{% endfor %}<small>{{ page.kontra_note }}</small></div>
+  <div class="navybox rs-c"><h4 style="font-size: 8.4pt">STRATEGI BALASAN · contoh kalimat</h4>{% for r in page.replies %}<p>{{ r }}</p>{% else %}<p>{{ page.pending }}</p>{% endfor %}
     <p class="dd"><b>DO:</b> {{ page.do }}<br><b>DON'T:</b> {{ page.dont }}</p></div>
 </div>
 <div class="box-side beige rs-bingkai"><span>Bingkai ulang:</span> {{ page.bingkai }}</div>

@@ -1,7 +1,7 @@
 """python -m bakom_pipeline run [--since 24h] [--dry-run] [--steps ingest,label,score] | backfill [--days 7] [--dry-run]
 | rescore [--dry-run] | label-oneshot FILE [--dry-run] | realtime | search | freeze | retention | status | serve
 | apify --platform tiktok|instagram|x|facebook|youtube|threads --max-items N [--since 24h] [--dry-run]  (locked, see apify.py)
-| report --kind daily|media|mbg|daily_lite|media_v2|pejabat [--date YYYY-MM-DD] [--fixture PATH] [--out DIR] [--store] [--html-only]
+| report --kind daily|media|mbg|daily_lite|media_v2|pejabat [--date YYYY-MM-DD] [--issue KEY] [--fixture PATH] [--out DIR] [--store] [--html-only]
 | media-sync (--date YYYY-MM-DD | --days N) [--kind media|mbg]   (/media dashboard rows, see reports/media_sync.py)
 | worker [--once]"""
 import argparse
@@ -320,7 +320,7 @@ def cmd_report(args: argparse.Namespace) -> int:
         raise SystemExit("--store hanya untuk laporan yang dibangun dari DB (tanpa --fixture dan --html-only)")
     day = args.date or datetime.now(WIB).date().isoformat()
     con = None
-    builder = {"daily": "daily", "media": "media", "mbg": "media"}.get(args.kind)
+    builder = {"daily": "daily", "media": "media", "mbg": "media", "pejabat": "pejabat"}.get(args.kind)
     if args.fixture:
         with open(args.fixture, encoding="utf-8") as f:
             data = json.load(f)
@@ -331,7 +331,8 @@ def cmd_report(args: argparse.Namespace) -> int:
         con = db.connect()
     try:
         if con is not None:
-            data = getattr(module, f"build_{args.kind}")(con, day)
+            data = (module.build(con, day, {"issue": args.issue}) if args.kind == "pejabat"
+                    else getattr(module, f"build_{args.kind}")(con, day))
         html = render.render_html(args.kind, data)
         os.makedirs(args.out, exist_ok=True)
         name = render.filename(args.kind, data.get("date", day), (data.get("params") or {}).get("issue"))
@@ -474,6 +475,7 @@ def main(argv: list[str] | None = None) -> int:
     rp.add_argument("--kind", required=True, choices=["daily", "media", "mbg", "daily_lite", "media_v2", "pejabat", "topik"])
     rp.add_argument("--date", help="tanggal edisi YYYY-MM-DD (default hari ini WIB)")
     rp.add_argument("--fixture", help="render JSON ini apa adanya, tanpa DB")
+    rp.add_argument("--issue", help="kunci isu aktif (--kind pejabat), mis. karhutla")
     rp.add_argument("--out", default=".", help="folder keluaran (default folder kerja)")
     rp.add_argument("--store", action="store_true", help="simpan PDF sebagai draft di generated_reports (tanpa --fixture)")
     rp.add_argument("--html-only", action="store_true", help="tulis HTML saja, tanpa Chrome")

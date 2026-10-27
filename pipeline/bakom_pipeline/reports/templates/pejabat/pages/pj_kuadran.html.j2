@@ -19,6 +19,7 @@
     {% set _ = zoom.append({"x": p.prs, "y": p.vm, "r": 4, "style": "dot", "label": p.initials ~ " · " ~ p.label ~ " " ~ ("±0,0" if p.prs == 0 else chart.snum(p.prs)) ~ "*"}) %}
   {% endif %}
 {% endfor %}
+{% if page.points %}
 <div class="kq-cols">
   <div class="chart">{{ chart.scatter_labels(main, (-50, 30), (0, 110), width=600, height=352, quadrants=Q, median_y=page.median_vm,
       median_label=page.median_label, x_label="PRS (Public Reaction Score): −100 kontra s.d. +100 pro pemerintah · sumbu dipotong −50 s.d. +30",
@@ -32,3 +33,4 @@
   <span><i style="background:#C8231A"></i>Pejabat, komentar warga ≥10 (terukur)</span>
   <span><i style="border:1.2pt dashed #7F8A9A"></i>Pejabat, komentar &lt;10 (indikatif*)</span>
   <span>merah ≤ −10 · abu-abu netral · hijau ≥ +10</span></div>
+{% else %}<div class="pending">{{ page.pending }}</div>{% endif %}

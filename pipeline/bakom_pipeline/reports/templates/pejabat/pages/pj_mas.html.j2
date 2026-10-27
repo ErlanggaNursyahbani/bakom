@@ -7,7 +7,7 @@
 {% set pts = [] %}
 {% for p in page.points %}{% set _ = pts.append({"x": p.mas, "y": p.vm, "r": 3 + 7 * (p.judul / 76) ** 0.5, "label": p.label, "style": "filled"}) %}{% endfor %}
 <div class="ma-cols">
-  <div class="chart">{{ chart.scatter_labels(pts, (-60, 80), (0, 105), width=600, height=410,
+  <div class="chart">{{ chart.scatter_labels(pts, page.x_range|default((-60, 80)), (0, 105), width=600, height=410,
       quadrants={"tl": ("Kritis & viral", "#FBE6E4", "#C8231A"), "tr": ("Penguat & viral", "#E3F0EE", "#1F7A6E"),
                  "bl": ("Kritis, jangkauan terbatas", "#F5EEDF", "#9A6F12"), "br": ("Penguat, jangkauan terbatas", "#EEF1F5", "#5B6676")},
       median_y=page.median_vm, median_label=page.median_label, x_label="MAS (Media Agenda Score): −100 kritis s.d. +100 mendukung pemerintah",
