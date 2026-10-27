@@ -152,7 +152,7 @@ def headline_shots(items: list[tuple[str | None, str]], budget_s: float = 90, wo
     for job in done:
         try:
             out[jobs[job]] = job.result()
-        except Exception as err:  # any failure (no Chrome, disk, ...) falls back to the text crop
+        except Exception as err:  # noqa: BLE001 - any failure (no Chrome, disk, ...) falls back to the text crop
             log.warning("screenshot %s: %s", items[jobs[job]][0], err)
     if late:
         log.warning("%d tangkapan layar melewati batas %s detik", len(late), budget_s)
