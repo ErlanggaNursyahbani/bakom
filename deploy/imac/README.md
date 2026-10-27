@@ -90,7 +90,7 @@ Dikirim **sebagai bot** (`--as bot`): pengguna tidak bisa mengirim DM ke dirinya
 seperti token pengguna. Penerima satu-satunya adalah open_id Erlangga (`RECIPIENT` di
 `pipeline/bakom_pipeline/reports/deliver.py`); tidak ada variabel atau pengaturan untuk penerima lain. Erlangga harus
 berada dalam cakupan ketersediaan aplikasi bot di Lark. Uji tanpa mengirim:
-`lark-cli im +messages-send --as bot --user-id ou_989d73560ede804cbf02b174937aa627 --text "uji" --dry-run`.
+`lark-cli im +messages-send --as bot --user-id ou_0094adf591157817e419499a11fd9adb --text "uji" --dry-run`.
 
 ## 4. Rahasia di Keychain (diisi pengguna, jangan pernah di file)
 

@@ -9,8 +9,8 @@ from pathlib import Path
 
 import psycopg
 
-# Erlangga Nursyahbani. The only recipient.
-RECIPIENT = "ou_989d73560ede804cbf02b174937aa627"
+# Erlangga Nursyahbani. The only recipient. open_id is per Lark app: this one is his id in the app of the iMac lark-cli.
+RECIPIENT = "ou_0094adf591157817e419499a11fd9adb"
 # Reports published longer ago than this stay on the dashboard only (no backlog flood on first run).
 RECENT_DAYS = 2
 SEND_TIMEOUT_S = 120
