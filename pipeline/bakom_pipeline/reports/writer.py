@@ -15,7 +15,7 @@ import os
 import re
 import shutil
 import subprocess
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 log = logging.getLogger(__name__)
 TIMEOUT_S = 900
@@ -241,12 +241,15 @@ def _set(data: dict, path: str, value: str) -> None:
         parent[parts[-1]] = value
 
 
-def write(data: dict) -> dict:
-    """Rewrite the narrative fields with Claude Code when available; mark data['narrative_source']."""
+def write(data: dict, on_progress=None) -> dict:
+    """Rewrite the narrative fields with Claude Code when available; mark data['narrative_source'].
+    on_progress(done, total) is called as each batch returns (the report worker's progress bar)."""
     sources = data.pop("_sumber", None) or []
     data["narrative_source"] = "template"
     todo = fields(data)
     if not todo or shutil.which("claude") is None:
+        if on_progress:
+            on_progress(1, 1)
         return data
     facts, paths = _facts(data), list(todo)
     size = -(-len(paths) // -(-len(paths) // BATCH))
@@ -260,8 +263,12 @@ def write(data: dict) -> dict:
             log.warning("narasi Claude Code gagal untuk %d field, pakai teks deterministik: %s", len(chunk), err)
             return {}
     chunks = [paths[k:k + size] for k in range(0, len(paths), size)]
+    answer = {}
     with ThreadPoolExecutor(len(chunks)) as pool:
-        answer = {k: v for part in pool.map(ask, chunks) for k, v in part.items()}
+        for done, fut in enumerate(as_completed([pool.submit(ask, c) for c in chunks]), 1):
+            answer.update(fut.result())
+            if on_progress:
+                on_progress(done, len(chunks))
     allowed = allowed_numbers(data) | allowed_numbers(sources)
     applied = dropped = 0
     for path, text in answer.items():
@@ -273,7 +280,7 @@ def write(data: dict) -> dict:
             log.warning("%s tetap deterministik (%s): %r", path, "terlalu panjang" if fitted is None else
                         "angka tidak ada di data", text[:120])
             continue
-        _set(data, path, fitted.rstrip(".") if path.endswith("header.title") else fitted)
+        _set(data, path, fitted.rstrip(".") if path.endswith(("title", "headline")) else fitted)
         applied += 1
     log.info("narasi Claude Code: %d dari %d field ditulis ulang, %d dibuang penjaga", applied, len(todo), dropped)
     if applied:

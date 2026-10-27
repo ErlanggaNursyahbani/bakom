@@ -1,7 +1,8 @@
 """python -m bakom_pipeline run [--since 24h] [--dry-run] [--steps ingest,label,score] | backfill [--days 7] [--dry-run]
 | rescore [--dry-run] | label-oneshot FILE [--dry-run] | realtime | search | freeze | retention | status | serve
 | apify --platform tiktok|instagram|x|facebook|youtube|threads --max-items N [--since 24h] [--dry-run]  (locked, see apify.py)
-| report --kind daily|media|mbg|daily_lite [--date YYYY-MM-DD] [--fixture PATH] [--out DIR] [--store] [--html-only]"""
+| report --kind daily|media|mbg|daily_lite [--date YYYY-MM-DD] [--fixture PATH] [--out DIR] [--store] [--html-only]
+| worker [--once]"""
 import argparse
 import json
 import logging
@@ -319,6 +320,19 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_worker(args: argparse.Namespace) -> int:
+    """Work the on-demand report queue of /laporan (report_jobs); --once stops when it is empty."""
+    from .reports import worker
+
+    con = db.connect()
+    try:
+        n = worker.loop(con, once=args.once)
+    finally:
+        con.close()
+    print(json.dumps({"jobs": n}))
+    return 0
+
+
 def cmd_serve(_args: argparse.Namespace) -> int:
     from .flows import serve_all  # Prefect is only needed here
 
@@ -403,6 +417,9 @@ def main(argv: list[str] | None = None) -> int:
     rp.add_argument("--store", action="store_true", help="simpan PDF sebagai draft di generated_reports (tanpa --fixture)")
     rp.add_argument("--html-only", action="store_true", help="tulis HTML saja, tanpa Chrome")
     rp.set_defaults(func=cmd_report)
+    wk = sub.add_parser("worker", help="kerjakan antrean laporan Generate di /laporan (report_jobs), berulang")
+    wk.add_argument("--once", action="store_true", help="berhenti saat antrean kosong")
+    wk.set_defaults(func=cmd_worker)
     sub.add_parser("deliver", help="kirim laporan terbit yang belum terkirim ke DM Lark Erlangga").set_defaults(
         func=cmd_deliver)
     sub.add_parser("serve", help="Prefect 3 runner: realtime, pencarian, freeze 07.00, retensi 02.30 (WIB)").set_defaults(

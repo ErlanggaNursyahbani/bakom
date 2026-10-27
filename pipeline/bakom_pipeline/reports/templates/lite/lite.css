@@ -182,3 +182,9 @@ td.val { text-align: center; font-weight: 800; font-size: 9.6pt; }
 .kr-row ul li::marker { color: var(--teal); }
 .kr-row ol li::marker { color: var(--gold); font-weight: 800; }
 .pending { font-style: italic; font-weight: 400; color: var(--muted); }
+
+/* On screen only (the /laporan preview iframe): pages as separate sheets. Print (the PDF) is unchanged. */
+@media screen {
+  html, body { background: #D9DFE7; }
+  .page { margin: 0 auto 14px; box-shadow: 0 1px 4px rgba(17, 42, 79, 0.25); }
+}

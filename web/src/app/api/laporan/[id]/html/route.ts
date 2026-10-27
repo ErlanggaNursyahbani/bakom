@@ -9,6 +9,7 @@ import { fmtDateLong, fmtDateTime } from "@/lib/format";
 import { getBrief, getVersionSections, shownVersion } from "@/lib/queries/reports";
 import { hasFreshAuth } from "@/lib/reports/fresh-auth";
 import { briefHtml, downloadName } from "@/lib/reports/html";
+import { serveGenerated } from "@/lib/reports/generate-route";
 import { readPeriod } from "@/lib/reports/period";
 import { reportLabel } from "@/lib/reports/quick";
 import { fmtCoverage } from "@/lib/range";
@@ -37,6 +38,8 @@ function lockup(): Promise<string | null> {
  */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id: rawId } = await params;
+  // The "Generate laporan" preview (inline, sandboxed iframe): /api/laporan/generate/html?job=<id>
+  if (rawId === "generate") return serveGenerated(req, "html");
   const go = (p: string) => new NextResponse(null, { status: 303, headers: { Location: p } });
   if (!UUID.test(rawId)) return NextResponse.json({ error: "Brief tidak ditemukan" }, { status: 404 });
   const id = rawId.toLowerCase();

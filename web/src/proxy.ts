@@ -46,6 +46,23 @@ function buildCsp(nonce: string): string {
   ].join("; ");
 }
 
+/**
+ * The "Generate laporan" preview (lib/reports/generate-route.ts) is a stored, self-contained report page shown in a
+ * sandboxed iframe on /laporan: no scripts at all, its own inline styles, fonts and images as data: URIs, and only our
+ * own pages may frame it. Every other response keeps buildCsp() and frame-ancestors 'none'.
+ */
+export const PREVIEW_PATH = "/api/laporan/generate/html";
+const PREVIEW_CSP = [
+  "default-src 'none'",
+  "style-src 'unsafe-inline'",
+  "img-src data:",
+  "font-src data:",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "frame-ancestors 'self'",
+  "sandbox",
+].join("; ");
+
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const hasSession = request.cookies.has(SESSION_COOKIE);
@@ -61,7 +78,7 @@ export function proxy(request: NextRequest) {
   }
 
   const nonce = btoa(crypto.randomUUID());
-  const csp = buildCsp(nonce);
+  const csp = pathname === PREVIEW_PATH ? PREVIEW_CSP : buildCsp(nonce);
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   // Lets (app)/layout 404 non-admins on /admin/* before streaming starts (set here, so never client-controlled).
