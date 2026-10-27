@@ -11,7 +11,8 @@ import { CloseButton, useNativeDialog } from "./Dialog";
 
 /* ---------- Calendar model (pure; dates are 'YYYY-MM-DD' WIB days, months 'YYYY-MM') ---------- */
 
-export type DayKind = "curated" | "pipeline";
+/** Calendar marker: "complete" = the three PDFs are published and every source has data (listCompleteDays). */
+export type DayKind = "complete" | "auto";
 
 export const WEEKDAYS = [
   ["Sen", "Senin"],
@@ -98,13 +99,13 @@ export function keyTarget(key: string, from: string, enabled: readonly string[])
 
 /* ---------- Component ---------- */
 
-const KIND_LABEL: Record<DayKind, string> = {
-  curated: "Edisi lengkap",
-  pipeline: "Edisi otomatis",
+const KIND_LABEL: Record<DayKind, [string, string]> = {
+  complete: ["Edisi lengkap", "3 PDF terbit, semua sumber"],
+  auto: ["Edisi otomatis", "PDF atau sumber belum lengkap"],
 };
 const KIND_SR: Record<DayKind, string> = {
-  curated: "edisi lengkap",
-  pipeline: "edisi otomatis, hanya Viral Meter",
+  complete: "edisi lengkap, 3 PDF terbit dan semua sumber masuk",
+  auto: "edisi otomatis, PDF atau sumber belum lengkap",
 };
 /** Below this width the picker is a bottom sheet; above it a popover under the trigger. */
 const SHEET_QUERY = "(max-width: 768px)";
@@ -120,8 +121,8 @@ function Marker({ kind, onBrand }: { kind: DayKind | "running"; onBrand?: boolea
       aria-hidden
       className={cn(
         "block size-2 rounded-full",
-        kind === "curated" ? (onBrand ? "bg-on-brand" : "bg-brand") : "border-[1.5px] bg-transparent",
-        kind === "pipeline" && (onBrand ? "border-on-brand" : "border-fg-subtle"),
+        kind === "complete" ? (onBrand ? "bg-on-brand" : "bg-brand") : "border-[1.5px] bg-transparent",
+        kind === "auto" && (onBrand ? "border-on-brand" : "border-fg-subtle"),
       )}
     />
   );
@@ -394,8 +395,8 @@ function Calendar({ days, value, latest, running, onChange, onClose }: Omit<Date
         {(Object.keys(KIND_LABEL) as DayKind[]).map((k) => (
           <span key={k} className="inline-flex items-center gap-1.5">
             <Marker kind={k} />
-            {KIND_LABEL[k]}
-            {k === "pipeline" && <span className="text-fg-subtle">· Viral Meter saja</span>}
+            {KIND_LABEL[k][0]}
+            <span className="text-fg-subtle">· {KIND_LABEL[k][1]}</span>
           </span>
         ))}
         {running && (

@@ -41,6 +41,7 @@ Environment:
 .venv/bin/python -m bakom_pipeline status                    # last runs, sources, article counts
 .venv/bin/python -m bakom_pipeline backfill --days 7         # rebuild the last 7 days (see Backfill)
 .venv/bin/python -m bakom_pipeline rescore [--dry-run]       # re-tag issues, re-score every pipeline edition (see Calibration)
+.venv/bin/python -m bakom_pipeline media-sync --days 7      # /media rows of the last 7 editions, no PDF (or --date D, --kind media|mbg)
 ```
 
 Every command prints one JSON result per step and exits 1 when a step failed. A failed step never
@@ -180,6 +181,17 @@ stub row.
 row) and `issue:<key>:vm` (one point per issue per edition: a rescore replaces the edition's earlier point).
 
 **`editions` + `issue_snapshots`**: see Score.
+
+**`/media` dashboard rows** (`reports/media_sync.py`; `report --kind media|mbg --store` writes them for its date, `media-sync`
+without a PDF): per pipeline edition D and scope (`media` → `umum`, `mbg` → `mbg`) the `clusters` (keys and names from
+`reports/clusters.py`, `share_pct`, Score Narasi Positif, top positive/critical headline) and the top 20 `outlet_stats`
+(articles, score, volume rank, note), with `provenance = {"pipeline": "media-sync", "report", "n", "labelled", "pos",
+"neu", "neg"}`, plus the report timeline's daily `series` points `ms-score-narasi-harian` / `ms-volume-berita-harian`
+(media) and `mbg-score-narasi-harian` / `mbg-volume-medsos-harian` (mbg; Apify posts per day), `ts` = the WIB day 00.00,
+no point on a day without labelled articles (score) or items (volume). Curated data is never touched: no write for a
+curated edition, a scope with a curated cluster/outlet row on D is skipped, and a series point is only replaced when its
+`provenance` (migration 022) has `pipeline`. One transaction per date, under the run lock; reruns replace the pipeline's
+own rows.
 
 ## Label (Jev)
 

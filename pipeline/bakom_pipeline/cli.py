@@ -1,14 +1,15 @@
 """python -m bakom_pipeline run [--since 24h] [--dry-run] [--steps ingest,label,score] | backfill [--days 7] [--dry-run]
 | rescore [--dry-run] | label-oneshot FILE [--dry-run] | realtime | search | freeze | retention | status | serve
 | apify --platform tiktok|instagram|x|facebook|youtube|threads --max-items N [--since 24h] [--dry-run]  (locked, see apify.py)
-| report --kind daily|media|mbg [--date YYYY-MM-DD] [--fixture PATH] [--out DIR] [--store] [--html-only]"""
+| report --kind daily|media|mbg [--date YYYY-MM-DD] [--fixture PATH] [--out DIR] [--store] [--html-only]
+| media-sync (--date YYYY-MM-DD | --days N) [--kind media|mbg]   (/media dashboard rows, see reports/media_sync.py)"""
 import argparse
 import json
 import logging
 import os
 import sys
 import time
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 import psycopg
 
@@ -23,7 +24,7 @@ MAX_BACKFILL_DAYS = 30  # raw pulls are kept 30 days (docs/ops/klasifikasi-data.
 RUN_LOCK_KEY = 4_206_943
 SEARCH_LOCK_WAIT_S = 4 * 60   # search pulls first, then waits this long for a realtime run to finish
 FREEZE_LOCK_WAIT_S = 10 * 60
-LOCKED_FLOWS = [*STEPS, "backfill", "search", "freeze", "rescore", "label-oneshot"]  # every flow that only writes while holding RUN_LOCK_KEY
+LOCKED_FLOWS = [*STEPS, "backfill", "search", "freeze", "rescore", "label-oneshot", "media-sync"]  # every flow that only writes while holding RUN_LOCK_KEY
 log = logging.getLogger("bakom_pipeline")
 
 
@@ -343,11 +344,42 @@ def cmd_report(args: argparse.Namespace) -> int:
             with open(path, "rb") as f:
                 out["stored_id"] = store.save(con, args.kind, out["date"], name, f.read(), data,
                                               data.get("narrative_source", "template"))
+            if args.kind != "daily":  # the /media rows of this edition; a failure is logged, the stored PDF stays
+                out["media_sync"] = media_sync_locked(con, [out["date"]], (args.kind,))[0]
     finally:
         if con is not None:
             con.close()
     print(json.dumps(out, indent=1, ensure_ascii=False))
     return 0
+
+
+def media_sync_locked(con, dates: list[str], kinds: tuple[str, ...]) -> list[dict]:
+    """reports/media_sync.sync per date under RUN_LOCK_KEY (held until `con` closes; one transaction per date),
+    each a `media-sync` run row."""
+    from .reports import media_sync
+
+    if not take_lock(con, SEARCH_LOCK_WAIT_S):
+        log.error("run lain masih berjalan; media-sync dilewati")
+        return [{"flow": "media-sync", "status": "failed", "error": "kunci run dipegang proses lain"}]
+    if stale := mark_stale_runs(con):
+        log.warning("%s baris pipeline_runs yang macet di 'running' ditandai gagal", stale)
+    return [db.track(con, "media-sync", {"date": d, "kinds": list(kinds)}, lambda d=d: media_sync.sync(con, d, kinds))
+            for d in dates]
+
+
+def cmd_media_sync(args: argparse.Namespace) -> int:
+    """Write the /media dashboard rows (clusters, outlet_stats, daily series) of pipeline editions, without a PDF."""
+    if (args.date is None) == (args.days is None):
+        raise SystemExit("pakai salah satu: --date YYYY-MM-DD atau --days N")
+    if args.days is not None and not 1 <= args.days <= MAX_BACKFILL_DAYS:
+        raise SystemExit(f"--days harus 1..{MAX_BACKFILL_DAYS}")
+    today = datetime.now(WIB).date()
+    dates = [args.date] if args.date else [(today - timedelta(days=k)).isoformat() for k in range(args.days - 1, -1, -1)]
+    kinds = (args.kind,) if args.kind else ("media", "mbg")
+    with db.connect() as con:
+        results = media_sync_locked(con, dates, kinds)
+    print(json.dumps(results, indent=1, ensure_ascii=False, default=str))
+    return 0 if all(r["status"] == "ok" for r in results) else 1
 
 
 def cmd_serve(_args: argparse.Namespace) -> int:
@@ -434,6 +466,11 @@ def main(argv: list[str] | None = None) -> int:
     rp.add_argument("--store", action="store_true", help="simpan PDF sebagai draft di generated_reports (tanpa --fixture)")
     rp.add_argument("--html-only", action="store_true", help="tulis HTML saja, tanpa Chrome")
     rp.set_defaults(func=cmd_report)
+    ms = sub.add_parser("media-sync", help="tulis baris dasbor /media (klaster, media, seri harian) edisi pipeline, tanpa PDF")
+    ms.add_argument("--date", type=lambda v: date.fromisoformat(v).isoformat(), help="satu edisi YYYY-MM-DD")
+    ms.add_argument("--days", type=int, help=f"N edisi terakhir s.d. hari ini WIB (1..{MAX_BACKFILL_DAYS})")
+    ms.add_argument("--kind", choices=["media", "mbg"], help="satu cakupan saja (default keduanya)")
+    ms.set_defaults(func=cmd_media_sync)
     sub.add_parser("deliver", help="kirim laporan terbit yang belum terkirim ke DM Lark Erlangga").set_defaults(
         func=cmd_deliver)
     sub.add_parser("serve", help="Prefect 3 runner: realtime, pencarian, freeze 07.00, retensi 02.30 (WIB)").set_defaults(

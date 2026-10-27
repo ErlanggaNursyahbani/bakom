@@ -219,3 +219,14 @@ Whole change `4663b29..HEAD` checked together: tsc, eslint `src`, vitest, `npm r
 - [x] **`the connection is closed` after a long ingest.** Neon drops the idle connection during the 5-7 min RSS + GDELT pull. `db.alive()` reconnects before the ingest/search/apify writes, `db.track` finishes the run row on a fresh connection, `cli._revive` retakes the run lock (waits up to 4 min for a `search`, else skips the remaining steps), `db.connect` retries a transient DNS failure 3x.
 - [x] **GDELT 429 with `run` and `search` both pulling.** Calls are spaced 10 s apart across processes via a locked pace file (`data/raw/gdelt_pace`).
 - [ ] **`com.bakom.search` plist is new**: install it with `install.sh` (asks before loading). Until then `search` runs only if loaded by hand.
+
+## /media live from the pipeline (2026-10-27)
+
+`pipeline/bakom_pipeline/reports/media_sync.py`, `media-sync` CLI, `report --kind media|mbg --store` hook, migration `022_pipeline_media_sync.sql` (`series.provenance`, pipeline-role grants on `clusters`, `outlet_stats`, `media_outlets`).
+
+- [ ] **Neon needs migration 022 before the sync can write** (`series.provenance`). Until then every `media-sync` run row is `failed` (UndefinedColumn) and `report --store` still stores the PDF and exits 0. Then backfill: `neon-env.sh pipeline/run-with-keys.sh media-sync --days 7` (21–27 Okt).
+- [ ] **`web/scripts/seed.ts` (foundation) should reset `provenance = null` in its `series` upsert**, so a curated reload of a day the pipeline already wrote takes that point back for good. Today the value is overwritten but the point keeps the pipeline mark, and the next sync would replace it again.
+- [ ] **`mbg-volume-medsos-harian` mixes scales**: the curated 15–19 Okt points are a social-listening tool's counts (thousands), the pipeline's are Apify posts per day (tens). A 7-day window that spans 20 Okt shows the jump.
+- [ ] **Pipeline clusters and outlets carry no PDF page**, so the cluster drawer shows no "Sumber: …" line; key articles stay curated-only (`articles.cluster_key` is not set by the pipeline).
+- [ ] **The daily Score Narasi of a day changes with later editions** (more labels, full day instead of 00.00–07.00): each sync rewrites the pipeline points of its whole timeline window, so the newest sync wins.
+

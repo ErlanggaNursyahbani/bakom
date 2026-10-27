@@ -6,12 +6,13 @@ import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { Chip } from "@/components/ui/Chip";
 import { DatePicker, type DayKind } from "@/components/ui/DatePicker";
 import { cn } from "@/lib/cn";
+import type { EditionDay } from "@/lib/queries/editions";
 import { hrefWith, rangeLabel, resolveRange, shiftRange, type RangeState } from "@/lib/range";
 import { runningAsOf, runningNote, type Running } from "@/lib/running";
 
-export interface EditionOption {
-  date: string;
-  kind: DayKind;
+export interface EditionOption extends EditionDay {
+  /** Three PDFs published and every source in the windows (listCompleteDays): "Edisi lengkap" in the calendar. */
+  complete: boolean;
 }
 
 const arrowBtn =
@@ -39,7 +40,7 @@ export function EditionPicker({
   const search = useSearchParams();
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  const days = useMemo(() => new Map(editions.map((e) => [e.date, e.kind])), [editions]);
+  const days = useMemo(() => new Map<string, DayKind>(editions.map((e) => [e.date, e.complete ? "complete" : "auto"])), [editions]);
 
   if (editions.length === 0) {
     return <span className="text-sm text-fg-subtle">Belum ada edisi</span>;

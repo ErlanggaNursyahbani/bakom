@@ -2,7 +2,7 @@ import { Suspense, type ReactNode } from "react";
 import type { SessionUser } from "@/lib/auth";
 import { can, canOpenSystemArea } from "@/lib/auth/capabilities";
 import { getRunning } from "@/lib/edition";
-import { listEditionDays } from "@/lib/queries/editions";
+import { listCompleteDays, listEditionDays } from "@/lib/queries/editions";
 import { unreadCount } from "@/lib/queries/notifications";
 import { shellSnapshot } from "@/lib/queries/shell";
 import { selectedEdition } from "@/lib/range";
@@ -25,7 +25,14 @@ export async function AppShell({
   search?: string;
   children: ReactNode;
 }) {
-  const [editions, running, unread] = await Promise.all([listEditionDays(), getRunning(), unreadCount(user.id)]);
+  const [days, complete, running, unread] = await Promise.all([
+    listEditionDays(),
+    listCompleteDays(),
+    getRunning(),
+    unreadCount(user.id),
+  ]);
+  const full = new Set(complete);
+  const editions = days.map((e) => ({ ...e, complete: full.has(e.date) }));
   const dates = editions.map((e) => e.date);
   const selected = selectedEdition(new URLSearchParams(search), dates);
   const initial = selected ? await shellSnapshot(selected) : null;
