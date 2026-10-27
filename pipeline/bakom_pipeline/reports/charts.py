@@ -840,42 +840,40 @@ def quadrant(points, median_vm, axis="PRS (Public Reaction Score)", width=700, h
         bub.append((cx, cy, r))
         body.append(f'<circle cx="{_f(cx)}" cy="{_f(cy)}" r="{_f(r)}" fill="{QUAD[quadrant_of(p["x"], p["vm"], median_vm)][1]}" '
                     f'fill-opacity="0.85" stroke="#fff" stroke-width="1.5"/>')
-    taken = []  # placed label boxes (x, y, w, h), top-left origin
-
-    def clash(b):
-        bx, by, bw, bh = b
-        if bx < x0 + 2 or bx + bw > x1 - 2 or by < y0 + 22 or by + bh > y1 - 20:
-            return True
-        if any(bx < tx + tw_ + 3 and tx < bx + bw + 3 and by < ty + th + 3 and ty < by + bh + 3 for tx, ty, tw_, th in taken):
-            return True
-        return any(math.hypot(min(max(cx, bx), bx + bw) - cx, min(max(cy, by), by + bh) - cy) < r for cx, cy, r in bub)
-
-    labels = []
-    for p in sorted(points, key=lambda p: -p["vm"]):
+    bubble = {id(p): b for p, b in zip(sorted(points, key=lambda p: -(p.get("volume") or 0)), bub)}
+    fixed = [(x0, y0, 150, 24), (x1 - 120, y0, 120, 24), (x0, y1 - 22, 90, 22), (x1 - 90, y1 - 22, 90, 22),
+             (x1 - 70, my - 14, 70, 12)]  # quadrant names and the median note
+    items = []
+    for p in points:
         name = p["label"] + ("*" if p.get("indicative") else "")
         sub = f"VM {num(p['vm'])} · {axis.split(' ')[0]} {snum(p['x'])}"
-        w, h = max(tw(name, 7.5, True), tw(sub, 7)) * 1.08 + 12, 26
-        cx, cy = sx(p["x"]), sy(p["vm"])
-        box = None
-        for dist in range(14, 170, 8):
-            for ang in (180, 0, -150, -30, 150, 30, -120, -60, 120, 60, -90, 90):
-                a = math.radians(ang)
-                bx, by = cx + dist * math.cos(a) - w / 2, cy + dist * math.sin(a) - h / 2
-                if not clash((bx, by, w, h)):
-                    box = (bx, by, w, h)
-                    break
-            if box:
-                break
-        box = box or (min(max(cx - w / 2, x0 + 2), x1 - w - 2), cy - h - 12, w, h)
-        taken.append(box)
-        labels.append((box, cx, cy, name, sub))
-    for (bx, by, w, h), cx, cy, _, _ in labels:
-        ex, ey = min(max(cx, bx), bx + w), min(max(cy, by), by + h)
-        body.append(_l(cx, cy, ex, ey, "#5B6676", 0.7))
-    for (bx, by, w, h), _, _, name, sub in labels:  # no box: a halo in the quadrant's own tint keeps text legible
+        items.append({"name": name, "sub": sub, "w": max(tw(name, 7.5, True), tw(sub, 7)) * 1.08 + 8, "h": 24,
+                      "c": bubble[id(p)]})
+    # Most crowded bubbles choose first: they have the fewest good spots.
+    items.sort(key=lambda it: -sum(math.hypot(it["c"][0] - c[0], it["c"][1] - c[1]) < 70 for c in bub))
+    for it in items:
+        cx, cy, r = it["c"]
+        it["cands"] = [(cx + d * math.cos(math.radians(a)) - it["w"] / 2, cy + d * math.sin(math.radians(a)) - it["h"] / 2)
+                       for d in range(int(r) + 6, int(r) + 190, 8) for a in range(0, 360, 20)]
+    for it in items:
+        it["box"] = None
+    side = lambda x, y: (x < mx, y < my)
+    away = lambda b, c: 300 * (side(b[0] + b[2] / 2, b[1] + b[3] / 2) != side(c[0], c[1]))  # label in another quadrant
+    for _ in range(3):  # greedy pass, then re-place each label against all the others
+        for it in items:
+            others = [(o["box"], _leader(o["box"], o["c"])) for o in items if o is not it and o["box"]]
+            it["box"] = min((b for b in ((bx, by, it["w"], it["h"]) for bx, by in it["cands"])
+                             if x0 + 2 <= b[0] and b[0] + b[2] <= x1 - 2 and y0 + 2 <= b[1] and b[1] + b[3] <= y1 - 2),
+                            key=lambda b: _label_cost(b, it["c"], others, bub, fixed) + away(b, it["c"]))
+    for it in items:
+        seg = _leader(it["box"], it["c"])
+        if seg:
+            body.append(_l(*seg, "#5B6676", 0.7))
+    for it in items:  # no box: a halo in the quadrant's own tint keeps text legible
+        bx, by, w, h = it["box"]
         tint = QUAD[quadrant_of((bx + w / 2 - mx) or 1, sy_inv(by + h / 2), median_vm)][0]
-        body += [_t(bx + w / 2, by + 8.5, name, 7.5, NAVY, "middle", 800, halo=tint),
-                 _t(bx + w / 2, by + 18.5, sub, 7, INK, "middle", halo=tint)]
+        body += [_t(bx + w / 2, by + 7.5, it["name"], 7.5, NAVY, "middle", 800, halo=tint),
+                 _t(bx + w / 2, by + 17.5, it["sub"], 7, INK, "middle", halo=tint)]
     return _svg(width, height, body, "Peta kuadran topik")
 
 
@@ -898,3 +896,74 @@ def sentiment_donut(pos, neg, neu, size=130):
     return donut([{"value": pos, "color": POS}, {"value": neg, "color": NEG}, {"value": neu, "color": "#E3E6EB"}],
                  pct(neg if lead_neg else pos), "negatif" if lead_neg else "positif", size=size, ring=0.34,
                  center_color=NEG if lead_neg else POS, center_size=17)
+
+
+# ---------- quadrant label placement ----------
+
+def _leader(box, c):
+    """Leader line from the bubble's edge to the nearest point of its label; None when the label touches the bubble."""
+    (bx, by, w, h), (cx, cy, r) = box, c
+    ex, ey = min(max(cx, bx), bx + w), min(max(cy, by), by + h)
+    d = math.hypot(ex - cx, ey - cy)
+    if d <= r + 3:
+        return None
+    return cx + (ex - cx) / d * r, cy + (ey - cy) / d * r, ex, ey
+
+
+def _overlap(a, b, pad=3):
+    return max(0, min(a[0] + a[2], b[0] + b[2]) + pad - max(a[0], b[0])) * max(0, min(a[1] + a[3], b[1] + b[3]) + pad - max(a[1], b[1]))
+
+
+def _circle_hits_box(c, b):
+    cx, cy, r = c
+    return r - math.hypot(min(max(cx, b[0]), b[0] + b[2]) - cx, min(max(cy, b[1]), b[1] + b[3]) - cy)
+
+
+def _seg_circle(seg, c):
+    x1, y1, x2, y2 = seg
+    cx, cy, r = c
+    dx, dy = x2 - x1, y2 - y1
+    t = max(0, min(1, ((cx - x1) * dx + (cy - y1) * dy) / ((dx * dx + dy * dy) or 1)))
+    return math.hypot(x1 + t * dx - cx, y1 + t * dy - cy) < r - 1
+
+
+def _seg_seg(a, b):
+    def o(p, q, r):
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    p1, p2, p3, p4 = (a[0], a[1]), (a[2], a[3]), (b[0], b[1]), (b[2], b[3])
+    return o(p1, p2, p3) * o(p1, p2, p4) < 0 and o(p3, p4, p1) * o(p3, p4, p2) < 0
+
+
+def _seg_box(seg, b, pad=2):
+    x0, y0, x1, y1 = b[0] - pad, b[1] - pad, b[0] + b[2] + pad, b[1] + b[3] + pad
+    if any(x0 < x < x1 and y0 < y < y1 for x, y in ((seg[0], seg[1]), (seg[2], seg[3]))):
+        return True
+    return any(_seg_seg(seg, e) for e in ((x0, y0, x1, y0), (x1, y0, x1, y1), (x1, y1, x0, y1), (x0, y1, x0, y0)))
+
+
+def _label_cost(box, c, others, bubbles, fixed):
+    """Lower is better: overlaps and crossings cost far more than distance, so a label walks away from the crowd
+    only as far as it must. others = [(label box, its leader or None)]."""
+    cost = 0.0
+    for obox, _ in others:
+        cost += 40 * _overlap(box, obox)
+    for f in fixed:
+        cost += 20 * _overlap(box, f, 0)
+    for b in bubbles:
+        hit = _circle_hits_box(b, box)
+        if hit > 0:
+            cost += (600 if b == c else 60) * hit
+    seg = _leader(box, c)
+    if seg:
+        d = math.hypot(seg[2] - seg[0], seg[3] - seg[1])
+        cost += d + 40 * (d / 60) ** 2  # long leaders get expensive fast
+        for obox, oseg in others:
+            if _seg_box(seg, obox):
+                cost += 400
+            if oseg and _seg_seg(seg, oseg):
+                cost += 120
+        cost += 90 * sum(_seg_circle(seg, b) for b in bubbles if b != c)
+    for _, oseg in others:  # someone else's leader through this label
+        if oseg and _seg_box(oseg, box):
+            cost += 400
+    return cost
