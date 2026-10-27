@@ -22,7 +22,7 @@ import psycopg
 from ..config import WIB
 from ..score import DEFAULT_CAL, STANCE_CUT, compute_vm, log_range
 from . import build_common as b
-from . import charts, scores
+from . import charts, scores, screenshots
 
 GOV = {"presiden", "kementerian", "kemenko", "lembaga", "aparat", "pemda", "bumn"}  # institutions.type of government
 SEJALAN, SELARAS, MENEKAN, NOLABEL = "Sejalan", "Perlu diselaraskan", "Menekan/berbeda arah", "Belum dilabel"
@@ -55,6 +55,9 @@ def build(con: psycopg.Connection, day: str, params: dict) -> dict:
         s["slide"] = 8 + (s["no"] - 1) // 2  # cover + 6 slides before the first statement slide
     pages = [_ringkasan(ctx), _perubahan(ctx), _vm(ctx), _kuadran(ctx), _posisi(ctx), _daftar(ctx)]
     cards = [_card(ctx, s) for s in st]
+    for c, shot in zip(cards, screenshots.headline_shots([(b.direct_url(s["a"]), s["a"]["title"]) for s in st])):
+        if shot:
+            c["screenshot"] = shot  # else the card keeps its text crop
     n_pages = max(1, math.ceil(len(cards) / 2))
     pages += [_pernyataan(ctx, cards[2 * i:2 * i + 2], i + 1, n_pages) for i in range(n_pages)]
     # riskiest statement per speaker, riskiest first
@@ -435,8 +438,10 @@ def _pernyataan(ctx: dict, cards: list[dict], i: int, n: int) -> dict:
     names = list(dict.fromkeys(c["label"] for c in cards))
     title = f"{' dan '.join(names)}: {cards[0]['headline']}" if cards else "Belum ada pernyataan pejabat di edisi ini"
     return {"type": "pj_pernyataan", "eyebrow": f"Pernyataan · {i}/{n}", "title": b.clip(title, 90), "cards": cards,
-            "footnote": _foot(ctx, f"{_news(ctx)}; potongan teks = judul berita (tangkapan layar belum diambil); "
-                                   "arah dari sikap judul, dampak dari sentimen judul yang menyebut penutur")}
+            "footnote": _foot(ctx, f"{_news(ctx)}; " + ("tangkapan layar = laman berita saat laporan dibuat, potongan teks bila "
+                                   "laman tak dapat diambil" if any(c.get("screenshot") for c in cards) else
+                                   "potongan teks = judul berita (tangkapan layar belum diambil)")
+                                   + "; arah dari sikap judul, dampak dari sentimen judul yang menyebut penutur")}
 
 
 def _komentar(ctx: dict, s: dict | None, i: int) -> dict:
