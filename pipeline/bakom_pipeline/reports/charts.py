@@ -46,7 +46,9 @@ def signed(v):
 
 
 def tone(score):
-    """Colour of a Score Narasi Positif, as in the reference (+20 and -10 stay grey)."""
+    """Colour of a Score Narasi Positif, as in the reference (+20 and -10 stay grey); None (no data yet) is grey."""
+    if score is None:
+        return "neu"
     return "pos" if score > 20 else ("neg" if score < -10 else "neu")
 
 
@@ -988,7 +990,8 @@ def _label_cost(box, c, others, bubbles, fixed):
 def line_band(panel, width=300, height=150):
     """Weekly MAS line for one tokoh (Media v2 p16): grey band = berimbang (−10..+20), dots by tone, hollow =
     indicative week, annotations in white boxes above/below their point with a leader.
-    panel = {title, points: [{v, hollow?}], x_labels: {index: label}, annotations: [{i, text, above?}], ymin?, ymax?}."""
+    panel = {title, points: [{v, hollow?}], x_labels: {index: label}, annotations: [{i, text, above?}], ymin?, ymax?};
+    a week with v None (no data yet) has no dot and breaks the line."""
     pts = panel.get("points") or []
     if not pts:
         return _empty(width, height, panel.get("title", ""))
@@ -1002,14 +1005,23 @@ def line_band(panel, width=300, height=150):
         body += [_l(x0, sy(t), x1, sy(t), GRID if t else AXIS, 0.6), _t(x0 - 6, sy(t), _tick(t), 6.5, MUTED, "end")]
     for i, lab in (panel.get("x_labels") or {}).items():
         body.append(_t(sx(int(i)), y1 + 11, lab, 6.5, MUTED, "middle"))
-    body.append(f'<polyline points="{" ".join(f"{_f(sx(i))},{_f(sy(p["v"]))}" for i, p in enumerate(pts))}" '
-                f'fill="none" stroke="{NAVY}" stroke-width="1.6"/>')
+    runs = [[]]
     for i, p in enumerate(pts):
+        if p["v"] is None:
+            runs.append([])
+        else:
+            runs[-1].append(f"{_f(sx(i))},{_f(sy(p['v']))}")
+    body += [f'<polyline points="{" ".join(r)}" fill="none" stroke="{NAVY}" stroke-width="1.6"/>' for r in runs if len(r) > 1]
+    for i, p in enumerate(pts):
+        if p["v"] is None:
+            continue
         c = TONE_MARK[tone(p["v"])]
         fill = "#fff" if p.get("hollow") else c
         body.append(f'<circle cx="{_f(sx(i))}" cy="{_f(sy(p["v"]))}" r="3.1" fill="{fill}" stroke="{c}" stroke-width="1.3"/>')
     for a in panel.get("annotations", ()):
         i, text = a["i"], a["text"]
+        if pts[i]["v"] is None:
+            continue
         lines = text.split("\n")
         w, h = max(tw(ln, 6.2) for ln in lines) + 8, len(lines) * 7.6 + 4
         px, py = sx(i), sy(pts[i]["v"])
@@ -1023,7 +1035,7 @@ def line_band(panel, width=300, height=150):
 
 def prs_mas_bars(rows, width=300):
     """PRS bar (red kontra / teal pro, from 0) with the MAS as a gold diamond, values in two columns (Media v2 p24).
-    rows = [{label, prs, prs_indicative?, mas}], −100..+100."""
+    rows = [{label, prs, prs_indicative?, mas}], −100..+100; a None score (PRS without comment data) draws no mark and "—"."""
     if not rows:
         return _empty(width, 200, "PRS dan MAS per isu")
     size, pitch, bh, top = 7, 13.6, 7.5, 26
@@ -1038,11 +1050,14 @@ def prs_mas_bars(rows, width=300):
     for i, r in enumerate(rows):
         cy = top + i * pitch + pitch / 2
         v, m = r["prs"], r["mas"]
-        a, b = sorted((sx(0), sx(v)))
-        body += [_t(x0 - 5, cy, r["label"], size, INK, "end"), _r(a, cy - bh / 2, b - a, bh, NEG if v < 0 else POS),
-                 f'<path d="M{_f(sx(m) - 3.5)} {_f(cy)} l3.5 -3.5 l3.5 3.5 l-3.5 3.5 z" fill="{GOLD}"/>',
-                 _t(x1 + 8, cy, snum(v) + ("*" if r.get("prs_indicative") else ""), 6.6, TONE_TEXT[tone(v)], weight=700),
-                 _t(x1 + 42, cy, snum(m), 6.6, TONE_TEXT[tone(m)], weight=700)]
+        body.append(_t(x0 - 5, cy, r["label"], size, INK, "end"))
+        if v is not None:
+            a, b = sorted((sx(0), sx(v)))
+            body.append(_r(a, cy - bh / 2, b - a, bh, NEG if v < 0 else POS))
+        if m is not None:
+            body.append(f'<path d="M{_f(sx(m) - 3.5)} {_f(cy)} l3.5 -3.5 l3.5 3.5 l-3.5 3.5 z" fill="{GOLD}"/>')
+        body += [_t(x1 + 8, cy, score_text(v, r.get("prs_indicative")), 6.6, TONE_TEXT[tone(v)], weight=700),
+                 _t(x1 + 42, cy, score_text(m), 6.6, TONE_TEXT[tone(m)], weight=700)]
     for t in (-100, -50, 0, 50, 100):
         body.append(_t(sx(t), bottom + 9, snum(t, 0) if t else "0", 6.3, MUTED, "middle"))
     body += [_t(sx(-100), bottom + 18, "kontra", 6, MUTED, "middle"), _t(sx(100), bottom + 18, "pro", 6, MUTED, "middle")]

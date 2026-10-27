@@ -318,14 +318,16 @@ def cmd_report(args: argparse.Namespace) -> int:
 
     if args.store and (args.fixture or args.html_only):
         raise SystemExit("--store hanya untuk laporan yang dibangun dari DB (tanpa --fixture dan --html-only)")
+    if args.store and args.kind not in ("daily", "media", "mbg"):  # Laporan v2 lives in report_jobs (the worker)
+        raise SystemExit("--store hanya untuk daily, media, mbg; laporan v2 disimpan lewat Generate di /laporan")
     day = args.date or datetime.now(WIB).date().isoformat()
     con = None
-    builder = {"daily": "daily", "media": "media", "mbg": "media", "daily_lite": "daily_lite", "pejabat": "pejabat",
-               "topik": "topik"}.get(args.kind)
+    builder = {"daily": "daily", "media": "media", "mbg": "media", "daily_lite": "daily_lite", "media_v2": "media_v2",
+               "pejabat": "pejabat", "topik": "topik"}.get(args.kind)
     if args.fixture:
         with open(args.fixture, encoding="utf-8") as f:
             data = json.load(f)
-    elif builder is None:  # media_v2: templates and fixture first, the DB builders follow
+    elif builder is None:
         raise SystemExit(f"--kind {args.kind} belum punya builder dari DB; pakai --fixture")
     else:
         module = importlib.import_module(f".reports.build_{builder}", __package__)

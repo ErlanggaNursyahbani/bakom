@@ -1,5 +1,5 @@
 {#- Media v2 p21: PTS (½ MAS + ½ PRS) per tokoh: 3-month MAS, PRS, PTS and PTS per month. Cell shade: ≥ +20 / ≥ +10
-    green, ≤ −20 / ≤ −10 red, else grey. -#}
+    green, ≤ −20 / ≤ −10 red, else grey; None (PRS not connected yet) = "—". -#}
 {% import "_components.html.j2" as c %}
 <style>
 .pts { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 10pt; }
@@ -13,7 +13,7 @@
 .pts td.text { background: none; font-weight: 600; }
 .page-tokoh_pts .note { margin-top: 12pt; }
 </style>
-{% macro shade(v) %}{{ 'g2' if v >= 20 else 'g1' if v >= 10 else 'r2' if v <= -20 else 'r1' if v <= -10 else 'n0' }}{% endmacro %}
+{% macro shade(v) %}{{ 'n0' if v is none else 'g2' if v >= 20 else 'g1' if v >= 10 else 'r2' if v <= -20 else 'r1' if v <= -10 else 'n0' }}{% endmacro %}
 {{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
 {{ c.callout(page.lede) }}
 <table class="pts">

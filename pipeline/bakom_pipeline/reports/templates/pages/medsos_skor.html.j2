@@ -1,4 +1,4 @@
-{#- Media v2 p24: lede, PRS vs MAS per isu + today's social Viral Meter, posts with the most interaction. -#}
+{#- Media v2 p24: lede, PRS vs MAS per isu + today's social Viral Meter, posts with the most interaction. A None Viral Meter (no per-post score yet) = "—". -#}
 {% import "_components.html.j2" as c %}
 <style>
 .ms-top { display: grid; grid-template-columns: 290pt 1fr; column-gap: 14pt; margin-top: 12pt; }
@@ -20,14 +20,14 @@
 {{ c.callout(page.lede) }}
 <div class="ms-top">
   <div class="chart">{{ chart.prs_mas_bars(page.rows, width=300)|safe }}</div>
-  <div class="ms-vm">{{ c.eyebrow(page.viral.title) }}<div class="gauge">{{ chart.gauge(page.viral.value, size=92, digits=0)|safe }}</div>
+  <div class="ms-vm">{{ c.eyebrow(page.viral.title) }}{% if page.viral.value is not none %}<div class="gauge">{{ chart.gauge(page.viral.value, size=92, digits=0)|safe }}</div>{% endif %}
     <p><b>{{ page.viral.lead }}</b> {{ page.viral.text }}</p></div>
 </div>
 <div class="ms-posts">{{ c.eyebrow(page.posts_title) }}
 {% for p in page.posts %}
   <div class="ms-post">{{ c.chip(p.tag, "navy") }}
     <div><h4>{{ p.account }} · {{ p.when }}</h4><q>{{ p.text }}</q><small>{{ p.metrics }}</small></div>
-    <div class="ms-score">{{ c.chip(p.vm|string, "red" if p.vm >= 70 else "gold") }}{{ c.chip(p.narasi) }}<span>Viral Meter</span><span></span></div>
+    <div class="ms-score">{{ c.chip("—", "grey") if p.vm is none else c.chip(p.vm|string, "red" if p.vm >= 70 else "gold") }}{{ c.chip(p.narasi) }}<span>Viral Meter</span><span></span></div>
   </div>
 {% endfor %}
 </div>

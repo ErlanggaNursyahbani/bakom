@@ -24,7 +24,7 @@
 <div class="ml-sec">{{ c.eyebrow(page.table_title) }}
 <table class="ml-tbl"><colgroup><col style="width: 98pt"><col><col style="width: 52pt"><col style="width: 50pt"><col style="width: 46pt"></colgroup>
   <thead><tr><th>Isu</th><th>Unggahan (akun · cuplikan)</th><th>Interaksi</th><th>Viral Meter</th><th>Narasi</th></tr></thead>
-  <tbody>{% for r in page.rows %}<tr><td class="isu">{{ r.isu }}</td><td>{{ r.post }}</td><td class="n">{{ r.interaksi }}</td><td class="n b">{{ r.vm }}</td><td class="{{ r.narasi }}">{{ r.narasi }}</td></tr>{% endfor %}</tbody>
+  <tbody>{% for r in page.rows %}<tr><td class="isu">{{ r.isu }}</td><td>{{ r.post }}</td><td class="n">{{ r.interaksi }}</td><td class="n b">{{ "—" if r.vm is none else r.vm }}</td><td class="{{ r.narasi }}">{{ r.narasi }}</td></tr>{% endfor %}</tbody>
 </table>
 <p class="ml-after">{{ page.after }}</p></div>
 <div class="ml-sec ml-notes">{{ c.eyebrow(page.notes_title) }}<ul>{% for n in page.notes %}<li>{{ n }}</li>{% endfor %}</ul></div>
