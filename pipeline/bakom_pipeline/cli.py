@@ -311,7 +311,7 @@ def cmd_deliver(args: argparse.Namespace) -> int:
 
 def cmd_report(args: argparse.Namespace) -> int:
     """Render one report to <out>/<filename>.pdf (or .html). --fixture renders that JSON as is; otherwise the
-    data is built from the DB (reports/build_daily.py, build_media.py) and --store saves the PDF as a draft."""
+    data is built from the DB (reports/build_daily.py, build_media.py, build_daily_lite.py) and --store saves the PDF as a draft."""
     import importlib
 
     from .reports import render
@@ -320,11 +320,11 @@ def cmd_report(args: argparse.Namespace) -> int:
         raise SystemExit("--store hanya untuk laporan yang dibangun dari DB (tanpa --fixture dan --html-only)")
     day = args.date or datetime.now(WIB).date().isoformat()
     con = None
-    builder = {"daily": "daily", "media": "media", "mbg": "media"}.get(args.kind)
+    builder = {"daily": "daily", "media": "media", "mbg": "media", "daily_lite": "daily_lite"}.get(args.kind)
     if args.fixture:
         with open(args.fixture, encoding="utf-8") as f:
             data = json.load(f)
-    elif builder is None:  # daily_lite: templates and fixture first, the DB builder follows
+    elif builder is None:  # media_v2, pejabat, topik: templates and fixture first, the DB builders follow
         raise SystemExit(f"--kind {args.kind} belum punya builder dari DB; pakai --fixture")
     else:
         module = importlib.import_module(f".reports.build_{builder}", __package__)
@@ -332,6 +332,10 @@ def cmd_report(args: argparse.Namespace) -> int:
     try:
         if con is not None:
             data = getattr(module, f"build_{args.kind}")(con, day)
+            if args.kind == "daily_lite":  # the worker's narasi stage (build_daily/build_media run it themselves)
+                from .reports import writer
+
+                data = writer.write(data)
         html = render.render_html(args.kind, data)
         os.makedirs(args.out, exist_ok=True)
         name = render.filename(args.kind, data.get("date", day), (data.get("params") or {}).get("issue"))

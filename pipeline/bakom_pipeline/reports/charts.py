@@ -897,10 +897,13 @@ def share_donut(items, center="", sub="", size=96):
 
 def topic_bars(rows, width=250):
     """Share & sentiment per topic (Lite p3): rows = [{label, pct, pos, neu, neg}], pos/neu/neg = % of that topic;
-    bar length = pct."""
+    bar length = pct. pos None = tone not measured yet (social posts): a plain grey bar, and no legend when no row has one."""
+    toned = any(r["pos"] is not None for r in rows)
     return hbar_count_sentiment([{"label": r["label"], "end": pct(r["pct"]),
-                                  **{k: r["pct"] * r[k] / 100 for k in ("pos", "neu", "neg")}} for r in rows],
-                                order=("pos", "neu", "neg"), width=width, axis=False, label_size=6.6, bar_h=10, pitch=16.5)
+                                  **({k: r["pct"] * r[k] / 100 for k in ("pos", "neu", "neg")} if r["pos"] is not None
+                                     else {"neu": r["pct"]})} for r in rows],
+                                order=("pos", "neu", "neg"), width=width, axis=False, label_size=6.6, bar_h=10, pitch=16.5,
+                                legend=toned)
 
 
 def sentiment_donut(pos, neg, neu, size=130):

@@ -9,7 +9,7 @@
         <p><i style="background: var(--red)"></i>Negatif <span class="neg">{{ chart.pct(s.neg) }}</span></p>
         <p class="n"><i style="background: #E3E6EB"></i>Netral {{ chart.pct(s.neu) }}</p>
         <div class="sn-split">Media Online: positif {{ chart.pct(s.online.pos) }}, negatif {{ chart.pct(s.online.neg) }}<br>
-          Media Sosial: positif {{ chart.pct(s.social.pos) }}, negatif {{ chart.pct(s.social.neg) }}</div>
+          Media Sosial: {% if s.social %}positif {{ chart.pct(s.social.pos) }}, negatif {{ chart.pct(s.social.neg) }}{% else %}belum terhubung{% endif %}</div>
       </div>
     </div>
     <div class="sn-list">
