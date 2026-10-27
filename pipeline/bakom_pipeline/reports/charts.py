@@ -72,8 +72,8 @@ def _t(x, y, s, size=8, fill=INK, anchor="start", weight=400, italic=False, halo
     lines = str(s).split("\n")
     y0 = y - (len(lines) - 1) * size * lh / 2
     style = ' font-style="italic"' if italic else ""
-    if halo:
-        style += ' stroke="#fff" stroke-width="3" stroke-linejoin="round" paint-order="stroke"'
+    if halo:  # True = white; a colour string = that colour
+        style += f' stroke="{halo if isinstance(halo, str) else "#fff"}" stroke-width="3" stroke-linejoin="round" paint-order="stroke"'
     spans = "".join(f'<tspan x="{_f(x)}" y="{_f(y0 + i * size * lh)}">{escape(ln)}</tspan>'
                     for i, ln in enumerate(lines))
     return (f'<text font-size="{_f(size)}" fill="{fill}" text-anchor="{anchor}" font-weight="{weight}" '
@@ -815,6 +815,7 @@ def quadrant(points, median_vm, axis="PRS (Public Reaction Score)", width=700, h
     lo, hi = math.floor((min(vms) - 6) / 10) * 10, math.ceil((max(vms) + 6) / 10) * 10
     sx = lambda v: x0 + (max(-100, min(v, 100)) + 100) / 200 * (x1 - x0)
     sy = lambda v: y1 - (v - lo) / (hi - lo) * (y1 - y0)
+    sy_inv = lambda py: lo + (y1 - py) / (y1 - y0) * (hi - lo)
     mx, my = sx(0), sy(median_vm)
     body = [_r(x0, y0, mx - x0, my - y0, QUAD["krisis"][0]), _r(mx, y0, x1 - mx, my - y0, QUAD["amplifikasi"][0]),
             _r(x0, my, mx - x0, y1 - my, QUAD["pantau"][0]), _r(mx, my, x1 - mx, y1 - my, QUAD["peluang"][0])]
@@ -827,8 +828,8 @@ def quadrant(points, median_vm, axis="PRS (Public Reaction Score)", width=700, h
         body.append(_t(x0 - 8, sy(t), str(t), 8, MUTED, "end"))
     for t in (-100, -50, 0, 50, 100):
         body.append(_t(sx(t), y1 + 12, snum(t, 0) if t else "0", 8, MUTED, "middle"))
-    body += [_t(sx(-100), y1 + 26, "kontra pemerintah", 7.5, MUTED, "middle"),
-             _t(sx(100), y1 + 26, "pro pemerintah", 7.5, MUTED, "middle"),
+    body += [_t(x0, y1 + 26, "kontra pemerintah", 7.5, MUTED),
+             _t(x1, y1 + 26, "pro pemerintah", 7.5, MUTED, "end"),
              _t((x0 + x1) / 2, y1 + 44, f"{axis}: −100 kontra s.d. +100 pro pemerintah   ·   * = indikatif", 7.5, MUTED, "middle"),
              f'<text font-size="8" fill="{MUTED}" text-anchor="middle" transform="translate(14 {_f((y0 + y1) / 2)}) rotate(-90)">Viral Meter (0–100)</text>']
     vmax = max(p.get("volume") or 0 for p in points) or 1
@@ -871,9 +872,10 @@ def quadrant(points, median_vm, axis="PRS (Public Reaction Score)", width=700, h
     for (bx, by, w, h), cx, cy, _, _ in labels:
         ex, ey = min(max(cx, bx), bx + w), min(max(cy, by), by + h)
         body.append(_l(cx, cy, ex, ey, "#5B6676", 0.7))
-    for (bx, by, w, h), _, _, name, sub in labels:
-        body += [_r(bx, by, w, h, "#fff", 2, ' fill-opacity="0.95"'),
-                 _t(bx + w / 2, by + 8.5, name, 7.5, NAVY, "middle", 800), _t(bx + w / 2, by + 18.5, sub, 7, INK, "middle")]
+    for (bx, by, w, h), _, _, name, sub in labels:  # no box: a halo in the quadrant's own tint keeps text legible
+        tint = QUAD[quadrant_of((bx + w / 2 - mx) or 1, sy_inv(by + h / 2), median_vm)][0]
+        body += [_t(bx + w / 2, by + 8.5, name, 7.5, NAVY, "middle", 800, halo=tint),
+                 _t(bx + w / 2, by + 18.5, sub, 7, INK, "middle", halo=tint)]
     return _svg(width, height, body, "Peta kuadran topik")
 
 
