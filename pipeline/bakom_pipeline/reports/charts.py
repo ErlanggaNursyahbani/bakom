@@ -343,7 +343,7 @@ def frame_bars(rows, color=POS, width=260, title=""):
 
 # ---------- gauge ----------
 
-def gauge(value, tier=None, size=80, caption="", show_value=True):
+def gauge(value, tier=None, size=80, caption="", show_value=True, digits=1):
     """Viral Meter speedometer (Daily p4-p6, p8, p19): grey 0-55, gold 55-72, red 72-100, navy needle,
     value below in the tier colour. `size` is the width in px."""
     t = (tier or tier_of(value)).lower()
@@ -361,7 +361,7 @@ def gauge(value, tier=None, size=80, caption="", show_value=True):
     body += [_l(cx, cy, nx, ny, NAVY, max(1.5, size * 0.035), ' stroke-linecap="round"'),
              f'<circle cx="{_f(cx)}" cy="{_f(cy)}" r="{_f(size * 0.05)}" fill="{NAVY}"/>']
     if show_value:
-        body.append(_t(cx, cy + size * 0.2, num(value), size * 0.2, TIER_TEXT.get(t, NAVY), "middle", 800))
+        body.append(_t(cx, cy + size * 0.2, num(value, digits), size * 0.2, TIER_TEXT.get(t, NAVY), "middle", 800))
     h = cy + (size * 0.32 if show_value else size * 0.08)
     if caption:
         body.append(_t(cx, h + size * 0.04, caption, size * 0.1, MUTED, "middle", 700))
@@ -1016,3 +1016,31 @@ def line_band(panel, width=300, height=150):
                  _r(bx, by, w, h, "#fff", 2, f' stroke="{AXIS}" stroke-width="0.6"'),
                  _t(bx + w / 2, by + h / 2, text, 6.2, INK, "middle")]
     return _svg(width, height, body, panel.get("title", ""))
+
+
+def prs_mas_bars(rows, width=300):
+    """PRS bar (red kontra / teal pro, from 0) with the MAS as a gold diamond, values in two columns (Media v2 p24).
+    rows = [{label, prs, prs_indicative?, mas}], −100..+100."""
+    if not rows:
+        return _empty(width, 200, "PRS dan MAS per isu")
+    size, pitch, bh, top = 7, 13.6, 7.5, 26
+    x0 = max(tw(r["label"], size) for r in rows) + 8
+    x1 = width - 74
+    sx = lambda v: x0 + (max(-100, min(v, 100)) + 100) / 200 * (x1 - x0)
+    bottom = top + len(rows) * pitch
+    body = [_r(x0, 3, 7, 7, NEG), _t(x0 + 10, 6.5, "PRS (reaksi publik)", 6.3, INK),
+            f'<path d="M{_f(x0 + 92)} 6.5 l3.5 -3.5 l3.5 3.5 l-3.5 3.5 z" fill="{GOLD}"/>', _t(x0 + 102, 6.5, "MAS (judul berita)", 6.3, INK),
+            _t(x1 + 8, top - 8, "PRS", 6.3, MUTED), _t(x1 + 42, top - 8, "MAS", 6.3, MUTED),
+            _l(sx(0), top - 2, sx(0), bottom, AXIS, 0.8)]
+    for i, r in enumerate(rows):
+        cy = top + i * pitch + pitch / 2
+        v, m = r["prs"], r["mas"]
+        a, b = sorted((sx(0), sx(v)))
+        body += [_t(x0 - 5, cy, r["label"], size, INK, "end"), _r(a, cy - bh / 2, b - a, bh, NEG if v < 0 else POS),
+                 f'<path d="M{_f(sx(m) - 3.5)} {_f(cy)} l3.5 -3.5 l3.5 3.5 l-3.5 3.5 z" fill="{GOLD}"/>',
+                 _t(x1 + 8, cy, snum(v) + ("*" if r.get("prs_indicative") else ""), 6.6, TONE_TEXT[tone(v)], weight=700),
+                 _t(x1 + 42, cy, snum(m), 6.6, TONE_TEXT[tone(m)], weight=700)]
+    for t in (-100, -50, 0, 50, 100):
+        body.append(_t(sx(t), bottom + 9, snum(t, 0) if t else "0", 6.3, MUTED, "middle"))
+    body += [_t(sx(-100), bottom + 18, "kontra", 6, MUTED, "middle"), _t(sx(100), bottom + 18, "pro", 6, MUTED, "middle")]
+    return _svg(width, bottom + 24, body, "PRS dan MAS per isu")

@@ -6464,6 +6464,278 @@
     ]
    },
    "footnote": "Sumber: berita daring 48 jam. Angka di ujung batang = MAS media tersebut (bobot sama dalam satu media). Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
+  },
+  {
+   "type": "medsos_skor",
+   "ref_page": 24,
+   "header": {
+    "eyebrow": "PERCAKAPAN MEDIA SOSIAL",
+    "title": "PRS (Public Reaction Score) negatif di 15 dari 19 isu; 3 juta rumah dan BBM & hilirisasi diberitakan lebih baik daripada tanggapan warga",
+    "icon": "globe-chat"
+   },
+   "lede": "Public Reaction Score (PRS) gabungan komentar warga, judul unggahan, dan judul berita negatif di 15 dari 19 isu utama, terendah −41,1 (korupsi). Selisih terbesar media dan publik ada di 3 juta rumah (MAS +52,8, PRS +13,5*) dan BBM & hilirisasi (MAS +31,2, PRS −3,9*): kabar capaian belum diterima warga. Sekitar 46% interaksi jatuh pada dua video: pemangkasan ekspor gas ke Singapura (sekitar 1,6 juta tayang) dan evaluasi dua tahun kepemimpinan Presiden (\"apa kata masyarakat?\").",
+   "rows": [
+    {
+     "label": "Sekolah Rakyat",
+     "prs": 32.7,
+     "prs_indicative": false,
+     "mas": 31.8
+    },
+    {
+     "label": "RI-Singapura",
+     "prs": 18.7,
+     "prs_indicative": false,
+     "mas": 30.6
+    },
+    {
+     "label": "3 Juta Rumah",
+     "prs": 13.5,
+     "prs_indicative": true,
+     "mas": 52.8
+    },
+    {
+     "label": "Narkoba/judol",
+     "prs": 3.6,
+     "prs_indicative": true,
+     "mas": -8.6
+    },
+    {
+     "label": "Stimulus",
+     "prs": -2.6,
+     "prs_indicative": true,
+     "mas": -6.0
+    },
+    {
+     "label": "BBM",
+     "prs": -3.9,
+     "prs_indicative": true,
+     "mas": 31.2
+    },
+    {
+     "label": "Sidang Kabinet",
+     "prs": -6.4,
+     "prs_indicative": false,
+     "mas": 27.8
+    },
+    {
+     "label": "BPJS & CKG",
+     "prs": -10.7,
+     "prs_indicative": false,
+     "mas": 10.7
+    },
+    {
+     "label": "Guru honorer",
+     "prs": -11.1,
+     "prs_indicative": false,
+     "mas": -7.0
+    },
+    {
+     "label": "Ijazah Wapres",
+     "prs": -13.6,
+     "prs_indicative": true,
+     "mas": -47.3
+    },
+    {
+     "label": "Demo 28 Okt",
+     "prs": -16.4,
+     "prs_indicative": true,
+     "mas": -11.8
+    },
+    {
+     "label": "Kopdes & ASN",
+     "prs": -16.8,
+     "prs_indicative": true,
+     "mas": 12.9
+    },
+    {
+     "label": "Kekeringan/banjir",
+     "prs": -19.7,
+     "prs_indicative": true,
+     "mas": -18.0
+    },
+    {
+     "label": "IHSG & Rupiah",
+     "prs": -19.9,
+     "prs_indicative": true,
+     "mas": 14.5
+    },
+    {
+     "label": "Reshuffle",
+     "prs": -28.2,
+     "prs_indicative": true,
+     "mas": -26.0
+    },
+    {
+     "label": "Karhutla",
+     "prs": -30.0,
+     "prs_indicative": true,
+     "mas": -10.9
+    },
+    {
+     "label": "MBG",
+     "prs": -38.9,
+     "prs_indicative": true,
+     "mas": -6.2
+    },
+    {
+     "label": "Harga pangan",
+     "prs": -39.7,
+     "prs_indicative": true,
+     "mas": -9.3
+    },
+    {
+     "label": "Korupsi",
+     "prs": -41.1,
+     "prs_indicative": false,
+     "mas": -6.6
+    }
+   ],
+   "viral": {
+    "title": "VIRAL METER HARI INI",
+    "value": 87,
+    "lead": "Tinggi (87/100).",
+    "text": "Rata-rata skor 10 unggahan dengan interaksi terbanyak. Satu dari sepuluh unggahan teratas positif, tiga negatif, sisanya netral."
+   },
+   "posts_title": "UNGGAHAN DENGAN INTERAKSI TERTINGGI",
+   "posts": [
+    {
+     "tag": "Singapura",
+     "account": "Spotlight Wave",
+     "when": "24 Okt 13.50",
+     "text": "Menteri ESDM Bahlil Lahadalia menyebut pemerintah mempertimbangkan untuk tidak memperpanjang ekspor gas ke negara …",
+     "metrics": "Tayang 1.600,0 rb · Suka 96,8 rb · Komentar 6.075 · Bagikan 7.374",
+     "vm": 100,
+     "narasi": "Netral"
+    },
+    {
+     "tag": "2 Tahun",
+     "account": "Muda Bersuara",
+     "when": "25 Okt 13.04",
+     "text": "PRESIDEN SOLUSI, APA KATA MASYARAKAT? Dua tahun kepemimpinan Prabowo menjadi momentum untuk mengevaluasi janji, …",
+     "metrics": "Tayang 269,8 rb · Suka 71,6 rb · Komentar 1.793 · Bagikan 2.274",
+     "vm": 98,
+     "narasi": "Netral"
+    },
+    {
+     "tag": "BPJS",
+     "account": "Random Tv",
+     "when": "25 Okt 13.20",
+     "text": "Kalo beneran di hapus BPJS wah gendeng sih prabowo […] #prabowo #presiden #gagal",
+     "metrics": "Tayang 333,6 rb · Suka 61,8 rb · Komentar 1.417 · Bagikan 8.054",
+     "vm": 97,
+     "narasi": "Negatif"
+    },
+    {
+     "tag": "Karhutla",
+     "account": "Serba Core",
+     "when": "24 Okt 14.12",
+     "text": "Buat pemerintah yang punya wewenang, dengarkan suara mereka dan beri solusi yang lebih nyata dan masif #karhutla …",
+     "metrics": "Tayang 261,5 rb · Suka 24,1 rb · Komentar 752 · Bagikan 2.593",
+     "vm": 89,
+     "narasi": "Negatif"
+    },
+    {
+     "tag": "SR",
+     "account": "Sekolah Rakyat Deli Serdang",
+     "when": "25 Okt 13.51",
+     "text": "Mungkin kakak-kakak mahasiswa Universitas Negeri Medan belum semuanya tahu bahwa Sekolah Rakyat di Sumatera Utara …",
+     "metrics": "Tayang 121,4 rb · Suka 13,3 rb · Komentar 793 · Bagikan 645",
+     "vm": 83,
+     "narasi": "Netral"
+    }
+   ],
+   "footnote": "Sumber: unggahan publik berbahasa Indonesia yang memuat kata kunci isu pemerintah, 24 Okt 06.00 – 26 Okt 06.30 WIB, dihimpun lewat Apify, Bright Data (cadangan), dan pencarian unggahan publik; unggahan spam, komentar seragam, dan di luar topik dikeluarkan. Angka interaksi sesuai yang tercatat saat pengambilan data (26 Okt pagi). Komentar teratas dari komentar warga yang dihimpun untuk perhitungan PRS."
+  },
+  {
+   "type": "medsos_lanjutan",
+   "ref_page": 25,
+   "header": {
+    "eyebrow": "PERCAKAPAN MEDIA SOSIAL (LANJUTAN)",
+    "title": "Warga cemas atas kabar \"BPJS dihapus\", membela Sekolah Rakyat, dan mendukung pemangkasan ekspor gas, tetapi mengeluhkan korupsi dan belanja harian",
+    "icon": "globe-chat"
+   },
+   "comments_title": "KOMENTAR TERATAS · komentar warga dengan suka terbanyak per isu (dihimpun untuk perhitungan PRS)",
+   "comments": [
+    {
+     "tag": "BPJS",
+     "text": "serius mau di hapus?? ya Allah..kasian yg lg pd skt..sementara biaya kesehatan saat ni mahal..",
+     "likes": "15,4 rb suka"
+    },
+    {
+     "tag": "RI–Singapura",
+     "text": "Ok gas dah cut, jerebu bila pulak cut",
+     "likes": "9,5 rb suka"
+    },
+    {
+     "tag": "Sekolah Rakyat",
+     "text": "kenapa media2 besar di indonesia kok gak bisa mengangkat nya ya",
+     "likes": "2,7 rb suka"
+    },
+    {
+     "tag": "Korupsi",
+     "text": "gembar gembor mau brantas korupsi tp apaa omong kosong",
+     "likes": "373 suka"
+    },
+    {
+     "tag": "Harga pangan",
+     "text": "kangen 2015 an yaaa aku msh bisa belanja ke pasar 200 rb untuk seminggu",
+     "likes": "10 suka"
+    }
+   ],
+   "table_title": "UNGGAHAN TERATAS DI ISU PERLUASAN · interaksi terbanyak per isu",
+   "rows": [
+    {
+     "isu": "kesehatan (CKG & BPJS)",
+     "post": "Random Tv · \"Kalo beneran di hapus BPJS wah gendeng sih prabowo […] #prabowo #presiden #gagal\"",
+     "interaksi": "71,3 rb",
+     "vm": 97,
+     "narasi": "Negatif"
+    },
+    {
+     "isu": "kekeringan & banjir",
+     "post": "Metro Buana · \"Subang, Metrobuana – Krisis air bersih yang melanda Desa Sarireja, Kecamatan Jalancagak, Kabupaten Subang, selama …\"",
+     "interaksi": "196",
+     "vm": 46,
+     "narasi": "Negatif"
+    },
+    {
+     "isu": "guru honorer",
+     "post": "TOLAK PERALIHAN PPPK KE PNS · \"#pnsguru #pppkguru #cpns2027 #cpnsguru #honorer Penasaran hasil keputusan lintas kementerian dengan DPR RI? Simak info …\"",
+     "interaksi": "1.133",
+     "vm": 61,
+     "narasi": "Positif"
+    },
+    {
+     "isu": "korupsi",
+     "post": "IDN Times · \"KPK Tahan 7 Tersangka Dugaan Korupsi di BBPJN Sumut Komisi Pemberantasan Korupsi (KPK) menahan tujuh dari delapan …\"",
+     "interaksi": "199",
+     "vm": 46,
+     "narasi": "Negatif"
+    },
+    {
+     "isu": "stimulus",
+     "post": "~yarsa~ · \"AKHIR TAHUN BANTUAN BIKIN KPM SALTING, DOMPET SAMPAI IKUT ISTIGHFAR! Sahabat Bansos, tetap pantau info resmi PKH BPNT …\"",
+     "interaksi": "148",
+     "vm": 43,
+     "narasi": "Positif"
+    },
+    {
+     "isu": "MBG",
+     "post": "ferizandra · \"Ratusan Murid dan Guru SMPN 1 Jatisrono Wonogiri Mengalami Gejala Mengarah Keracunan, Sampel MBG Diperiksa... Muncul …\"",
+     "interaksi": "78",
+     "vm": 38,
+     "narasi": "Negatif"
+    }
+   ],
+   "after": "Selain kesehatan, isu perluasan masih sepi di media sosial (Viral Meter rendah–sedang). Video kabar \"BPJS dihapus\" (sekitar 334 ribu tayang) tampil di halaman sebelumnya; komentar warga di video sejenis mayoritas cemas dan menolak.",
+   "notes_title": "CATATAN UNTUK BAKOM",
+   "notes": [
+    "Pemangkasan ekspor gas ke Singapura paling viral dan komentar warga cenderung mendukung, tetapi warga negara tetangga mengaitkannya dengan kabut asap: pisahkan pesan kebijakan energi dari isu karhutla dan isu pertemuan Dubes.",
+    "Warga membela Sekolah Rakyat dan bertanya mengapa media besar tidak mengangkatnya: siapkan paket kisah siswa dan orang tua untuk media nasional. Catatan: PRS Sekolah Rakyat banyak ditopang komentar di satu–dua video.",
+    "Komentar soal korupsi dan belanja harian paling kontra: jawab dengan bukti penindakan dan operasi pasar, bukan klaim umum. Kabar \"BPJS dihapus\" sudah memicu komentar cemas (15,4 rb suka untuk komentar teratas): klarifikasi resmi perlu terbit hari ini."
+   ],
+   "reading_note": "Cara membaca: batang/kolom PRS = Public Reaction Score (komentar warga 60%, judul unggahan 20%, judul berita 20%); belah ketupat/kolom MAS = Media Agenda Score topik 24 jam, yaitu intensi redaksi judul berita. PRS edisi ini memakai tambahan komentar video sehingga dapat berbeda dari Daily Brief Lite. Keduanya −100 kontra s.d. +100 pro pemerintah; * = indikatif. Viral Meter (0–100) dari suka, komentar, dan bagikan; 70–100 tinggi dan perlu segera diperhatikan.",
+   "footnote": "Kutipan ditulis apa adanya. Persentase dan skor dihitung dari komentar yang relevan; komentar seragam/terindikasi bot dikeluarkan. Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
   }
  ]
 }

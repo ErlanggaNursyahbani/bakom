@@ -1,0 +1,31 @@
+{#- Media v2 p25: top comments per isu, top posts in the expansion isu, notes for Bakom, reading note. -#}
+{% import "_components.html.j2" as c %}
+<style>
+.ml-com { margin-top: 6pt; }
+.ml-c { display: grid; grid-template-columns: 96pt 1fr; column-gap: 12pt; align-items: center; padding: 4pt 0; border-bottom: 0.5pt solid var(--line); }
+.ml-c .chip { width: 96pt; }
+.ml-c p { font-size: 8pt; line-height: 1.3; }
+.ml-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 6pt; }
+.ml-tbl th { background: var(--teal); color: #fff; font-size: 7.4pt; text-align: left; padding: 5pt; }
+.ml-tbl td { font-size: 7.1pt; line-height: 1.3; padding: 5pt; border-bottom: 0.5pt solid var(--line); vertical-align: top; }
+.ml-tbl .isu { font-weight: 700; color: var(--navy); }
+.ml-tbl .n { text-align: center; } .ml-tbl .b { font-weight: 700; }
+.ml-tbl .Negatif { color: var(--red); } .ml-tbl .Positif { color: var(--green); }
+.ml-after { font-size: 7.6pt; color: var(--muted); margin-top: 6pt; }
+.ml-sec { margin-top: 13pt; }
+.ml-notes ul { list-style: none; margin-top: 6pt; font-size: 8pt; line-height: 1.32; }
+.ml-notes li + li { margin-top: 6pt; }
+.ml-notes li::before { content: "•"; color: var(--gold); margin-right: 4pt; }
+.page-medsos_lanjutan .callout { margin-top: 10pt; font-size: 7.7pt; }
+</style>
+{{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
+<div class="ml-sec">{{ c.eyebrow(page.comments_title) }}
+<div class="ml-com">{% for k in page.comments %}<div class="ml-c">{{ c.chip(k.tag, "navy") }}<p>"{{ k.text }}" ({{ k.likes }})</p></div>{% endfor %}</div></div>
+<div class="ml-sec">{{ c.eyebrow(page.table_title) }}
+<table class="ml-tbl"><colgroup><col style="width: 98pt"><col><col style="width: 52pt"><col style="width: 50pt"><col style="width: 46pt"></colgroup>
+  <thead><tr><th>Isu</th><th>Unggahan (akun · cuplikan)</th><th>Interaksi</th><th>Viral Meter</th><th>Narasi</th></tr></thead>
+  <tbody>{% for r in page.rows %}<tr><td class="isu">{{ r.isu }}</td><td>{{ r.post }}</td><td class="n">{{ r.interaksi }}</td><td class="n b">{{ r.vm }}</td><td class="{{ r.narasi }}">{{ r.narasi }}</td></tr>{% endfor %}</tbody>
+</table>
+<p class="ml-after">{{ page.after }}</p></div>
+<div class="ml-sec ml-notes">{{ c.eyebrow(page.notes_title) }}<ul>{% for n in page.notes %}<li>{{ n }}</li>{% endfor %}</ul></div>
+{{ c.callout(page.reading_note) }}

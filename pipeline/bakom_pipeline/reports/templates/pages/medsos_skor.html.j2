@@ -1,0 +1,33 @@
+{#- Media v2 p24: lede, PRS vs MAS per isu + today's social Viral Meter, posts with the most interaction. -#}
+{% import "_components.html.j2" as c %}
+<style>
+.ms-top { display: grid; grid-template-columns: 290pt 1fr; column-gap: 14pt; margin-top: 12pt; }
+.ms-top .chart svg { display: block; width: 100%; height: auto; max-height: 250pt; }
+.ms-vm { background: var(--mist); padding: 9pt 10pt; }
+.ms-vm .gauge svg { width: 92pt; height: auto; display: block; margin: 8pt 0; }
+.ms-vm p { font-size: 7.9pt; line-height: 1.32; }
+.ms-vm p b { color: var(--red); }
+.ms-posts { margin-top: 12pt; }
+.ms-post { display: grid; grid-template-columns: 62pt 1fr 92pt; column-gap: 8pt; padding: 5pt 0 6pt; border-bottom: 0.5pt solid var(--line); }
+.ms-post .chip { width: 62pt; }
+.ms-post h4 { font-size: 7.8pt; color: var(--navy); }
+.ms-post q { display: block; font-size: 7.7pt; line-height: 1.3; margin-top: 2pt; }
+.ms-post small { display: block; font-size: 6.6pt; color: var(--muted); margin-top: 2pt; }
+.ms-score { display: grid; grid-template-columns: 1fr 1fr; gap: 4pt; text-align: center; font-size: 6pt; color: var(--muted); }
+.ms-score .chip { width: auto; }
+</style>
+{{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
+{{ c.callout(page.lede) }}
+<div class="ms-top">
+  <div class="chart">{{ chart.prs_mas_bars(page.rows, width=300)|safe }}</div>
+  <div class="ms-vm">{{ c.eyebrow(page.viral.title) }}<div class="gauge">{{ chart.gauge(page.viral.value, size=92, digits=0)|safe }}</div>
+    <p><b>{{ page.viral.lead }}</b> {{ page.viral.text }}</p></div>
+</div>
+<div class="ms-posts">{{ c.eyebrow(page.posts_title) }}
+{% for p in page.posts %}
+  <div class="ms-post">{{ c.chip(p.tag, "navy") }}
+    <div><h4>{{ p.account }} · {{ p.when }}</h4><q>{{ p.text }}</q><small>{{ p.metrics }}</small></div>
+    <div class="ms-score">{{ c.chip(p.vm|string, "red" if p.vm >= 70 else "gold") }}{{ c.chip(p.narasi) }}<span>Viral Meter</span><span></span></div>
+  </div>
+{% endfor %}
+</div>

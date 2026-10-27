@@ -445,7 +445,52 @@ p23 = {"type": "kanal_media_rincian", "ref_page": 23, "intro": None,
                  "rows": [{"media": m, "score": v, "klaster_terbanyak": a, "paling_negatif": b} for m, v, a, b in T23]},
        "footnote": "Sumber: berita daring 48 jam. Angka di ujung batang = MAS media tersebut (bobot sama dalam satu media). " + READ}
 
-PAGES = [p2, p3, p4] + parsed("ms_p5_9.json") + [p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20, p21, p22, p23]
+R24 = [("Sekolah Rakyat", 32.7, False, 31.8), ("RI-Singapura", 18.7, False, 30.6), ("3 Juta Rumah", 13.5, True, 52.8), ("Narkoba/judol", 3.6, True, -8.6),
+       ("Stimulus", -2.6, True, -6.0), ("BBM", -3.9, True, 31.2), ("Sidang Kabinet", -6.4, False, 27.8), ("BPJS & CKG", -10.7, False, 10.7),
+       ("Guru honorer", -11.1, False, -7.0), ("Ijazah Wapres", -13.6, True, -47.3), ("Demo 28 Okt", -16.4, True, -11.8), ("Kopdes & ASN", -16.8, True, 12.9),
+       ("Kekeringan/banjir", -19.7, True, -18.0), ("IHSG & Rupiah", -19.9, True, 14.5), ("Reshuffle", -28.2, True, -26.0), ("Karhutla", -30.0, True, -10.9),
+       ("MBG", -38.9, True, -6.2), ("Harga pangan", -39.7, True, -9.3), ("Korupsi", -41.1, False, -6.6)]
+POSTS24 = [
+    ("Singapura", "Spotlight Wave", "24 Okt 13.50", "Menteri ESDM Bahlil Lahadalia menyebut pemerintah mempertimbangkan untuk tidak memperpanjang ekspor gas ke negara …", "Tayang 1.600,0 rb · Suka 96,8 rb · Komentar 6.075 · Bagikan 7.374", 100, "Netral"),
+    ("2 Tahun", "Muda Bersuara", "25 Okt 13.04", "PRESIDEN SOLUSI, APA KATA MASYARAKAT? Dua tahun kepemimpinan Prabowo menjadi momentum untuk mengevaluasi janji, …", "Tayang 269,8 rb · Suka 71,6 rb · Komentar 1.793 · Bagikan 2.274", 98, "Netral"),
+    ("BPJS", "Random Tv", "25 Okt 13.20", "Kalo beneran di hapus BPJS wah gendeng sih prabowo […] #prabowo #presiden #gagal", "Tayang 333,6 rb · Suka 61,8 rb · Komentar 1.417 · Bagikan 8.054", 97, "Negatif"),
+    ("Karhutla", "Serba Core", "24 Okt 14.12", "Buat pemerintah yang punya wewenang, dengarkan suara mereka dan beri solusi yang lebih nyata dan masif #karhutla …", "Tayang 261,5 rb · Suka 24,1 rb · Komentar 752 · Bagikan 2.593", 89, "Negatif"),
+    ("SR", "Sekolah Rakyat Deli Serdang", "25 Okt 13.51", "Mungkin kakak-kakak mahasiswa Universitas Negeri Medan belum semuanya tahu bahwa Sekolah Rakyat di Sumatera Utara …", "Tayang 121,4 rb · Suka 13,3 rb · Komentar 793 · Bagikan 645", 83, "Netral"),
+]
+p24 = {"type": "medsos_skor", "ref_page": 24,
+       "header": H("PERCAKAPAN MEDIA SOSIAL", "PRS (Public Reaction Score) negatif di 15 dari 19 isu; 3 juta rumah dan BBM & hilirisasi diberitakan lebih baik daripada tanggapan warga", "globe-chat"),
+       "lede": "Public Reaction Score (PRS) gabungan komentar warga, judul unggahan, dan judul berita negatif di 15 dari 19 isu utama, terendah −41,1 (korupsi). Selisih terbesar media dan publik ada di 3 juta rumah (MAS +52,8, PRS +13,5*) dan BBM & hilirisasi (MAS +31,2, PRS −3,9*): kabar capaian belum diterima warga. Sekitar 46% interaksi jatuh pada dua video: pemangkasan ekspor gas ke Singapura (sekitar 1,6 juta tayang) dan evaluasi dua tahun kepemimpinan Presiden (\"apa kata masyarakat?\").",
+       "rows": [{"label": l, "prs": p, "prs_indicative": i, "mas": m} for l, p, i, m in R24],
+       "viral": {"title": "VIRAL METER HARI INI", "value": 87, "lead": "Tinggi (87/100).", "text": "Rata-rata skor 10 unggahan dengan interaksi terbanyak. Satu dari sepuluh unggahan teratas positif, tiga negatif, sisanya netral."},
+       "posts_title": "UNGGAHAN DENGAN INTERAKSI TERTINGGI",
+       "posts": [{"tag": t, "account": a, "when": w, "text": x, "metrics": m, "vm": v, "narasi": n} for t, a, w, x, m, v, n in POSTS24],
+       "footnote": "Sumber: unggahan publik berbahasa Indonesia yang memuat kata kunci isu pemerintah, 24 Okt 06.00 – 26 Okt 06.30 WIB, dihimpun lewat Apify, Bright Data (cadangan), dan pencarian unggahan publik; unggahan spam, komentar seragam, dan di luar topik dikeluarkan. Angka interaksi sesuai yang tercatat saat pengambilan data (26 Okt pagi). Komentar teratas dari komentar warga yang dihimpun untuk perhitungan PRS."}
+p25 = {"type": "medsos_lanjutan", "ref_page": 25,
+       "header": H("PERCAKAPAN MEDIA SOSIAL (LANJUTAN)", "Warga cemas atas kabar \"BPJS dihapus\", membela Sekolah Rakyat, dan mendukung pemangkasan ekspor gas, tetapi mengeluhkan korupsi dan belanja harian", "globe-chat"),
+       "comments_title": "KOMENTAR TERATAS · komentar warga dengan suka terbanyak per isu (dihimpun untuk perhitungan PRS)",
+       "comments": [{"tag": t, "text": x, "likes": l} for t, x, l in [
+           ("BPJS", "serius mau di hapus?? ya Allah..kasian yg lg pd skt..sementara biaya kesehatan saat ni mahal..", "15,4 rb suka"),
+           ("RI–Singapura", "Ok gas dah cut, jerebu bila pulak cut", "9,5 rb suka"),
+           ("Sekolah Rakyat", "kenapa media2 besar di indonesia kok gak bisa mengangkat nya ya", "2,7 rb suka"),
+           ("Korupsi", "gembar gembor mau brantas korupsi tp apaa omong kosong", "373 suka"),
+           ("Harga pangan", "kangen 2015 an yaaa aku msh bisa belanja ke pasar 200 rb untuk seminggu", "10 suka")]],
+       "table_title": "UNGGAHAN TERATAS DI ISU PERLUASAN · interaksi terbanyak per isu",
+       "rows": [{"isu": a, "post": b, "interaksi": c, "vm": d, "narasi": e} for a, b, c, d, e in [
+           ("kesehatan (CKG & BPJS)", "Random Tv · \"Kalo beneran di hapus BPJS wah gendeng sih prabowo […] #prabowo #presiden #gagal\"", "71,3 rb", 97, "Negatif"),
+           ("kekeringan & banjir", "Metro Buana · \"Subang, Metrobuana – Krisis air bersih yang melanda Desa Sarireja, Kecamatan Jalancagak, Kabupaten Subang, selama …\"", "196", 46, "Negatif"),
+           ("guru honorer", "TOLAK PERALIHAN PPPK KE PNS · \"#pnsguru #pppkguru #cpns2027 #cpnsguru #honorer Penasaran hasil keputusan lintas kementerian dengan DPR RI? Simak info …\"", "1.133", 61, "Positif"),
+           ("korupsi", "IDN Times · \"KPK Tahan 7 Tersangka Dugaan Korupsi di BBPJN Sumut Komisi Pemberantasan Korupsi (KPK) menahan tujuh dari delapan …\"", "199", 46, "Negatif"),
+           ("stimulus", "~yarsa~ · \"AKHIR TAHUN BANTUAN BIKIN KPM SALTING, DOMPET SAMPAI IKUT ISTIGHFAR! Sahabat Bansos, tetap pantau info resmi PKH BPNT …\"", "148", 43, "Positif"),
+           ("MBG", "ferizandra · \"Ratusan Murid dan Guru SMPN 1 Jatisrono Wonogiri Mengalami Gejala Mengarah Keracunan, Sampel MBG Diperiksa... Muncul …\"", "78", 38, "Negatif")]],
+       "after": "Selain kesehatan, isu perluasan masih sepi di media sosial (Viral Meter rendah–sedang). Video kabar \"BPJS dihapus\" (sekitar 334 ribu tayang) tampil di halaman sebelumnya; komentar warga di video sejenis mayoritas cemas dan menolak.",
+       "notes_title": "CATATAN UNTUK BAKOM",
+       "notes": ["Pemangkasan ekspor gas ke Singapura paling viral dan komentar warga cenderung mendukung, tetapi warga negara tetangga mengaitkannya dengan kabut asap: pisahkan pesan kebijakan energi dari isu karhutla dan isu pertemuan Dubes.",
+                 "Warga membela Sekolah Rakyat dan bertanya mengapa media besar tidak mengangkatnya: siapkan paket kisah siswa dan orang tua untuk media nasional. Catatan: PRS Sekolah Rakyat banyak ditopang komentar di satu–dua video.",
+                 "Komentar soal korupsi dan belanja harian paling kontra: jawab dengan bukti penindakan dan operasi pasar, bukan klaim umum. Kabar \"BPJS dihapus\" sudah memicu komentar cemas (15,4 rb suka untuk komentar teratas): klarifikasi resmi perlu terbit hari ini."],
+       "reading_note": "Cara membaca: batang/kolom PRS = Public Reaction Score (komentar warga 60%, judul unggahan 20%, judul berita 20%); belah ketupat/kolom MAS = Media Agenda Score topik 24 jam, yaitu intensi redaksi judul berita. PRS edisi ini memakai tambahan komentar video sehingga dapat berbeda dari Daily Brief Lite. Keduanya −100 kontra s.d. +100 pro pemerintah; * = indikatif. Viral Meter (0–100) dari suka, komentar, dan bagikan; 70–100 tinggi dan perlu segera diperhatikan.",
+       "footnote": "Kutipan ditulis apa adanya. Persentase dan skor dihitung dari komentar yang relevan; komentar seragam/terindikasi bot dikeluarkan. " + READ}
+
+PAGES = [p2, p3, p4] + parsed("ms_p5_9.json") + [p10, p11, p12, p13, p14, p15, p16, p17, p18, p19, p20, p21, p22, p23, p24, p25]
 
 data = {
     "kind": "media_v2", "date": "2026-10-26", "date_label": "Senin, 26 Oktober 2026", "data_as_of": "26 Okt 2026, 06.30 WIB",
