@@ -1307,7 +1307,7 @@ def topik_bars(bars, width=240, height=170, legend=None, highlight_last=False, s
                 (POS if v >= 0 else NEG) if signed else palette[j % 3])
             top, bot = sorted((sy(v), sy(0)))
             body.append(_r(bx + 0.6, top, bw - 1.2, max(bot - top, 0.6), color, 1))
-            lab = snum(v) if signed else _tk(v)
+            lab = snum(v, 0 if isinstance(v, int) else 1) if signed else _tk(v)
             body.append(_t(bx + bw / 2, top - 6 if v >= 0 else bot + 6, lab, vs, INK, "middle", 700))
         body.append(_t(cx, y1 + 9, b["label"], 6.8, MUTED, "middle"))
     body.append(_l(x0, sy(0), x1, sy(0), "#8A93A0", 0.9))
@@ -1343,7 +1343,8 @@ def topik_hbars(rows, width=320, height=None, x=None, unit=""):
         bh = min(pitch * 0.66, 12)
         body += [_t(x0 - 5, cy, r["label"], 7.4, INK, "end", 700 if r.get("strong") else 400),
                  _r(a, cy - bh / 2, max(b - a, 0.6), bh, color, 1)]
-        lab = (snum(v) if lo < 0 else num(v, 2 if unit == "%" else 1)) + unit
+        d = 0 if isinstance(v, int) else 2 if unit == "%" else 1  # counts (ints) without decimals
+        lab = (snum(v, d) if lo < 0 else num(v, d)) + unit
         body.append(_t(b + 3 if v >= 0 else a - 3, cy, lab, 7, INK, "start" if v >= 0 else "end", 700))
     body.append(_l(sx(0), top, sx(0), bottom, "#2B3A55", 0.9))
     return _svg(width, h, body, "Grafik batang horizontal")

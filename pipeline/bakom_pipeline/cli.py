@@ -320,7 +320,7 @@ def cmd_report(args: argparse.Namespace) -> int:
         raise SystemExit("--store hanya untuk laporan yang dibangun dari DB (tanpa --fixture dan --html-only)")
     day = args.date or datetime.now(WIB).date().isoformat()
     con = None
-    builder = {"daily": "daily", "media": "media", "mbg": "media"}.get(args.kind)
+    builder = {"daily": "daily", "media": "media", "mbg": "media", "topik": "topik"}.get(args.kind)
     if args.fixture:
         with open(args.fixture, encoding="utf-8") as f:
             data = json.load(f)
@@ -331,7 +331,12 @@ def cmd_report(args: argparse.Namespace) -> int:
         con = db.connect()
     try:
         if con is not None:
-            data = getattr(module, f"build_{args.kind}")(con, day)
+            if args.kind == "topik":  # the worker's builder signature; the narrative pass is the worker's stage too
+                from .reports import writer
+
+                data = writer.write(module.build(con, day, {"request": args.request or ""}))
+            else:
+                data = getattr(module, f"build_{args.kind}")(con, day)
         html = render.render_html(args.kind, data)
         os.makedirs(args.out, exist_ok=True)
         name = render.filename(args.kind, data.get("date", day), (data.get("params") or {}).get("issue"))
@@ -476,6 +481,7 @@ def main(argv: list[str] | None = None) -> int:
     rp.add_argument("--fixture", help="render JSON ini apa adanya, tanpa DB")
     rp.add_argument("--out", default=".", help="folder keluaran (default folder kerja)")
     rp.add_argument("--store", action="store_true", help="simpan PDF sebagai draft di generated_reports (tanpa --fixture)")
+    rp.add_argument("--request", help="topik Analisis Topik (teks bebas, maks 200 karakter; --kind topik)")
     rp.add_argument("--html-only", action="store_true", help="tulis HTML saja, tanpa Chrome")
     rp.set_defaults(func=cmd_report)
     ms = sub.add_parser("media-sync", help="tulis baris dasbor /media (klaster, media, seri harian) edisi pipeline, tanpa PDF")
