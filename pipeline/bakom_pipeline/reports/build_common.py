@@ -16,15 +16,18 @@ from ..config import WIB
 from ..score import DEFAULT_CFG, level_of, tier_of
 
 PENDING = "Sumber belum terhubung"
-DAYS = "Senin Selasa Rabu Kamis Jumat Sabtu Minggu".split()
-MONTHS = "Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember".split()
-MON = "Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des".split()
+DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
+MON = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
 SENT = {"positif": "pos", "netral": "neu", "negatif": "neg"}
 TIER = {"red": "tinggi", "gold": "sedang", "grey": "rendah"}
 PUBLIC_MEDIA = {"antara", "antara english", "rri", "tvri", "infopublik"}
-STOPWORDS = set("""yang dan di ke dari untuk dengan pada ini itu dalam akan tidak oleh juga sebagai ada karena atau
-bisa jadi telah sudah lebih soal usai saat hingga para kata bagi agar masih baru bakal buat jelang the of to in a
-and for on is at as by with from be an are its after over says said new he it that this was will rp hari jam""".split())
+STOPWORDS = {"yang", "dan", "di", "ke", "dari", "untuk", "dengan", "pada", "ini", "itu", "dalam", "akan", "tidak",
+             "oleh", "juga", "sebagai", "ada", "karena", "atau", "bisa", "jadi", "telah", "sudah", "lebih", "soal",
+             "usai", "saat", "hingga", "para", "kata", "bagi", "agar", "masih", "baru", "bakal", "buat", "jelang",
+             "the", "of", "to", "in", "a", "and", "for", "on", "is", "at", "as", "by", "with", "from", "be", "an",
+             "are", "its", "after", "over", "says", "said", "new", "he", "it", "that", "this", "was", "will", "rp",
+             "hari", "jam"}
 # Province = its own names and capital (web/src/lib/geo/gazetteer.ts has the full city list for the map).
 PROVINCES = {
     "Aceh": ["Aceh", "Banda Aceh"], "Sumatera Utara": ["Sumatera Utara", "Sumut", "Medan"],
@@ -244,7 +247,7 @@ def pct(part: float, whole: float) -> float:
 
 def host(url: str | None) -> str:
     h = urlparse(url or "").netloc.lower()
-    return h[4:] if h.startswith("www.") else h
+    return h.removeprefix("www.")
 
 
 def direct_url(a: dict) -> str | None:

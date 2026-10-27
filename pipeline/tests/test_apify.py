@@ -1,7 +1,7 @@
 """Apify connector: locks, input building, item mapping, pseudonymisation, mocked HTTP. No test reaches Apify."""
 import json
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import psycopg
@@ -13,7 +13,7 @@ from bakom_pipeline.config import env
 from bakom_pipeline.privacy import pseudonymise
 
 KEY = "test-key-not-a-secret-but-32-bytes-long"
-NOW = datetime(2026, 10, 23, 5, tzinfo=timezone.utc)
+NOW = datetime(2026, 10, 23, 5, tzinfo=UTC)
 START = NOW - timedelta(days=7)
 KEYS = {"mbg", "karhutla"}
 PROV = {"actor": "a", "apify_run_id": "r1", "fetched_at": NOW.isoformat()}
@@ -129,7 +129,7 @@ def test_tiktok_citizen_is_pseudonymised_and_tagged():
     assert row["text"] == "Antre MBG di sekolah cc #mbg"  # mention and phone number removed
     assert row["issue_key"] == "mbg" and row["hashtags"] == ["fyp", "mbg"]
     assert (row["likes"], row["comments"], row["shares"], row["views"]) == (120, 8, 5, 4000)
-    assert row["published_at"] == datetime(2026, 10, 22, 3, tzinfo=timezone.utc)
+    assert row["published_at"] == datetime(2026, 10, 22, 3, tzinfo=UTC)
     assert "wargabiasa" not in json.dumps(row, default=str) and "Budi" not in json.dumps(row, default=str)
 
 
@@ -155,7 +155,7 @@ def test_items_outside_the_window_or_without_author_are_dropped():
     assert apify.map_item("instagram", ig_item(ownerUsername=""), KEY, KEYS, START, PROV) is None
     assert apify.map_item("instagram", ig_item(timestamp=None), KEY, KEYS, START, PROV) is None
     epoch = apify.map_item("tiktok", tiktok_item(createTimeISO=None, createTime=1792638000), KEY, KEYS, START, PROV)
-    assert epoch["published_at"] == datetime.fromtimestamp(1792638000, timezone.utc)
+    assert epoch["published_at"] == datetime.fromtimestamp(1792638000, UTC)
 
 
 def test_raw_file_is_minimised_and_pseudonymised(tmp_path):
@@ -367,7 +367,7 @@ def test_x_mapping_pseudonymises_and_uses_a_handle_free_url():
     assert row["url"] == "https://x.com/i/web/status/1850001"
     assert row["text"] == "MBG telat lagi hub #MBG #sekolah" and row["hashtags"] == ["mbg", "sekolah"]
     assert (row["likes"], row["comments"], row["shares"], row["views"]) == (40, 6, 9, 900)
-    assert row["published_at"] == datetime(2026, 10, 22, 3, tzinfo=timezone.utc) and row["issue_key"] == "mbg"
+    assert row["published_at"] == datetime(2026, 10, 22, 3, tzinfo=UTC) and row["issue_key"] == "mbg"
     assert "wargax" not in json.dumps(row, default=str) and "Rina" not in json.dumps(row, default=str)
     gov = apify.map_item("x", x_item(author={"userName": "KemenkeuRI", "verifiedType": "Government"}),
                          KEY, KEYS, START, PROV)
@@ -379,9 +379,9 @@ def test_facebook_mapping_keeps_reviewed_pages_and_drops_citizen_urls(fb_pages):
     row = apify.map_item("facebook", fb_item(), KEY, KEYS, START, PROV)
     assert row["external_id"] == "9901" and row["author_handle"] == "kemenkeuri"
     assert row["url"] == "https://www.facebook.com/kemenkeuri/posts/9901" and row["issue_key"] == "karhutla"
-    assert row["published_at"] == datetime.fromtimestamp(1792645200, timezone.utc)
+    assert row["published_at"] == datetime.fromtimestamp(1792645200, UTC)
     by_time = apify.map_item("facebook", fb_item(timestamp=None), KEY, KEYS, START, PROV)
-    assert by_time["published_at"] == datetime(2026, 10, 22, 5, tzinfo=timezone.utc)  # "+0000" offset
+    assert by_time["published_at"] == datetime(2026, 10, 22, 5, tzinfo=UTC)  # "+0000" offset
     assert (row["likes"], row["comments"], row["shares"]) == (300, 20, 7)
     other = apify.map_item("facebook", fb_item(pageName="warga.fb", url="https://www.facebook.com/warga.fb/posts/1"),
                            KEY, KEYS, START, PROV)

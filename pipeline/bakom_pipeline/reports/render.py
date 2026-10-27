@@ -73,12 +73,14 @@ def rich(s) -> Markup:
     out = str(escape(s))
     for rx, rep in _RICH:
         out = rx.sub(rep, out)
-    return Markup(out.replace("\n", "<br>"))
+    # Safe: the input was escaped above; only the fixed <b>/<i>/<sup>/<br> tags are added.
+    return Markup(out.replace("\n", "<br>"))  # nosemgrep: python.flask.security.xss.audit.explicit-unescape-with-markup.explicit-unescape-with-markup
 
 
 @cache
 def env() -> jinja2.Environment:
-    e = jinja2.Environment(loader=jinja2.FileSystemLoader(HERE / "templates"), autoescape=True,
+    # Not a Flask app; autoescape=True is set here.
+    e = jinja2.Environment(loader=jinja2.FileSystemLoader(HERE / "templates"), autoescape=True,  # nosemgrep: python.flask.security.xss.audit.direct-use-of-jinja2.direct-use-of-jinja2
                            undefined=jinja2.StrictUndefined, trim_blocks=True, lstrip_blocks=True)
     e.globals.update(asset=data_uri, icon=icon)
     e.filters["rich"] = rich

@@ -330,7 +330,8 @@ def cmd_report(args: argparse.Namespace) -> int:
     elif builder is None:
         raise SystemExit(f"--kind {args.kind} belum punya builder dari DB; pakai --fixture")
     else:
-        module = importlib.import_module(f".reports.build_{builder}", __package__)
+        # builder comes from the fixed dict above, never from free user input.
+        module = importlib.import_module(f".reports.build_{builder}", __package__)  # nosemgrep: python.lang.security.audit.non-literal-import.non-literal-import
         con = db.connect()
     try:
         if con is not None:

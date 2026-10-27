@@ -46,6 +46,8 @@ export interface WatchArticle {
   jev: boolean;
 }
 
+// Re-flags an existing RegExp of this module; no outside input.
+// nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp
 const everywhere = (re: RegExp) => new RegExp(re.source, "giu");
 
 /**

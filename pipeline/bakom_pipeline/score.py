@@ -67,7 +67,7 @@ DEFAULT_CAL = {"historyDays": 30, "minHistoryDays": 3, "minHistoryPoints": 30, "
                "wArticles": 0.5, "wViral": 0.5, "base": 17.7, "span": 82.4}
 EDITION_HOUR = 7              # edition D covers D-1 07:00 -> D 07:00 WIB
 SOURCES = "RSS + GDELT + Google News"
-_MONTHS = "Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des".split()
+_MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
 
 
 def round1(x: float) -> float:
@@ -232,7 +232,8 @@ def load_inputs(con: psycopg.Connection, as_of: datetime) -> dict:
                 " and stance is not null and (provenance->'label'->>'about_government')::float >= 0.5")
     # One row per (24 h window back from as_of, issue, outlet) over unique (title, outlet) articles.
     windows = [{"issues": {}, "articles": 0, "outlets": set()} for _ in range(cal["historyDays"] + 1)]
-    for r in con.execute(
+    # Only the constant `labelled` predicate is interpolated; values are bound parameters.
+    for r in con.execute(  # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
         f"""with a as (
               select distinct on (lower(title), lower(coalesce(outlet, ''))) issue_key, outlet, stance,
                      provenance, published_at

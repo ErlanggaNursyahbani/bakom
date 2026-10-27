@@ -12,7 +12,6 @@ from bakom_pipeline.config import WIB, env
 from bakom_pipeline.reports import build_common as b
 from bakom_pipeline.reports import build_daily, build_media, build_media_v2, clusters, screenshots, writer
 
-
 # ---------------------------------------------------------------------------- clusters
 
 def test_media_cluster_maps_issues_and_splits_bbm_by_keyword():

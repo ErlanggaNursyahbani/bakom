@@ -66,17 +66,17 @@ GOVERNMENT = ("the Indonesian government: the president and the cabinet, ministr
               " state agencies and state companies, or a government policy, law, budget or programme")
 INTRO = "This is an Indonesian online news article: its `title` and `snippet`, published by `outlet`."
 STANCE_LEVELS = [
-    "Strongly against the government: openly criticises, mocks or exposes the government, an official"
-    " or a policy, or centres public anger, protest, corruption, failure or harm caused by the state",
-    "Somewhat against the government: reports a government action or official mainly through its"
-    " problems, costs, complaints, doubts or victims",
-    "Neutral, or not about the government: a balanced or purely factual report on the government, or"
-    " an article about something else entirely, such as sport, entertainment, crime between private"
-    " people, the weather or a product",
-    "Somewhat with the government: reports a government action or official mainly through its benefits,"
-    " progress, help given or achievements",
-    "Strongly with the government: praises the government, an official or a policy, promotes a"
-    " government programme, or reads like a government announcement",
+    ("Strongly against the government: openly criticises, mocks or exposes the government, an official"
+     " or a policy, or centres public anger, protest, corruption, failure or harm caused by the state"),
+    ("Somewhat against the government: reports a government action or official mainly through its"
+     " problems, costs, complaints, doubts or victims"),
+    ("Neutral, or not about the government: a balanced or purely factual report on the government, or"
+     " an article about something else entirely, such as sport, entertainment, crime between private"
+     " people, the weather or a product"),
+    ("Somewhat with the government: reports a government action or official mainly through its benefits,"
+     " progress, help given or achievements"),
+    ("Strongly with the government: praises the government, an official or a policy, promotes a"
+     " government programme, or reads like a government announcement"),
 ]
 
 
@@ -127,7 +127,7 @@ def questions(issues: list[dict]) -> tuple[dict, dict[str, str]]:
 
 
 def state_of(article: dict) -> dict:
-    fold = lambda s: re.sub(r"\s+", " ", s or "").strip()  # noqa: E731
+    fold = lambda s: re.sub(r"\s+", " ", s or "").strip()
     return {"outlet": article.get("outlet") or "", "title": fold(article["title"]),
             "snippet": fold(article.get("snippet"))[:TEXT_CHARS]}
 
@@ -156,12 +156,13 @@ def ask_typesafe(state: dict, qs: dict, key: str, http: httpx.Client) -> dict:
     raise RuntimeError("TypeSafe terus menolak")
 
 
-_AGAINST = set("tolak demo protes kritik korupsi gagal marah kecewa rugi tuntut desak anjlok"
-               " keracunan polemik bobrok mangkrak".split())
-_WITH = set("resmi luncurkan bantuan berhasil prestasi gratis apresiasi dukung capaian"
-            " meningkat tumbuh sukses".split())
-_GOV = set("pemerintah presiden menteri kementerian dpr mpr polri polisi tni gubernur pemprov"
-           " kebijakan anggaran apbn prabowo gibran istana bupati wali kota kpk kejagung".split())
+_AGAINST = {"tolak", "demo", "protes", "kritik", "korupsi", "gagal", "marah", "kecewa", "rugi", "tuntut", "desak",
+            "anjlok", "keracunan", "polemik", "bobrok", "mangkrak"}
+_WITH = {"resmi", "luncurkan", "bantuan", "berhasil", "prestasi", "gratis", "apresiasi", "dukung", "capaian",
+         "meningkat", "tumbuh", "sukses"}
+_GOV = {"pemerintah", "presiden", "menteri", "kementerian", "dpr", "mpr", "polri", "polisi", "tni", "gubernur",
+        "pemprov", "kebijakan", "anggaran", "apbn", "prabowo", "gibran", "istana", "bupati", "wali", "kota", "kpk",
+        "kejagung"}
 
 
 def ask_stub(state: dict, qs: dict, issue_keys: dict[str, str]) -> dict:
@@ -211,7 +212,7 @@ def call_claude(prompt: str) -> str:
         raise RuntimeError("claude CLI tidak ditemukan")
     r = subprocess.run([exe, "-p", "--model", "sonnet", "--tools", "", "--strict-mcp-config",
                         "--no-session-persistence", "--output-format", "text"],
-                       input=prompt, capture_output=True, text=True, timeout=CLAUDE_TIMEOUT,
+                       input=prompt, capture_output=True, text=True, timeout=CLAUDE_TIMEOUT, check=False,
                        cwd=tempfile.gettempdir())
     if r.returncode != 0:
         raise RuntimeError(f"claude keluar {r.returncode}: {(r.stderr or r.stdout)[-160:]}")
@@ -302,7 +303,8 @@ def parse_answer(res: dict, issue_keys: dict[str, str], gdelt_hint: list[str], t
 def pending(con: psycopg.Connection, real: bool, limit: int) -> list[dict]:
     """Pipeline articles with no label yet; with a real key also every stub, one-shot or fallback one."""
     stub_clause = "or provenance->'label'->>'model' = any(%s)" if real else ""
-    return con.execute(
+    # Only the constant stub_clause is interpolated; values are bound parameters.
+    return con.execute(  # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
         f"""select id, title, snippet, outlet, provenance->'label'->>'model' as model,
                    coalesce(provenance->'gdelt_issues', '[]')
                    || coalesce(provenance->'gnews_issues', '[]') as gdelt
@@ -333,9 +335,9 @@ def run(con: psycopg.Connection, dry_run: bool = False, limit: int = 2000,
     if ask is None:
         if key:
             http = httpx.Client()
-            ask = lambda st, q: ask_typesafe(st, q, key, http)  # noqa: E731
+            ask = lambda st, q: ask_typesafe(st, q, key, http)
         else:
-            ask = lambda st, q: ask_stub(st, q, issue_keys)  # noqa: E731
+            ask = lambda st, q: ask_stub(st, q, issue_keys)
 
     def one(row):
         return row, ask(state_of(row), qs)

@@ -3,6 +3,7 @@ transcribed (text verbatim; bar splits on p3 read off the chart). Built page by 
 import json
 import re
 import sys
+from pathlib import Path
 
 READ = ("Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; "
         "MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah.")
@@ -325,9 +326,10 @@ p16 = {"type": "tokoh_mingguan", "ref_page": 16,
        "footnote": FN3}
 
 import os
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 def parsed(name):  # pages parsed from the reference text by parse_*.py (scratch helpers)
-    return json.load(open(os.path.join(HERE, name), encoding="utf-8"))
+    return json.loads(Path(os.path.join(HERE, name)).read_text(encoding="utf-8"))
 
 T17 = parsed("ms_p17_19.json")
 p17 = {"type": "tokoh_klaster", "ref_page": 17,
@@ -543,5 +545,5 @@ data = {
               "period_note": "Cakupan: media daring (portal berita) dan media sosial. Fokus 48 jam terakhir; tren 19–26 Oktober 2026. Waktu dalam WIB."},
     "pages": PAGES,
 }
-json.dump(data, open(sys.argv[1], "w"), ensure_ascii=False, indent=1)
+Path(sys.argv[1]).write_text(json.dumps(data, ensure_ascii=False, indent=1))
 print(len(PAGES) + 1, "pages")

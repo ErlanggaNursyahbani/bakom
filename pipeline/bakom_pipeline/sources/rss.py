@@ -11,7 +11,7 @@ most of those outlets through `sourcecountry:indonesia`.
 import calendar
 import re
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import feedparser
 import httpx
@@ -117,7 +117,7 @@ def parse(content: bytes) -> list[dict]:
             "title": e.get("title"),
             "link": e.get("link"),
             "summary": e.get("summary"),
-            "published": datetime.fromtimestamp(calendar.timegm(published), timezone.utc).isoformat()
+            "published": datetime.fromtimestamp(calendar.timegm(published), UTC).isoformat()
             if published else None,
             "guid": e.get("id"),
             "source": dict(e["source"]) if e.get("source") else None,  # Google News: {href, title} of the publisher
@@ -140,7 +140,7 @@ def published_at(item: dict) -> datetime | None:
     m = _URL_DATE.search(item.get("link") or "")
     if m:
         try:
-            return datetime(int(m[1]), int(m[2]), int(m[3]), 5, tzinfo=timezone.utc)
+            return datetime(int(m[1]), int(m[2]), int(m[3]), 5, tzinfo=UTC)
         except ValueError:
             return None
     return None

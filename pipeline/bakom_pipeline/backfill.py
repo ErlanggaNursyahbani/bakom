@@ -11,6 +11,7 @@ import logging
 import time
 from datetime import date, datetime, timedelta
 from datetime import time as dtime
+from itertools import pairwise
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 
@@ -137,7 +138,7 @@ def timeline_chunks(days: list[date]) -> list[tuple[datetime, datetime]]:
 
 def is_hourly(points: list[dict]) -> bool:
     ts = sorted(t for p in points if (t := gdelt.parse_seendate(p.get("date"))))
-    return len(ts) < 2 or min(b - a for a, b in zip(ts, ts[1:])) == timedelta(hours=1)
+    return len(ts) < 2 or min(b - a for a, b in pairwise(ts)) == timedelta(hours=1)
 
 
 def pull_gdelt(client: gdelt.Client, keys: list[str], days: list[date],

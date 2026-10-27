@@ -4,6 +4,7 @@ chart series read off the reference images where the PDF prints no table (marked
 import json
 import os
 import sys
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -145,9 +146,9 @@ EV = {"E1 01/28": ([-5, -2, 0, 1, -7.4, -9.3, -8, -7, -8.3], [0.2, -0.3, 0.5, 0.
 EVC = {"E1 01/28": "black", "E2 04/21": "grey", "E3 05/13": "lightblue", "E4 06/24": "green", "E5 08/12": "gold", "E6 10/16": "blue"}
 page6 = {"type": "t_section", "no": "04", "label": "DAMPAK NYATA · FINANSIAL", "title": "Dampak Nyata (1): Ekonomi Finansial", "blocks": [
     COLS([1, 1],
-         [CH("lines", None, title="IHSG: return kumulatif (%) vs H−1", x=H, series=[{"name": k, "values": v[0], "color": EVC[k], "width": 2.2 if k.startswith("E6") or k.startswith("E1") else 1.3} for k, v in EV.items()],
+         [CH("lines", None, title="IHSG: return kumulatif (%) vs H−1", x=H, series=[{"name": k, "values": v[0], "color": EVC[k], "width": 2.2 if k.startswith(("E6", "E1")) else 1.3} for k, v in EV.items()],
              events=[{"i": 4, "label": "", "dashed": True}], y=[-25, 15], height=210, legend="top", x_title="hari bursa relatif terhadap peristiwa")],
-         [CH("lines", None, title="USD/IDR: perubahan kumulatif (%) vs H−1 (naik = rupiah melemah)", x=H, series=[{"name": k, "values": v[1], "color": EVC[k], "width": 2.2 if k.startswith("E6") or k.startswith("E1") else 1.3} for k, v in EV.items()],
+         [CH("lines", None, title="USD/IDR: perubahan kumulatif (%) vs H−1 (naik = rupiah melemah)", x=H, series=[{"name": k, "values": v[1], "color": EVC[k], "width": 2.2 if k.startswith(("E6", "E1")) else 1.3} for k, v in EV.items()],
              events=[{"i": 4, "label": "", "dashed": True}], y=[-2.5, 4.5], height=210, legend="top", x_title="hari bursa relatif terhadap peristiwa")]),
     P("Kiri: return kumulatif IHSG (%) H−20..H+20. Kanan: perubahan kumulatif USD/IDR (naik = rupiah melemah). CAR EIDO di tabel memakai model pasar terhadap EEM, estimasi [−120,−21] ^63^."),
     T(["Kode", "Tgl", "Peristiwa", "IHSG H0", "IHSG H+5", "IHSG H+20", "EIDO H0", "USD/IDR H+5", "CAR EIDO [0,+5]", "CAR EIDO [−5,+20]"],
@@ -294,7 +295,7 @@ page12 = {"type": "t_section", "no": "09", "label": "KESIMPULAN & REKOMENDASI", 
              "**Demutualisasi BEI** dan perlindungan investor ritel dengan peta jalan yang dipublikasikan."]},
           C("dark", "**Skenario hingga 30/6/2027:** (a) tetap EM bila penegakan terbukti; (b) Frontier sebagai kompromi; (c) Standalone bila tidak ada kemajuan. Preseden media menunjukkan peluang selamat kecil ^42,69^ [belum terverifikasi].")])]}
 
-SOURCES = json.load(open(os.path.join(HERE, "topik_sources.json"), encoding="utf-8"))
+SOURCES = json.loads(Path(os.path.join(HERE, "topik_sources.json")).read_text(encoding="utf-8"))
 page13 = {"type": "t_section", "no": "10", "label": "METODOLOGI & SUMBER", "title": "Metodologi, Keterbatasan, dan Sumber", "blocks": [
     COLS([1.25, 1],
          [B("Alur data", ["**Pasar:** harga harian Yahoo Finance (yfinance) 1/6/2025–23/10/2026. Enam titik outlier USD/IDR (deviasi >1,5% dari median 7 hari) dibuang. Event study memakai model pasar EIDO vs EEM dengan estimasi [−120,−21].",
@@ -309,5 +310,5 @@ data = {"kind": "topik", "date": "2026-10-24", "date_label": "24 Oktober 2026", 
         "classification": "DOKUMEN KERJA", "title": "Analisis Topik", "short_title": "MSCI & Indonesia",
         "params": {"request": "Analisis kebijakan MSCI vs Indonesia: kronologi, aktor, dampak, jaringan"},
         "pages": PAGES}
-json.dump(data, open(sys.argv[1], "w"), ensure_ascii=False, indent=1)
+Path(sys.argv[1]).write_text(json.dumps(data, ensure_ascii=False, indent=1))
 print(len(PAGES), "pages")
