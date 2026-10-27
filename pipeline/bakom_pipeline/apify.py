@@ -23,7 +23,7 @@ import logging
 import os
 import re
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -300,15 +300,15 @@ PUBLISHED_FIELDS = {"tiktok": ("createTimeISO", "createTime"), "instagram": ("ti
 def _published(platform: str, item: dict) -> datetime | None:
     raw = next((item[f] for f in PUBLISHED_FIELDS[platform] if item.get(f)), None)
     if isinstance(raw, (int, float)):
-        return datetime.fromtimestamp(raw, timezone.utc)
+        return datetime.fromtimestamp(raw, UTC)
     try:
-        ts = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+        ts = datetime.fromisoformat(str(raw))
     except ValueError:
         try:  # X: "Thu Oct 22 03:00:00 +0000 2026"
             return datetime.strptime(str(raw), "%a %b %d %H:%M:%S %z %Y")
         except ValueError:
             return None
-    return ts if ts.tzinfo else ts.replace(tzinfo=timezone.utc)
+    return ts if ts.tzinfo else ts.replace(tzinfo=UTC)
 
 
 _HASHTAG = re.compile(r"#(\w+)")

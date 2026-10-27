@@ -104,7 +104,7 @@ def run(con: psycopg.Connection, job: dict) -> psycopg.Connection:
                where id = %s and status = 'running'""",
             (name, pdf, html, Jsonb(data), summary(data), data.get("narrative_source", "template"), sample, jid))
         log.info("laporan %s #%s selesai (%d KB%s)", job["kind"], jid, len(pdf) // 1024, ", data contoh" if sample else "")
-    except Exception as exc:  # noqa: BLE001 - the row is the error report the page shows
+    except Exception as exc:  # any failure: the row is the error report the page shows
         log.exception("laporan #%s gagal", jid)
         con = db.alive(con)
         con.execute("update report_jobs set status = 'failed', finished_at = now(), error = %s where id = %s",

@@ -1,12 +1,16 @@
 """Parse Media Summary v2 'Berita kunci' pages (pdftotext -raw) into berita_kunci page dicts."""
-import json, re, sys
+import json
+import re
+import sys
+from pathlib import Path
+
 S = sys.argv[1]
 SKIP = re.compile(r"^(Media Summary|DOKUMEN INTERNAL|Tidak untuk disebarluaskan|Senin, 26 Oktober 2026|BAKOM RI - Kedeputian)")
 def is_heading(l):
     return l == l.upper() and re.search(r"[A-Z]", l) and not l.startswith(("•", "Tanggal:")) and len(l) < 70
 pages = []
 for n in range(5, 10):
-    lines = [l.strip() for l in open(f"{S}/ms/t{n}.txt", encoding="utf-8") if l.strip() and not SKIP.match(l.strip())]
+    lines = [l.strip() for l in Path(f"{S}/ms/t{n}.txt").read_text(encoding="utf-8").split("\n") if l.strip() and not SKIP.match(l.strip())]
     eyebrow = lines.pop(0)
     title = []
     while lines and not is_heading(lines[0]):
@@ -37,6 +41,6 @@ for n in range(5, 10):
     pages.append({"type": "berita_kunci", "ref_page": n,
                   "header": {"eyebrow": eyebrow, "title": " ".join(title), "icon": "document"},
                   "category_label": "Kategori", "sentiment_label": "Narasi", "intro": None, "sections": sections, "footnote": footnote})
-json.dump(pages, open(f"{S}/ms_p5_9.json", "w"), ensure_ascii=False, indent=1)
+Path(f"{S}/ms_p5_9.json").write_text(json.dumps(pages, ensure_ascii=False, indent=1))
 for p in pages:
     print(p["ref_page"], p["header"]["eyebrow"], "|", p["header"]["title"][:60], "|", [(s["heading"], len(s["articles"])) for s in p["sections"]])

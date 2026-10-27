@@ -196,9 +196,9 @@ def _peta_sentimen(ctx: dict) -> dict:
     overall = {"title": "SECARA KESELURUHAN", "pos": sh["pos"], "neu": sh["neu"], "neg": sh["neg"], "score": m or 0,
                "center": _s(m), "score_caption": "Media Agenda Score", "legend": {"pos": "Judul pro pemerintah",
                                                                                    "neu": "Netral", "neg": "Judul kontra pemerintah"},
-               "bullets": [f"Angka tengah lingkaran = Media Agenda Score (MAS) {_s(m)}: arah judul berita menurut redaksi, "
-                           f"berbobot porsi berita tiap media; {b.fmt(s['counts']['labelled'], 0)} dari "
-                           f"{b.fmt(len(ctx['rows']), 0)} judul berlabel.",
+               "bullets": [(f"Angka tengah lingkaran = Media Agenda Score (MAS) {_s(m)}: arah judul berita menurut redaksi, "
+                            f"berbobot porsi berita tiap media; {b.fmt(s['counts']['labelled'], 0)} dari "
+                            f"{b.fmt(len(ctx['rows']), 0)} judul berlabel."),
                            f"{b.fmt(sh['pos'])}% judul pro pemerintah, terbanyak di " + ", ".join(pro) + ".",
                            f"{b.fmt(sh['neg'])}% judul kontra, terbanyak di " + ", ".join(kontra) + "."]}
     rows = [{"label": c["label"], "neg": round(c["shares"]["neg"]), "neu": round(c["shares"]["neu"]),
@@ -491,12 +491,12 @@ def _medsos_lanjutan(ctx: dict) -> dict:
     notes = [f"{b.fmt(len(ctx['posts']), 0)} unggahan publik dalam 24 jam terpetakan ke {len(by_issue)} isu; "
              f"sepekan terakhir {b.fmt(len(ctx['posts_7d']), 0)} unggahan"
              + (f", terbanyak pada {b.short(peak[0])} ({b.fmt(len(peak[1]), 0)} unggahan)." if peak else "."),
-             f"Komentar warga, PRS (Public Reaction Score), dan narasi unggahan: {b.PENDING.lower()}; angka di halaman ini "
-             "hanya volume dan interaksi."]
+             (f"Komentar warga, PRS (Public Reaction Score), dan narasi unggahan: {b.PENDING.lower()}; angka di halaman ini "
+              "hanya volume dan interaksi.")]
     if rows:
         notes.insert(1, f"Interaksi tertinggi ada di isu {rows[0]['isu']} ({rows[0]['interaksi']} interaksi pada satu unggahan).")
     return {"type": "medsos_lanjutan",
-            "header": bm._header("PERCAKAPAN MEDIA SOSIAL (LANJUTAN)", f"Unggahan dengan interaksi tertinggi per isu; "
+            "header": bm._header("PERCAKAPAN MEDIA SOSIAL (LANJUTAN)", "Unggahan dengan interaksi tertinggi per isu; "
                                  "komentar warga belum terhubung", "globe-chat"),
             "comments_title": f"KOMENTAR TERATAS · komentar warga per isu: {b.PENDING.lower()} (komentar belum dihimpun)",
             "comments": [],
@@ -521,7 +521,7 @@ def _pangsa(ctx: dict) -> dict:
     x_max, x_step = bm._nice(max((r["pos"] + r["neu"] + r["neg"] for r in rows), default=1), 4)
     bullets = [", ".join(f"{r['label']} ({b.fmt(r['pct'])}%)" for r in rows[:4]) + " paling sering disebut."] if rows else []
     pro = sorted(rows, key=lambda r: -r["score"])[:3]
-    bullets += [f"MAS tertinggi: " + ", ".join(f"{r['label']} ({_s(r['score'])})" for r in pro) + "."] if pro else []
+    bullets += ["MAS tertinggi: " + ", ".join(f"{r['label']} ({_s(r['score'])})" for r in pro) + "."] if pro else []
     bakom = next((r for r in rows if r["label"] == "Bakom"), None)
     bullets += [f"Bakom disebut {b.fmt(bakom['pct'])}% dari sebutan lembaga (MAS {_s(bakom['score'])})."] if bakom else []
     return {"title": "2 · PANGSA SUARA KEMENTERIAN/LEMBAGA", "caption": "Persen sebutan · Media Agenda Score (MAS)",
@@ -725,14 +725,14 @@ def series(rows: list[dict], officials: list[dict], cluster_names: dict[str, str
     holders: dict[str, list[dict]] = {}
     for o in _gov(officials):
         holders.setdefault(jabatan_of(o["position"]), []).append(o)
+    cell = lambda acc, th: {"mas": _mas_of(acc.get("num"), acc.get("den")), "n": int(acc.get("n", 0)),
+                            "ns": int(acc.get("ns", 0)), "npos": int(acc.get("npos", 0)),
+                            "nneg": int(acc.get("nneg", 0)), "ind": 0 < acc.get("ns", 0) < th}
+    kl = lambda d, th: sorted(({"key": k, "name": cluster_names.get(k, k), **cell(acc, th)} for k, acc in d.items()),
+                              key=lambda x: -x["n"])
     out = []
     for name, j in jab.items():
         hs = sorted(holders.get(name, []), key=lambda o: not re.search(r"\d{4}", o["position"]))
-        cell = lambda acc, th: {"mas": _mas_of(acc.get("num"), acc.get("den")), "n": int(acc.get("n", 0)),
-                                "ns": int(acc.get("ns", 0)), "npos": int(acc.get("npos", 0)),
-                                "nneg": int(acc.get("nneg", 0)), "ind": 0 < acc.get("ns", 0) < th}
-        kl = lambda d, th: sorted(({"key": k, "name": cluster_names.get(k, k), **cell(acc, th)} for k, acc in d.items()),
-                                  key=lambda x: -x["n"])
         out.append({"jabatan": name, "holders": hs, "holder": " → ".join(o["name"] for o in hs) or name,
                     "photo": hs[-1]["name"] if hs else name, "institution": hs[-1]["institution_abbr"] if hs else None,
                     "weeks": [cell(acc, IND_WEEK) for acc in j["weeks"]],

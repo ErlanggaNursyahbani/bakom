@@ -3,9 +3,10 @@ v2 reference (24 slides, 16:9), transcribed. Text verbatim; chart positions read
 import json
 import os
 import sys
+from pathlib import Path
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CARDS = json.load(open(os.path.join(HERE, "pj_p8_13.json"), encoding="utf-8"))
+CARDS = json.loads(Path(os.path.join(HERE, "pj_p8_13.json")).read_text(encoding="utf-8"))
 SRC = "Data per 26 Oktober 2026, 06.15 WIB."
 
 
@@ -333,5 +334,5 @@ data = {"kind": "pejabat", "date": "2026-10-26", "date_label": "Senin, 26 Oktobe
                   "data_line": "Data per Senin, 26 Oktober 2026, pukul 06.15 WIB · berita 24 Okt 19.00–26 Okt 06.15 · v2: peta kuadran 21 pejabat",
                   "audience": "Untuk Kepala Bakom dan pimpinan K/L"},
         "pages": PAGES}
-json.dump(data, open(sys.argv[1], "w"), ensure_ascii=False, indent=1)
+Path(sys.argv[1]).write_text(json.dumps(data, ensure_ascii=False, indent=1))
 print(len(PAGES) + 1, "pages")

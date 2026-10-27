@@ -7,7 +7,8 @@ from datetime import datetime, timedelta
 import pytest
 
 from bakom_pipeline.config import WIB
-from bakom_pipeline.reports import build_common, build_topik as t, render, scores, writer
+from bakom_pipeline.reports import build_common, render, scores, writer
+from bakom_pipeline.reports import build_topik as t
 
 END = datetime(2026, 10, 26, 7, tzinfo=WIB)
 

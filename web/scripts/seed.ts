@@ -30,7 +30,8 @@ const warn = (m: string) => warnings.push(m);
 const str = (v: unknown): string | null => (v === null || v === undefined || v === "" ? null : String(v));
 const num = (v: unknown): number | null => {
   if (v === null || v === undefined || v === "") return null;
-  const n = typeof v === "number" ? v : Number(String(v).replace("%", "").replace(",", "."));
+  // Number parsing of seed cells ("12,5%"), not sanitisation.
+  const n = typeof v === "number" ? v : Number(String(v).replace("%", "").replace(",", ".")); // nosemgrep: javascript.lang.security.audit.incomplete-sanitization.incomplete-sanitization
   return Number.isFinite(n) ? n : null;
 };
 const int = (v: unknown): number | null => {

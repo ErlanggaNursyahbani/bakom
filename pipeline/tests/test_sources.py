@@ -1,6 +1,6 @@
 import os
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
@@ -15,11 +15,11 @@ def test_rss_parse_and_rows(fixture_bytes):
     rows = [rss.to_row(i, "contoh", "Contoh", "id", "2026-10-21T08:00:00+00:00") for i in items]
     first, undated, empty = rows
     assert first["url"] == "https://www.example.co.id/berita/1/mbg-jangkau"
-    assert first["published_at"] == datetime(2026, 10, 21, 3, tzinfo=timezone.utc)
+    assert first["published_at"] == datetime(2026, 10, 21, 3, tzinfo=UTC)
     assert first["source"] == "pipeline:rss" and first["raw_id"] == first["url"]
     assert "@warga" not in first["snippet"] and "0812" not in first["snippet"]
     assert "makan bergizi gratis" in first["snippet"]
-    assert undated["published_at"] == datetime(2026, 10, 20, 5, tzinfo=timezone.utc)
+    assert undated["published_at"] == datetime(2026, 10, 20, 5, tzinfo=UTC)
     assert empty is None
 
 
@@ -41,7 +41,7 @@ def test_gdelt_rows_map_domain_to_outlet(fixture_json):
     names = ingest.outlet_by_domain()
     kompas, globe = (gdelt.to_row(a, "karhutla", names, "t") for a in arts)
     assert kompas["outlet"] == "Kompas" and kompas["lang"] == "id"
-    assert kompas["published_at"] == datetime(2026, 10, 21, 3, 15, tzinfo=timezone.utc)
+    assert kompas["published_at"] == datetime(2026, 10, 21, 3, 15, tzinfo=UTC)
     assert kompas["provenance"]["gdelt_issues"] == ["karhutla"]
     assert globe["outlet"] == "Jakarta Globe" and globe["lang"] == "en"
 
@@ -99,7 +99,7 @@ def test_gdelt_empty_body_means_no_match():
 
 
 def test_persist_and_prune_raw(tmp_path):
-    ts = datetime(2026, 10, 21, 1, tzinfo=timezone.utc)
+    ts = datetime(2026, 10, 21, 1, tzinfo=UTC)
     ingest.persist_raw("rss", [{"a": 1}, {"a": 2}], ts, tmp_path)
     ingest.persist_raw("rss", [{"a": 3}], ts, tmp_path)
     path = tmp_path / "rss" / "2026-10-21.jsonl"

@@ -63,7 +63,7 @@ MBG_LAIN = {"key": "mbg-lain", "name": "Lainnya", "short": "Lainnya"}
 
 def _pattern(words: list[str]) -> re.Pattern:
     alts = sorted((r"\s+".join(map(re.escape, w.split())) for w in words), key=len, reverse=True)
-    return re.compile(r"(?<!\w)(?:" + "|".join(alts) + r")(?!\w)", re.I)
+    return re.compile(r"(?<!\w)(?:" + "|".join(alts) + r")(?!\w)", re.IGNORECASE)
 
 
 _MEDIA_PAT = {r["key"]: _pattern(r["keywords"]) for r in MEDIA if r.get("keywords")}

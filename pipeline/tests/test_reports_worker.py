@@ -20,12 +20,14 @@ def con(monkeypatch):
     monkeypatch.setattr(worker.writer.shutil, "which", lambda _: None)  # no Claude Code: template narrative
     monkeypatch.setattr(worker, "env", lambda name: "1")  # development: fixtures stand in for missing builders
     monkeypatch.setattr(render, "html_to_pdf", lambda html, out: (out.write_bytes(b"%PDF-1.4 uji"), out)[1])
+    # loop() closes its connection on return; keep this one open so the test can read the job and roll back.
+    monkeypatch.setattr(c, "close", lambda: None)
     c.execute("delete from report_jobs")
     c.execute("""insert into users (email, name, role, password_hash)
                  values ('worker@bakom.test', 'Uji Worker', 'analyst', 'x') on conflict (email) do nothing""")
     yield c
     c.rollback()
-    c.close()
+    psycopg.Connection.close(c)
 
 
 def queue(con, kind="daily_lite", day="2026-10-26", **cols):
@@ -40,7 +42,8 @@ def job(con, jid):
     return con.execute("select * from report_jobs where id = %s", (jid,)).fetchone()
 
 
-def test_queued_job_runs_to_a_private_sample_report(con):
+def test_queued_job_runs_to_a_private_sample_report(con, monkeypatch):
+    monkeypatch.delitem(worker.BUILDERS, "daily_lite")  # the fixture stands in for a kind with no builder
     jid = queue(con)
     assert worker.loop(con, once=True) == 1
     j = job(con, jid)
@@ -59,6 +62,7 @@ def test_oldest_job_is_claimed_first(con):
 
 def test_without_the_dev_flag_a_kind_without_builder_is_not_available(con, monkeypatch):
     monkeypatch.setattr(worker, "env", lambda name: "")
+    monkeypatch.delitem(worker.BUILDERS, "daily_lite")
     jid = queue(con)
     worker.loop(con, once=True)
     assert job(con, jid)["status"] == "failed" and "belum tersedia" in job(con, jid)["error"]
@@ -66,6 +70,7 @@ def test_without_the_dev_flag_a_kind_without_builder_is_not_available(con, monke
 
 def test_a_failure_is_written_to_the_row(con, monkeypatch):
     monkeypatch.delitem(worker.FIXTURE, "topik")  # a kind with neither builder nor fixture
+    monkeypatch.delitem(worker.BUILDERS, "topik")
     jid = queue(con, kind="topik")
     worker.loop(con, once=True)
     j = job(con, jid)

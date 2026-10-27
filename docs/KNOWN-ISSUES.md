@@ -230,3 +230,10 @@ Whole change `4663b29..HEAD` checked together: tsc, eslint `src`, vitest, `npm r
 - [ ] **Pipeline clusters and outlets carry no PDF page**, so the cluster drawer shows no "Sumber: …" line; key articles stay curated-only (`articles.cluster_key` is not set by the pipeline).
 - [ ] **The daily Score Narasi of a day changes with later editions** (more labels, full day instead of 00.00–07.00): each sync rewrites the pipeline points of its whole timeline window, so the newest sync wins.
 
+
+## CI green on main (2026-10-27, branch `lv2/ci`)
+
+- [x] **pipeline:** ruff 0.17.1 (CI pin, no config before) flagged 145 issues; fixed in code. `[tool.ruff] line-length = 120` added so the import sorter matches the code's width. The DB tests had never run in CI (lint failed first): `test_reports_worker.py` was stale after the worker began closing its connection and every kind got a builder; fixed in the test.
+- [x] **web:** `quick-reports.int.test.ts` relied on a seeded bakom_test (Prabowo/Gibran in `officials`, a later edition so D2 is not the "latest = now" window). The test now creates both itself.
+- [x] **semgrep:** real fix: AES-GCM decrypt pins `authTagLength: 16` (+ unit test); `scripts/avatars/wd.py` refuses non-https URLs. The rest are reviewed false positives with a `nosemgrep: <rule>` and a reason on the line.
+- [x] **security:** gitleaks findings were all false positives (seed slugs, the common-password list, a fake test key); silenced by fingerprint in `.gitleaksignore`. osv-scanner, npm audit and pip-audit were clean locally.

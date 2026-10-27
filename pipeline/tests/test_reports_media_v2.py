@@ -39,13 +39,13 @@ def test_20okt_media_summary_still_uses_its_own_score():
 
 # ---------------------------------------------------------------------------- DB builder (build_media_v2), no DB
 
-import copy  # noqa: E402
-import re  # noqa: E402
-from datetime import datetime  # noqa: E402
+import copy
+import re
+from datetime import datetime
 
-from bakom_pipeline.config import WIB  # noqa: E402
-from bakom_pipeline.reports import build_common as b  # noqa: E402
-from bakom_pipeline.reports import build_media_v2 as v2  # noqa: E402
+from bakom_pipeline.config import WIB
+from bakom_pipeline.reports import build_common as b
+from bakom_pipeline.reports import build_media_v2 as v2
 
 
 class FakeCon:

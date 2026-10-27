@@ -1,8 +1,12 @@
 """Media v2 p17 (klaster per tokoh per bulan) and p18-19 (profil tokoh) from pdftotext -raw."""
-import json, re, sys
+import json
+import re
+import sys
+from pathlib import Path
+
 S = sys.argv[1]
 SKIP = re.compile(r"^(Media Summary|DOKUMEN INTERNAL|Tidak untuk disebarluaskan|Senin, 26 Oktober 2026|BAKOM RI - Kedeputian)")
-lines = lambda n: [l.strip() for l in open(f"{S}/ms/t{n}.txt", encoding="utf-8") if l.strip() and not SKIP.match(l.strip())]
+lines = lambda n: [l.strip() for l in Path(f"{S}/ms/t{n}.txt").read_text(encoding="utf-8").split("\n") if l.strip() and not SKIP.match(l.strip())]
 
 def score(tok):
     ind = tok.endswith("*"); t = tok.rstrip("*").replace("±", "").replace("−", "-").replace(",", ".")
@@ -63,8 +67,8 @@ def profiles(n):
         cards.append({"jabatan": jab, "holder": holder, "months": months, "klaster": klaster, "text": " ".join(body), "headlines": heads})
     return {"title": " ".join(title), "cards": cards, "footnote": " ".join(foot)}
 
-json.dump({"p17": p17, "p18": profiles(18), "p19": profiles(19)}, open(f"{S}/ms_p17_19.json", "w"), ensure_ascii=False, indent=1)
-d = json.load(open(f"{S}/ms_p17_19.json"))
+Path(f"{S}/ms_p17_19.json").write_text(json.dumps({"p17": p17, "p18": profiles(18), "p19": profiles(19)}, ensure_ascii=False, indent=1))
+d = json.loads(Path(f"{S}/ms_p17_19.json").read_text(encoding="utf-8"))
 print(len(d["p17"]["rows"]), [r["tokoh"] for r in d["p17"]["rows"]], len(d["p17"]["notes"]))
 for k in ("p18", "p19"):
     print(k, d[k]["title"][:60], [(c["jabatan"], c["holder"][:20], [m["mas"] for m in c["months"]], c["klaster"][:30], len(c["headlines"])) for c in d[k]["cards"]])

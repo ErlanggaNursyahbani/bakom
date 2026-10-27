@@ -737,7 +737,7 @@ def scatter_logos(points, width=560, height=440, x_label="Jumlah berita (skala l
                         A[0] -= d
                         B[0] += d
         for it in items:
-            hw, hh = box(it)
+            hw, _ = box(it)
             it[0] = min(max(it[0], x0 + hw), x1 - hw)
             it[1] = min(max(it[1], y0 + it[3] / 2 + 2), y1 - it[3] / 2 - 14)
         if not moved:

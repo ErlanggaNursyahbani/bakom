@@ -5,7 +5,7 @@ from datetime import datetime
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 SNIPPET_CHARS = 400
-_TRACKING = re.compile(r"^(utm_.*|fbclid|gclid|dclid|mc_[a-z]+|ref|ref_src|_ga|amp|output|from|src|source)$", re.I)
+_TRACKING = re.compile(r"^(utm_.*|fbclid|gclid|dclid|mc_[a-z]+|ref|ref_src|_ga|amp|output|from|src|source)$", re.IGNORECASE)
 _TAG = re.compile(r"<[^>]+>")
 # Privacy rule (docs/ops/klasifikasi-data.md): no citizen handles, e-mails or phone numbers are stored
 # or sent to TypeSafe, so all three are dropped from every title/snippet.

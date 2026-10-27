@@ -48,5 +48,5 @@ def mas_by(rows: list[dict], weights: dict[str, float], key) -> dict:
 
 def prs(*_args, **_kwargs) -> None:
     """Public Reaction Score: None until comment data exists (see module docstring)."""
-    return None
+    return
 

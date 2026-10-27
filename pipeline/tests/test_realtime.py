@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import pytest
@@ -77,7 +77,7 @@ def test_nothing_new_skips_label_and_score(monkeypatch):
     out = cli.label_and_score(None, {}, new=3)
     assert [r["flow"] for r in out] == ["label", "score"] and calls == ["label", ("score", None)]
     calls.clear()
-    as_of = datetime(2026, 10, 22, tzinfo=timezone.utc)
+    as_of = datetime(2026, 10, 22, tzinfo=UTC)
     out = cli.label_and_score(None, {}, new=0, as_of=as_of)  # the freeze scores even without new articles
     assert [r["flow"] for r in out] == ["freeze"] and calls == [("score", as_of)]
 
@@ -111,7 +111,7 @@ def test_edition_date_rolls_over_after_07_wib():
     assert score.edition_date(_wib(22, 7)) == "2026-10-22"          # the freeze's as_of closes edition 22
     assert score.edition_date(_wib(22, 7, 0, 1)) == "2026-10-23"    # later runs build the next edition
     assert score.edition_date(_wib(22, 23, 55)) == "2026-10-23"
-    assert score.edition_date(datetime(2026, 10, 22, 0, tzinfo=timezone.utc)) == "2026-10-22"  # 07:00 WIB in UTC
+    assert score.edition_date(datetime(2026, 10, 22, 0, tzinfo=UTC)) == "2026-10-22"  # 07:00 WIB in UTC
 
 
 def test_freeze_as_of_is_the_latest_07_wib():

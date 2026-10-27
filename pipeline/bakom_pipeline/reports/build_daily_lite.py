@@ -192,7 +192,7 @@ def _ringkasan(ctx: dict) -> dict:
         scored = sorted([i for i in iss if i["mas"] is not None], key=lambda i: i["mas"])
         if scored:
             temuan.append({"label": "Arah judul berita",
-                           "text": f"MAS (Media Agenda Score) paling kontra: "
+                           "text": "MAS (Media Agenda Score) paling kontra: "
                                    + _fit([f"{i['label']} ({_mas(i)})" for i in scored[:3]], 140, end="")
                                    + f". Paling pro: {scored[-1]['label']} ({_mas(scored[-1])})."})
     c = b.counts(ctx["issue_rows"])

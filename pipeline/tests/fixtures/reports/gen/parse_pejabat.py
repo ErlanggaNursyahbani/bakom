@@ -1,5 +1,9 @@
 """Peta Pernyataan Pejabat p8-p13: statement cards, from pdftotext -raw."""
-import json, re, sys
+import json
+import re
+import sys
+from pathlib import Path
+
 S = sys.argv[1]
 HEADLINES = {
     301: "Menkes Budi Gunadi Pakai Oksigen Usai Tinjau Karhutla, Bantah Sesak Napas: Saya Sedang Edukasi",
@@ -17,7 +21,7 @@ HEADLINES = {
 }
 pages = []
 for n in range(8, 14):
-    L = [l.strip() for l in open(f"{S}/pp/t{n}.txt", encoding="utf-8") if l.strip()]
+    L = [l.strip() for l in Path(f"{S}/pp/t{n}.txt").read_text(encoding="utf-8").split("\n") if l.strip()]
     L = [l for l in L if not l.startswith(("Bakom RI - Kedeputian", "Sumber: artikel berita terbit"))]
     eyebrow, title = L[0], L[1]
     cards, i = [], 2
@@ -47,6 +51,6 @@ for n in range(8, 14):
         else:
             i += 1
     pages.append({"eyebrow": eyebrow, "title": title, "cards": cards})
-json.dump(pages, open(f"{S}/pj_p8_13.json", "w"), ensure_ascii=False, indent=1)
+Path(f"{S}/pj_p8_13.json").write_text(json.dumps(pages, ensure_ascii=False, indent=1))
 for p in pages:
     print(p["eyebrow"], [(c["no"], c["tag"], c["arah"], c["vm"], c["outlet"], c["arahan"][-30:]) for c in p["cards"]])

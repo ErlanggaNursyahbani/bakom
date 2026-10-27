@@ -1,0 +1,26 @@
+# gitleaks false positives (CI `security` job scans the full history). Each line is one finding's fingerprint
+# (commit:file:rule:line), so only that exact historical finding is silenced; anything new still fails.
+# All reviewed 2026-10-27, none is a credential:
+# - data/seed/edition-2026-10-20/*.json, reports/clusters.py: "key"/"cluster_key" hold issue/cluster slugs.
+# - web/src/lib/auth/common-passwords.ts: the public common-password blocklist the password check rejects.
+# - pipeline/tests/test_label.py: the fake "ts_live_SECRET..." key the test proves is never logged.
+# - deploy/imac/README.md: prose and a dry-run command line, no value.
+c8cc60013017078c6f2ad5c914bcb040a7ee64a9:deploy/imac/README.md:generic-api-key:17
+c8cc60013017078c6f2ad5c914bcb040a7ee64a9:pipeline/bakom_pipeline/reports/clusters.py:generic-api-key:12
+83476c8abfc75532d95ec3cec189cec7c1fe655c:web/src/lib/auth/common-passwords.ts:generic-api-key:40
+83476c8abfc75532d95ec3cec189cec7c1fe655c:web/src/lib/auth/common-passwords.ts:generic-api-key:82
+83476c8abfc75532d95ec3cec189cec7c1fe655c:web/src/lib/auth/common-passwords.ts:generic-api-key:140
+83476c8abfc75532d95ec3cec189cec7c1fe655c:web/src/lib/auth/common-passwords.ts:generic-api-key:229
+83476c8abfc75532d95ec3cec189cec7c1fe655c:web/src/lib/auth/common-passwords.ts:linkedin-client-secret:1172
+5ffdcfd3b07c5f4555d1f7ee6f45b44880aeea97:pipeline/tests/test_label.py:generic-api-key:59
+4c61aacbfd066621f008a5485d900d5fb7111b73:data/seed/edition-2026-10-20/clusters.json:generic-api-key:3
+4c61aacbfd066621f008a5485d900d5fb7111b73:data/seed/edition-2026-10-20/recommendations.json:generic-api-key:626
+4c61aacbfd066621f008a5485d900d5fb7111b73:data/seed/edition-2026-10-20/key_articles.json:generic-api-key:15
+4c61aacbfd066621f008a5485d900d5fb7111b73:data/seed/edition-2026-10-20/key_articles.json:generic-api-key:34
+4c61aacbfd066621f008a5485d900d5fb7111b73:data/seed/edition-2026-10-20/key_articles.json:generic-api-key:53
+4c61aacbfd066621f008a5485d900d5fb7111b73:data/seed/edition-2026-10-20/key_articles.json:generic-api-key:71
+4c61aacbfd066621f008a5485d900d5fb7111b73:data/seed/edition-2026-10-20/key_articles.json:generic-api-key:90
+4c61aacbfd066621f008a5485d900d5fb7111b73:data/seed/edition-2026-10-20/briefs.json:generic-api-key:71
+4c61aacbfd066621f008a5485d900d5fb7111b73:data/seed/edition-2026-10-20/briefs.json:generic-api-key:79
+4c61aacbfd066621f008a5485d900d5fb7111b73:data/seed/edition-2026-10-20/briefs.json:generic-api-key:284
+4c61aacbfd066621f008a5485d900d5fb7111b73:data/seed/edition-2026-10-20/briefs.json:generic-api-key:372

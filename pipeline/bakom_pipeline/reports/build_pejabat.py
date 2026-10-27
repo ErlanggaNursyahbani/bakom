@@ -34,17 +34,17 @@ SPEECH = re.compile(
     r"nyatakan|menyatakan|mengatakan|umumkan|mengumumkan|janji|berjanji|desak|mendesak|dorong|mendorong|tanggapi|"
     r"menanggapi|ingatkan|mengingatkan|soroti|menyoroti|lapor|melaporkan|tetapkan|menetapkan|perintahkan|"
     r"memerintahkan|instruksikan|menginstruksikan|sampaikan|menyampaikan|beberkan|membeberkan|"
-    r"says|said|urges|calls|warns|vows)(?!\w)", re.I)
+    r"says|said|urges|calls|warns|vows)(?!\w)", re.IGNORECASE)
 NUM = r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?"
 FIGURES = [  # (label, pattern): a number with its unit in a statement, for the official-figures table
-    ("Anggaran / bantuan", re.compile(rf"Rp\s?(?:{NUM})\s*(?:ribu|juta|miliar|triliun)?", re.I)),
-    ("Luas", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:ribu\s+|juta\s+)?(?:ha|hektare|hektar)(?!\w)", re.I)),
-    ("Titik panas / titik api", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:titik(?:\s+(?:api|panas))?|hotspot)(?!\w)", re.I)),
-    ("Orang", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:ribu\s+|juta\s+)?(?:orang|jiwa|korban|warga|petugas|tersangka|individu|siswa|pekerja)(?!\w)", re.I)),
-    ("Perusahaan / korporasi", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:perusahaan|korporasi)(?!\w)", re.I)),
-    ("Persentase", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:%|persen)", re.I)),
-    ("Wilayah", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:provinsi|kabupaten(?:/kota)?|kab/kota|kota|desa|kecamatan)(?!\w)", re.I)),
-    ("Tonase", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:ribu\s+|juta\s+)?ton(?!\w)", re.I)),
+    ("Anggaran / bantuan", re.compile(rf"Rp\s?(?:{NUM})\s*(?:ribu|juta|miliar|triliun)?", re.IGNORECASE)),
+    ("Luas", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:ribu\s+|juta\s+)?(?:ha|hektare|hektar)(?!\w)", re.IGNORECASE)),
+    ("Titik panas / titik api", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:titik(?:\s+(?:api|panas))?|hotspot)(?!\w)", re.IGNORECASE)),
+    ("Orang", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:ribu\s+|juta\s+)?(?:orang|jiwa|korban|warga|petugas|tersangka|individu|siswa|pekerja)(?!\w)", re.IGNORECASE)),
+    ("Perusahaan / korporasi", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:perusahaan|korporasi)(?!\w)", re.IGNORECASE)),
+    ("Persentase", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:%|persen)", re.IGNORECASE)),
+    ("Wilayah", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:provinsi|kabupaten(?:/kota)?|kab/kota|kota|desa|kecamatan)(?!\w)", re.IGNORECASE)),
+    ("Tonase", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:ribu\s+|juta\s+)?ton(?!\w)", re.IGNORECASE)),
 ]
 
 
@@ -177,8 +177,8 @@ def speaks(a: dict, pattern: re.Pattern) -> int | None:
     right after a speech verb ("..., kata Kepala BNPB"). The position (title first) or None when it does not speak."""
     for off, t in ((0, a["title"]), (1000, a["snippet"] or "")):
         for m in pattern.finditer(t):
-            if (re.match(rf"[^,;.]{{0,60}}?(?::|[\"“”]|{SPEECH.pattern})", t[m.end():], re.I)
-                    or re.search(rf"{SPEECH.pattern}\s+(?:\w+\s+){{0,2}}$", t[:m.start()], re.I)):
+            if (re.match(rf"[^,;.]{{0,60}}?(?::|[\"“”]|{SPEECH.pattern})", t[m.end():], re.IGNORECASE)
+                    or re.search(rf"{SPEECH.pattern}\s+(?:\w+\s+){{0,2}}$", t[:m.start()], re.IGNORECASE)):
                 return off + m.start()
     return None
 
