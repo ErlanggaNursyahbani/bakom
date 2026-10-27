@@ -352,3 +352,14 @@ def _safe(fn, row):
         return r, res, None
     except Exception as exc:  # noqa: BLE001
         return row, None, exc
+
+
+def run_with_fallback(con: psycopg.Connection, dry_run: bool = False, limit: int = 2000) -> dict:
+    """Jev first; when it cannot answer at all (no credits, outage) Claude Code labels the titles instead."""
+    try:
+        return run(con, dry_run=dry_run, limit=limit)
+    except RuntimeError as exc:
+        log.warning("label Jev gagal, pakai Claude Code: %s", str(exc)[:160])
+        from . import label_claude
+        out = label_claude.run(con, dry_run=dry_run, limit=limit)
+        return {**out, "jev_error": str(exc)[:200]}

@@ -98,7 +98,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         if "label" in steps:
             con = _revive(con)  # the ingest can outlast Neon's idle timeout
             writer = None if args.dry_run else con
-            results.append(db.track(writer, "label", meta, lambda: label.run(con, dry_run=args.dry_run, limit=args.limit)))
+            results.append(db.track(writer, "label", meta, lambda: label.run_with_fallback(con, dry_run=args.dry_run, limit=args.limit)))
         if "score" in steps:
             con = _revive(con)
             writer = None if args.dry_run else con
@@ -112,7 +112,7 @@ def label_and_score(con, meta: dict, new: int, as_of: datetime | None = None) ->
     """Label + rescore only when `new` articles arrived; the freeze (as_of set) always scores."""
     results = []
     if new:
-        results.append(db.track(con, "label", meta, lambda: label.run(con, limit=realtime.LABEL_LIMIT)))
+        results.append(db.track(con, "label", meta, lambda: label.run_with_fallback(con, limit=realtime.LABEL_LIMIT)))
     if new or as_of:
         results.append(db.track(con, "freeze" if as_of else "score", meta, lambda: score.run(con, as_of=as_of)))
     return results
@@ -185,7 +185,7 @@ def cmd_backfill(args: argparse.Namespace) -> int:
             db.track(writer, "backfill", {**meta, "step": "ingest"},
                      lambda: backfill.ingest(con, writer, keys, today, args.days)),
             db.track(writer, "backfill", {**meta, "step": "label"},
-                     lambda: label.run(con, dry_run=args.dry_run, limit=args.limit)),
+                     lambda: label.run_with_fallback(con, dry_run=args.dry_run, limit=args.limit)),
             db.track(writer, "backfill", {**meta, "step": "score"},
                      lambda: backfill.score_days(con, today, args.days, args.dry_run)),
         ]
