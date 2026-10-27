@@ -1,7 +1,7 @@
 """python -m bakom_pipeline run [--since 24h] [--dry-run] [--steps ingest,label,score] | backfill [--days 7] [--dry-run]
 | rescore [--dry-run] | label-oneshot FILE [--dry-run] | realtime | search | freeze | retention | status | serve
 | apify --platform tiktok|instagram|x|facebook|youtube|threads --max-items N [--since 24h] [--dry-run]  (locked, see apify.py)
-| report --kind daily|media|mbg|daily_lite|media_v2 [--date YYYY-MM-DD] [--fixture PATH] [--out DIR] [--store] [--html-only]
+| report --kind daily|media|mbg|daily_lite|media_v2|pejabat [--date YYYY-MM-DD] [--fixture PATH] [--out DIR] [--store] [--html-only]
 | worker [--once]"""
 import argparse
 import json
@@ -299,7 +299,7 @@ def cmd_report(args: argparse.Namespace) -> int:
             data = getattr(module, f"build_{args.kind}")(con, day)
         html = render.render_html(args.kind, data)
         os.makedirs(args.out, exist_ok=True)
-        name = render.filename(args.kind, data.get("date", day))
+        name = render.filename(args.kind, data.get("date", day), (data.get("params") or {}).get("issue"))
         if args.html_only:
             path = os.path.join(args.out, name.removesuffix(".pdf") + ".html")
             with open(path, "w", encoding="utf-8") as f:
@@ -410,7 +410,7 @@ def main(argv: list[str] | None = None) -> int:
     af.add_argument("--dry-run", action="store_true", help="cetak aktor, input, jendela dan estimasi biaya; tanpa memanggil Apify")
     af.set_defaults(func=cmd_apify)
     rp = sub.add_parser("report", help="render laporan PDF (Daily Brief, Media Summary, Media Summary MBG/BGN, Daily Brief Lite)")
-    rp.add_argument("--kind", required=True, choices=["daily", "media", "mbg", "daily_lite", "media_v2"])
+    rp.add_argument("--kind", required=True, choices=["daily", "media", "mbg", "daily_lite", "media_v2", "pejabat"])
     rp.add_argument("--date", help="tanggal edisi YYYY-MM-DD (default hari ini WIB)")
     rp.add_argument("--fixture", help="render JSON ini apa adanya, tanpa DB")
     rp.add_argument("--out", default=".", help="folder keluaran (default folder kerja)")

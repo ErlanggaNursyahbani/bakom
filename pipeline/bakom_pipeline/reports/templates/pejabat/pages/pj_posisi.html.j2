@@ -1,0 +1,12 @@
+<style>
+.ps table.pj td { padding: 2.4pt 5pt; font-size: 7.1pt; } .ps table.pj th { padding: 4pt 5pt; font-size: 7.2pt; }
+.ps .note { font-size: 6.8pt; margin-top: 5pt; }
+</style>
+<div class="ps">
+<table class="pj"><colgroup><col style="width: 132pt"><col style="width: 104pt"><col style="width: 44pt"><col style="width: 56pt"><col style="width: 98pt"><col style="width: 74pt"><col></colgroup>
+  <thead><tr>{% for h in page.columns %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for r in page.rows %}<tr><td class="b">{{ r.pejabat }}{% if r.new_point %} <span class="gold-name">●</span>{% endif %}</td><td>{{ r.pernyataan }}</td>
+    <td class="{{ 'neg' if r.prs.rstrip('*').replace('−', '-').replace('±', '').replace(',', '.')|float <= -10 else ('pos' if r.prs.rstrip('*').replace('+', '').replace('±', '').replace(',', '.')|float >= 10 else '') }}" style="font-weight: 700">{{ r.prs }}</td><td class="{{ 'neg' if r.vm.rstrip('*').replace(',', '.')|float > 72 }}">{{ r.vm }}</td>
+    <td style="font-weight: 700; color: {{ 'var(--red)' if r.kuadran == 'Krisis Prioritas' else ('var(--gold-dark)' if r.kuadran == 'Pantau' else 'inherit') }}">{{ r.kuadran }}</td><td>{{ r.data }}</td><td>{{ r.catatan }}</td></tr>{% endfor %}</tbody>
+</table>
+<p class="note">{{ page.note }}</p></div>

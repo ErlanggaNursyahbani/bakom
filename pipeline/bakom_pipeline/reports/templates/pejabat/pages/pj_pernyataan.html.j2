@@ -1,0 +1,44 @@
+{#- Two statement cards. A card shows the article screenshot when the builder supplies one (card.screenshot = data URI,
+    reports/screenshots.py); otherwise a text crop: outlet + headline. -#}
+{% import "pejabat/_m.html.j2" as m %}
+<style>
+.st-cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28pt; height: 384pt; }
+.st { border: 0.6pt solid var(--line); border-top: 3pt solid var(--tc); padding: 9pt 12pt; display: flex; flex-direction: column; gap: 7pt; }
+.st.menekan { --tc: var(--red); } .st.sejalan { --tc: var(--green); } .st.selaras { --tc: var(--gold-dark); }
+.st-head { display: grid; grid-template-columns: 38pt 1fr auto; column-gap: 9pt; align-items: center; }
+.st-tag { width: 34pt; height: 34pt; border-radius: 50%; background: var(--navy); color: #fff; font-size: 8pt; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; }
+.st-head h3 { font-size: 11pt; color: var(--navy); } .st-head h3 span { color: var(--gold-dark); margin-right: 4pt; }
+.st-head small { font-size: 8.2pt; color: var(--muted); }
+.st-right { text-align: right; } .st-right .arah { padding: 3pt 14pt; border-radius: 3pt; }
+.st-right div { font-size: 7pt; color: var(--red); margin-top: 4pt; }
+.st-quote { position: relative; padding-left: 9pt; font-size: 9pt; line-height: 1.32; }
+.st-quote::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2.4pt; background: var(--gold); }
+.st-shot { background: var(--mist); border: 0.6pt solid var(--line); padding: 8pt; height: 118pt; overflow: hidden; }
+.st-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.st-shot .crop { background: #fff; height: 100%; padding: 10pt 12pt; }
+.st-shot .crop small { color: var(--red); font-size: 6.4pt; }
+.st-shot .crop p { font-family: Georgia, serif; font-size: 12.5pt; font-weight: 700; line-height: 1.2; margin-top: 3pt; color: #111; }
+.st-src { font-size: 7.4pt; color: var(--muted); margin-top: -3pt; } .st-src u { color: #1A3FD6; }
+.st-dampak { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8pt; }
+.st-dampak div { position: relative; padding: 5pt 7pt 6pt 9pt; font-size: 8.4pt; min-height: 52pt; }
+.st-dampak div::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2.4pt; }
+.st-dampak .p { background: var(--teal-soft); } .st-dampak .p::before { background: var(--green); }
+.st-dampak .n { background: var(--red-soft); } .st-dampak .n::before { background: var(--red); }
+.st-dampak h5 { font-size: 7.4pt; margin-bottom: 2pt; } .st-dampak .p h5 { color: var(--green); } .st-dampak .n h5 { color: var(--red); }
+.st-ar { background: var(--navy); color: #fff; font-size: 8.8pt; padding: 7pt 10pt; margin-top: auto; }
+.st-ar b { color: var(--gold-hi); }
+</style>
+<div class="st-cols">
+{% for c in page.cards %}
+  <div class="st {{ m.arah_cls(c.arah) }}">
+    <div class="st-head"><span class="st-tag">{{ c.tag }}</span><div><h3><span>#{{ c.no }}</span>{{ c.name }}</h3><small>{{ c.role }}</small></div>
+      <div class="st-right">{{ m.arah(c.arah) }}<div>Viral Meter K/L {{ c.vm }}</div></div></div>
+    <p class="st-quote">{{ c.text }}</p>
+    <div class="st-shot">{% if c.screenshot is defined and c.screenshot %}<img src="{{ c.screenshot }}" alt="">{% else %}<div class="crop"><small>{{ c.outlet }}</small><p>{{ c.headline }}</p></div>{% endif %}</div>
+    <p class="st-src">Tangkapan layar berita · <b>{{ c.outlet }}</b> · <u>{{ c.domain }}</u> ↗</p>
+    <div class="st-dampak"><div class="p"><h5>DAMPAK POSITIF</h5>{{ c.positif }}</div><div class="n"><h5>DAMPAK NEGATIF</h5>{{ c.negatif }}</div></div>
+    <div class="st-ar"><b>Arahan Bakom:</b> {{ c.arahan }}</div>
+  </div>
+{% endfor %}
+</div>

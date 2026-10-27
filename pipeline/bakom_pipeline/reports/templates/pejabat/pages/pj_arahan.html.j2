@@ -1,0 +1,5 @@
+<style>table.pj.ar td { padding: 8.8pt 8pt; font-size: 8.8pt; } .ar td.k { color: var(--red); font-weight: 700; }</style>
+<table class="pj ar"><colgroup><col style="width: 150pt"><col><col style="width: 90pt"></colgroup>
+  <thead><tr>{% for h in page.columns %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for r in page.rows %}<tr><td class="b">{{ r.pejabat }}</td><td>{{ r.arahan }}</td>
+    <td class="{{ 'k' if r.kapan == 'Hari ini' else '' }}" style="{{ '' if r.kapan == 'Hari ini' else ('color: var(--red)' if '24' in r.kapan else 'color: var(--gold-dark); font-weight: 700') }}">{{ r.kapan }}</td></tr>{% endfor %}</tbody></table>

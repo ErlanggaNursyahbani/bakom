@@ -1,0 +1,6 @@
+<style>table.pj.ag td { padding: 9pt 8pt 14pt; font-size: 8.6pt; } table.pj.ag td.sel { background: var(--red-soft) !important; color: #8E1C15; }
+.ag-ar { background: var(--navy); color: #fff; padding: 8pt 12pt; font-size: 8pt; margin-top: 10pt; } .ag-ar b { color: var(--gold-hi); }</style>
+<table class="pj ag"><colgroup><col style="width: 150pt"><col style="width: 270pt"><col style="width: 136pt"><col></colgroup>
+  <thead><tr>{% for h in page.columns %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for r in page.rows %}<tr><td class="b">{{ r.angka }}</td><td class="b">{{ r.terbaru }}</td><td style="color: var(--muted)">{{ r.sumber }}</td><td class="sel">{{ r.selisih }}</td></tr>{% endfor %}</tbody></table>
+<div class="ag-ar"><b>Arahan Bakom:</b> {{ page.arahan }}</div>

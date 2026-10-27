@@ -1044,3 +1044,124 @@ def prs_mas_bars(rows, width=300):
         body.append(_t(sx(t), bottom + 9, snum(t, 0) if t else "0", 6.3, MUTED, "middle"))
     body += [_t(sx(-100), bottom + 18, "kontra", 6, MUTED, "middle"), _t(sx(100), bottom + 18, "pro", 6, MUTED, "middle")]
     return _svg(width, bottom + 24, body, "PRS dan MAS per isu")
+
+
+# ---------- Peta Pernyataan Pejabat (26 Okt 2026 reference, 16:9) ----------
+
+PJ_TONE = {"neg": "#C8231A", "neu": "#7F8A9A", "pos": "#1F7A6E"}
+
+
+def _pj_tone(v):
+    return "neu" if v is None or -10 < v < 10 else ("pos" if v >= 10 else "neg")
+
+
+def scatter_labels(points, x_range, y_range, width=560, height=380, quadrants=None, median_y=None, median_label="",
+                   x_label="", y_label="", diamond=None, zoom_box=None):
+    """Labelled scatter on tinted quadrants (Peta Pejabat p5 main/zoom panels, p21 channels).
+    points = [{label, x, y, r?, initials?, style: filled|dashed|dot, tone?}]; quadrants = {tl, tr, bl, br: (name, fill, ink)}
+    split at x = 0 and y = median_y; diamond = {label, x, y} (the issue itself); zoom_box = (x0, x1, y0, y1) drawn dashed.
+    Labels are placed with the quadrant chart's cost function (no overlaps, short leaders)."""
+    X0, X1, Y0, Y1 = 46, width - 10, 12, height - 40
+    (xa, xb), (ya, yb) = x_range, y_range
+    sx = lambda v: X0 + (v - xa) / (xb - xa) * (X1 - X0)
+    sy = lambda v: Y1 - (v - ya) / (yb - ya) * (Y1 - Y0)
+    body = []
+    mx, my = sx(0), sy(median_y if median_y is not None else ya)
+    if quadrants:
+        for key, (x, y, w, h) in {"tl": (X0, Y0, mx - X0, my - Y0), "tr": (mx, Y0, X1 - mx, my - Y0),
+                                  "bl": (X0, my, mx - X0, Y1 - my), "br": (mx, my, X1 - mx, Y1 - my)}.items():
+            if key in quadrants and w > 0 and h > 0:
+                name, fill, ink = quadrants[key]
+                body.append(_r(x, y, w, h, fill))
+                if name:
+                    body.append(_t(x + 6 if key[1] == "l" else x + w - 6, y + 10 if key[0] == "t" else y + h - 9, name, 8,
+                                   ink, "start" if key[1] == "l" else "end", 800))
+    step_x = 10 if xb - xa <= 40 else 20
+    for t in range(int(math.ceil(xa / step_x) * step_x), int(xb) + 1, step_x):
+        body.append(_t(sx(t), Y1 + 10, f"{t:+d}".replace("-", "−").replace("+0", "0") if t else "0", 7, MUTED, "middle"))
+    step_y = 5 if yb - ya <= 40 else 20
+    for t in range(int(math.ceil(ya / step_y) * step_y), int(yb) + 1, step_y):
+        body.append(_t(X0 - 6, sy(t), str(t), 7, MUTED, "end"))
+    body += [_l(X0, Y1, X1, Y1, AXIS, 0.8), _l(X0, Y0, X0, Y1, AXIS, 0.8), _l(sx(0), Y0, sx(0), Y1, "#8D97A8", 0.8)]
+    if median_y is not None and ya < median_y < yb:
+        body += [_l(X0, my, X1, my, "#C8231A", 0.9, ' stroke-dasharray="4 3"'),
+                 _t(X1 - 4, my - 6, median_label, 6.8, "#C8231A", "end")]
+    if x_label:
+        body.append(_t((X0 + X1) / 2, Y1 + 24, x_label, 7.2, INK, "middle"))
+    if y_label:
+        body.append(f'<text font-size="7.2" fill="{INK}" text-anchor="middle" transform="translate(12 {_f((Y0 + Y1) / 2)}) rotate(-90)">{escape(y_label)}</text>')
+    if zoom_box:
+        a, b, c, d = zoom_box
+        body.append(_r(sx(a), sy(d), sx(b) - sx(a), sy(c) - sy(d), "none", 0, ' stroke="#2B3A55" stroke-width="0.8" stroke-dasharray="3 2"'))
+    bub, items = [], []
+    for p in points:
+        cx, cy = sx(p["x"]), sy(p["y"])
+        r = p.get("r", 9)
+        color = PJ_TONE[p.get("tone") or _pj_tone(p["x"])]
+        style = p.get("style", "filled")
+        if style == "filled":
+            body.append(f'<circle cx="{_f(cx)}" cy="{_f(cy)}" r="{_f(r)}" fill="{color}" stroke="#fff" stroke-width="1.6"/>')
+        elif style == "dashed":
+            body.append(f'<circle cx="{_f(cx)}" cy="{_f(cy)}" r="{_f(r)}" fill="#fff" stroke="{color}" stroke-width="1.2" stroke-dasharray="2.5 1.8"/>')
+        else:
+            body.append(f'<circle cx="{_f(cx)}" cy="{_f(cy)}" r="{_f(r)}" fill="#fff" stroke="#55627A" stroke-width="1"/>')
+        if p.get("initials"):
+            body.append(_t(cx, cy, p["initials"], max(5, r * 0.62), "#fff" if style == "filled" else color, "middle", 800))
+        bub.append((cx, cy, r))
+        if p.get("label"):
+            items.append({"name": p["label"], "c": (cx, cy, r), "bold": style == "filled"})
+    if diamond:
+        cx, cy = sx(diamond["x"]), sy(diamond["y"])
+        body.append(f'<path d="M{_f(cx)} {_f(cy - 11)} L{_f(cx + 11)} {_f(cy)} L{_f(cx)} {_f(cy + 11)} L{_f(cx - 11)} {_f(cy)} Z" '
+                    f'fill="#C8231A" stroke="#2B3A55" stroke-width="1.2"/>')
+        bub.append((cx, cy, 11))
+        items.append({"name": diamond["label"], "c": (cx, cy, 11), "bold": True})
+    for it in items:
+        it["w"], it["h"] = tw(it["name"], 7.2, it["bold"]) * 1.06 + 4, 10
+        cx, cy, r = it["c"]
+        it["cands"] = [(cx + d * math.cos(math.radians(a)) - it["w"] / 2, cy + d * math.sin(math.radians(a)) - it["h"] / 2)
+                       for d in range(int(r) + 4, int(r) + 120, 6) for a in range(0, 360, 20)]
+        it["box"] = None
+    fixed = [(X0, Y0, 110, 16), (X1 - 110, Y0, 110, 16), (X0, Y1 - 16, 90, 16), (X1 - 90, Y1 - 16, 90, 16)]
+    for _ in range(2):
+        for it in items:
+            others = [(o["box"], _leader(o["box"], o["c"])) for o in items if o is not it and o["box"]]
+            # prefer the right-hand side, as the reference labels do
+            it["box"] = min((b for b in ((bx, by, it["w"], it["h"]) for bx, by in it["cands"])
+                             if X0 + 2 <= b[0] and b[0] + b[2] <= X1 - 2 and Y0 + 2 <= b[1] and b[1] + b[3] <= Y1 - 2),
+                            key=lambda b: _label_cost(b, it["c"], others, bub, fixed) + (0 if b[0] > it["c"][0] else 25))
+    for it in items:
+        seg = _leader(it["box"], it["c"])
+        if seg:
+            body.append(_l(*seg, "#8D97A8", 0.6))
+    for it in items:
+        bx, by, w, h = it["box"]
+        body.append(_t(bx + w / 2, by + h / 2, it["name"], 7.2, INK, "middle", 800 if it["bold"] else 400, halo="#FFFFFF"))
+    return _svg(width, height, body, "Peta kuadran")
+
+
+def diverging_values(rows, width=360, x_range=(-40, 100)):
+    """PTS per pejabat (Peta Pejabat p22): bars from 0, green ≥ +10 / red ≤ −10 / grey, value at the bar end.
+    rows = [{label, value, indicative?, gold?}]"""
+    if not rows:
+        return _empty(width, 200, "PTS per pejabat")
+    size, pitch, bh, top = 7, 15.6, 9.5, 4
+    x0 = max(tw(r["label"], size) for r in rows) + 10
+    x1 = width - 34
+    lo, hi = x_range
+    sx = lambda v: x0 + (max(lo, min(v, hi)) - lo) / (hi - lo) * (x1 - x0)
+    bottom = top + len(rows) * pitch
+    body = []
+    for t in range(lo, hi + 1, 20):
+        body += [_l(sx(t), top, sx(t), bottom, GRID, 0.6, ' stroke-dasharray="2 2"'),
+                 _t(sx(t), bottom + 10, f"{t}".replace("-", "−") if t <= 0 else f"{t}", 7, MUTED, "middle")]
+    body.append(_l(sx(0), top, sx(0), bottom, "#2B3A55", 0.9))
+    for i, r in enumerate(rows):
+        cy = top + i * pitch + pitch / 2
+        v = r["value"]
+        a, b = sorted((sx(0), sx(v)))
+        body += [_t(x0 - 5, cy, r["label"], size, GOLD if r.get("gold") else INK, "end", 700 if r.get("gold") else 400),
+                 _r(a, cy - bh / 2, max(b - a, 0.6), bh, PJ_TONE[_pj_tone(v)] if abs(v) >= 10 else "#8D97A8")]
+        lab = ("±0,0" if v == 0 else snum(v)) + ("*" if r.get("indicative") else "")
+        body.append(_t(b + 3 if v >= 0 else a - 3, cy, lab, 6.6, INK, "start" if v >= 0 else "end"))
+    return _svg(width, bottom + 16, body, "PTS per pejabat")

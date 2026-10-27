@@ -26,6 +26,9 @@ REPORTS = {
     "media_v2": {"file": "Media_Summary", "accent": "gold",
                  "footer": "BAKOM RI - Kedeputian I - Media Summary - Halaman {n} dari {total}"},
     # 26 Okt 2026 reference: A4 landscape, own frame and page types under templates/lite/.
+    # 26 Okt 2026 "Peta Pernyataan Pejabat <isu>": 16:9 slides under templates/pejabat/; file name carries the issue.
+    "pejabat": {"file": "Peta_Pernyataan_Pejabat", "accent": "gold", "dir": "pejabat/",
+                "footer": "Terbatas - Halaman {n} dari {total}"},
     "daily_lite": {"file": "Daily_Brief", "suffix": "_Lite", "accent": "gold", "dir": "lite/",
                    "footer": "BAKOM RI · Kedeputian I · Daily Brief Lite · Halaman {n}"},
 }
@@ -35,9 +38,11 @@ def as_date(d: str | Date) -> Date:
     return d if isinstance(d, Date) else Date.fromisoformat(d)
 
 
-def filename(kind: str, d: str | Date) -> str:
+def filename(kind: str, d: str | Date, issue: str | None = None) -> str:
     """Daily_Brief_Bakom_20Okt2026.pdf, Media_Summary_Bakom_..., Media_Summary_MBG_Bakom_..., Daily_Brief_Bakom_26Okt2026_Lite.pdf"""
     d, r = as_date(d), REPORTS[kind]
+    if kind == "pejabat":  # Peta_Pernyataan_Pejabat_Karhutla_26Okt2026.pdf: no "Bakom", the issue instead (as the reference)
+        return f"{r['file']}_{(issue or 'Isu').title().replace(' ', '')}_{d.day}{MONTHS[d.month - 1]}{d.year}.pdf"
     return f"{r['file']}_Bakom_{d.day}{MONTHS[d.month - 1]}{d.year}{r.get('suffix', '')}.pdf"
 
 

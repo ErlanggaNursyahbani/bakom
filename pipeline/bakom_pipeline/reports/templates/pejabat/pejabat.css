@@ -1,0 +1,66 @@
+/* Peta Pernyataan Pejabat, 16:9 (960 × 540pt). Sizes in pt from the 26 Okt 2026 reference (80 dpi render × 0.9).
+   Side bars on the context, Bingkai ulang and statement-quote boxes copy the client's reference (report PDFs only). */
+:root {
+  --navy: #112A4F; --ink: #1E2A3A; --muted: #5B6676; --line: #D5DCE5; --mist: #EEF1F6; --zebra: #F4F6F9;
+  --gold: #B8912F; --gold-dark: #9A6F12; --gold-hi: #E2C77A; --beige: #F7F1E3; --teal: #2E8B84; --teal-soft: #E3F0EE;
+  --green: #1F7A6E; --red: #C8231A; --red-soft: #FBE6E4; --grey: #7F8A9A; --gold-soft: #F7EED8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #fff; }
+body { font-family: Nunito, sans-serif; color: var(--ink); font-size: 9pt; line-height: 1.32;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+b, strong, h1, h2, h3, h4 { font-weight: 700; }
+.page { position: relative; width: 960pt; height: 540pt; overflow: hidden; break-after: page; background: #fff; }
+.page:last-child { break-after: auto; }
+.seal { background: url("{{ asset('seal/bakom-seal.png') }}") center / contain no-repeat; }
+.pos { color: var(--green); } .neg { color: var(--red); } .neu { color: var(--muted); }
+.gold-name { color: var(--gold-dark); }
+.chart svg { display: block; width: 100%; height: auto; }
+
+/* cover and divider */
+.cover, .divider { background: var(--navy); color: #fff; }
+.edge { position: absolute; left: 0; top: 0; bottom: 0; width: 16pt; background: var(--gold); }
+.cover-seal { position: absolute; left: 70pt; top: 50pt; width: 106pt; height: 106pt; }
+.cover-title { position: absolute; left: 72pt; top: 190pt; right: 60pt; font-size: 29pt; line-height: 1.2; }
+.cover-lede { position: absolute; left: 72pt; top: 298pt; width: 760pt; font-size: 11.5pt; line-height: 1.38; color: #E8EDF4; }
+.cover-data { position: absolute; left: 72pt; top: 412pt; width: 560pt; font-size: 9.8pt; color: #DCE3EC; }
+.cover-class { position: absolute; left: 648pt; top: 392pt; width: 259pt; height: 83pt; background: var(--gold); padding: 9pt 14pt; line-height: 1.25; }
+.cover-class b { display: block; font-size: 12pt; } .cover-class span { display: block; font-size: 9.8pt; } .cover-class small { display: block; font-size: 8.6pt; }
+.div-main { position: absolute; left: 72pt; top: 210pt; right: 70pt; }
+.div-main h1 { font-size: 40pt; }
+.div-main p.lead { margin-top: 20pt; font-size: 12.5pt; font-weight: 700; color: var(--gold-hi); }
+.div-main dl { margin-top: 10pt; font-size: 11.5pt; display: grid; grid-template-columns: auto 1fr; column-gap: 12pt; row-gap: 5pt; }
+.div-main dt { font-weight: 700; } .div-main dd { color: #E8EDF4; }
+
+/* inner frame */
+.eyebrow { position: absolute; left: 36pt; top: 30pt; font-size: 9.3pt; font-weight: 700; color: var(--gold-dark); }
+.title { position: absolute; left: 36pt; right: 36pt; top: 50pt; font-size: 19.5pt; line-height: 1.2; color: var(--navy); }
+.content { position: absolute; left: 36pt; right: 36pt; top: 98pt; bottom: 58pt; }
+.footnote { position: absolute; left: 36pt; right: 36pt; bottom: 37pt; font-size: 6.9pt; line-height: 1.3; color: var(--muted); }
+.foot { position: absolute; left: 36pt; right: 36pt; bottom: 12pt; border-top: 4pt solid #E6E9EE; padding-top: 6pt;
+  display: flex; justify-content: space-between; font-size: 6.8pt; color: var(--muted); }
+
+/* shared blocks */
+.box-side { position: relative; background: var(--mist); padding: 8pt 12pt 9pt 16pt; }
+.box-side::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3.6pt; background: var(--gold); }
+.box-side.beige { background: var(--beige); }
+.box-side h4 { font-size: 8.6pt; color: var(--gold-dark); margin-bottom: 2pt; }
+.navybox { background: var(--navy); color: #fff; padding: 12pt 14pt; }
+.navybox h4 { color: var(--gold-hi); font-size: 11pt; margin-bottom: 8pt; }
+.label { font-size: 8.6pt; font-weight: 700; color: var(--navy); text-transform: uppercase; }
+.num-dot { width: 17pt; height: 17pt; border-radius: 50%; background: var(--navy); color: #fff; font-weight: 700; font-size: 8.4pt;
+  display: flex; align-items: center; justify-content: center; flex: none; }
+table.pj { width: 100%; border-collapse: collapse; table-layout: fixed; }
+table.pj th { background: var(--navy); color: #fff; font-size: 8pt; text-align: left; padding: 5pt 6pt; }
+table.pj td { font-size: 8pt; padding: 5pt 6pt; border-bottom: 0.6pt solid var(--line); vertical-align: top; }
+table.pj tbody tr:nth-child(even) td { background: var(--zebra); }
+table.pj td.b { font-weight: 700; color: var(--navy); }
+.arah { display: inline-block; font-size: 6.8pt; font-weight: 700; padding: 2pt 5pt; }
+.arah.menekan { background: var(--red-soft); color: var(--red); } .arah.sejalan { background: var(--teal-soft); color: var(--green); }
+.arah.selaras { background: var(--gold-soft); color: var(--gold-dark); }
+
+/* On screen only (the /laporan preview iframe): slides as separate sheets. Print (the PDF) is unchanged. */
+@media screen {
+  html, body { background: #D9DFE7; }
+  .page { margin: 0 auto 14px; box-shadow: 0 1px 4px rgba(17, 42, 79, 0.25); }
+}

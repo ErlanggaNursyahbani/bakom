@@ -1,0 +1,22 @@
+<style>
+.rs-lead { font-size: 8.2pt; margin-bottom: 8pt; }
+.rs-cols { display: grid; grid-template-columns: 1fr 1fr 1fr; column-gap: 16pt; height: 282pt; }
+.rs-a { background: var(--mist); border-top: 4pt solid var(--teal); padding: 9pt 12pt; }
+.rs-a h4, .rs-b h4 { font-size: 9pt; margin-bottom: 8pt; } .rs-a h4 { color: var(--green); } .rs-b h4 { color: var(--red); }
+.rs-a ul { list-style: none; font-size: 9.4pt; } .rs-a li { margin-bottom: 14pt; } .rs-a li::before { content: "• "; color: var(--green); }
+.rs-k { position: relative; background: var(--red-soft); padding: 6pt 9pt 8pt 12pt; margin-bottom: 9pt; font-size: 9pt; }
+.rs-k::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3pt; background: var(--red); }
+.rs-k b { display: block; color: var(--red); font-size: 8.4pt; margin-bottom: 2pt; }
+.rs-b small { font-size: 6.6pt; color: var(--muted); }
+.rs-c { font-size: 9pt; } .rs-c p { margin-bottom: 9pt; } .rs-c .dd { font-size: 8.2pt; margin-top: 6pt; } .rs-c .dd b { color: var(--gold-hi); }
+.rs-bingkai { margin-top: 12pt; font-size: 10pt; font-weight: 700; color: var(--navy); padding: 10pt 14pt; }
+.rs-bingkai span { color: var(--gold-dark); }
+</style>
+<p class="rs-lead"><b>{{ page.lead_label }}</b> {{ page.lead }}</p>
+<div class="rs-cols">
+  <div class="rs-a"><h4>APA YANG DITUNTUT PUBLIK</h4><ul>{% for t in page.tuntutan %}<li>{{ t }}</li>{% endfor %}</ul></div>
+  <div class="rs-b"><h4>PRAKIRAAN KONTRA-NARASI (24–72 jam)</h4>{% for k in page.kontra %}<div class="rs-k"><b>{{ k.claim }}</b>{{ k.text }}</div>{% endfor %}<small>{{ page.kontra_note }}</small></div>
+  <div class="navybox rs-c"><h4 style="font-size: 8.4pt">STRATEGI BALASAN · contoh kalimat</h4>{% for r in page.replies %}<p>{{ r }}</p>{% endfor %}
+    <p class="dd"><b>DO:</b> {{ page.do }}<br><b>DON'T:</b> {{ page.dont }}</p></div>
+</div>
+<div class="box-side beige rs-bingkai"><span>Bingkai ulang:</span> {{ page.bingkai }}</div>

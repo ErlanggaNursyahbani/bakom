@@ -22,6 +22,7 @@ TIMEOUT_S = 900
 BATCH = 100  # fields per claude call; batches run in parallel (Daily ~180 fields -> 2 calls)
 T = 95  # header.title
 TL = 110  # Daily Brief Lite page title
+TP = 90  # Peta Pejabat slide title (one line)
 # Per page type: narrative field (dotted path, * = every list item) -> max characters. Applies to daily, media, mbg.
 FIELDS = {
     "_cover": {"cover.lede": 300},
@@ -68,6 +69,20 @@ FIELDS = {
     "lite_tabel_isu": {"title": TL, "rows.*.isu": 75, "rows.*.ringkasan": 350},
     "lite_tabel_ringkas": {"title": TL, "rows.*.ringkasan": 190},
     "lite_isu_kritis": {"headline": 120, "analisis.*": 300, "rekomendasi.*": 200},
+    # Peta Pernyataan Pejabat (16:9 slides): the title is one line on the slide (TP); limits ≈ 110% of the reference's
+    # longest text. Statement paraphrases and citizen comments are evidence, not narrative: they are never rewritten.
+    "_cover_pejabat": {"cover.lede": 350},
+    "pj_ringkasan": {"title": TP, "context.text": 370, "points.*.text": 200, "arahan.items.*.text": 100},
+    "pj_perubahan": {"title": TP, "columns.*.items.*.text": 100},
+    "pj_vm": {"title": TP}, "pj_kuadran": {"title": TP}, "pj_komentar": {"title": TP}, "pj_pts": {"title": TP},
+    "pj_posisi": {"title": TP, "rows.*.catatan": 80},
+    "pj_daftar": {"title": TP, "rows.*.inti": 100},
+    "pj_pernyataan": {"title": TP, "cards.*.positif": 90, "cards.*.negatif": 130, "cards.*.arahan": 130},
+    "pj_respons": {"title": TP, "tuntutan.*": 120, "kontra.*.text": 100, "replies.*": 130, "do": 160, "dont": 120, "bingkai": 100},
+    "pj_klaster": {"title": TP, "clusters.*.items.*": 90},
+    "pj_angka": {"title": TP, "arahan": 180},
+    "pj_mas": {"title": TP, "findings.*": 140, "conclusion": 160},
+    "pj_arahan": {"title": TP, "rows.*.arahan": 130},
     # Media Summary v2 (26 Okt reference): new page types; shared types use their entries above.
     "tokoh_bulanan": {"header.title": TL, "rows.*.trigger": 110},
     "tokoh_mingguan": {"header.title": TL},

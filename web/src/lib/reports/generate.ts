@@ -43,7 +43,7 @@ export const GENERATE: readonly GenerateSpec[] = [
     label: "Peta Pernyataan Pejabat",
     format: "24 hal · 16:9",
     description: "Satu isu: pernyataan pejabat satu per satu, reaksi publik per pejabat, angka resmi terbaru, arahan per pejabat.",
-    ready: false,
+    ready: true,
     input: "issue",
   },
   {

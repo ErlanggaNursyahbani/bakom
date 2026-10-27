@@ -22,7 +22,7 @@ preview + download  ◀──poll/serve──  report_jobs (done)  ◀──  wo
 | Worker (claims jobs, runs the stages) | `pipeline/bakom_pipeline/reports/worker.py` |
 | Data builder per report (DB → JSON) | `BUILDERS` in `worker.py` (to be written) |
 | JSON contract per report | `pipeline/tests/fixtures/reports/<kind>_26okt.json` |
-| Page layouts | `pipeline/bakom_pipeline/reports/templates/pages/` (portrait), `templates/lite/` (Daily Brief Lite) |
+| Page layouts | `pipeline/bakom_pipeline/reports/templates/pages/` (portrait), `templates/lite/` (Daily Brief Lite), `templates/pejabat/` (Peta Pejabat, 16:9) |
 | Charts | `pipeline/bakom_pipeline/reports/charts.py` |
 | AI wording: which fields, max length, style rules | `pipeline/bakom_pipeline/reports/writer.py` (`FIELDS`, `KIND_LIMITS`, `BRIEF`) |
 
@@ -81,6 +81,7 @@ Each report is a list of pages; each page has a `type`, and the template `pages/
 - **No sample data in production.** Fixtures stand in for missing builders only with `BAKOM_REPORTS_SAMPLE=1` (dev); the preview then shows a "Data contoh" chip.
 - **No invented numbers.** The writer drops any rewritten sentence containing a number that is not in the data. Put every figure the text may mention into the report data.
 - **Plain wording for officials:** see the style rules in `writer.py` `BRIEF` (short sentences, PRS/MAS spelled out on first use, numbers with units, recommendations start with who acts and when).
+- **Peta Pejabat statement cards** show the article screenshot when the builder sets `card.screenshot` (a data URI from `reports/screenshots.py`); without it the card shows a text crop (outlet + headline). Set `data.params.issue` to a short display name ("karhutla"): it names the file.
 - **PRS needs comment data (Apify).** When it is missing, builders set PRS to `null`. The templates then show "—" / "belum terhubung", and the Daily Brief Lite quadrant switches to `axis: "mas"`.
 - **Access:** a generated report is private to its requester until Terbitkan; a reviewer other than the requester publishes it. Every generate, submit, review and download is audited. New actions must keep these checks.
 - **The old daily PDFs** (20 Okt format: `daily`, `media`, `mbg`) share page types with v2. After changing a shared template, render `tests/fixtures/reports/{daily,media,mbg}_20okt.json` and compare with before.

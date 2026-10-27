@@ -24,7 +24,7 @@ STALE_MIN = 20
 # stage -> (start %, end %): the bar moves inside a stage as its work reports progress
 STAGES = {"data": (0, 20), "narasi": (20, 70), "html": (70, 85), "pdf": (85, 100)}
 FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "reports"
-FIXTURE = {"daily_lite": "daily_lite_26okt.json", "media_v2": "media_v2_26okt.json"}
+FIXTURE = {"daily_lite": "daily_lite_26okt.json", "media_v2": "media_v2_26okt.json", "pejabat": "pejabat_karhutla_26okt.json"}
 BUILDERS: dict = {}  # kind -> fn(con, day: str, params: dict) -> report data; filled as the DB builders land
 
 
@@ -77,7 +77,8 @@ def run(con: psycopg.Connection, job: dict) -> None:
         progress(con, jid, "html")
         html = render.render_html(job["kind"], data)
         progress(con, jid, "pdf")
-        name = render.filename(job["kind"], data.get("date", job["day"]))
+        # the report's own issue name (data.params.issue, e.g. "karhutla") names the file; the job's issue key is the fallback
+        name = render.filename(job["kind"], data.get("date", job["day"]), (data.get("params") or job["params"] or {}).get("issue"))
         with tempfile.TemporaryDirectory() as tmp:
             pdf = render.html_to_pdf(html, Path(tmp) / name).read_bytes()
         con.execute(

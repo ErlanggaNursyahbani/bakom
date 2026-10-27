@@ -1,0 +1,7 @@
+{% import "pejabat/_m.html.j2" as m %}
+<table class="pj dl"><colgroup><col style="width: 34pt"><col style="width: 220pt"><col><col style="width: 116pt"><col style="width: 52pt"><col style="width: 40pt"></colgroup>
+  <thead><tr>{% for h in page.columns %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for r in page.rows %}<tr><td class="b" style="color: var(--gold-dark)">{{ r.no }}</td><td class="b">{{ r.penutur }}</td><td>{{ r.inti }}</td>
+    <td class="{{ m.arah_cls(r.arah) }}-cell">{{ m.arah(r.arah) }}</td><td class="b {{ 'neg' if r.vm.rstrip('*').replace(',', '.')|float > 72 }}">{{ r.vm }}</td><td style="color: var(--muted)">{{ r.page }}</td></tr>{% endfor %}</tbody>
+</table>
+<style>table.pj.dl td { padding: 7.6pt 6pt; }</style>
