@@ -1,7 +1,7 @@
 """Narrative pass over a built report: deterministic factual sentences first (written by the builders), then an
 optional rewrite by Claude Code headless (`claude -p`, the iMac's Claude Code login; user decision 23 Okt).
 
-One call per 100 fields (in parallel): every narrative field in FIELDS (titles, ledes, cards, temuan, arahan, rekomendasi, DO/DON'T,
+One call per 40 fields (in parallel): every narrative field in FIELDS (titles, ledes, cards, temuan, arahan, rekomendasi, DO/DON'T,
 pesan kunci, kontra-narasi, catatan) with its length limit, grounded on data['_sumber'] (top articles per issue or
 cluster as title, outlet and snippet, plus the most-liked posts; popped here so it is never rendered or stored) and
 the report data. Quotes from posts and article titles are not fields. The number guard drops any rewritten field that
@@ -15,11 +15,12 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 log = logging.getLogger(__name__)
 TIMEOUT_S = 900
-BATCH = 100  # fields per claude call; batches run in parallel (Daily ~180 fields -> 2 calls)
+BATCH = 40  # fields per claude call; batches run in parallel (Daily ~180 fields -> 5 calls): output-bound, so smaller is faster
 T = 95  # header.title
 # Per page type: narrative field (dotted path, * = every list item) -> max characters. Applies to daily, media, mbg.
 FIELDS = {
@@ -200,8 +201,10 @@ def _fit(text: str, limit: int) -> str | None:
 def _claude(prompt: str) -> dict:
     """Run Claude Code headless and parse its answer as {path: text}. Raises on any failure."""
     model = os.environ.get("BAKOM_REPORT_MODEL") or "sonnet"
-    proc = subprocess.run(["claude", "-p", "--output-format", "json", "--model", model, "--tools", ""], input=prompt,
-                          capture_output=True, text=True, timeout=TIMEOUT_S, check=True)
+    # Outside the repo and without MCP servers: no project CLAUDE.md or tool servers to load into every call.
+    proc = subprocess.run(["claude", "-p", "--output-format", "json", "--model", model, "--tools", "",
+                           "--strict-mcp-config", "--no-session-persistence"], input=prompt,
+                          capture_output=True, text=True, timeout=TIMEOUT_S, check=True, cwd=tempfile.gettempdir())
     result = json.loads(proc.stdout)["result"]
     result = re.sub(r"^```(?:json)?\s*|\s*```$", "", result.strip())
     out = json.loads(result)

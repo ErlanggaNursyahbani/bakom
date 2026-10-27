@@ -1,11 +1,14 @@
 """GDELT DOC 2.0 API: article lists and volume timelines per issue keyword set.
 
 Free and keyless, but GDELT allows one request per 5 seconds per IP and answers
-a faster caller with a plain-text notice instead of JSON; `Client` spaces calls
+a faster caller with a plain-text notice or HTTP 429; `Client` spaces calls (across processes too)
 and retries that notice.
 """
+import fcntl
+import os
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 
 import httpx
 
@@ -17,6 +20,7 @@ MIN_INTERVAL_S = 10.0  # GDELT asks for >= 5 s; a shared egress IP needs more he
 RATE_LIMIT_WAIT_S = 15.0  # then 30, 60, 120 s
 ATTEMPTS = 5
 MAX_RECORDS = 75
+PACE_FILE = "gdelt_pace"  # in the raw dir, shared by every pipeline process on the host
 
 
 class Client:
@@ -24,19 +28,34 @@ class Client:
     plain-text notice). Once a call still fails after every retry, the client stays `blocked` for
     the rest of the run, so later issues fail fast instead of hammering a blocked IP."""
 
-    def __init__(self, http: httpx.Client, sleep=time.sleep, clock=time.monotonic):
-        self.http, self.sleep, self.clock = http, sleep, clock
+    def __init__(self, http: httpx.Client, sleep=time.sleep, clock=time.monotonic, pace_file: Path | None = None):
+        self.http, self.sleep, self.clock, self.pace_file = http, sleep, clock, pace_file
         self._last = -MIN_INTERVAL_S
         self.blocked = False
+
+    def _wait_turn(self) -> None:
+        """Sleep until MIN_INTERVAL_S after the last call. With `pace_file` that counts every process on this
+        host (`run` and `search` both pull GDELT from the same IP): the file's mtime is the last call, and
+        an exclusive lock on it serialises the wait."""
+        if self.pace_file is None:
+            wait = self._last + MIN_INTERVAL_S - self.clock()
+            if wait > 0:
+                self.sleep(wait)
+            self._last = self.clock()
+            return
+        self.pace_file.parent.mkdir(parents=True, exist_ok=True)
+        with open(self.pace_file, "a") as f:
+            fcntl.flock(f, fcntl.LOCK_EX)  # released when the file closes
+            wait = os.fstat(f.fileno()).st_mtime + MIN_INTERVAL_S - time.time()
+            if wait > 0:
+                self.sleep(min(wait, MIN_INTERVAL_S))  # capped: a clock step must not stall the run
+            os.utime(self.pace_file)
 
     def get(self, params: dict) -> dict:
         if self.blocked:
             raise RuntimeError("GDELT membatasi permintaan; dilewati untuk run ini")
         for attempt in range(ATTEMPTS):
-            wait = self._last + MIN_INTERVAL_S - self.clock()
-            if wait > 0:
-                self.sleep(wait)
-            self._last = self.clock()
+            self._wait_turn()
             r = self.http.get(API, params={**params, "format": "json"},
                               headers={"User-Agent": USER_AGENT}, timeout=45)
             body = r.text.strip()

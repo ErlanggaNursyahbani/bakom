@@ -134,7 +134,7 @@ Built and tested with mocked HTTP only; no Apify run has been made. See `pipelin
 - [ ] **Policy conflict: `docs/ops/klasifikasi-data.md` §3.5 says citizen posts "never enter an app table" and live ≤ 7 days.** `social_posts` now keeps pseudonymised posts (HMAC author, no handle, captions without @mentions/e-mail/phone) with no retention prune. Needs a DPO decision, then either a prune in `retention.py` or an updated §3.5/§4.
 - [ ] **Citizen captions are shown on `/media`** (top 5 posts, mentions removed). CONTRACT forbids citizen names/handles, not their words, but `program_snapshots.top_comment_paraphrase` paraphrases comments; confirm with the DPO.
 - [ ] **`apify.PUBLIC_HANDLES` is empty.** The Instagram hashtag actor has no verified flag, so every Instagram author shows as "Akun warga" until Bakom reviews an allowlist of official, institution and media accounts.
-- [ ] **Prices are the Apify Store Free-plan rates seen on 2026-10-23** (TikTok $0.005/run + $0.003/result + $0.001/result date filter; Instagram $2.60/1k). `maxTotalChargeUsd` = that estimate, so a costlier plan rate ends the run early (fewer items, never more cost). Re-check the actor pricing tabs before a budgeted schedule.
+- [ ] **Prices are the Apify Store Free-plan rates seen on 2026-10-23** (TikTok $0.005/run + $0.003/result + $0.001/result date filter; Instagram $2.60/1k). `maxTotalChargeUsd` = that estimate, floored at Apify's $0.50 minimum per run (a lower cap is refused with 400 `max-total-charge-usd-below-minimum`), so a costlier plan rate ends the run early (fewer items, never more cost). Re-check the actor pricing tabs before a budgeted schedule.
 - [ ] **TikTok date filter on search queries is not documented** (`oldestPostDateUnified` is described for profiles); out-of-window items are dropped at mapping but still paid. The Instagram hashtag actor has no date filter at all.
 - [ ] **A citizen's TikTok link is `https://www.tiktok.com/embed/v2/<id>`** (no handle); check it opens on the first real run.
 - [ ] **Jev does not label `social_posts`** and the Viral Meter does not read them yet; only the keyword issue tag is set.
@@ -212,3 +212,10 @@ Whole change `4663b29..HEAD` checked together: tsc, eslint `src`, vitest, `npm r
 - [ ] **Lark delivery sends reports published in the last 2 days only** (no backlog flood on the first run); a report published while `deliver` was down for longer stays dashboard-only.
 - [ ] **CLI hooks `report` and `deliver` are owned by cli.py (BASE)**; `run-daily.sh` and the launchd plists call them.
 - [x] **bakom_dev sample row**: `generated_reports` daily 2026-10-20 `Daily_Brief_Bakom_20Okt2026.pdf` (606-byte placeholder PDF, `data.sample` set), published, for UI checks. Delete it before copying anything to Neon.
+
+## iMac runner fixes (2026-10-27)
+
+- [x] **Apify 400 `max-total-charge-usd-below-minimum`.** `maxTotalChargeUsd` is now `max(0.50, estimate)` (`apify.MIN_CHARGE_CAP_USD`); a 100-item run may therefore be charged up to $0.50, not its lower estimate.
+- [x] **`the connection is closed` after a long ingest.** Neon drops the idle connection during the 5-7 min RSS + GDELT pull. `db.alive()` reconnects before the ingest/search/apify writes, `db.track` finishes the run row on a fresh connection, `cli._revive` retakes the run lock (waits up to 4 min for a `search`, else skips the remaining steps), `db.connect` retries a transient DNS failure 3x.
+- [x] **GDELT 429 with `run` and `search` both pulling.** Calls are spaced 10 s apart across processes via a locked pace file (`data/raw/gdelt_pace`).
+- [ ] **`com.bakom.search` plist is new**: install it with `install.sh` (asks before loading). Until then `search` runs only if loaded by hand.

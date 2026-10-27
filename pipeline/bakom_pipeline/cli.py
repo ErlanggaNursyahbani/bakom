@@ -64,15 +64,23 @@ def mark_stale_runs(con) -> int:
     ).rowcount
 
 
+class LockLost(Exception):
+    """The connection holding RUN_LOCK_KEY dropped and another run took the lock meanwhile."""
+
+
 def _revive(con):
-    """Return `con` if it still answers, else a fresh connection holding the run lock again."""
+    """Return `con` if it still answers, else a fresh connection holding the run lock again. The lock went
+    with the dropped session, so a `search` may hold it now: wait for it like `search` waits, else LockLost."""
     try:
         con.execute("select 1")
         return con
     except psycopg.OperationalError:
         log.warning("koneksi database terputus selama langkah panjang; menyambung ulang")
+        con.close()
         fresh = db.connect()
-        take_lock(fresh)
+        if not take_lock(fresh, SEARCH_LOCK_WAIT_S):
+            fresh.close()
+            raise LockLost
         return fresh
 
 
@@ -98,11 +106,13 @@ def cmd_run(args: argparse.Namespace) -> int:
         if "label" in steps:
             con = _revive(con)  # the ingest can outlast Neon's idle timeout
             writer = None if args.dry_run else con
-            results.append(db.track(writer, "label", meta, lambda: label.run_with_fallback(con, dry_run=args.dry_run, limit=args.limit)))
+            results.append(db.track(writer, "label", meta, lambda: label.run(con, dry_run=args.dry_run, limit=args.limit)))
         if "score" in steps:
             con = _revive(con)
             writer = None if args.dry_run else con
             results.append(db.track(writer, "score", meta, lambda: score.run(con, dry_run=args.dry_run)))
+    except LockLost:
+        log.warning("run lain memegang kunci setelah koneksi terputus; langkah sisanya dilewati")
     finally:
         con.close()
     return report(results)
@@ -112,7 +122,7 @@ def label_and_score(con, meta: dict, new: int, as_of: datetime | None = None) ->
     """Label + rescore only when `new` articles arrived; the freeze (as_of set) always scores."""
     results = []
     if new:
-        results.append(db.track(con, "label", meta, lambda: label.run_with_fallback(con, limit=realtime.LABEL_LIMIT)))
+        results.append(db.track(con, "label", meta, lambda: label.run(con, limit=realtime.LABEL_LIMIT)))
     if new or as_of:
         results.append(db.track(con, "freeze" if as_of else "score", meta, lambda: score.run(con, as_of=as_of)))
     return results
@@ -153,6 +163,7 @@ def cmd_search(_args: argparse.Namespace) -> int:
             pulled = realtime.pull_search(keys)
         except Exception as exc:  # noqa: BLE001 - recorded as the failed `search` row below
             pulled = exc
+        con = db.alive(con)  # idle through the pull, which can outlast Neon's idle timeout
         if not take_lock(con, SEARCH_LOCK_WAIT_S):
             log.warning("run lain masih berjalan; hasil pencarian ini dilewati (run berikutnya mencakup jendelanya)")
             return 0
@@ -173,6 +184,7 @@ def cmd_backfill(args: argparse.Namespace) -> int:
     writer = None if args.dry_run else con
     today = datetime.now(WIB).date()
     meta = {"days": args.days, "today": today.isoformat(), "dry_run": args.dry_run}
+    results = []
     try:
         if not take_lock(con):
             log.error("run lain masih berjalan; coba lagi setelah selesai")
@@ -181,14 +193,18 @@ def cmd_backfill(args: argparse.Namespace) -> int:
             log.warning("%s baris pipeline_runs yang macet di 'running' ditandai gagal", stale)
         keys = [r["key"] for r in con.execute("select key from issues where active order by key").fetchall()
                 if r["key"] in ISSUES]
-        results = [
-            db.track(writer, "backfill", {**meta, "step": "ingest"},
-                     lambda: backfill.ingest(con, writer, keys, today, args.days)),
-            db.track(writer, "backfill", {**meta, "step": "label"},
-                     lambda: label.run_with_fallback(con, dry_run=args.dry_run, limit=args.limit)),
-            db.track(writer, "backfill", {**meta, "step": "score"},
-                     lambda: backfill.score_days(con, today, args.days, args.dry_run)),
-        ]
+        results.append(db.track(writer, "backfill", {**meta, "step": "ingest"},
+                                lambda: backfill.ingest(con, writer, keys, today, args.days)))
+        con = _revive(con)  # the ingest can outlast Neon's idle timeout
+        writer = None if args.dry_run else con
+        results.append(db.track(writer, "backfill", {**meta, "step": "label"},
+                                lambda: label.run(con, dry_run=args.dry_run, limit=args.limit)))
+        con = _revive(con)
+        writer = None if args.dry_run else con
+        results.append(db.track(writer, "backfill", {**meta, "step": "score"},
+                                lambda: backfill.score_days(con, today, args.days, args.dry_run)))
+    except LockLost:
+        log.warning("run lain memegang kunci setelah koneksi terputus; langkah sisanya dilewati")
     finally:
         con.close()
     print(json.dumps(results, indent=1, ensure_ascii=False, default=str))

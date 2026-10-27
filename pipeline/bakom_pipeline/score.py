@@ -26,9 +26,9 @@ base/span/wViral were fitted against the curated client edition 2026-10-20 (pipe
 Calibration). GDELT is not scored (its Indonesian coverage is thin); its 24 h volume is kept in the
 snapshot for reference.
 
-% kontra / % pro come only from Jev labels or the interim one-shot Claude labels (never the stub) on
-articles that are about the government, and only once 10 are labelled (`labelled_interim` in the
-snapshot provenance counts the one-shot ones, so the UI can mark the figure as interim); otherwise they stay null ("Belum ada data") and so
+% kontra / % pro come only from Jev labels or the interim Claude labels (one-shot or fallback, never the
+stub) on articles that are about the government, and only once 10 are labelled (`labelled_interim` in the
+snapshot provenance counts the Claude ones, so the UI can mark the figure as interim); otherwise they stay null ("Belum ada data") and so
 does the level. Tier and level use the `viral_meter` setting, mirroring viral.ts. `vm_prev` comes
 from the previous pipeline edition only: the seeded editions were scored by analysts with another
 method, so a delta against them would show movement that is only a change of method.
@@ -46,7 +46,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from .config import WIB, now_utc
-from .label import CLAUDE_MODEL
+from .label import CLAUDE_MODEL, FALLBACK_MODEL
 
 TRIGGER_BONUS, TRIGGER_RATIO, TRIGGER_MIN = 5.0, 3.0, 10
 MIN_ISSUE_ARTICLES = 3       # an issue gets a snapshot from this many pipeline articles
@@ -244,10 +244,10 @@ def load_inputs(con: psycopg.Connection, as_of: datetime) -> dict:
                    count(*) as n, count(*) filter (where {labelled}) as n_lab,
                    count(*) filter (where {labelled} and stance <= %(kontra)s) as n_kontra,
                    count(*) filter (where {labelled} and stance >= %(pro)s) as n_pro,
-                   count(*) filter (where {labelled} and provenance->'label'->>'model' = %(oneshot)s) as n_interim
+                   count(*) filter (where {labelled} and provenance->'label'->>'model' = any(%(interim)s)) as n_interim
             from a group by 1, 2, 3""",
         {"oldest": as_of - timedelta(days=len(windows)), "as_of": as_of, "kontra": -STANCE_CUT,
-         "pro": STANCE_CUT, "oneshot": CLAUDE_MODEL}).fetchall():
+         "pro": STANCE_CUT, "interim": [CLAUDE_MODEL, FALLBACK_MODEL]}).fetchall():
         w = windows[r["day"]]
         s = w["issues"].setdefault(r["issue_key"], {"articles": 0, "outlets": 0, "n_lab": 0, "n_kontra": 0, "n_pro": 0,
                                                     "n_interim": 0})

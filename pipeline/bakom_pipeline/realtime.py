@@ -79,8 +79,8 @@ def pull_search(keys: list[str], raw_dir: Path = RAW_DIR, http: httpx.Client | N
     jobs = [(today, k, recent_query(ISSUES[k]["keywords"])) for k in keys if k in ISSUES]
     n_rows, _, n_errors, n_ok = pull_gnews(http, jobs, raw_dir, deadline_s=SEARCH_GNEWS_DEADLINE_S)
     with_timeline = now_utc().minute < interval_min("BAKOM_SEARCH_INTERVAL_MIN", 15)
-    g_rows, points, _, g_errors = pull_gdelt(gdelt_client or gdelt.Client(http), [j[1] for j in jobs],
-                                             SEARCH_WINDOW, raw_dir, timeline=with_timeline)
+    client = gdelt_client or gdelt.Client(http, pace_file=raw_dir / gdelt.PACE_FILE)
+    g_rows, points, _, g_errors = pull_gdelt(client, [j[1] for j in jobs], SEARCH_WINDOW, raw_dir, timeline=with_timeline)
     return {"gnews": (n_rows, n_errors, n_ok), "gdelt": (g_rows, g_errors, len(jobs) - len(g_errors)),
             "points": points, "timeline": with_timeline}
 

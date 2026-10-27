@@ -13,9 +13,9 @@ set -o pipefail
 
 REPO_SLUG="ErlanggaNursyahbani/bakom"
 REPO="${BAKOM_DIR:-$HOME/bakom}"
-LABELS="feed daily-report deliver"
+LABELS="feed search daily-report deliver"
 KEYCHAIN_ITEMS="bakom-neon-url bakom-typesafe bakom-apify bakom-citizen-hmac"
-# Same PATH the plists give the jobs (daily-report adds ~/.local/bin for claude).
+# Same PATH the plists give the jobs (feed, search and daily-report put ~/.local/bin first for claude).
 PLIST_PATH="$HOME/.local/bin:$HOME/.npm-global/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 export PATH="$PLIST_PATH:$PATH"
 
@@ -256,7 +256,7 @@ else
 fi
 
 # ---------------------------------------------------------------------------------------------------------------
-head_ "7. Tugas launchd (com.bakom.feed, daily-report, deliver)"
+head_ "7. Tugas launchd (com.bakom.feed, search, daily-report, deliver)"
 LA_DIR="$HOME/Library/LaunchAgents"
 GUI="gui/$(id -u)"
 RENDER_DIR="$(mktemp -d "${TMPDIR:-/tmp}/bakom-plist.XXXXXX")"
@@ -311,7 +311,7 @@ echo "================ RINGKASAN ================"
 echo "OK (${#OKS[@]}):"
 for m in "${OKS[@]}"; do echo "  - $m"; done
 if [ "${#TODOS[@]}" -eq 0 ]; then
-  echo "Semua siap. Log: ~/Library/Logs/bakom/{feed,daily-report,deliver}.log"
+  echo "Semua siap. Log: ~/Library/Logs/bakom/{feed,search,daily-report,deliver}.log"
 else
   echo "MASIH PERLU DILAKUKAN (${#TODOS[@]}):"
   i=1

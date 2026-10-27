@@ -304,7 +304,7 @@ Every run costs money, so the command is locked:
 - it refuses unless `BAKOM_APIFY_ENABLED=1` **and** `APIFY_TOKEN` are set (process env only; the runner
   reads the token from the Keychain item `bakom-apify`), also for `--dry-run`;
 - `--max-items` is required, 1..500, and is sent to Apify as `maxItems` plus `maxTotalChargeUsd` = the
-  estimate below, so Apify itself stops the run at that cost;
+  estimate below (at least $0.50, Apify's minimum per run), so Apify itself stops the run at that cost;
 - `--dry-run` reads the active issues from the DB and prints actor, input, window, estimated cost and
   whether the pseudonym key is usable. It makes no call to Apify;
 - it is **not** on the Prefect schedule.
@@ -348,7 +348,7 @@ those actors the estimate is an upper bound; paid plans are cheaper.
 | 480 (7-day backfill, 30 per active issue) | $1.93 | $1.25 | $0.83 | $3.36 | $1.92 | $1.44 |
 | 500 (ceiling) | $2.01 | $1.30 | $0.86 | $3.50 | $2.00 | $1.50 |
 
-`maxTotalChargeUsd` is the estimate, so a costlier rate than the one above ends the run early (fewer
+`maxTotalChargeUsd` is the estimate (raised to Apify's $0.50 minimum per run for a small run), so a costlier rate than the one above ends the run early (fewer
 items, never more cost).
 
 Input: one query per active issue (its first keyword in `issues.py`; for Instagram the keyword without

@@ -17,10 +17,19 @@ writes `sentiment`, and a later run with a key relabels every stub row.
 Until Jev is connected, a one-time sample was labelled by Claude Code reading the titles
 (`apply_oneshot`, model `claude-oneshot`). Those labels count for % kontra like Jev's, are marked
 as interim in the UI, never overwrite a Jev label, and a run with a key relabels them too.
+
+When TypeSafe answers 402 (no credits) the run falls back to the Claude Code CLI (`claude -p`, model
+`claude-fallback`): batches of titles per call, capped per run, labels that count and show as interim
+like the one-shot ones and are relabelled once Jev answers again. A batch the CLI cannot answer gets
+stub labels, so issues are still tagged.
 """
+import json
 import logging
 import os
 import re
+import shutil
+import subprocess
+import tempfile
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -39,7 +48,12 @@ ENDPOINT = "https://api.typesafe.ai/v1/systemone"
 MODEL = "jev-1.13.0"
 STUB_MODEL = "stub"
 CLAUDE_MODEL = "claude-oneshot"
-REPLACEABLE = (STUB_MODEL, CLAUDE_MODEL)  # a run with a Jev key relabels these
+FALLBACK_MODEL = "claude-fallback"
+REPLACEABLE = (STUB_MODEL, CLAUDE_MODEL, FALLBACK_MODEL)  # a run with a Jev key relabels these
+CLAUDE_BATCH = 50       # articles per `claude -p` call
+CLAUDE_CAP = 300        # articles per run on the fallback, so the Claude quota is not burned
+CLAUDE_TIMEOUT = 240    # seconds per call
+CLAUDE_WORKERS = 3
 ONESHOT_CONF = 0.6  # stance_conf for a one-shot label: one reader, titles only
 TEXT_CHARS = 1500
 WORKERS = 6
@@ -68,6 +82,10 @@ STANCE_LEVELS = [
 
 class NoKey(RuntimeError):
     pass
+
+
+class NoCredits(RuntimeError):
+    """TypeSafe answered 402: the organisation has no API credits left."""
 
 
 def api_key() -> str:
@@ -130,6 +148,8 @@ def ask_typesafe(state: dict, qs: dict, key: str, http: httpx.Client) -> dict:
         if r.status_code in (429, 500, 502, 503, 529) and attempt < 4:
             time.sleep(min(2 ** attempt, 10))
             continue
+        if r.status_code == 402:
+            raise NoCredits(f"TypeSafe menjawab 402: {r.text[:160]}")
         if r.status_code != 200:
             raise RuntimeError(f"TypeSafe menjawab {r.status_code}: {r.text[:160]}")
         return r.json()
@@ -161,6 +181,80 @@ def ask_stub(state: dict, qs: dict, issue_keys: dict[str, str]) -> dict:
         "about_government": {"type": "noul", "noul": gov},
         "issue": {"type": "choice", "choice": choice, "confidence": 0.6 if hits else 0.5},
     }, "usage": {"input_tokens": 0}}
+
+
+def claude_prompt(states: list[dict], issues: list[dict]) -> str:
+    levels = "\n".join(f"{i}. {t}" for i, t in enumerate(STANCE_LEVELS, 1))
+    opts = "\n".join(f"- {i['key']}: {ISSUES.get(i['key'], {}).get('about') or i['name']}" for i in issues)
+    arts = "\n".join(json.dumps({"i": n, "outlet": s["outlet"], "title": s["title"], "snippet": s["snippet"][:300]},
+                                ensure_ascii=False) for n, s in enumerate(states))
+    return ("Label each Indonesian online news article below (one JSON object per line).\n\n"
+            f"The government means {GOVERNMENT}.\n\n"
+            "level: how the article presents the government. Judge the framing of the article itself (what it"
+            " highlights, its tone), not whether the policy is good. An article with no government subject is 3.\n"
+            f"{levels}\n\ngov: true if the article is about the government, false otherwise.\n\n"
+            "issue: the key of the monitored national issue the article reports, only when it reports that same"
+            f" issue, else null:\n{opts}\n\nArticles:\n{arts}\n\n"
+            'Answer with only a JSON array, one object per article, no prose: [{"i": 0, "level": 3, "gov": false,'
+            ' "issue": null}, ...]')
+
+
+def claude_bin() -> str | None:
+    home = os.path.expanduser("~/.local/bin/claude")  # launchd's PATH may lack ~/.local/bin
+    return shutil.which("claude") or (home if os.access(home, os.X_OK) else None)
+
+
+def call_claude(prompt: str) -> str:
+    """One `claude -p` call with no tools, run outside the repo so no project instructions load."""
+    exe = claude_bin()
+    if not exe:
+        raise RuntimeError("claude CLI tidak ditemukan")
+    r = subprocess.run([exe, "-p", "--model", "sonnet", "--tools", "", "--strict-mcp-config",
+                        "--no-session-persistence", "--output-format", "text"],
+                       input=prompt, capture_output=True, text=True, timeout=CLAUDE_TIMEOUT,
+                       cwd=tempfile.gettempdir())
+    if r.returncode != 0:
+        raise RuntimeError(f"claude keluar {r.returncode}: {(r.stderr or r.stdout)[-160:]}")
+    return r.stdout
+
+
+def ask_claude(states: list[dict], issues: list[dict], issue_keys: dict[str, str],
+               call: Callable[[str], str] = call_claude) -> list[dict]:
+    """Answers for a batch in the API's shape (model claude-fallback). Raises unless the reply is a JSON
+    array with one valid answer per article."""
+    out = call(claude_prompt(states, issues))
+    by_i = {int(x["i"]): x for x in json.loads(out[out.index("["):out.rindex("]") + 1])}
+    names = {v: k for k, v in issue_keys.items()}
+    res = []
+    for n in range(len(states)):
+        x = by_i[n]
+        level, gov, issue = x["level"], x["gov"], x.get("issue")
+        if type(level) is not int or level not in range(1, 6) or not isinstance(gov, bool) or (issue is not None and issue not in names):
+            raise ValueError(f"jawaban claude tidak valid untuk artikel {n}")
+        res.append({"model": FALLBACK_MODEL, "answers": {
+            "stance": {"type": "score", "probabilities": {str(level - 1): 1.0}, "confidence": ONESHOT_CONF},
+            "about_government": {"type": "noul", "noul": 0.9 if gov else 0.1},
+            "issue": {"type": "choice", "choice": names.get(issue, NONE), "confidence": ONESHOT_CONF},
+        }, "usage": {"input_tokens": 0}})
+    return res
+
+
+def fallback(rows: list[dict], qs: dict, issues: list[dict], issue_keys: dict[str, str],
+             call: Callable[[str], str] = call_claude) -> tuple[list[tuple], list[str]]:
+    """(row, answer, None) per row, from Claude in batches; a batch Claude fails gets stub answers."""
+    batches = [rows[i:i + CLAUDE_BATCH] for i in range(0, len(rows), CLAUDE_BATCH)]
+
+    def one(batch):
+        states = [state_of(r) for r in batch]
+        try:
+            return ask_claude(states, issues, issue_keys, call), None
+        except Exception as exc:  # noqa: BLE001 - a failed batch is stub-labelled, not dropped
+            return [ask_stub(s, qs, issue_keys) for s in states], f"claude: {type(exc).__name__}: {str(exc)[:160]}"
+
+    with ThreadPoolExecutor(max_workers=CLAUDE_WORKERS) as pool:
+        done = list(pool.map(one, batches))
+    results = [(r, a, None) for b, (answers, _) in zip(batches, done) for r, a in zip(b, answers)]
+    return results, [e for _, e in done if e]
 
 
 def stance_value(probabilities: dict) -> float:
@@ -199,22 +293,23 @@ def parse_answer(res: dict, issue_keys: dict[str, str], gdelt_hint: list[str], t
         "sentiment": sentiment,
         "issue_key": issue or hint,
         "label": {"model": model, "about_government": round(about, 3), "issue_conf": round(conf, 3),
-                  "issue_from": "jev" if issue and model != STUB_MODEL else "keyword" if issue else
+                  "issue_from": ("claude" if model == FALLBACK_MODEL else "jev") if issue and model != STUB_MODEL else "keyword" if issue else
                   "gdelt" if hint else None,
                   "at": now_utc().isoformat()},
     }
 
 
 def pending(con: psycopg.Connection, real: bool, limit: int) -> list[dict]:
-    """Pipeline articles with no label yet; with a real key also every stub or one-shot labelled one."""
-    stub_clause = "or provenance->'label'->>'model' in ('stub', 'claude-oneshot')" if real else ""
+    """Pipeline articles with no label yet; with a real key also every stub, one-shot or fallback one."""
+    stub_clause = "or provenance->'label'->>'model' = any(%s)" if real else ""
     return con.execute(
-        f"""select id, title, snippet, outlet, coalesce(provenance->'gdelt_issues', '[]')
+        f"""select id, title, snippet, outlet, provenance->'label'->>'model' as model,
+                   coalesce(provenance->'gdelt_issues', '[]')
                    || coalesce(provenance->'gnews_issues', '[]') as gdelt
             from articles where source like 'pipeline:%%'
               and (provenance->'label' is null {stub_clause})
             order by published_at desc nulls last limit %s""",
-        (limit,),
+        ((list(REPLACEABLE),) if real else ()) + (limit,),
     ).fetchall()
 
 
@@ -223,13 +318,14 @@ def active_issues(con: psycopg.Connection) -> list[dict]:
 
 
 def run(con: psycopg.Connection, dry_run: bool = False, limit: int = 2000,
-        ask: Callable[[dict, dict], dict] | None = None) -> dict:
-    """Label pending articles. `ask(state, questions)` overrides the transport (tests)."""
+        ask: Callable[[dict, dict], dict] | None = None, claude: Callable[[str], str] = call_claude) -> dict:
+    """Label pending articles. `ask(state, questions)` and `claude(prompt)` override the transports (tests)."""
     try:
         key = api_key()
     except NoKey:
         key = None
-    qs, issue_keys = questions(active_issues(con))
+    issues = active_issues(con)
+    qs, issue_keys = questions(issues)
     rows = pending(con, real=key is not None, limit=limit)
     mode = MODEL if key else STUB_MODEL
     if dry_run or not rows:
@@ -245,8 +341,17 @@ def run(con: psycopg.Connection, dry_run: bool = False, limit: int = 2000,
         return row, ask(state_of(row), qs)
 
     ok, failed, errors, tokens = 0, 0, [], 0
-    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-        results = list(pool.map(lambda r: _safe(one, r), rows))
+    first = _safe(one, rows[0])  # a probe: no credits shows on the first answer, not after 2000 calls
+    if isinstance(first[2], NoCredits):
+        db.source_error(con, "typesafe", str(first[2]))
+        # Only unlabelled or stub rows: the fallback does not redo its own or the one-shot labels.
+        rows = [r for r in rows if r["model"] in (None, STUB_MODEL)][:CLAUDE_CAP]
+        results, errors = fallback(rows, qs, issues, issue_keys, claude)
+        used = {res["model"] for _, res, _ in results}
+        key, mode = None, FALLBACK_MODEL if FALLBACK_MODEL in used else STUB_MODEL
+    else:
+        with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+            results = [first] + list(pool.map(lambda r: _safe(one, r), rows[1:]))
     with con.transaction():
         for row, res, err in results:
             try:
@@ -291,7 +396,7 @@ def retag(con: psycopg.Connection, dry_run: bool = False) -> dict:
            from articles where source like 'pipeline:%%' and provenance->'label' is not null""").fetchall()
     changes = []
     for r in rows:
-        if r["issue_from"] == "jev":
+        if r["issue_from"] in ("jev", "claude"):
             continue
         st = state_of(r)
         text = f"{st['title']} {st['snippet']}"
@@ -353,13 +458,3 @@ def _safe(fn, row):
     except Exception as exc:  # noqa: BLE001
         return row, None, exc
 
-
-def run_with_fallback(con: psycopg.Connection, dry_run: bool = False, limit: int = 2000) -> dict:
-    """Jev first; when it cannot answer at all (no credits, outage) Claude Code labels the titles instead."""
-    try:
-        return run(con, dry_run=dry_run, limit=limit)
-    except RuntimeError as exc:
-        log.warning("label Jev gagal, pakai Claude Code: %s", str(exc)[:160])
-        from . import label_claude
-        out = label_claude.run(con, dry_run=dry_run, limit=limit)
-        return {**out, "jev_error": str(exc)[:200]}
