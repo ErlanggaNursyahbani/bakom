@@ -34,13 +34,14 @@ Environment:
 .venv/bin/python -m bakom_pipeline realtime                  # RSS (conditional GET) -> label + score if new
 .venv/bin/python -m bakom_pipeline search                    # Google News + GDELT, last hour -> label + score if new
 .venv/bin/python -m bakom_pipeline freeze                    # close today's edition (07.00 -> 07.00 WIB)
-.venv/bin/python -m bakom_pipeline run                       # ingest -> label -> score, last 24 h (manual, slow)
+.venv/bin/python -m bakom_pipeline run                       # ingest -> discover (max. every 6 h) -> label -> score, last 24 h
 .venv/bin/python -m bakom_pipeline run --since 3d            # wider pull window (score stays 24 h)
 .venv/bin/python -m bakom_pipeline run --dry-run             # pulls + raw files, no DB writes
 .venv/bin/python -m bakom_pipeline run --steps label,score   # subset of steps
 .venv/bin/python -m bakom_pipeline status                    # last runs, sources, article counts
 .venv/bin/python -m bakom_pipeline backfill --days 7         # rebuild the last 7 days (see Backfill)
 .venv/bin/python -m bakom_pipeline rescore [--dry-run]       # re-tag issues, re-score every pipeline edition (see Calibration)
+.venv/bin/python -m bakom_pipeline discover [--dry-run] [--as-of 2026-10-26T07:00+07:00]  # new issues from the last 48 h (discover.py)
 .venv/bin/python -m bakom_pipeline media-sync --days 7      # /media rows of the last 7 editions, no PDF (or --date D, --kind media|mbg)
 ```
 
@@ -202,7 +203,7 @@ to `https://api.typesafe.ai/v1/systemone` per article, model pinned to `jev-1.13
 - `stance` (score, 5 levels against … with the government) -> expected level mapped to -1..+1;
   `sentiment` = positif ≥ 0,25, negatif ≤ −0,25, else netral (Jev only)
 - `about_government` (noul)
-- `issue` (choice over the active `issues`, descriptions from `issues.py`, plus "none of these");
+- `issue` (choice over the active `issues`, descriptions from `issues.about` / `issues.py`, plus "none of these");
   below 0,5 confidence it falls back to a search hint, only when that issue's keywords occur in the text (see Issue tagging)
 
 Six calls run at once; 429/5xx are retried with backoff. Error messages carry the API's response

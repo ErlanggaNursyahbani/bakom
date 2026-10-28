@@ -1,4 +1,5 @@
-"""python -m bakom_pipeline run [--since 24h] [--dry-run] [--steps ingest,label,score] | backfill [--days 7] [--dry-run]
+"""python -m bakom_pipeline run [--since 24h] [--dry-run] [--steps ingest,discover,label,score] | backfill [--days 7] [--dry-run]
+| discover [--dry-run] [--as-of ISO] [--no-claude]  (new issues from the news, see discover.py)
 | rescore [--dry-run] | label-oneshot FILE [--dry-run] | realtime | search | freeze | retention | status | serve
 | apify --platform tiktok|instagram|x|facebook|youtube|threads --max-items N [--since 24h] [--dry-run]  (locked, see apify.py)
 | report --kind daily|media|mbg|daily_lite|media_v2|pejabat [--date YYYY-MM-DD] [--issue KEY] [--fixture PATH] [--out DIR] [--store] [--html-only]
@@ -14,11 +15,15 @@ from datetime import date, datetime, timedelta
 
 import psycopg
 
-from . import apify, backfill, db, ingest, label, realtime, retention, score
+from . import apify, backfill, db, discover, ingest, label, realtime, retention, score
 from .config import WIB, now_utc, parse_since
-from .issues import ISSUES
+from .issues import ISSUES, load_issues
 
-STEPS = ("ingest", "label", "score")
+STEPS = ("ingest", "discover", "label", "score")
+# Inside `run` (the 30-minute feed) discovery is throttled to one successful run per DISCOVER_EVERY: it costs one
+# `claude -p` call, and new issues build up over hours, not minutes. `discover` on its own (daily runner) always runs.
+DISCOVER_EVERY = timedelta(hours=6)
+MAX_SEARCH_ISSUES = 24
 MAX_BACKFILL_DAYS = 30  # raw pulls are kept 30 days (docs/ops/klasifikasi-data.md)
 # pg_try_advisory_lock key: one `run` at a time, so a slow hourly run is never overlapped by the next one
 # (which would pay TypeSafe twice for the same rows).
@@ -40,11 +45,13 @@ def take_lock(con, wait_s: float = 0, sleep=time.sleep) -> bool:
 
 
 def hot_issue_keys(con) -> list[str]:
-    """Active issues, hottest first, so a GDELT rate limit late in the run costs the least."""
+    """Active issues, hottest first, so a GDELT rate limit late in the run costs the least. Discovered issues get
+    search queries too, up to MAX_SEARCH_ISSUES in all (GDELT paces each query 10 s)."""
+    load_issues(con)
     return [r["key"] for r in con.execute(
         """select i.key from issues i where i.active order by (select s.vm from issue_snapshots s
            where s.issue_key = i.key order by s.edition_date desc limit 1) desc nulls last, i.key"""
-    ).fetchall() if r["key"] in ISSUES]
+    ).fetchall() if r["key"] in ISSUES][:MAX_SEARCH_ISSUES]
 
 
 def report(results: list[dict]) -> int:
@@ -105,8 +112,16 @@ def cmd_run(args: argparse.Namespace) -> int:
         if "ingest" in steps:
             keys = hot_issue_keys(con)
             results.append(db.track(writer, "ingest", meta, lambda: ingest.run(writer, since, keys)))
-        if "label" in steps:
+        if "discover" in steps:
             con = _revive(con)  # the ingest can outlast Neon's idle timeout
+            writer = None if args.dry_run else con
+            if args.dry_run or discover.recently_ran(con, DISCOVER_EVERY):
+                results.append({"flow": "discover", "status": "ok", "skipped": "dry run" if args.dry_run else
+                                f"sudah jalan dalam {DISCOVER_EVERY}"})
+            else:
+                results.append(db.track(writer, "discover", meta, lambda: discover.run(con)))
+        if "label" in steps:
+            con = _revive(con)
             writer = None if args.dry_run else con
             results.append(db.track(writer, "label", meta, lambda: label.run(con, dry_run=args.dry_run, limit=args.limit)))
         if "score" in steps:
@@ -193,8 +208,7 @@ def cmd_backfill(args: argparse.Namespace) -> int:
             return 1
         if writer is not None and (stale := mark_stale_runs(con)):
             log.warning("%s baris pipeline_runs yang macet di 'running' ditandai gagal", stale)
-        keys = [r["key"] for r in con.execute("select key from issues where active order by key").fetchall()
-                if r["key"] in ISSUES]
+        keys = [r["key"] for r in label.active_issues(con) if r["key"] in ISSUES]
         results.append(db.track(writer, "backfill", {**meta, "step": "ingest"},
                                 lambda: backfill.ingest(con, writer, keys, today, args.days)))
         con = _revive(con)  # the ingest can outlast Neon's idle timeout
@@ -211,6 +225,30 @@ def cmd_backfill(args: argparse.Namespace) -> int:
         con.close()
     print(json.dumps(results, indent=1, ensure_ascii=False, default=str))
     return 0 if all(r["status"] == "ok" for r in results) else 1
+
+
+def cmd_discover(args: argparse.Namespace) -> int:
+    """Discover new issues from the last 48 h of news, tag the window's untagged articles, retire stale auto issues.
+    --dry-run only reads (it still asks Claude) and prints what it would create; --as-of replays a past moment."""
+    as_of = datetime.fromisoformat(args.as_of) if args.as_of else None
+    if as_of is not None and as_of.tzinfo is None:
+        as_of = as_of.replace(tzinfo=WIB)
+    con = db.connect()
+    try:
+        if args.dry_run:
+            result = db.track(None, "discover", {}, lambda: discover.run(con, as_of, True, not args.no_claude))
+        else:
+            if not take_lock(con, SEARCH_LOCK_WAIT_S):
+                log.error("run lain masih berjalan; coba lagi setelah selesai")
+                return 1
+            if stale := mark_stale_runs(con):
+                log.warning("%s baris pipeline_runs yang macet di 'running' ditandai gagal", stale)
+            result = db.track(con, "discover", {"as_of": args.as_of},
+                              lambda: discover.run(con, as_of, False, not args.no_claude))
+    finally:
+        con.close()
+    print(json.dumps(result, indent=1, ensure_ascii=False, default=str))
+    return 0 if result["status"] == "ok" else 1
 
 
 def cmd_rescore(args: argparse.Namespace) -> int:
@@ -463,6 +501,11 @@ def main(argv: list[str] | None = None) -> int:
     rs = sub.add_parser("rescore", help="tag ulang isu (pencocok kata kunci) lalu skor ulang semua edisi pipeline, tanpa notifikasi")
     rs.add_argument("--dry-run", action="store_true", help="hitung perubahan tag saja, tanpa menulis ke DB")
     rs.set_defaults(func=cmd_rescore)
+    dc = sub.add_parser("discover", help="temukan isu baru dari berita 48 jam terakhir, tag artikel, pensiunkan isu auto yang sepi")
+    dc.add_argument("--dry-run", action="store_true", help="cetak usulan isu tanpa menulis ke DB (tetap memanggil Claude)")
+    dc.add_argument("--as-of", help="akhir jendela, ISO 8601, mis. 2026-10-26T07:00+07:00 (default sekarang)")
+    dc.add_argument("--no-claude", action="store_true", help="hanya kelompok kandidat, tanpa memanggil Claude")
+    dc.set_defaults(func=cmd_discover)
     lo = sub.add_parser("label-oneshot", help="tulis label sementara satu kali (Claude Code) dari TSV; lalu jalankan rescore")
     lo.add_argument("file", help="TSV: id_artikel, level 1-5, tentang pemerintah 0|1")
     lo.add_argument("--dry-run", action="store_true", help="hitung baris yang akan ditulis, tanpa menulis")
