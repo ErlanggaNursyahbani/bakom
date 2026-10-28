@@ -12,7 +12,7 @@ export function createSql(url: string, opts: { max?: number } = {}) {
     prepare: !txPooler,
     // No pipelining through the transaction pooler: it leaves pipelined queries hanging whenever a page runs more
     // parallel queries than `max` connections. Extra queries wait in postgres.js for a free connection instead.
-    max_pipeline: txPooler ? 1 : 100,
+    ...({ max_pipeline: txPooler ? 1 : 100 } as object), // a real option, missing from postgres.js's typings
     // On Vercel every serverless instance has its own pool; release idle connections fast. 5, not 2: the shell runs
     // 4 queries in parallel, and with fewer connections postgres.js pipelines them on one connection, which the
     // transaction pooler leaves hanging (server side "active, ClientRead" for minutes, the page never loads).
