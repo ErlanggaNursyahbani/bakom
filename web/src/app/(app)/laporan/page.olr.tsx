@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { CircleAlert } from "lucide-react";
-import { LAPORAN_API, OLR_REPORT_ACTIONS, useHrefAction } from "@/components/olr/laporan/actions";
+import { OLR_REPORT_ACTIONS, useHrefAction } from "@/components/olr/laporan/actions";
 import { BriefInbox } from "@/components/reports/BriefInbox";
 import { DailyReports } from "@/components/reports/DailyReports";
 import { GeneratePreview } from "@/components/reports/GeneratePreview";
@@ -14,6 +14,7 @@ import { TopicReport } from "@/components/reports/TopicReport";
 import { EmptyState, PageHeader, SectionPanel, Tabs } from "@/components/ui";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { useOlr } from "@/lib/olr/client/useOlr";
+import { olrApi } from "@/lib/olr/paths";
 import type { OlrLaporan } from "@/lib/olr/types";
 import type { BriefRow } from "@/lib/queries/reports";
 import type { ReportJob } from "@/lib/queries/report-jobs";
@@ -22,7 +23,6 @@ import type { DailyDay } from "@/lib/reports/daily";
 import { isQuickId } from "@/lib/reports/quick";
 import { TOPIC_MAX } from "@/lib/reports/topic";
 import { STATUS_TABS } from "@/lib/reports/workflow";
-import { rangeQuery } from "@/lib/range";
 
 // OLR build: /laporan rendered in the browser from one GET /api/olr/laporan call. Same sections as
 // (app)/laporan/page.tsx (GALAT and takeaway copied from it); mutations go through /api/olr/actions/laporan-*.
@@ -47,16 +47,6 @@ function takeaway(counts: Record<"draft" | "in_review" | "published", number>): 
 }
 
 /** The API query: the range params plus the two that change the data (?tab=, ?laporan=); the rest is client-only. */
-function apiPath(sp: URLSearchParams): string {
-  const p = new URLSearchParams(rangeQuery(sp));
-  for (const k of ["tab", "laporan"]) {
-    const v = sp.get(k);
-    if (v) p.set(k, v);
-  }
-  const qs = p.toString();
-  return `${LAPORAN_API}${qs ? `?${qs}` : ""}`;
-}
-
 function Laporan({ data, sp }: { data: OlrLaporan; sp: URLSearchParams }) {
   const generate = useHrefAction("/api/olr/actions/laporan-generate");
   const quick = useHrefAction("/api/olr/actions/laporan-draft", "quick");
@@ -138,11 +128,11 @@ function Laporan({ data, sp }: { data: OlrLaporan; sp: URLSearchParams }) {
 
 export default function LaporanPage() {
   const sp = useSearchParams();
-  const q = useOlr<OlrLaporan>(apiPath(sp));
+  const q = useOlr<OlrLaporan>(olrApi.laporan(sp));
   if (q.data === undefined) return q.error ? <EmptyState title="Gagal memuat data" description={q.error} /> : <PageSkeleton />;
   return (
     <ReportActionsContext value={OLR_REPORT_ACTIONS}>
-      <div className={q.loading ? "opacity-60 transition-opacity" : undefined}>
+      <div>
         <Laporan data={q.data} sp={new URLSearchParams(sp)} />
       </div>
     </ReportActionsContext>

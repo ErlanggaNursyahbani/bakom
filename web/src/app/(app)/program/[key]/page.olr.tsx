@@ -34,7 +34,8 @@ import {
 import { fmtDate, fmtNumber, fmtSigned } from "@/lib/format";
 import { TIER_LABEL, tierOf } from "@/lib/viral";
 import { PageSkeleton } from "@/components/ui/Skeleton";
-import { useOlr } from "@/lib/olr/client/useOlr";
+import { useOlr, useOlrAuditView } from "@/lib/olr/client/useOlr";
+import { olrApi } from "@/lib/olr/paths";
 import type { OlrProgramKey } from "@/lib/olr/types";
 
 // OLR build: /program/[key] rendered in the browser from one GET /api/olr/program/<key> call (same sections as
@@ -317,11 +318,14 @@ function ProgramKey({ data, sp }: { data: OlrProgramKey; sp: URLSearchParams }) 
 export default function ProgramKeyPage() {
   const { key } = useParams<{ key: string }>();
   const sp = useSearchParams();
-  const q = useOlr<OlrProgramKey | { none: true }>(`/api/olr/program/${encodeURIComponent(decodeURIComponent(key))}${rangeQuery(sp)}`);
+  const q = useOlr<OlrProgramKey | { none: true }>(olrApi.programKey(key, sp));
+  // program/[key]/page.tsx: auditView(`/program/${key}`, { d }) on every render.
+  const cur = q.isStale || !q.data || "none" in q.data ? undefined : q.data;
+  useOlrAuditView(cur ? `/program/${cur.program.key}` : null, { d: cur?.date ?? null }, sp.toString());
   if (q.data === undefined) return q.error ? <EmptyState title="Gagal memuat data" description={q.error} /> : <PageSkeleton />;
   const d = q.data;
   return (
-    <div className={q.loading ? "opacity-60 transition-opacity" : undefined}>
+    <div>
       {"none" in d ? <EmptyState description="Belum ada edisi yang dimuat." /> : <ProgramKey data={d} sp={new URLSearchParams(sp)} />}
     </div>
   );

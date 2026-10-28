@@ -16,7 +16,7 @@ import { pageTitle } from "@/lib/nav";
 import { busyState, clearOlrCache, fetchOlr, peek, prefetchOlr, subscribe } from "@/lib/olr/client/cache";
 import { loginHref } from "@/lib/olr/client/core";
 import { olrPost } from "@/lib/olr/client/olrPost";
-import { olrPrefetchFor, prefetchHref, warmOlrBundle } from "@/lib/olr/client/prefetch";
+import { olrPrefetchFor, prefetchHref, setOlrPrefetchAdmin, warmOlrBundle } from "@/lib/olr/client/prefetch";
 import type { OlrShell } from "@/lib/olr/types";
 import type { ShellSnapshot } from "@/lib/queries/shell";
 import { hrefWith, rangeLabel, rangeQuery, resolveRange, selectedEdition, type RangeState } from "@/lib/range";
@@ -121,6 +121,7 @@ export function OlrAppShell({ children }: { children: ReactNode }) {
   );
 
   const me = shell?.me;
+  useEffect(() => setOlrPrefetchAdmin(!!me?.isAdmin), [me]);
   if (me && !me.isAdmin && (pathname === "/admin" || pathname.startsWith("/admin/"))) notFound();
   const dim = pending !== null || busy === 2;
 

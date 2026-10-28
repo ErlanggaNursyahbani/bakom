@@ -1,7 +1,6 @@
 import "server-only";
 import { articleScope, lastNDays, seriesKeysFor } from "@/components/media/model";
 import { chronoWindow, evidenceFilter, parseTopic } from "@/components/media/topic";
-import { auditView } from "@/lib/audit";
 import { getRunning } from "@/lib/edition";
 import type { LiveWindow } from "@/lib/live";
 import { latestEditionWith } from "@/lib/queries/editions";
@@ -27,7 +26,8 @@ import type { OlrMediaCurated, OlrMediaPage, OlrMediaTopic } from "./types";
 /**
  * Media & Bukti (/media) payloads for /api/olr/media*, with the same queries and constants as
  * app/(app)/media/page.tsx. Callers ran getApiUser(). The page's server params (?cakupan= ?kronologi= ?bukti=
- * ?analisis=) are part of the request; the cluster drawer (?klaster=) is validated and audited by /api/olr/media/cluster.
+ * ?analisis=) are part of the request; the cluster drawer (?klaster=) is drawn from the payload. No audit rows: the
+ * page writes the production entries (analysis, cluster) when shown.
  */
 
 type Params = Record<string, string | undefined>;
@@ -46,14 +46,13 @@ function newsWindow(days: string[], to: Date): LiveWindow {
   return { from: new Date(`${addDays(days[0], -1)}T07:00:00+07:00`), to };
 }
 
-async function loadTopic(sp: Params, w: LiveWindow, date: string, userId: string, view: Record<string, unknown>): Promise<OlrMediaTopic> {
+async function loadTopic(sp: Params, w: LiveWindow, date: string): Promise<OlrMediaTopic> {
   const query = parseTopic(sp.analisis);
   const [result, keywords, cfg] = await Promise.all([
     query?.ok ? analyzeTopic(w, query.terms, date) : null,
     listHotKeywords({ from: new Date(Math.max(w.from.getTime(), w.to.getTime() - HOT_WINDOW_MS)), to: w.to }, HOT_KEYWORDS),
     getViralConfig(),
   ]);
-  if (query?.ok) await auditView(userId, "/media", { ...view, analisis: true });
   return { query, result, keywords, cfg };
 }
 
@@ -70,7 +69,7 @@ async function loadCurated(clusterDate: string | null, outletDate: string | null
 }
 
 /** /media for the URL's day or range. Null when there are no editions. */
-export async function mediaPage(userId: string, sp: Params): Promise<OlrMediaPage | null> {
+export async function mediaPage(sp: Params): Promise<OlrMediaPage | null> {
   const page = await resolvePageRange(sp);
   if (!page) return null;
   const wall = evidenceFilter(sp.bukti);
@@ -86,7 +85,7 @@ export async function mediaPage(userId: string, sp: Params): Promise<OlrMediaPag
       listIssueChronology(page.window, span.to),
       getSocialWatch(page.window, SOCIAL_TOP),
       listEvidence(page.window, wall, WALL_ITEMS),
-      loadTopic(sp, page.window, span.to, userId, keep),
+      loadTopic(sp, page.window, span.to),
     ]);
     // The range view lists outlets and the per-day volume only: the per-issue article groups are not rendered.
     const { issues: _issues, ...stats } = art;
@@ -124,7 +123,7 @@ export async function mediaPage(userId: string, sp: Params): Promise<OlrMediaPag
     getRunning(),
     getSocialWatch(win, SOCIAL_TOP),
     listEvidence(win, wall, WALL_ITEMS),
-    loadTopic(sp, weekWin, date, userId, { d: date }),
+    loadTopic(sp, weekWin, date),
   ]);
   let series: Extract<OlrMediaPage, { mode: "day" }>["series"] = null;
   if (curated) {
@@ -159,20 +158,4 @@ export async function mediaPage(userId: string, sp: Params): Promise<OlrMediaPag
     latestMedia: curated ? null : await latestMediaEdition(),
     series,
   };
-}
-
-/** The cluster drawer (?klaster=): exists in the selected scope's clusters (else null = 404); audited like the page. */
-export async function mediaCluster(userId: string, sp: Params, klaster: string): Promise<boolean | null> {
-  const page = await resolvePageRange(sp);
-  if (!page) return null;
-  const end = page.span.to;
-  const [clusterDate, outletDate] = await Promise.all([latestEditionWith("clusters", end), latestEditionWith("outlet_stats", end)]);
-  const scopes = await listMediaScopes(clusterDate, outletDate);
-  if (scopes.length === 0) return null;
-  const scope = sp.cakupan && scopes.includes(sp.cakupan) ? sp.cakupan : scopes[0];
-  const cluster = (await listClusters(clusterDate, scope)).find((c) => c.key === klaster);
-  if (!cluster) return null;
-  const keep = page.state.mode === "range" ? rangeParams(page.state, page.latest) : { d: page.state.date };
-  await auditView(userId, "/media", { ...keep, cluster: cluster.key });
-  return true;
 }

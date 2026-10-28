@@ -17,13 +17,14 @@ import { ProfilingBox } from "@/components/issues/ProfilingBox";
 import type { ProfileReport } from "@/components/issues/profile";
 import type { IssueDetail } from "@/lib/queries/issues";
 import { fmtDate, fmtNumber } from "@/lib/format";
-import { useOlr } from "@/lib/olr/client/useOlr";
+import { useOlr, useOlrAudit, useOlrAuditView } from "@/lib/olr/client/useOlr";
+import { olrApi } from "@/lib/olr/paths";
 import type { Json, OlrIsu, OlrIsuPage } from "@/lib/olr/types";
-import { rangeQuery } from "@/lib/range";
 
 // OLR build: /isu rendered in the browser from one GET /api/olr/isu call (same sections as (app)/isu/page.tsx).
-// The server resolves ?step=, ?q= (profiling, audited) and ?item= (drawer, audited); the actor filters
-// (?isu ?sikap ?urut) and the issue-list filters run here on the payload. Dates arrive as ISO strings, which the
+// The server resolves ?step=, ?q= (profiling) and ?item= (drawer); the actor filters (?isu ?sikap ?urut) and the
+// issue-list filters run here on the payload. The page writes production's audit entries (actor.profile, drawer view)
+// once per URL it shows, as the server page does on every render. Dates arrive as ISO strings, which the
 // lib/format helpers these components use accept (hence the Json<T> → T casts).
 
 const STEPS = [
@@ -31,16 +32,6 @@ const STEPS = [
   { value: "isu", label: "Daftar isu" },
   { value: "topik", label: "Topik × risiko" },
 ] as const;
-
-/** The query the API needs: the range plus the params the server resolves. */
-function apiPath(sp: URLSearchParams): string {
-  const p = new URLSearchParams(rangeQuery(sp).slice(1));
-  for (const k of ["step", "q", "item"]) {
-    const v = sp.get(k);
-    if (v) p.set(k, v);
-  }
-  return `/api/olr/isu${p.size ? `?${p}` : ""}`;
-}
 
 function Isu({ data, sp }: { data: Json<OlrIsuPage>; sp: QueryState }) {
   const { state, step, canProfile, actors, profile } = data;
@@ -156,11 +147,23 @@ function Isu({ data, sp }: { data: Json<OlrIsuPage>; sp: QueryState }) {
 
 export default function IsuPage() {
   const sp = useSearchParams();
-  const q = useOlr<OlrIsu>(apiPath(sp));
+  const q = useOlr<OlrIsu>(olrApi.isu(sp));
+  // isu/page.tsx: actor.profile whenever ?q= resolved to a match, the drawer view whenever ?item= opened one.
+  const cur = q.isStale ? undefined : q.data?.page;
+  const match = cur?.profile.match;
+  const day = cur?.state.mode === "day" ? cur.state.date : null;
+  const key = sp.toString();
+  useOlrAudit(
+    cur && match
+      ? { action: "actor.profile", targetId: match.kind === "found" ? match.actor.key : null, meta: { d: cur.span.to, result: match.kind } }
+      : null,
+    key,
+  );
+  useOlrAuditView(cur?.detail && day ? `/isu/${cur.detail.issue.key}` : null, { d: day!, via: "drawer" }, key);
   if (q.data === undefined) return q.error ? <EmptyState title="Gagal memuat data" description={q.error} /> : <PageSkeleton />;
   const page = q.data.page;
   return (
-    <div className={q.loading ? "opacity-60 transition-opacity" : undefined}>
+    <div>
       {page ? (
         <Isu data={page} sp={Object.fromEntries(sp)} />
       ) : (

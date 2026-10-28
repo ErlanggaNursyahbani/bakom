@@ -24,11 +24,11 @@ import { ChangeNote, SourceList } from "@/components/issues/parts";
 import { VmTrendChart } from "@/components/issues/VmTrendChart";
 import { KIND_LABEL, collectSources, hrefWith, isInterimSentiment, issueHeadline } from "@/components/issues/model";
 import { fmtNumber, fmtPercent } from "@/lib/format";
-import { useOlr } from "@/lib/olr/client/useOlr";
+import { useOlr, useOlrAuditView } from "@/lib/olr/client/useOlr";
+import { olrApi } from "@/lib/olr/paths";
 import type { OlrIsuKey } from "@/lib/olr/types";
 import type { IssueDetail } from "@/lib/queries/issues";
 import type { listLiveIssueArticles } from "@/lib/queries/live";
-import { rangeQuery } from "@/lib/range";
 
 // OLR build: /isu/[key] rendered in the browser from one GET /api/olr/isu/<key> call (same sections as
 // (app)/isu/[key]/page.tsx; range mode = IssuePeriodView). 404 → not-found page (useOlr).
@@ -216,11 +216,18 @@ function IssueDay({ data }: { data: Day }) {
 export default function IsuKeyPage() {
   const { key } = useParams<{ key: string }>();
   const sp = useSearchParams();
-  const q = useOlr<OlrIsuKey>(`/api/olr/isu/${encodeURIComponent(key)}${rangeQuery(sp)}`);
+  const q = useOlr<OlrIsuKey>(olrApi.isuKey(key, sp));
+  // isu/[key]/page.tsx audits { d } on a day, IssuePeriod { from, to } on a range, on every render.
+  const cur = q.isStale ? undefined : q.data;
+  useOlrAuditView(
+    cur ? `/isu/${cur.mode === "day" ? cur.detail.issue.key : cur.issue.key}` : null,
+    cur?.mode === "day" ? { d: cur.date } : { from: cur?.span.from ?? null, to: cur?.span.to ?? null },
+    sp.toString(),
+  );
   if (q.data === undefined) return q.error ? <EmptyState title="Gagal memuat data" description={q.error} /> : <PageSkeleton />;
   const d = q.data;
   return (
-    <div className={q.loading ? "opacity-60 transition-opacity" : undefined}>
+    <div>
       {d.mode === "day" ? (
         <IssueDay data={d} />
       ) : (

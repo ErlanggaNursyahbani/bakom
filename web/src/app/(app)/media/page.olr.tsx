@@ -39,36 +39,35 @@ import {
   type ClusterRow,
 } from "@/components/media/model";
 import { chronoWindow, evidenceFilter } from "@/components/media/topic";
-import { apiPath, spRecord, toWindow } from "@/components/olr/kl/client";
+import { spRecord, toWindow } from "@/components/olr/kl/client";
 import { CuratedNote } from "@/components/people/CuratedNote";
 import { EditionEmpty } from "@/components/people/EditionEmpty";
 import { withParams, type SearchRecord } from "@/components/people/url";
 import { fmtDate, fmtNumber, fmtSigned, fmtTime } from "@/lib/format";
 import { fmtWindow } from "@/lib/live";
-import { useOlr } from "@/lib/olr/client/useOlr";
-import type { OlrMedia, OlrMediaCluster, OlrMediaPage } from "@/lib/olr/types";
+import { useOlr, useOlrAuditView } from "@/lib/olr/client/useOlr";
+import { olrApi } from "@/lib/olr/paths";
+import type { OlrMedia, OlrMediaPage } from "@/lib/olr/types";
 import type { PageRange } from "@/lib/queries/range";
 import { coverage, fmtCoverage, fmtSpan, rangeDays, rangeLabel } from "@/lib/range";
 
 // OLR build: Media & Bukti rendered in the browser from one GET /api/olr/media call (the params that change the
-// queries are part of it). Same sections as (app)/media/page.tsx; the cluster drawer (?klaster=) is validated and
-// audited through GET /api/olr/media/cluster.
+// queries are part of it). Same sections as (app)/media/page.tsx; the cluster drawer (?klaster=) is drawn from the
+// payload. The page writes production's audit entries (submitted analysis, opened cluster) for every URL it shows.
 
 const QUESTION = "Media mana yang membentuk narasi?";
 const TREND_DAYS = 7;
 const CHRONO_ISSUES = 10;
-/** Params that change the server queries (the rest only filter or sort what is already loaded). */
-const SERVER_PARAMS = ["cakupan", "kronologi", "bukti", "analisis"] as const;
 
 type DayPage = Extract<OlrMediaPage, { mode: "day" }>;
 type RangePage = Extract<OlrMediaPage, { mode: "range" }>;
 
-/** The ?klaster= drawer: unknown → 404 (via the audit call); its articles are already in the payload. */
-function useCluster(params: URLSearchParams, clusters: ClusterRow[]): ClusterRow | undefined {
+/** The ?klaster= drawer (its articles are in the payload): unknown in the curated clusters → 404, as on the server page. */
+function findCluster(params: URLSearchParams, clusters: ClusterRow[] | undefined): ClusterRow | undefined {
   const key = params.get("klaster");
-  useOlr<OlrMediaCluster>(key ? apiPath("/api/olr/media/cluster", params, { cakupan: params.get("cakupan"), klaster: key }) : null);
-  const cluster = key ? clusters.find((c) => c.key === key) : undefined;
-  if (key && !cluster) notFound();
+  if (!key || !clusters) return undefined;
+  const cluster = clusters.find((c) => c.key === key);
+  if (!cluster) notFound();
   return cluster;
 }
 
@@ -88,7 +87,7 @@ function ClusterDrawer({ cluster, scope, articles, sp, keep }: { cluster: Cluste
 function MediaDay({ p, sp, params }: { p: DayPage; sp: SearchRecord; params: URLSearchParams }) {
   const { date, curated, social, volume } = p;
   const win = toWindow(p.window);
-  const cluster = useCluster(params, curated?.clusters ?? []);
+  const cluster = findCluster(params, curated?.clusters);
   const chronoDays = lastNDays(date, chronoWindow(params.get("kronologi") ?? undefined));
   const keep = { d: date };
   const pipeline = (
@@ -240,7 +239,7 @@ function MediaRange({ p, sp, params }: { p: RangePage; sp: SearchRecord; params:
   const { span } = page;
   const win = toWindow(page.window);
   const { art, keep, curated, social } = p;
-  const cluster = useCluster(params, curated?.clusters ?? []);
+  const cluster = findCluster(params, curated?.clusters);
   const covered = coverage(
     art.perDay.map((d) => d.date),
     span,
@@ -332,13 +331,19 @@ function MediaRange({ p, sp, params }: { p: RangePage; sp: SearchRecord; params:
 
 export default function MediaPage() {
   const params = useSearchParams();
-  const server = Object.fromEntries(SERVER_PARAMS.map((k) => [k, params.get(k)]));
-  const q = useOlr<OlrMedia>(apiPath("/api/olr/media", params, server));
+  const q = useOlr<OlrMedia>(olrApi.media(params));
+  // media/page.tsx audits a submitted analysis and an opened cluster drawer on every render (view = ?d or the range).
+  const cur = q.isStale ? undefined : (q.data?.page as OlrMediaPage | null | undefined);
+  const view = cur ? (cur.mode === "day" ? { d: cur.date } : cur.keep) : {};
+  const klaster = params.get("klaster");
+  const key = params.toString();
+  useOlrAuditView(cur?.topic.query?.ok ? "/media" : null, { ...view, analisis: true }, key);
+  useOlrAuditView(klaster && cur?.curated?.clusters.some((c) => c.key === klaster) ? "/media" : null, { ...view, cluster: klaster }, key);
   if (q.data === undefined) return q.error ? <EmptyState title="Gagal memuat data" description={q.error} /> : <PageSkeleton />;
   const page = q.data.page as OlrMediaPage | null;
   const sp = spRecord(params);
   return (
-    <div className={q.loading ? "opacity-60 transition-opacity" : undefined}>
+    <div>
       {!page ? (
         <>
           <PageHeader eyebrow={QUESTION} title="Media & Bukti" />

@@ -1,25 +1,55 @@
-import { rangeQuery } from "@/lib/range";
+import { olrApi } from "@/lib/olr/paths";
 import { cacheGeneration, prefetchOlr, saveData, seedOlr } from "./cache";
 import { olrFetch } from "./core";
 
 /** A page's GET URL for its URL search params: the exact string the page passes to useOlr (else the cache misses). */
-export type OlrApiFor = (search: URLSearchParams) => string | null;
+export type OlrApiFor = (search: URLSearchParams, segment: string) => string | null;
 
 /**
- * Page pathname → its data URL, used by the shell to prefetch on hover/focus/idle and for neighbouring dates.
- * Page agents: add ONE line for your page (keep it the same expression as in your page.olr.tsx).
+ * Page pathname → its data URL (lib/olr/paths.ts, the same expression the page uses), for the shell's prefetch on
+ * hover/focus/click and for neighbouring dates. `*` matches one dynamic segment (passed as `segment`).
+ * Page agents: add ONE line for your page.
  */
 const ROUTES: Record<string, OlrApiFor> = {
-  "/": (sp) => `/api/olr/overview${sp.get("d") ? `?d=${encodeURIComponent(sp.get("d")!)}` : ""}`,
-  "/presiden": (sp) => `/api/olr/presiden${rangeQuery(sp)}`,
+  "/": (sp) => olrApi.overview(sp),
+  "/presiden": (sp) => olrApi.presiden(sp),
+  "/isu": (sp) => olrApi.isu(sp),
+  "/isu/*": (sp, key) => olrApi.isuKey(key, sp),
+  "/program": (sp) => olrApi.program(sp),
+  "/program/*": (sp, key) => olrApi.programKey(key, sp),
+  "/kl": (sp) => olrApi.kl(sp),
+  "/kl/*": (sp, slug) => olrApi.klProfile(slug, sp),
+  "/media": (sp) => olrApi.media(sp),
+  "/org": (sp) => olrApi.org(sp),
+  "/laporan": (sp) => olrApi.laporan(sp),
+  "/profil": () => olrApi.profil(),
+  "/panduan": () => olrApi.panduan(),
 };
+
+/** Sistem pages: prefetched only for admins (setOlrPrefetchAdmin), so other users never cache a 404. */
+const ADMIN_ROUTES: Record<string, OlrApiFor> = {
+  "/admin/log": (sp) => olrApi.adminLog(sp),
+  "/admin/pengguna": (sp) => olrApi.adminPengguna(sp),
+  "/admin/pengaturan": () => olrApi.adminPengaturan(),
+  "/admin/kesehatan": () => olrApi.adminKesehatan(),
+};
+
+let admin = false;
+/** The shell tells the registry whether the signed-in user may open /admin/* (OlrShell.me.isAdmin). */
+export function setOlrPrefetchAdmin(isAdmin: boolean): void {
+  admin = isAdmin;
+}
 
 /** The data URL of an in-app href ("/presiden?d=2026-10-27"), or null when the page has no registered loader. */
 export function olrPrefetchFor(href: string): string | null {
   const u = new URL(href, "http://olr.local");
   if (u.origin !== "http://olr.local") return null;
   const path = u.pathname.length > 1 ? u.pathname.replace(/\/+$/, "") : u.pathname;
-  return Object.hasOwn(ROUTES, path) ? ROUTES[path](u.searchParams) : null;
+  if (Object.hasOwn(ROUTES, path)) return ROUTES[path](u.searchParams, "");
+  if (admin && Object.hasOwn(ADMIN_ROUTES, path)) return ADMIN_ROUTES[path](u.searchParams, "");
+  const m = /^(\/[^/]+)\/([^/]+)$/.exec(path);
+  const dyn = m && `${m[1]}/*`;
+  return dyn && Object.hasOwn(ROUTES, dyn) ? ROUTES[dyn](u.searchParams, m[2]) : null;
 }
 
 /** prefetchOlr(olrPrefetchFor(href)). */

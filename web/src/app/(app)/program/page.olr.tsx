@@ -21,8 +21,9 @@ import {
 } from "@/components/programs/model";
 import { fmtNumber } from "@/lib/format";
 import { useOlr } from "@/lib/olr/client/useOlr";
+import { olrApi } from "@/lib/olr/paths";
 import type { OlrProgram } from "@/lib/olr/types";
-import { coverage, fmtCoverage, fmtSpan, rangeDays, rangeQuery } from "@/lib/range";
+import { coverage, fmtCoverage, fmtSpan, rangeDays } from "@/lib/range";
 import { TIER_LABEL, type ViralConfig } from "@/lib/viral";
 
 // OLR build: /program rendered in the browser from one GET /api/olr/program call (same sections as
@@ -202,11 +203,11 @@ function ProgramRange({ data }: { data: Range }) {
 
 export default function ProgramPage() {
   const sp = useSearchParams();
-  const q = useOlr<OlrProgram>(`/api/olr/program${rangeQuery(sp)}`);
+  const q = useOlr<OlrProgram>(olrApi.program(sp));
   if (q.data === undefined) return q.error ? <EmptyState title="Gagal memuat data" description={q.error} /> : <PageSkeleton />;
   const d = q.data;
   return (
-    <div className={q.loading ? "opacity-60 transition-opacity" : undefined}>
+    <div>
       {d.mode === "range" ? <ProgramRange data={d} /> : <ProgramDay data={d} sort={sp.get("urut")} />}
     </div>
   );

@@ -7,7 +7,7 @@ import { programKeyPage } from "@/lib/olr/isu";
 export async function GET(req: NextRequest, { params }: { params: Promise<{ key: string }> }) {
   const user = await getApiUser();
   if (!user) return NextResponse.json({ error: "Tidak terautentikasi" }, { status: 401 });
-  const body = await programKeyPage(user, decodeURIComponent((await params).key), rangeParams(req));
+  const body = await programKeyPage(decodeURIComponent((await params).key), rangeParams(req));
   if (body === null) return NextResponse.json({ error: "Tidak ditemukan" }, { status: 404 });
   return olrJson(req, body === "none" ? { none: true } : body);
 }

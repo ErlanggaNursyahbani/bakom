@@ -44,21 +44,23 @@ import {
 } from "@/components/people/model";
 import { withParams, type SearchRecord } from "@/components/people/url";
 import { fmtDate, fmtNumber } from "@/lib/format";
-import { useOlr } from "@/lib/olr/client/useOlr";
+import { useOlr, useOlrAuditView } from "@/lib/olr/client/useOlr";
+import { olrApi } from "@/lib/olr/paths";
 import type { OlrKl, OlrKlDetail, OlrKlPage } from "@/lib/olr/types";
 import type { InstitutionDetail } from "@/lib/queries/people";
 import type { PageRange } from "@/lib/queries/range";
 import { fmtCoverage, fmtSpan, rangeLabel } from "@/lib/range";
 
 // OLR build: K/L Watch rendered in the browser from one GET /api/olr/kl call (all three tabs). Same sections as
-// (app)/kl/page.tsx; the drawers (?item= / ?ki=) load and audit through GET /api/olr/kl/detail.
+// (app)/kl/page.tsx; the drawers (?item= / ?ki=) load through GET /api/olr/kl/detail. An open drawer is audited for
+// every URL shown (as the server page does on each render), also when its payload comes from the cache.
 
 const QUESTION = "Siapa bicara apa, dan apakah sejalan?";
 const EMPTY_TITLE = "Belum ada pernyataan pejabat yang terpetakan";
 const TABS = ["instansi", "pejabat", "register"] as const;
 type Tab = (typeof TABS)[number];
 
-function Kl({ p, sp, params }: { p: OlrKlPage; sp: SearchRecord; params: URLSearchParams }) {
+function Kl({ p, sp, params, fresh }: { p: OlrKlPage; sp: SearchRecord; params: URLSearchParams; fresh: boolean }) {
   const page = p.range as unknown as PageRange;
   const span = page.state.mode === "range" ? page.span : null;
   const { date, keep, stDate, sentDate } = p;
@@ -72,8 +74,13 @@ function Kl({ p, sp, params }: { p: OlrKlPage; sp: SearchRecord; params: URLSear
   const item = tab === "register" ? (params.get("item") ?? undefined) : undefined;
   const listed = item ? statements.find((s) => itemOf(s) === item) : undefined;
   const kiAbbr = tab === "instansi" ? (params.get("ki") ?? undefined) : undefined;
-  // The drawer's full row / institution detail; the call also audits the view (as the server page does).
+  // The drawer's full row / institution detail.
   const detail = useOlr<OlrKlDetail>(item || kiAbbr ? apiPath("/api/olr/kl/detail", params, { item, ki: kiAbbr }) : null);
+  // kl/page.tsx: auditView("/kl", { ...keep, statement | institution }) whenever a drawer resolves.
+  const auditKey = params.toString();
+  const foundInst = kiAbbr && !detail.isStale ? detail.data?.institution : null;
+  useOlrAuditView(fresh && listed ? "/kl" : null, { ...keep, statement: listed?.no ?? null }, auditKey);
+  useOlrAuditView(fresh && foundInst ? "/kl" : null, { ...keep, institution: foundInst?.abbr ?? null }, auditKey);
 
   if (span && statements.length === 0) {
     return (
@@ -254,13 +261,13 @@ function Kl({ p, sp, params }: { p: OlrKlPage; sp: SearchRecord; params: URLSear
 
 export default function KlPage() {
   const params = useSearchParams();
-  const q = useOlr<OlrKl>(apiPath("/api/olr/kl", params));
+  const q = useOlr<OlrKl>(olrApi.kl(params));
   if (q.data === undefined) return q.error ? <EmptyState title="Gagal memuat data" description={q.error} /> : <PageSkeleton />;
   const page = q.data.page as OlrKlPage | null;
   return (
-    <div className={q.loading ? "opacity-60 transition-opacity" : undefined}>
+    <div>
       {page ? (
-        <Kl p={page} sp={spRecord(params)} params={params} />
+        <Kl p={page} sp={spRecord(params)} params={params} fresh={!q.isStale} />
       ) : (
         <>
           <PageHeader eyebrow={QUESTION} title={EMPTY_TITLE} />

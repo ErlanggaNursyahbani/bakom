@@ -32,14 +32,15 @@ import { describeUserAgent, sessionRef } from "./sessions";
 
 /**
  * Data of the Sistem pages, /profil and /panduan: one loader per page, used by the server page (app/(app)/...) and
- * its OLR JSON route (/api/olr/...), so both read the same queries and write the same view audit entry.
+ * its OLR JSON route (/api/olr/...), so both read the same queries. The server page writes the view audit entry here;
+ * the OLR route passes `audit: false` (its payload may be prefetched) and the OLR page writes the same entry when shown.
  * Callers ran the page's auth check (requireCapability / getApiUser + can) first.
  */
 
 type Params = Record<string, string | string[] | undefined>;
 
 /** /admin/kesehatan (lihat_log_audit). */
-export async function loadKesehatan(admin: SessionUser) {
+export async function loadKesehatan(admin: SessionUser, { audit = true } = {}) {
   const now = new Date();
   const db = await dbHealth();
   // The (app) layout already queried the DB, so it is reachable here; dbHealth only reports details.
@@ -51,13 +52,13 @@ export async function loadKesehatan(admin: SessionUser) {
     lastChainCheck(),
     appInfo(),
   ]);
-  await auditView(admin.id, "/admin/kesehatan");
+  if (audit) await auditView(admin.id, "/admin/kesehatan");
   return { now, db, flows, sources, edition, errors, chain, app };
 }
 export type KesehatanData = Awaited<ReturnType<typeof loadKesehatan>>;
 
 /** /admin/log (lihat_log_audit): the filtered page and the ?item= entry. */
-export async function loadLog(admin: SessionUser, sp: Params) {
+export async function loadLog(admin: SessionUser, sp: Params, { audit = true } = {}) {
   const filter = parseAuditFilter(sp);
   const itemId = Number.parseInt(first(sp.item) ?? "", 10);
   const [total, actions, users, chain] = await Promise.all([auditCount(filter), auditActions(), listUserOptions(), lastChainCheck()]);
@@ -67,13 +68,13 @@ export async function loadLog(admin: SessionUser, sp: Params) {
     Number.isSafeInteger(itemId) && itemId > 0 ? auditEntry(itemId) : Promise.resolve(null),
   ]);
   const filters = { ...filter, page: undefined };
-  await auditView(admin.id, "/admin/log", { filters, page: info.page, ...(selected ? { item: selected.id } : {}) });
+  if (audit) await auditView(admin.id, "/admin/log", { filters, page: info.page, ...(selected ? { item: selected.id } : {}) });
   return { filter, info, total, actions, users, chain, rows, selected, canExport: can(admin, "ekspor_csv") };
 }
 export type LogData = Awaited<ReturnType<typeof loadLog>>;
 
 /** /admin/pengaturan (Sistem area; read-only without ubah_pengaturan). */
-export async function loadPengaturan(admin: SessionUser) {
+export async function loadPengaturan(admin: SessionUser, { audit = true } = {}) {
   // Admin reads the settings; only Super Admin changes them (the actions check ubah_pengaturan too).
   const readOnly = !can(admin, "ubah_pengaturan");
   const [viral, calibration, fourEyes, session, history] = await Promise.all([
@@ -83,17 +84,17 @@ export async function loadPengaturan(admin: SessionUser) {
     getSessionSetting(),
     settingsHistory(),
   ]);
-  await auditView(admin.id, "/admin/pengaturan");
+  if (audit) await auditView(admin.id, "/admin/pengaturan");
   return { readOnly, viral, calibration, fourEyes, session, history };
 }
 export type PengaturanData = Awaited<ReturnType<typeof loadPengaturan>>;
 
 /** /admin/pengguna (kelola_pengguna): every user (status/search filter client-side) and the ?item= user's activity. */
-export async function loadPengguna(admin: SessionUser, itemId: string | undefined) {
+export async function loadPengguna(admin: SessionUser, itemId: string | undefined, { audit = true } = {}) {
   const [users, session, fourEyes] = await Promise.all([listUsers(), getSessionSetting(), getSetting("four_eyes")]);
   const selected = itemId ? users.find((u) => u.id === itemId) : undefined;
   const activity = selected ? await userActivity(selected.id) : [];
-  await auditView(admin.id, "/admin/pengguna", selected ? { item: selected.id } : {});
+  if (audit) await auditView(admin.id, "/admin/pengguna", selected ? { item: selected.id } : {});
   return { me: { id: admin.id, role: admin.role }, users, session, fourEyes, activity };
 }
 export type PenggunaData = Awaited<ReturnType<typeof loadPengguna>>;

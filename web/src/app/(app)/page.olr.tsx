@@ -37,6 +37,7 @@ import { LEVEL_CODE, LEVEL_LABEL, type Level, type ViralConfig } from "@/lib/vir
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { olrFetch } from "@/lib/olr/client/core";
 import { useOlr } from "@/lib/olr/client/useOlr";
+import { olrApi } from "@/lib/olr/paths";
 import type { GeoHeadline } from "@/lib/geo/mentions";
 
 // OLR build: Command Overview rendered in the browser from one GET /api/olr/overview?d= call. The sections
@@ -342,12 +343,11 @@ function Overview({ d }: { d: OlrOverviewDay }) {
 }
 
 export default function OverviewPage() {
-  const d = useSearchParams().get("d");
-  const q = useOlr<OlrOverview>(`/api/olr/overview${d ? `?d=${encodeURIComponent(d)}` : ""}`);
+  const q = useOlr<OlrOverview>(olrApi.overview(useSearchParams()));
   const day = q.data?.day as OlrOverviewDay | null | undefined;
   if (q.data === undefined) return q.error ? <EmptyState title="Gagal memuat data" description={q.error} /> : <PageSkeleton />;
   return (
-    <div className={q.loading ? "opacity-60 transition-opacity" : undefined}>
+    <div>
       {day ? <Overview d={day} /> : <EmptyState description="Belum ada edisi brief." />}
     </div>
   );

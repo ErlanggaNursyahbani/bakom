@@ -405,11 +405,6 @@ export type OlrMediaPage =
       art: Omit<import("@/lib/queries/range").ArticleStats, "issues">;
     });
 
-/** GET /api/olr/media/cluster?<range>&cakupan=&klaster= : validates the drawer's cluster (404) and audits the view. */
-export interface OlrMediaCluster {
-  ok: true;
-}
-
 // ---- Organisasi Deputi I (/org) ----
 
 /** GET /api/olr/org?d=|r=|from&to. Filters (?unit= ?asal= ?status= ?q=) are applied client-side. */

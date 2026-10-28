@@ -5,12 +5,12 @@ import { ArrowLeft } from "lucide-react";
 import { BlufCard, ButtonLink, Chip, EmptyState, FallbackNote, InterimSentimentNote, KPI, KPIRow, Reveal, SectionPanel } from "@/components/ui";
 import { pickAvatar } from "@/components/ui/Avatar";
 import { PageSkeleton } from "@/components/ui/Skeleton";
-import { apiPath } from "@/components/olr/kl/client";
 import { ProfilePortrait } from "@/components/people/ProfilePortrait";
 import { SentimentByScope } from "@/components/people/SentimentByScope";
 import { StatementTimeline } from "@/components/people/StatementTimeline";
 import { countAlignments, groupLabel, notAligned, officialTakeaway, pickMeasure } from "@/components/people/model";
-import { useOlr } from "@/lib/olr/client/useOlr";
+import { useOlr, useOlrAuditView } from "@/lib/olr/client/useOlr";
+import { olrApi } from "@/lib/olr/paths";
 import type { OlrKlProfile, OlrKlProfilePage } from "@/lib/olr/types";
 import { rangeQuery } from "@/lib/range";
 
@@ -76,11 +76,14 @@ function Profile({ p, back }: { p: OlrKlProfilePage; back: string }) {
 export default function KlProfilePage() {
   const { slug } = useParams<{ slug: string }>();
   const sp = useSearchParams();
-  const q = useOlr<OlrKlProfile>(apiPath("/api/olr/kl/profile", sp, { slug: decodeURIComponent(slug) }));
+  const q = useOlr<OlrKlProfile>(olrApi.klProfile(slug, sp));
+  // kl/[slug]/page.tsx: auditView(`/kl/${slug}`, { d }) on every render.
+  const cur = q.isStale ? undefined : (q.data?.page as OlrKlProfilePage | null | undefined);
+  useOlrAuditView(cur ? `/kl/${cur.official.slug}` : null, { d: cur?.date ?? null }, sp.toString());
   if (q.data === undefined) return q.error ? <EmptyState title="Gagal memuat data" description={q.error} /> : <PageSkeleton />;
   const page = q.data.page as OlrKlProfilePage | null;
   return (
-    <div className={q.loading ? "opacity-60 transition-opacity" : undefined}>
+    <div>
       {page ? <Profile p={page} back={`/kl${rangeQuery(sp)}`} /> : <EmptyState description="Belum ada edisi yang dimuat." />}
     </div>
   );

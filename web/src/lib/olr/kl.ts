@@ -1,6 +1,5 @@
 import "server-only";
 import { governors, type SentimentRow, type StatementRow } from "@/components/people/model";
-import { auditView } from "@/lib/audit";
 import { getRunning } from "@/lib/edition";
 import { latestEditionWith } from "@/lib/queries/editions";
 import { getLiveWindow, MENTION_SENTIMENT_DAYS, officialNewsSentiment, rankOfficialMentions } from "@/lib/queries/live";
@@ -23,7 +22,7 @@ import type { OlrKlDetail, OlrKlPage, OlrKlProfilePage } from "./types";
 
 /**
  * K/L Watch (/kl and /kl/[slug]) payloads for /api/olr/kl*, with the same queries and constants as
- * app/(app)/kl/page.tsx and kl/[slug]/page.tsx. Callers ran getApiUser().
+ * app/(app)/kl/page.tsx and kl/[slug]/page.tsx. Callers ran getApiUser(). No audit rows: the pages audit when shown.
  */
 
 type Params = Record<string, string | undefined>;
@@ -99,32 +98,29 @@ export async function klPage(params: Params): Promise<OlrKlPage | null> {
 
 /**
  * A /kl drawer (?item= statement on the register tab, ?ki= institution on the instansi tab): validates it like the
- * page (unknown → null = 404), audits the view like the page, and returns the full statement row or the institution detail.
+ * page (unknown → null = 404) and returns the full statement row or the institution detail.
  */
-export async function klDetail(userId: string, params: Params, item: string | null, ki: string | null): Promise<OlrKlDetail | null> {
+export async function klDetail(params: Params, item: string | null, ki: string | null): Promise<OlrKlDetail | null> {
   const page = await resolvePageRange(params);
   if (!page) return null;
   const span = page.state.mode === "range" ? page.span : null;
   const date = page.span.to;
-  const keep: Record<string, string> = span ? rangeParams(page.state, page.latest) : { d: date };
   if (item) {
     const stDate = await latestEditionWith("statements", date);
     const statements = span ? await listStatementsIn(span) : stDate ? await listStatements(stDate) : [];
     const statement = statements.find((s) => (span ? `i${s.id}` : String(s.no)) === item);
     if (!statement) return null;
-    await auditView(userId, "/kl", { ...keep, statement: statement.no });
     return { statement, institution: null };
   }
   if (!ki) return null;
   const sentDate = await latestEditionWith("official_sentiment", date);
   const inst = await getInstitution(sentDate ?? date, ki);
   if (!inst) return null;
-  await auditView(userId, "/kl", { ...keep, institution: inst.abbr });
   return { statement: null, institution: inst };
 }
 
-/** /kl/[slug]: the official's profile (audited like the page). `none` = no editions; null = unknown slug (404). */
-export async function klProfile(userId: string, slug: string, params: Params): Promise<OlrKlProfilePage | "none" | null> {
+/** /kl/[slug]: the official's profile. `none` = no editions; null = unknown slug (404). */
+export async function klProfile(slug: string, params: Params): Promise<OlrKlProfilePage | "none" | null> {
   const date = (await resolvePageRange(params))?.span.to;
   if (!date) return "none";
   const [stDate, sentDate, running] = await Promise.all([
@@ -134,7 +130,6 @@ export async function klProfile(userId: string, slug: string, params: Params): P
   ]);
   const official = await getOfficial(stDate ?? date, slug, sentDate ?? date);
   if (!official) return null;
-  await auditView(userId, `/kl/${official.slug}`, { d: date });
   const live = official.sentiment.length ? null : await officialNewsSentiment(official.name, date);
   const sentiment: SentimentRow[] = live
     ? [

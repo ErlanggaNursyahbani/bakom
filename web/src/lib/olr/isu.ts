@@ -3,7 +3,6 @@ import { matchActor, parseProfileQuery } from "@/components/issues/actorDb";
 import { stanceByCluster } from "@/components/issues/actors";
 import { isIssueKey } from "@/components/issues/model";
 import { addDays, rangeParams as keepRangeParams } from "@/lib/range";
-import { auditView, writeAudit } from "@/lib/audit";
 import { can, type SessionUser } from "@/lib/auth";
 import { getRunning } from "@/lib/edition";
 import { fmtWindow } from "@/lib/live";
@@ -28,10 +27,11 @@ import { getViralConfig } from "@/lib/settings";
 import { type IsuStep, type OlrIsu, type OlrIsuKey, type OlrProgram, type OlrProgramKey } from "./types";
 
 /**
- * /api/olr/{isu,isu/[key],program,program/[key]} payloads: the same queries, constants and audit rows as
+ * /api/olr/{isu,isu/[key],program,program/[key]} payloads: the same queries and constants as
  * app/(app)/isu/page.tsx, isu/[key]/page.tsx (+ components/issues/IssuePeriod), program/page.tsx and
  * program/[key]/page.tsx. Callers ran getApiUser(). Values the client cannot compute (labels that need the
- * running edition or a LiveWindow) are formatted here.
+ * running edition or a LiveWindow) are formatted here. No audit rows (payloads are prefetched and bundled): the
+ * pages write the production entries with useOlrAudit when shown.
  */
 
 type Params = Record<string, string | undefined>;
@@ -52,7 +52,7 @@ function parseIsuStep(v: string | undefined): IsuStep {
   return ISU_STEPS.find((s) => s === v) ?? "aktor";
 }
 
-/** /isu: actors + profiling (?q=, audited), the issue steps (?step=) and the drawer (?item=, audited). */
+/** /isu: actors + profiling (?q=), the issue steps (?step=) and the drawer (?item=). */
 export async function isuPage(user: SessionUser, params: Params, extra: { step?: string; q?: string; item?: string }): Promise<OlrIsu> {
   const page = await resolvePageRange(params);
   if (!page) return { page: null };
@@ -66,15 +66,6 @@ export async function isuPage(user: SessionUser, params: Params, extra: { step?:
   const match = canProfile && query ? matchActor(data.actors, query) : null;
   const current = match?.kind === "found" ? match.actor : null;
   const report = current ? await getActorProfile(data, current) : null;
-  if (match) {
-    await writeAudit({
-      actorId: user.id,
-      action: "actor.profile",
-      targetType: "actor",
-      targetId: current?.key ?? null,
-      meta: { d: page.span.to, result: match.kind },
-    });
-  }
 
   const issueStep = day !== null && step !== "aktor";
   const selected = extra.item;
@@ -86,7 +77,6 @@ export async function isuPage(user: SessionUser, params: Params, extra: { step?:
     // IsuPeriod: the "Daftar isu" step in range mode.
     day === null && step === "isu" ? issueSeries(page.span) : null,
   ]);
-  if (detail && day) await auditView(user.id, `/isu/${detail.issue.key}`, { d: day, via: "drawer" });
 
   return {
     page: {
@@ -114,7 +104,7 @@ export async function isuPage(user: SessionUser, params: Params, extra: { step?:
 }
 
 /** /isu/[key]: one day's analysis, or the period view on a range. Null = notFound() on the server page. */
-export async function isuKeyPage(user: SessionUser, key: string, params: Params): Promise<OlrIsuKey | null> {
+export async function isuKeyPage(key: string, params: Params): Promise<OlrIsuKey | null> {
   if (!isIssueKey(key)) return null;
   const page = await resolvePageRange(params);
   if (!page) return null;
@@ -128,7 +118,6 @@ export async function isuKeyPage(user: SessionUser, key: string, params: Params)
       listLiveIssueArticles(key, page.window, ISU_PERIOD_ARTICLES),
     ]);
     if (!detail) return null;
-    await auditView(user.id, `/isu/${key}`, { from: span.from, to: span.to });
     return {
       mode: "range",
       state: page.state,
@@ -152,7 +141,6 @@ export async function isuKeyPage(user: SessionUser, key: string, params: Params)
     getRunning(),
   ]);
   if (!detail) return null;
-  await auditView(user.id, `/isu/${key}`, { d: date });
   return {
     mode: "day",
     date,
@@ -228,13 +216,12 @@ export async function programPage(params: Params): Promise<OlrProgram> {
 }
 
 /** /program/[key]. "none" = no editions (empty state); null = notFound(). */
-export async function programKeyPage(user: SessionUser, key: string, params: Params): Promise<OlrProgramKey | "none" | null> {
+export async function programKeyPage(key: string, params: Params): Promise<OlrProgramKey | "none" | null> {
   const date = (await resolvePageRange(params))?.span.to;
   if (!date) return "none";
   const [progDate, recDate] = await Promise.all([latestEditionWith("program_snapshots", date), latestEditionWith("recommendations", date)]);
   const program = await getProgram(progDate ?? date, key);
   if (!program) return null;
-  await auditView(user.id, `/program/${program.key}`, { d: date });
 
   const win = await getLiveWindow(date);
   const [recs, trend, cfg, articles, issues, running] = await Promise.all([

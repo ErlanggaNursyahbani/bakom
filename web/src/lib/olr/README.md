@@ -14,15 +14,15 @@ Brief: `~/bakom-db/OLR_FULL_BRIEF.md`. Two builds from one codebase:
    - Call the **same** query functions the server page uses (`lib/queries/*`), and pass the same constants.
    - `rangeParams(req)` (in `lib/olr/data.ts`) reads `?d=`, `?r=`, `?from=` and `?to=`; `resolvePageRange(params)` resolves them.
    - Return the payload with `olrJson(req, body)` (`lib/olr/http.ts`, re-exported by `data.ts`). It gzips it and sends `ETag` + `Cache-Control: private, max-age=0, must-revalidate`; a refetch of an unchanged payload gets a 304 with no body.
-   - Don't write view audit rows in a GET (payloads are prefetched and bundled). Where the server page calls `auditView()`, call `useOlrAuditView(page, meta)` in the page instead; it posts `/api/olr/actions/audit-view` when the page is shown. Budget: about 40 KB gzipped. Send numbers, not geometry, and lazy-load drawer detail the way the overview loads province headlines (`/api/olr/overview/headlines`).
+   - Don't write view audit rows in a GET or in a loader it calls (payloads are prefetched and bundled). Where the server page audits while rendering (`auditView()`, or `writeAudit` for `actor.profile` on /isu), call `useOlrAuditView(page, meta, sp.toString())` / `useOlrAudit(entry, key)` in the page instead, with the same path and meta, computed from the payload of the current URL (skip while `q.isStale`). It posts `/api/olr/actions/audit-view` once per shown URL, so a filter change or a reopened drawer logs again, as a server render does. Loaders shared with a production page take `{ audit = true }` and the route passes `audit: false`. Budget: about 40 KB gzipped. Send numbers, not geometry, and lazy-load drawer detail the way the overview loads province headlines (`/api/olr/overview/headlines`).
    - Don't include the shell in the payload; it has its own call.
 3. **Mutations**: `src/app/api/olr/actions/<name>/route.ts` (POST, JSON in and out).
    - Do the same auth, zod validation and audit (`writeAudit`) as the server action. When the logic lives inside a `"use server"` file, move it into a `lib/` function that both the action and the route call.
    - Example: `api/olr/actions/notifications`.
 4. **Page**: `src/app/(app)/kl/page.olr.tsx`, next to the existing `page.tsx`.
    - Start it with `"use client"`. No server imports: only `import type` from `lib/queries/*` and other `server-only` modules.
-   - `const sp = useSearchParams(); const q = useOlr<OlrKl>(\`/api/olr/kl${rangeQuery(sp)}\`);`
-   - While `q.data === undefined`, render `<PageSkeleton />`. After that, `q.data` keeps the previous payload while a new URL loads, and `q.loading` tells you a load is running.
+   - Put the data URL in `lib/olr/paths.ts` `olrApi` (one expression shared by the page, prefetch and bundle): `const sp = useSearchParams(); const q = useOlr<OlrKl>(olrApi.kl(sp));`
+   - While `q.data === undefined`, render `<PageSkeleton />`. After that, `q.data` keeps the previous payload while a new URL loads (`q.isStale`); don't dim it yourself, the shell shows the progress bar, dims `<main>` and shows the "Memuat …" pill.
    - 401 sends the user to `/login?next=…` and 403/404 render the not-found page; `useOlr` handles both.
    - Change filters through the URL: use `router.push` or `<Link>` with the same query params as production. `useOlr` refetches when the path changes. Client-only view state that needs no data, such as `?p=` on /presiden, uses `router.replace` and is left out of the API path.
 5. **Reuse components**. A client component that calls a server action can't run on Vercel because Vercel has no DB. Use one of these instead:
@@ -31,7 +31,7 @@ Brief: `~/bakom-db/OLR_FULL_BRIEF.md`. Two builds from one codebase:
 
    Server components can't be imported; redraw them from the payload. Production behaviour must not change.
 6. **Prefetch + bundle** (navigation feels instant; every Funnel call costs ~0.8 s):
-   - `src/lib/olr/client/prefetch.ts` `ROUTES`: add one line `"/kl": (sp) => \`/api/olr/kl${rangeQuery(sp)}\``, the exact URL your page passes to `useOlr`. The shell then prefetches it on link hover/focus/click and for the previous/next edition.
+   - `src/lib/olr/client/prefetch.ts` `ROUTES`: add one line `"/kl": (sp) => olrApi.kl(sp)` (`"/kl/*"` for a dynamic segment; Sistem pages go in `ADMIN_ROUTES`, prefetched for admins only). The shell then prefetches it on link hover/focus/click and for the previous/next edition.
    - `src/lib/olr/bundle.ts` `OLR_BUNDLE`: add `kl: { capability?, apiUrl: (d) => …, build: (user, d) => … }`. `apiUrl(d)` is the same URL for `?d=`, and `build` returns exactly what your GET route returns for `?d=` (share one function with the route), or undefined to omit it. The key must be in the client's `BUNDLE_KEYS` (the 8 sidebar modules already are).
 7. Run `npx tsc --noEmit` and `npx eslint <touched files>`. To check the Vercel build locally, run `VERCEL=1 BAKOM_OLR_TEST=1 npx next build`. You first have to remove the `outputFileTracingExcludes` line temporarily, because Turbopack rejects `../.git` outside Vercel. Restore it before you commit.
 

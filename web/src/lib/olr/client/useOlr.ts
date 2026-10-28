@@ -61,14 +61,26 @@ export function useOlr<T>(path: string | null): OlrResult<T> {
   };
 }
 
+/** Audit meta as the server pages write it: scalars, or one level of scalars (/admin/log's `filters`). */
+export type OlrAuditMeta = Record<string, string | number | boolean | null | Record<string, string | number | boolean | null>>;
+
+/** What a shown page audits: a page view (auditView) or an actor profile (?q= on /isu, action actor.profile). */
+export type OlrAuditEntry = { page: string; meta?: OlrAuditMeta } | { action: "actor.profile"; targetId: string | null; meta: OlrAuditMeta };
+
 /**
- * Audit a view of `page` (with `meta`) once per shown view, for pages whose production twin calls auditView().
- * GET payloads must not audit (they are prefetched); this posts /api/olr/actions/audit-view when the page shows.
- * Pass null to skip (e.g. until the payload has arrived).
+ * Write `entry` when the page shows it, for pages whose production twin audits while rendering. GET payloads must not
+ * audit (they are prefetched and bundled); this posts /api/olr/actions/audit-view instead. It posts again whenever
+ * `entry` or `key` changes: pass the page's search string as `key` so every navigation that re-renders the server page
+ * (a filter, a reopened drawer) is logged once, as production does. Pass null to skip (no data for this URL yet).
  */
-export function useOlrAuditView(page: string | null, meta?: Record<string, string | number>): void {
-  const body = page ? JSON.stringify({ page, meta }) : null;
+export function useOlrAudit(entry: OlrAuditEntry | null, key = ""): void {
+  const body = entry ? JSON.stringify(entry) : null;
   useEffect(() => {
     if (body) olrPost("/api/olr/actions/audit-view", JSON.parse(body)).catch(() => null);
-  }, [body]);
+  }, [body, key]);
+}
+
+/** useOlrAudit({ page, meta }, key): the auditView(user.id, page, meta) of a server page. */
+export function useOlrAuditView(page: string | null, meta?: OlrAuditMeta, key?: string): void {
+  useOlrAudit(page ? { page, meta } : null, key);
 }

@@ -4,13 +4,13 @@ import { useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { BlufCard, EmptyState, Reveal, SourcePending, StatusChip } from "@/components/ui";
 import { PageSkeleton } from "@/components/ui/Skeleton";
-import { apiPath } from "@/components/olr/kl/client";
 import { Matrix, type MatrixFilters } from "@/components/org/Matrix";
 import { OrgActionsContext, type OrgActions } from "@/components/org/OrgActions";
 import { OrgTree, UnitsSection, WorkFlow } from "@/components/org/OrgStructure";
 import { fmtDate, fmtDateLong, fmtNumber } from "@/lib/format";
 import { olrPost } from "@/lib/olr/client/olrPost";
 import { invalidateOlr, useOlr } from "@/lib/olr/client/useOlr";
+import { olrApi } from "@/lib/olr/paths";
 import type { OlrOrg, OlrOrgActionResult, OlrOrgPage } from "@/lib/olr/types";
 import { isSource, isStatus, type OrgItem } from "@/lib/org/rules";
 import { DEPUTI, UNITS, UNIT_KEYS, isUnitKey, type UnitKey } from "@/lib/org/units";
@@ -145,12 +145,12 @@ function Org({ page, sp }: { page: OlrOrgPage; sp: URLSearchParams }) {
 
 export default function OrgPage() {
   const sp = useSearchParams();
-  const q = useOlr<OlrOrg>(apiPath("/api/olr/org", sp));
+  const q = useOlr<OlrOrg>(olrApi.org(sp));
   if (q.data === undefined) return q.error ? <EmptyState title="Gagal memuat data" description={q.error} /> : <PageSkeleton />;
   const page = q.data.page as OlrOrgPage | null;
   return (
     <OrgActionsContext.Provider value={ACTIONS}>
-      <div className={q.loading ? "opacity-60 transition-opacity" : undefined}>
+      <div>
         {page ? <Org page={page} sp={sp} /> : <EmptyState title="Belum ada edisi" description="Matriks penugasan tampil setelah edisi pertama masuk." />}
       </div>
     </OrgActionsContext.Provider>

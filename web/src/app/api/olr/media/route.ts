@@ -16,5 +16,5 @@ export async function GET(req: NextRequest) {
     bukti: sp.get("bukti") ?? undefined,
     analisis: sp.get("analisis") ?? undefined,
   };
-  return olrJson(req, { page: await mediaPage(user.id, params) } as OlrMedia);
+  return olrJson(req, { page: await mediaPage(params) } as OlrMedia);
 }

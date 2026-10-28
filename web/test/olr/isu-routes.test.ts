@@ -9,7 +9,7 @@ vi.mock("@/lib/olr/isu", () => ({
   isuPage: async () => ({ page: null }),
   isuKeyPage: async () => null,
   programPage: async () => ({ mode: "day", date: null }),
-  programKeyPage: async (_u: unknown, key: string) => (key === "none" ? "none" : null),
+  programKeyPage: async (key: string) => (key === "none" ? "none" : null),
 }));
 
 const isu = await import("@/app/api/olr/isu/route");

@@ -13,6 +13,7 @@ import { IssuesPanel, NewsPanel, PersonKpis, StatementsPanel } from "@/component
 import { PersonSwitch } from "@/components/olr/presiden/PersonSwitch";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { useOlr } from "@/lib/olr/client/useOlr";
+import { olrApi } from "@/lib/olr/paths";
 
 // OLR build: President Watch rendered in the browser from one GET /api/olr/presiden?d= call. Same sections as
 // (app)/presiden/page.tsx (helpers copied from it); the person view (?p=) switches without a data call.
@@ -187,8 +188,7 @@ export default function PresidenPage() {
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
-  const query = rangeQuery(sp);
-  const q = useOlr<OlrPresiden>(`/api/olr/presiden${query}`);
+  const q = useOlr<OlrPresiden>(olrApi.presiden(sp));
   const page = q.data?.page as OlrPresidenPage | null | undefined;
   // Both persons are in the payload: ?p= switches the view without a data call.
   const view = parseView(sp.get("p") ?? undefined);
@@ -200,8 +200,8 @@ export default function PresidenPage() {
   };
   if (q.data === undefined) return q.error ? <EmptyState title="Gagal memuat data" description={q.error} /> : <PageSkeleton />;
   return (
-    <div className={q.loading ? "opacity-60 transition-opacity" : undefined}>
-      {page ? <Presiden page={page} view={view} query={query} onPick={pick} /> : <EmptyState description="Belum ada edisi yang dimuat." />}
+    <div>
+      {page ? <Presiden page={page} view={view} query={rangeQuery(sp)} onPick={pick} /> : <EmptyState description="Belum ada edisi yang dimuat." />}
     </div>
   );
 }

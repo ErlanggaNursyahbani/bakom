@@ -1,7 +1,6 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import type { PreviewJob } from "@/components/reports/GeneratePreview";
-import { auditView } from "@/lib/audit";
 import { can, getApiUser, type SessionUser } from "@/lib/auth";
 import { canDownloadBrief, type Capability } from "@/lib/auth/capabilities";
 import { fmtDate } from "@/lib/format";
@@ -95,12 +94,11 @@ export async function laporanPage(user: SessionUser, params: Params): Promise<Ol
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** /laporan/[id] (?bandingkan=): null = not found or not visible (404, like notFound()). Audited as a page view. */
+/** /laporan/[id] (?bandingkan=): null = not found or not visible (404, like notFound()). The page audits the view. */
 export async function laporanBrief(user: SessionUser, id: string, bandingkan: string | undefined): Promise<OlrLaporanBrief | null> {
   if (!UUID.test(id)) return null;
   const [brief, versions, approvals, fourEyes] = await Promise.all([getBrief(id), listVersions(id), listApprovals(id), getSetting("four_eyes")]);
   if (!brief || !canView(brief, user)) return null;
-  await auditView(user.id, `/laporan/${id}`, { status: brief.status, version: brief.currentVersion });
 
   const version = shownVersion(brief);
   const compare = Number(bandingkan);

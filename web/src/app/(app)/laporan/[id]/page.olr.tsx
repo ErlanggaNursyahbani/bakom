@@ -13,7 +13,7 @@ import { WorkflowActions } from "@/components/reports/WorkflowActions";
 import { BriefStatusChip, Button, ButtonLink, Card, Drawer, EmptyState, PageHeader, buttonClass } from "@/components/ui";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { fmtDate, fmtDateTime, fmtRelative } from "@/lib/format";
-import { useOlr } from "@/lib/olr/client/useOlr";
+import { useOlr, useOlrAuditView } from "@/lib/olr/client/useOlr";
 import type { OlrLaporanBrief } from "@/lib/olr/types";
 import type { ApprovalRow, VersionRow } from "@/lib/queries/reports";
 import { readPeriod } from "@/lib/reports/period";
@@ -174,6 +174,9 @@ export default function LaporanIdPage() {
   const sp = useSearchParams();
   const bandingkan = sp.get("bandingkan");
   const q = useOlr<OlrLaporanBrief>(`${LAPORAN_API}/${encodeURIComponent(id)}${bandingkan ? `?bandingkan=${encodeURIComponent(bandingkan)}` : ""}`);
+  // laporan/[id]/page.tsx: auditView(`/laporan/${id}`, { status, version }) on every render.
+  const cur = !q.isStale && q.data?.brief.id === id.toLowerCase() ? q.data.brief : undefined;
+  useOlrAuditView(cur ? `/laporan/${id}` : null, { status: cur?.status ?? null, version: cur?.currentVersion ?? null }, sp.toString());
   // useOlr keeps the previous payload while a new one loads: never show another brief under this id.
   if (q.data === undefined || q.data.brief.id !== id.toLowerCase())
     return q.error ? <EmptyState title="Gagal memuat data" description={q.error} /> : <PageSkeleton />;

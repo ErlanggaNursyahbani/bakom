@@ -1,9 +1,14 @@
 import "server-only";
 import type { SessionUser } from "@/lib/auth";
 import { can, type Capability } from "@/lib/auth/capabilities";
-import { rangeQuery } from "@/lib/range";
 import { overviewDay, presidenPage } from "./data";
 import { etagOf } from "./http";
+import { isuPage, programPage } from "./isu";
+import { klPage } from "./kl";
+import { laporanPage } from "./laporan";
+import { mediaPage } from "./media";
+import { orgPage } from "./org";
+import { olrApi } from "./paths";
 
 /**
  * One module's default payload for edition `d`, for GET /api/olr/bundle (the shell warms every module in one call).
@@ -20,14 +25,20 @@ export interface OlrBundleBuilder {
   build: (user: SessionUser, d: string | undefined) => Promise<unknown>;
 }
 
-const dq = (d: string | undefined) => (d ? `?d=${d}` : "");
+/** The page URL params of edition `d` (the bundle only warms the default view: no range, no filters). */
+const sp = (d: string | undefined) => new URLSearchParams(d ? { d } : {});
+const params = (d: string | undefined) => (d ? { d } : {});
 
+/** Each builder returns what the module's GET route returns for `?d=` (same payload function, no audit). */
 export const OLR_BUNDLE: Record<string, OlrBundleBuilder> = {
-  overview: { apiUrl: (d) => `/api/olr/overview${dq(d)}`, build: async (_u, d) => ({ day: await overviewDay(d) }) },
-  presiden: {
-    apiUrl: (d) => `/api/olr/presiden${rangeQuery(d ? { d } : {})}`,
-    build: async (_u, d) => ({ page: await presidenPage(d ? { d } : {}) }),
-  },
+  overview: { apiUrl: (d) => olrApi.overview(sp(d)), build: async (_u, d) => ({ day: await overviewDay(d) }) },
+  presiden: { apiUrl: (d) => olrApi.presiden(sp(d)), build: async (_u, d) => ({ page: await presidenPage(params(d)) }) },
+  isu: { apiUrl: (d) => olrApi.isu(sp(d)), build: (u, d) => isuPage(u, params(d), {}) },
+  program: { apiUrl: (d) => olrApi.program(sp(d)), build: (_u, d) => programPage(params(d)) },
+  kl: { apiUrl: (d) => olrApi.kl(sp(d)), build: async (_u, d) => ({ page: await klPage(params(d)) }) },
+  media: { apiUrl: (d) => olrApi.media(sp(d)), build: async (_u, d) => ({ page: await mediaPage(params(d)) }) },
+  org: { apiUrl: (d) => olrApi.org(sp(d)), build: async (u, d) => ({ page: await orgPage(u, params(d)) }) },
+  laporan: { apiUrl: (d) => olrApi.laporan(sp(d)), build: (u, d) => laporanPage(u, params(d)) },
 };
 
 export interface OlrBundleItem {

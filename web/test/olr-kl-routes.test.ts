@@ -14,11 +14,10 @@ vi.mock("@/lib/auth", async () => {
 });
 const klDetail = vi.fn();
 const klProfile = vi.fn();
-const mediaCluster = vi.fn();
 const assignOrg = vi.fn();
 const setOrgStatus = vi.fn();
 vi.mock("@/lib/olr/kl", () => ({ klPage: async () => null, klDetail, klProfile }));
-vi.mock("@/lib/olr/media", () => ({ mediaPage: async () => null, mediaCluster }));
+vi.mock("@/lib/olr/media", () => ({ mediaPage: async () => null }));
 vi.mock("@/lib/olr/org", () => ({ orgPage: async () => null }));
 vi.mock("@/lib/org/mutations", () => ({ assignOrg, setOrgStatus }));
 
@@ -26,7 +25,6 @@ const kl = await import("@/app/api/olr/kl/route");
 const klDetailRoute = await import("@/app/api/olr/kl/detail/route");
 const klProfileRoute = await import("@/app/api/olr/kl/profile/route");
 const media = await import("@/app/api/olr/media/route");
-const mediaClusterRoute = await import("@/app/api/olr/media/cluster/route");
 const org = await import("@/app/api/olr/org/route");
 const orgAssign = await import("@/app/api/olr/actions/org-assign/route");
 const orgStatus = await import("@/app/api/olr/actions/org-status/route");
@@ -47,7 +45,6 @@ describe("OLR K/L, Media, Org routes", () => {
       await klDetailRoute.GET(get("/api/olr/kl/detail?item=1")),
       await klProfileRoute.GET(get("/api/olr/kl/profile?slug=x")),
       await media.GET(get("/api/olr/media")),
-      await mediaClusterRoute.GET(get("/api/olr/media/cluster?klaster=x")),
       await org.GET(get("/api/olr/org")),
       await orgAssign.POST(post("/api/olr/actions/org-assign", {})),
       await orgStatus.POST(post("/api/olr/actions/org-status", {})),
@@ -80,10 +77,8 @@ describe("OLR K/L, Media, Org routes", () => {
     current.user = { id: "u1", role: "viewer" };
     klDetail.mockResolvedValue(null);
     klProfile.mockResolvedValue(null);
-    mediaCluster.mockResolvedValue(null);
     expect((await klDetailRoute.GET(get("/api/olr/kl/detail?item=999"))).status).toBe(404);
     expect((await klProfileRoute.GET(get("/api/olr/kl/profile?slug=nope"))).status).toBe(404);
-    expect((await mediaClusterRoute.GET(get("/api/olr/media/cluster?klaster=nope"))).status).toBe(404);
-    expect(klDetail).toHaveBeenCalledWith("u1", expect.any(Object), "999", null);
+    expect(klDetail).toHaveBeenCalledWith(expect.any(Object), "999", null);
   });
 });
