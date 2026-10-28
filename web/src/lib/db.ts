@@ -29,7 +29,8 @@ export function getSql(): Sql {
 export const sql: Sql = new Proxy((() => undefined) as unknown as Sql, {
   apply(_target, _this, args) {
     const run = getSql() as unknown as (...a: unknown[]) => unknown;
-    return process.env.VERCEL ? cachedQuery(run, args) : run(...args);
+    // On Vercel, or anywhere BAKOM_QUERY_CACHE_SECONDS is set (the iMac server).
+    return process.env.VERCEL || process.env.BAKOM_QUERY_CACHE_SECONDS ? cachedQuery(run, args) : run(...args);
   },
   get(_target, prop) {
     const real = getSql() as unknown as Record<PropertyKey, unknown>;
