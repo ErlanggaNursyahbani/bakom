@@ -8,7 +8,8 @@ export async function GET(): Promise<NextResponse> {
   try {
     await sql`select 1`;
     return NextResponse.json({ ok: true });
-  } catch {
+  } catch (err) {
+    console.error("health: DB check failed:", err instanceof Error ? `${err.name}: ${err.message}` : err);
     return NextResponse.json({ ok: false }, { status: 503 });
   }
 }
