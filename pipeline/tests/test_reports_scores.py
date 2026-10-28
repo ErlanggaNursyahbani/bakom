@@ -162,6 +162,7 @@ def test_load_comments_none_without_table_or_labels(monkeypatch):
 
 def test_clean_fallback_caps_per_post_and_account(monkeypatch):
     import sys
+
     import bakom_pipeline
     monkeypatch.setitem(sys.modules, "bakom_pipeline.comment_clean", None)  # not installed: ImportError
     monkeypatch.delattr(bakom_pipeline, "comment_clean", raising=False)
