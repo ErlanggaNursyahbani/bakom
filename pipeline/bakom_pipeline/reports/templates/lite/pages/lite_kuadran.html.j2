@@ -1,9 +1,11 @@
-{#- axis "prs" = public reaction (Apify comments); "mas" = fallback when there is no comment data: same map on headline stance. -#}
-{% set axis_name = "PRS (Public Reaction Score)" if page.axis == "prs" else "MAS (Media Agenda Score)" %}
+{#- axis "prs" = public reaction (Apify comments); without comment data the same map runs on headline stance:
+    "kontra" = % pro − % kontra of the labelled headlines (the builder), "mas" = MAS (older data). -#}
+{% set axis_name, axis_short = {"prs": ("PRS (Public Reaction Score)", "PRS"), "mas": ("MAS (Media Agenda Score)", "MAS"),
+   "kontra": ("Sikap judul berita (% pro − % kontra)", "sikap")}[page.axis] %}
 <div class="q-cols">
   <div>
-    <div class="chart">{{ chart.quadrant(page.points, page.median_vm, axis=axis_name, width=560, height=430)|safe }}</div>
-    {% if page.axis != "prs" %}<p class="q-note">Sementara: sumbu mendatar memakai MAS (arah judul berita) karena data komentar warga untuk PRS belum tersedia hari ini.</p>{% endif %}
+    <div class="chart">{{ chart.quadrant(page.points, page.median_vm, axis=axis_name, short=axis_short, width=560, height=430)|safe }}</div>
+    {% if page.axis != "prs" %}<p class="q-note">Sementara: sumbu mendatar memakai {{ "MAS (arah judul berita)" if page.axis == "mas" else "sikap judul berita (porsi pro dikurangi porsi kontra)" }} karena data komentar warga untuk PRS belum tersedia hari ini.</p>{% endif %}
   </div>
   <div class="q-side">
     <div class="reading bar"><h4>{{ page.reading.title }}</h4><p>{{ page.reading.text }}</p>

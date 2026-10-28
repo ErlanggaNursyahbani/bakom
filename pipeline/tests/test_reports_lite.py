@@ -112,12 +112,13 @@ def test_builder_matches_the_fixture_contract():
     assert {v["bentuk"] for v in todo.values() if "bentuk" in v} == {"narasumber"}  # empty slots, each with articles
 
 
-def test_builder_without_prs_runs_the_quadrant_on_mas_and_keeps_prs_out_of_the_text():
+def test_builder_without_prs_runs_the_quadrant_on_headline_stance_and_keeps_prs_out_of_the_text():
     from bakom_pipeline.reports import build_daily_lite
 
     data = build_daily_lite.compose(_edition())
     quad = next(p for p in data["pages"] if p["type"] == "lite_kuadran")
-    assert quad["axis"] == "mas" and all(isinstance(p["x"], float) for p in quad["points"])
+    assert quad["axis"] == "kontra" and all(isinstance(p["x"], float) for p in quad["points"])
+    assert quad["points"][0]["x"] == 30.0 - 20.0  # % pro − % kontra of the snapshot
     rows = [r for p in data["pages"] for r in p.get("rows", [])]
     assert rows and all(r["prs"] is None and r["prs_indicative"] is False for r in rows)
     assert not any("PRS" in t for p in data["pages"] for t in [p["title"], p.get("intinya", ""), *p.get("analisis", [])])
@@ -125,7 +126,8 @@ def test_builder_without_prs_runs_the_quadrant_on_mas_and_keeps_prs_out_of_the_t
     assert levels[1] == "Siaga" and levels[-1] == "Pantau"  # VM 37,5 < 55
     html = render.render_html("daily_lite", data)
     assert html.count('<section class="page') == 18
-    assert "MAS (Media Agenda Score): −100 kontra" in html and "Media Sosial: belum terhubung" in html
+    assert "Sikap judul berita (% pro − % kontra): −100 kontra" in html and "Media Sosial: belum terhubung" in html
+    assert "Selama PRS belum terhubung, Siaga = VM" in html
 
 
 def test_stance_words_follow_mas():
@@ -141,3 +143,137 @@ def test_topic_bars_draw_untoned_rows_grey_without_legend():
     svg = charts.topic_bars([{"label": "Karhutla", "pct": 19.5, "pos": None, "neu": None, "neg": None}])
     assert "19,5%" in svg and "Positif" not in svg
     assert "Positif" in charts.topic_bars([{"label": "MBG", "pct": 7.6, "pos": 19, "neu": 58, "neg": 23}])
+
+
+def test_levels_follow_the_reference_rule_and_fall_back_to_kontra_without_prs():
+    from bakom_pipeline.reports.build_daily_lite import level
+
+    assert level(68.3, -30.0, None) == "Siaga"  # VM ≥ 60 and PRS ≤ −20
+    assert level(79.8, -0.5, None) == "Siaga"  # VM > 72 and PRS negative
+    assert level(79.8, 6.8, "Siaga") == "Waspada"  # PRS decides once it exists
+    assert level(48.3, -33.1, None) == "Pantau"
+    assert level(70.0, None, "Siaga") == "Siaga" and level(70.0, None, "Waspada") == "Waspada"
+    assert level(54.9, None, None) == "Pantau" and level(55.0, None, None) == "Waspada"
+
+
+def test_isu_kritis_by_risk_with_a_strongly_kontra_pantau_issue():
+    from bakom_pipeline.reports import build_daily_lite
+
+    ed = _edition()
+    ed["snaps"][-1].update(kontra=70.0, pro=10.0)  # VM 40: Pantau, but the headlines are strongly kontra
+    data = build_daily_lite.compose(ed)
+    kritis = [p["headline"].split(":")[0] for p in data["pages"] if p["type"] == "lite_isu_kritis"]
+    assert kritis[0] == "Isu nomor 1"  # the Siaga issue first, whatever its VM
+    assert kritis[-1] == "Isu nomor 18" and len(kritis) == 8
+    page = next(p for p in data["pages"] if p["type"] == "lite_isu_kritis" and p["headline"].startswith("Isu nomor 18"))
+    assert "sangat kontra" in page["analisis"][0]
+
+
+def test_prs_lights_up_levels_quadrant_and_notes():
+    from bakom_pipeline.reports import build_daily_lite
+
+    ed = _edition()
+    for k, s in enumerate(ed["snaps"]):
+        s.update(prs=-25.0 if k == 4 else 5.0, prs_indicative=True, level="Waspada")
+    data = build_daily_lite.compose(ed)
+    rows = [r for p in data["pages"] for r in p.get("rows", [])]
+    assert [r["level"] for r in rows].count("Siaga") == 1 and rows[4]["level"] == "Siaga"
+    assert all(r["prs_indicative"] for r in rows)
+    quad = next(p for p in data["pages"] if p["type"] == "lite_kuadran")
+    assert quad["axis"] == "prs" and quad["points"][4]["x"] == -25.0
+    assert "Selama PRS belum terhubung" not in json.dumps(data, ensure_ascii=False)
+    html = render.render_html("daily_lite", data)
+    assert "PRS (Public Reaction Score): −100 kontra" in html
+
+
+def test_owners_are_never_a_bakom_default():
+    from bakom_pipeline.reports import build_daily_lite
+
+    data = build_daily_lite.compose(_edition())
+    items = data["pages"][0]["arahan"]["items"]
+    assert {tuple(a["owners"]) for a in items} <= {("Kemenkes",), ("—",)}
+    assert ("—",) in {tuple(a["owners"]) for a in items}
+    kritis = [t for p in data["pages"] if p["type"] == "lite_isu_kritis" for t in p["rekomendasi"]]
+    assert not any(t.startswith("Bakom") for t in kritis)
+
+
+def test_sentiment_guards_a_small_sample_and_does_not_print_headlines():
+    from bakom_pipeline.reports import build_daily_lite
+
+    ed = _edition()
+    ed["bakom"] = ed["rows"][:1]  # one positive article: would read as 100% positif
+    data = build_daily_lite.compose(ed)
+    page = next(p for p in data["pages"] if p["type"] == "lite_sentimen")
+    pres, bak = page["subjects"]
+    assert bak["small"] and bak["n"] == 1 and not pres["small"]
+    assert "sampel kecil" in page["title"]
+    assert bak["positives"] == ["Isu 0: 1 berita positif menyebut Bakom (Media Online)"]
+    assert bak["evidence"]["positif"][0]["judul"] == "Judul 0 tentang isu 0"
+    assert not any("Judul" in t for s in page["subjects"] for t in s["positives"] + s["negatives"])
+    html = render.render_html("daily_lite", data)
+    assert "Sampel kecil: 1 berita, indikatif" in html
+
+
+def test_social_window_is_48h_with_24h_shares_and_growth():
+    from datetime import timedelta
+
+    from bakom_pipeline.reports import build_daily_lite
+
+    ed = _edition()
+    end, base = ed["end"], ed["posts"][0]
+    ed["posts"] = ([{**base, "issue_key": "isu-2", "published_at": end - timedelta(hours=h)} for h in range(1, 9)]
+                   + [{**base, "issue_key": "isu-2", "published_at": end - timedelta(hours=30 + h)} for h in range(3)]
+                   + [{**base, "issue_key": "isu-5", "views": 10 ** 6, "published_at": end - timedelta(hours=40)}])
+    data = build_daily_lite.compose(ed)
+    media = data["pages"][1]
+    social = media["panels"][1]
+    assert [b["label"] for b in social["bars"]] == ["Isu 2"] and social["bars"][0]["pos"] is None  # no stance yet
+    text = " ".join(b["text"] for b in media["side"]["bullets"])
+    assert "Isu 2 (+167%)" in text  # 8 posts vs 3 the day before
+    assert "Isu 5" in text  # the top video comes from all 48 h
+    assert "media sosial 24–26 Okt" in data["cover"]["data_note"]
+    assert data["cover"]["data_label"] == "DATA PER 26 OKT 2026, PUKUL 07.00 WIB"
+
+
+def test_social_bars_are_toned_where_posts_carry_a_stance():
+    from bakom_pipeline.reports.build_daily_lite import _tone
+
+    assert _tone([{"stance": 0.6}, {"stance": -0.8}, {"stance": 0.0}, {"stance": None}]) == {"pos": 33, "neu": 33, "neg": 33}
+    assert _tone([{}]) == {"pos": None, "neu": None, "neg": None}
+
+
+def test_whatsapp_summary():
+    from bakom_pipeline.reports import build_daily_lite, worker
+
+    data = build_daily_lite.compose(_edition())
+    s = worker.summary(data)
+    assert s == data["summary"]
+    assert "PDF-nya 18 halaman, mencakup 19 isu." in s
+    assert "Isu baru dibanding edisi 25 Okt: Isu 3." in s
+    assert "Level: Siaga 1, Waspada 12, Pantau 6" in s
+    assert "Data per 26 Okt 2026, 07.00 WIB" in s
+    assert "\nSiaga\nIsu nomor 1: Viral Meter 82,5 (kemarin 79,5). 3 berita dari 3 media" in s
+    for part in ("\nWaspada (teratas)\n", "\nPantau\n", "\nPersepsi\nPresiden: ", "\nArahan utama\n", "PRS (reaksi publik"):
+        assert part in s
+
+
+def test_vm_bars_put_the_value_past_the_previous_tick():
+    import re
+
+    from bakom_pipeline.reports import charts
+
+    svg = charts.vm_bars([{"label": "Karhutla & kabut asap", "vm": 68.3, "prev": 79.4}], "25 Okt")
+    tick = float(re.search(r'<line x1="([\d.]+)"', svg).group(1))
+    value = float(re.search(r'<tspan x="([\d.]+)"[^>]*>68,3', svg).group(1))
+    assert value > tick
+
+
+def test_viral_meter_footnote_does_not_repeat_the_name():
+    from bakom_pipeline.reports import build_daily_lite
+
+    for formula, start in (("Viral Meter = 60% indeks viralitas + 40% momentum.", "Viral Meter = 60% indeks"),
+                           ("VM = 17,7 + 82,4 × (indeks)", "Viral Meter edisi 26 Okt 2026, 07.00 WIB: VM = 17,7")):
+        ed = _edition()
+        ed["formula"] = formula
+        note = next(p for p in build_daily_lite.compose(ed)["pages"] if p["type"] == "lite_viral_meter")["footnote"]
+        assert note.startswith(start) and note.count("Viral Meter") == 1

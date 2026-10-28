@@ -4,7 +4,7 @@
     <div class="lab">Critical News:</div>
     <h3>{{ page.headline }}</h3>
     <div class="kr-gauge">{{ chart.gauge(page.vm, size=74)|safe }}
-      <div class="kr-scores">MAS (Media Agenda Score)<b>{{ chart.snum(page.mas) }}</b>PRS (Public Reaction Score)<b>{% if page.prs is none %}belum terhubung{% else %}{{ chart.snum(page.prs) }}{{ '*' if page.prs_indicative }}{% endif %}</b></div>
+      <div class="kr-scores">MAS (Media Agenda Score)<b>{{ "—" if page.mas is none else chart.snum(page.mas) }}</b>PRS (Public Reaction Score)<b>{% if page.prs is none %}belum terhubung{% else %}{{ chart.snum(page.prs) }}{{ '*' if page.prs_indicative }}{% endif %}</b></div>
     </div>
   </div>
   <div class="kr-row"><div class="lab">Analisis</div><ul>{% for t in page.analisis %}<li>{{ t }}</li>{% endfor %}</ul></div>
