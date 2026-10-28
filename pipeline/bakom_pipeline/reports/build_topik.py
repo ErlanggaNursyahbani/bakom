@@ -6,7 +6,9 @@ closes (D 07:00 WIB, build_common.as_of) and that name the topic. The free-text 
 characters) never goes into SQL or a shell: Claude Code (`claude -p`, writer._claude, prompt on stdin) turns it into
 search terms, which are matched in Python; without the CLI, or when it fails, the request's own words are the terms
 (fallback_terms). Market data is not in the DB, so the report has none. Every figure in the text carries the ^n^
-number of its source: the monitoring datasets first, then each cited article or post. The sentences are
+number of its source: the monitoring datasets first, then each cited article or post. PRS (scores.prs) comes from the
+cleaned, labelled comments on the matched posts (scores.load_comments), with those posts and the matched headlines;
+without labelled comments it stays out and the notes say "belum terhubung". The sentences are
 deterministic drafts that writer.py may rewrite (the worker runs it); tables, quotes, captions and sources stay.
 """
 import json
@@ -187,10 +189,13 @@ def build(con: psycopg.Connection, day: str | date, params: dict) -> dict:
                          f"{LOOKBACK_DAYS} hari s.d. {b.short(day)} {day.year} 07.00 WIB (minimal {MIN_ARTICLES}). "
                          "Coba nama program, lembaga, atau tokoh yang lebih umum diberitakan.")
     posts = [p for p in b.social(con, start, end) if hit(f"{p['text']} {' '.join(p.get('hashtags') or [])}")]
+    comments = [c for c in scores.load_comments(con, start, end) or [] if hit(c.get("post_text") or "")] or None
+    target = scores.prs_settings(con)["per_issue"] if comments else scores.PRS_DEFAULTS["per_issue"]
     ctx = {"day": day, "end": end, "request": request, "terms": terms, "short": terms["short"], "rows": rows,
            "every": every, "posts": posts, "days": collected_days(every, day), "meta": b.issues(con),
            "weights": scores.outlet_weights(con, end), "officials": b.officials(con),
-           "institutions": b.institutions(con), "snaps": {s["key"]: s for s in b.snapshots(con, day)}, "refs": Refs()}
+           "institutions": b.institutions(con), "snaps": {s["key"]: s for s in b.snapshots(con, day)}, "refs": Refs(),
+           "comments": comments, "prs": scores.prs(comments, posts, rows, target)}
     ctx["period"] = f"{b.span(ctx['days'][0], day)} {day.year}"
     _aggregates(ctx)
     sections = [p for p in (_kronologi(ctx), _berita(ctx), _sentimen(ctx), _media(ctx), _aktor(ctx), _daerah(ctx),
@@ -264,6 +269,10 @@ def _aggregates(ctx: dict) -> None:
     if ctx["posts"]:
         ctx["r_sos"] = refs.n("sos", f"Bakom COMINT, unggahan publik media sosial: {_n(len(ctx['posts']))} "
                               f"unggahan cocok topik, {ctx['period']} (akun disamarkan)")
+    if ctx.get("prs"):
+        ctx["r_prs"] = refs.n("prs", f"Bakom COMINT, komentar publik pada unggahan cocok topik: {_n(ctx['prs']['n_comments'])} "
+                              "komentar valid (dibersihkan: maks per akun dan per unggahan, duplikat dan bot dikeluarkan), "
+                              "berlabel sikap; PRS = 0,6·C + 0,2·S + 0,2·H (akun disamarkan)")
     ctx["linked"] = [(k, n) for k, n in Counter(a["issue_key"] for a in rows if a["issue_key"]).most_common()
                      if k in ctx["meta"]]
     if any(k in ctx["snaps"] for k, _ in ctx["linked"]):
@@ -479,8 +488,18 @@ def _sentimen(ctx: dict) -> dict:
         {"t": "cols", "widths": [1, 1], "columns": [[table("positif", "pos", "JUDUL BERNADA POSITIF")],
                                                      [table("negatif", "neg", "JUDUL BERNADA NEGATIF")]]},
         {"t": "callout", "style": "note", "text": "Sentimen dan sikap judul berasal dari pelabel otomatis per berita. "
-                                                  "PRS (Public Reaction Score) dari komentar warganet belum terhubung, "
-                                                  "sehingga nada publik di media sosial tidak dinilai."}])
+                                                  + (_prs_line(ctx) if ctx.get("prs") else
+                                                     "PRS (Public Reaction Score) dari komentar warganet belum terhubung, "
+                                                     "sehingga nada publik di media sosial tidak dinilai.")}])
+
+
+def _prs_line(ctx: dict) -> str:
+    """'PRS −16,3* (cenderung kontra): komentar C −34,0 (n=238), unggahan S +3,2, judul berita H +9,3.^n^'"""
+    r, c = ctx["prs"], ctx["prs"]["components"]
+    part = lambda k, name: f", {name} {k} {_mas(c[k])}" if c[k] is not None else ""
+    return (f"PRS (Public Reaction Score) {_mas(r['value'])}{'*' if r['indicative'] else ''}: komentar C {_mas(c['C'])} "
+            f"(n={_n(r['n_comments'])})" + part("S", "unggahan") + part("H", "judul berita")
+            + ("; * = sampel komentar di bawah 60% target" if r["indicative"] else "") + f"{sup(ctx['r_prs'])}.")
 
 
 def _media(ctx: dict) -> dict:
@@ -593,9 +612,15 @@ def _sosmed(ctx: dict) -> dict | None:
                    [[PLATFORM.get(p["platform"], p["platform"]), post_text(p, 150), _n(p["likes"]),
                      str(ctx["refs"].post(p))] for p in top], [0.15, 0.6, 0.13, 0.12],
                    "Unggahan dengan suka terbanyak")]]},
-        {"t": "callout", "style": "note", "text": "Unggahan belum dilabel sentimen, dan PRS (Public Reaction Score) "
-                                                  "dari komentar belum terhubung. Halaman ini memuat isi, jumlah suka, "
-                                                  "dan tayangan saja; akun pengunggah disamarkan."}])
+        *([_table(["Komentar teratas", "Suka", "Src"],
+                  [[f"“{b.clip(b.clean(c['text']), 150)}”", _n(c["likes"]), str(ctx["r_prs"])]
+                   for c in scores.top_comments(ctx["comments"], 5)], [0.73, 0.15, 0.12],
+                  "Komentar warga dengan suka terbanyak"),
+           {"t": "callout", "style": "note", "text": _prs_line(ctx) + " Kutipan apa adanya; akun warga tidak ditampilkan."}]
+          if ctx.get("prs") else
+          [{"t": "callout", "style": "note", "text": "Unggahan belum dilabel sentimen, dan PRS (Public Reaction Score) "
+                                                     "dari komentar belum terhubung. Halaman ini memuat isi, jumlah suka, "
+                                                     "dan tayangan saja; akun pengunggah disamarkan."}])])
 
 
 def _isu(ctx: dict) -> dict | None:
@@ -656,6 +681,10 @@ def _kesimpulan(ctx: dict) -> dict:
         cards.append({"title": "Media sosial", "text": f"{_n(len(ctx['posts']))} unggahan publik dengan "
                                                        f"{_n(sum(p['likes'] for p in ctx['posts']))} suka"
                                                        f"{sup(ctx['r_sos'])}."})
+    if ctx.get("prs"):
+        r = ctx["prs"]
+        cards.append({"title": "Reaksi publik", "text": f"PRS {_mas(r['value'])}{'*' if r['indicative'] else ''} dari "
+                                                        f"{_n(r['n_comments'])} komentar warga{sup(ctx['r_prs'])}."})
     if ctx["linked"] and (s := ctx["snaps"].get(ctx["linked"][0][0])):
         cards.append({"title": "Isu terkait", "text": f"Viral Meter isu {ctx['meta'][s['key']]['name']} "
                                                       f"{b.fmt(s['vm'])} ({s['tier']}){sup(ctx['r_vm'])}."})
@@ -685,6 +714,9 @@ def _kesimpulan(ctx: dict) -> dict:
            ["MAS (Media Agenda Score)", _mas(ctx["mas"]), str(lb)]]
     if ctx["posts"]:
         ind.append(["Unggahan media sosial", _n(len(ctx["posts"])), str(ctx["r_sos"])])
+    if ctx.get("prs"):
+        ind.append(["PRS (Public Reaction Score)", _mas(ctx["prs"]["value"]) + ("*" if ctx["prs"]["indicative"] else ""),
+                    str(ctx["r_prs"])])
     return _section("KESIMPULAN & REKOMENDASI", "Kesimpulan dan Rekomendasi", [
         {"t": "cards", "title": None, "grid": 3, "accent": True, "items": cards},
         {"t": "numbered", "title": "Rekomendasi untuk Bakom dan K/L", "items": arahan},
@@ -711,7 +743,10 @@ def _metodologi(ctx: dict) -> list[dict]:
                ("**Ukuran:** sentimen dan sikap judul dari pelabel Jev; Score Narasi Positif = % positif − % negatif; "
                 "MAS = selisih judul pro dan kontra, berbobot jenis media (nasional/asing 1,0, daerah 0,75, "
                 "pemerintah 0,5)."),
-               ("**Keterbatasan:** PRS (Public Reaction Score) belum terhubung; unggahan belum dilabel sentimen; data "
+               ("**Keterbatasan:** PRS dari sampel komentar pada unggahan cocok topik"
+                + (" (indikatif: di bawah 60% target)" if ctx["prs"]["indicative"] else "") + "; data pasar dan survei "
+                "tidak ada di basis data pemantauan sehingga tidak dimuat." if ctx.get("prs") else
+                "**Keterbatasan:** PRS (Public Reaction Score) belum terhubung; unggahan belum dilabel sentimen; data "
                 "pasar dan survei tidak ada di basis data pemantauan sehingga tidak dimuat.")]
     pages = [_section("METODOLOGI & SUMBER", "Metodologi, Keterbatasan, dan Sumber", [
         {"t": "bullets", "small": True, "title": "Alur data", "items": bullets},

@@ -189,6 +189,42 @@ def test_prs_lights_up_levels_quadrant_and_notes():
     assert "PRS (Public Reaction Score): −100 kontra" in html
 
 
+def _comments(ed, per_issue=6, kontra_issue=4):
+    """Labelled comments (scores.load_comments shape) on each issue's post: issue 4 all kontra, the rest mixed."""
+    out = []
+    for k, p in enumerate(ed["posts"]):
+        for j in range(per_issue):
+            cls = "K" if k == kontra_issue or j % 3 == 0 else "P" if j % 3 == 1 else "N"
+            out.append({"id": 100 * k + j, "post_id": k, "text": f"komentar {j}", "likes": j, "issue_key": p["issue_key"],
+                        "stance": {"P": 0.7, "K": -0.7, "N": 0.0}[cls], "provenance": {"label": {"class": cls}},
+                        "post_text": p["text"], "published_at": p["published_at"]})
+    return out
+
+
+def test_labelled_comments_light_up_prs_levels_quadrant_and_rings():
+    from bakom_pipeline.reports import build_daily_lite, scores
+
+    ed = _edition()
+    ed["comments"] = _comments(ed)
+    ed["comments_presiden"], ed["comments_bakom"] = ed["comments"][:6], []
+    data = build_daily_lite.compose(ed)
+    summary = data.pop("_summary")(data)
+    rows = [r for p in data["pages"] for r in p.get("rows", [])]
+    assert all(r["prs"] is not None for r in rows) and all(r["prs_indicative"] for r in rows)  # 6 < 60% of 200
+    worst = min(rows, key=lambda r: r["prs"])
+    exp = scores.prs(ed["comments"][24:30], [], [a for a in ed["rows"] if a["issue_key"] == "isu-4"])
+    assert worst["prs"] == exp["value"] < -20 and worst["level"] == "Siaga"  # VM 75 > 60 and PRS ≤ −20
+    quad = next(p for p in data["pages"] if p["type"] == "lite_kuadran")
+    assert quad["axis"] == "prs" and min(p["x"] for p in quad["points"]) == worst["prs"]
+    media = next(p for p in data["pages"] if p["type"] == "lite_media")
+    assert media["panels"][1]["bars"][0]["neg"] is not None and "sikap komentar warga" in media["footnote"]
+    sentimen = next(p for p in data["pages"] if p["type"] == "lite_sentimen")
+    assert sentimen["subjects"][0]["social"] == {"pos": 33.3, "neg": 33.3} and sentimen["subjects"][1]["social"] is None
+    assert "PRS" in summary and "Selama PRS belum terhubung" not in json.dumps(data, ensure_ascii=False)
+    html = render.render_html("daily_lite", data)
+    assert "PRS (Public Reaction Score): −100 kontra" in html and "Media Sosial: positif" in html
+
+
 def test_owners_are_never_a_bakom_default():
     from bakom_pipeline.reports import build_daily_lite
 

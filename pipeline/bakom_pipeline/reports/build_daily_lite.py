@@ -6,10 +6,12 @@ the 24 h growth compares it with the 24 h before, the top video comes from all 4
 issue_snapshots; sentiment from articles.sentiment; MAS from scores.mas.
 
 Levels follow the reference: Siaga = VM ≥ 60 and PRS ≤ −20, or VM > 72 and PRS < 0; Pantau = VM < 55; else
-Waspada. PRS needs comment data that does not exist yet (scores.prs() is None): Siaga then falls back to the
-kontra-share rule of score.level_of (the snapshot level) and the footnotes say so. Pantau is derived here from the
-VM; the DB level stays waspada/siaga/null. Without PRS the quadrant runs on the headline stance (axis "kontra":
-% pro − % kontra of the labelled government headlines) and PRS stays out of titles and narrative.
+Waspada. PRS per issue = scores.by_issue over the labelled comments of the 48 h social window (scores.load_comments)
+and the issue's posts and headlines. Without comment data (no table, nothing labelled) PRS is None: Siaga then falls
+back to the kontra-share rule of score.level_of (the snapshot level) and the footnotes say so. Pantau is derived here
+from the VM; the DB level stays waspada/siaga/null. Without PRS the quadrant runs on the headline stance (axis
+"kontra": % pro − % kontra of the labelled government headlines) and PRS stays out of titles and narrative. With
+comments, the social half of the Presiden / Bakom rings is the stance of the comments on posts naming them.
 Sentences are deterministic facts that writer.py may rewrite (the worker runs it; this module does not);
 data["summary"] is the WhatsApp text that goes with the PDF.
 """
@@ -53,13 +55,18 @@ def build(con: psycopg.Connection, day: str | date, params: dict | None = None) 
     bakom = {o["slug"] for o in officials if o["institution_abbr"] == "Bakom"} | {"Bakom"}
     formula = con.execute("""select provenance->>'formula' as f from issue_snapshots
                              where edition_date = %s and provenance ? 'formula' limit 1""", (day,)).fetchone()
+    comments = scores.load_comments(con, end - timedelta(hours=SOCIAL_HOURS), end)
+    named, _ = scores.on_posts_naming(comments, officials + [i for i in b.institutions(con) if i["abbr"] == "Bakom"])
     return compose({
         "day": day, "end": end, "start": start, "meta": meta, "rows": rows,
         "snaps": [s for s in b.snapshots(con, day) if s["key"] in meta],
         "posts": [p for p in b.social(con, end - timedelta(hours=SOCIAL_HOURS), end) if p["issue_key"] in meta],
         "weights": scores.outlet_weights(con, end), "formula": formula and formula["f"],
         "presiden": hits.get("prabowo-subianto", []),
-        "bakom": list({a["id"]: a for k in bakom for a in hits.get(k, [])}.values())})
+        "bakom": list({a["id"]: a for k in bakom for a in hits.get(k, [])}.values()),
+        "comments": comments, "prs_target": scores.prs_settings(con)["per_issue"] if comments else None,
+        "comments_presiden": named.get("prabowo-subianto", []) if comments else None,
+        "comments_bakom": list({c["id"]: c for k in bakom for c in named.get(k, [])}.values()) if comments else None})
 
 
 build_daily_lite = build  # `python -m bakom_pipeline report --kind daily_lite`
@@ -80,12 +87,17 @@ def compose(ctx: dict) -> dict:
     before = [p for p in ctx["posts"] if p["published_at"] <= start]
     by_issue, posts_by = b.by(issue_rows, lambda a: a["issue_key"]), b.by(posts, lambda p: p["issue_key"])
     before_by = b.by(before, lambda p: p["issue_key"])
+    reaction = scores.by_issue(ctx.get("comments"), ctx["posts"], issue_rows,
+                               ctx.get("prs_target") or scores.PRS_DEFAULTS["per_issue"])
+    comments_by = b.by(ctx.get("comments") or [], lambda c: c["issue_key"])
     iss = []
     for s in ctx["snaps"]:
         i = _issue(s, ctx["meta"][s["key"]], by_issue.get(s["key"], []), posts_by.get(s["key"], []))
-        mas, prs = scores.mas(i["rows"], ctx["weights"]), s.get("prs", scores.prs())
+        r = reaction.get(s["key"])
+        mas, prs = scores.mas(i["rows"], ctx["weights"]), s.get("prs", scores.value(r))
         net = round(i["pro"] - i["kontra"], 1) if i["kontra"] is not None and i["pro"] is not None else None
-        iss.append({**i, "mas": mas, "prs": prs, "prs_indicative": bool(s.get("prs_indicative")), "net": net,
+        iss.append({**i, "mas": mas, "prs": prs, "prs_indicative": bool(s.get("prs_indicative", scores.indicative(r))),
+                    "net": net, "comments": comments_by.get(s["key"], []),
                     "stance": _stance(prs if prs is not None else mas), "level": level(s["vm"], prs, s["level"]),
                     "posts_before": len(before_by.get(s["key"], []))})
     social_from = (end - timedelta(hours=SOCIAL_HOURS)).astimezone(WIB).date()
@@ -298,7 +310,8 @@ def _ringkasan(ctx: dict) -> dict:
                    "text": f"{b.fmt(len(ctx['posts']), 0)} unggahan publik terpetakan ke isu dalam 24 jam"
                            + (f"; terbanyak {busiest['label']} ({b.fmt(len(busiest['posts']), 0)} unggahan)"
                               if busiest and busiest["posts"] else "")
-                           + f". Nada unggahan dan PRS: {b.PENDING.lower()}."})
+                           + (f". {b.fmt(len(ctx['comments']), 0)} komentar warga berlabel menjadi dasar PRS."
+                              if ctx.get("comments") else f". Nada unggahan dan PRS: {b.PENDING.lower()}.")})
     items = [{"when": f"{b.DAYS[day.weekday()]} {b.short(day)}, {WHEN[i['tier']]}",
               "text": b.clip(f"{i['label']}: " + (f"data resmi {', '.join(_owners(i)[:3])}" if _owners(i) else
                                                    "siapkan data resmi") + "; jawab "
@@ -318,6 +331,15 @@ def _donut(items: list[tuple[str, int]], total: int) -> list[dict]:
     rest = sum(n for _, n in items[9:])
     return ([{"label": label, "pct": b.pct(n, total)} for label, n in items[:9]]
             + ([{"label": "Isu lain", "pct": b.pct(rest, total)}] if rest else []))
+
+
+def _comment_tone(comments: list[dict]) -> dict:
+    """{pos, neu, neg} % of an issue's labelled comments; None each without any."""
+    p = scores.prs(comments) if comments else None
+    if not p:
+        return {"pos": None, "neu": None, "neg": None}
+    sp = p["split"]
+    return {"pos": round(sp["pro"]), "neu": round(100 - round(sp["pro"]) - round(sp["kontra"])), "neg": round(sp["kontra"])}
 
 
 def _tone(posts: list[dict]) -> dict:
@@ -343,7 +365,9 @@ def _media(ctx: dict) -> dict:
     n_online, n_social = len(ctx["issue_rows"]), len(ctx["posts"])
     online = sorted([i for i in iss if i["rows"]], key=lambda i: -len(i["rows"]))
     social = sorted([i for i in iss if i["posts"]], key=lambda i: -len(i["posts"]))
-    toned = any(p.get("stance") is not None for p in ctx["posts"])
+    by_comments = bool(ctx.get("comments"))  # social bars = the stance of the issue's labelled comments
+    toned = by_comments or any(p.get("stance") is not None for p in ctx["posts"])
+    tone = (lambda i: _comment_tone(i["comments"])) if by_comments else (lambda i: _tone(i["posts"]))
     span = f"{b.short(ctx['day'] - timedelta(days=1))}–{b.short(ctx['day'])}"
     panels = [
         {"title": f"Media Online · {span}", "center": "Online", "center_sub": span,
@@ -354,7 +378,7 @@ def _media(ctx: dict) -> dict:
         {"title": "Media Sosial · 24 jam", "center": "Media", "center_sub": "Sosial",
          "bars_title": "Porsi & sikap topik di media sosial" if toned else "Porsi topik di media sosial (sikap belum terukur)",
          "donut": _donut([(i["short"], len(i["posts"])) for i in social], n_social),
-         "bars": [{"label": i["short"], "pct": b.pct(len(i["posts"]), n_social), **_tone(i["posts"])}
+         "bars": [{"label": i["short"], "pct": b.pct(len(i["posts"]), n_social), **tone(i)}
                   for i in social[:10]]}]
     neg = sorted([i for i in iss if i["counts"]["neg"]], key=lambda i: -i["counts"]["neg"])
     news = lambda i: b.fmt(len(i["rows"]), 0)
@@ -388,7 +412,8 @@ def _media(ctx: dict) -> dict:
             "footnote": "Persentase = porsi ekspos suatu isu terhadap seluruh berita/unggahan yang terpetakan ke isu "
                         "(diagram menampilkan 9 terbesar; sisanya \"Isu lain\"; batang = 10 terbesar). "
                         f"{_src(ctx)} Warna batang media daring = sentimen judul berita; warna batang media sosial = "
-                        + ("proporsi sikap unggahan per topik." if toned else f"sikap unggahan, {b.PENDING.lower()} "
+                        + ("proporsi sikap komentar warga per topik (sampel komentar berlabel)." if by_comments
+                           else "proporsi sikap unggahan per topik." if toned else f"sikap unggahan, {b.PENDING.lower()} "
                                                                              "(batang abu-abu).")}
 
 
@@ -470,8 +495,9 @@ def _kuadran(ctx: dict) -> dict:
                         "24 jam. MAS (Media Agenda Score, arah judul berita berbobot media) ada di Tabel Isu."}
 
 
-def _subject(ctx: dict, title: str, who: str, rows: list[dict], n: int) -> dict:
-    """Sentiment of the headlines naming one subject; social tone is pending, so the ring is online only. Under
+def _subject(ctx: dict, title: str, who: str, rows: list[dict], n: int, comments: list[dict] | None = None) -> dict:
+    """Sentiment of the headlines naming one subject; with comments (on posts naming it) the social split is theirs
+    and the ring the mean of online and social, equal weights; without, the ring is online only. Under
     MIN_SENTIMENT labelled headlines the split is flagged small (one article would read as 100%). The bullets are
     short facts per issue, not headlines: "evidence" holds the headlines for writer.py to paraphrase from."""
     c = b.counts(rows)
@@ -484,8 +510,13 @@ def _subject(ctx: dict, title: str, who: str, rows: list[dict], n: int) -> dict:
         return [f"{ctx['meta'][k]['short'] if k else 'Di luar isu pantauan'}: {b.fmt(len(g), 0)} berita {sent} "
                 f"menyebut {who} (Media Online)" for k, g in groups[:n]]
 
-    return {"title": title, "pos": sh["pos"], "neg": sh["neg"], "neu": sh["neu"],
-            "online": {"pos": sh["pos"], "neg": sh["neg"]}, "social": None,
+    sp = (scores.prs(comments) or {}).get("split") if comments else None
+    social = {"pos": sp["pro"], "neg": sp["kontra"]} if sp else None
+    ring = ({k: round((sh[k] + social[k]) / 2, 1) for k in ("pos", "neg")} if social and c["labelled"] else
+            social if social else {"pos": sh["pos"], "neg": sh["neg"]})
+    return {"title": title, "pos": ring["pos"], "neg": ring["neg"],
+            "neu": sh["neu"] if not social else round(100 - ring["pos"] - ring["neg"], 1),
+            "online": {"pos": sh["pos"], "neg": sh["neg"]}, "social": social,
             "n": c["labelled"], "small": c["labelled"] < MIN_SENTIMENT,
             "positives": themes("positif"), "negatives": themes("negatif"),
             "evidence": {s: [{"judul": a["title"], "media": a["outlet"],
@@ -495,8 +526,13 @@ def _subject(ctx: dict, title: str, who: str, rows: list[dict], n: int) -> dict:
 
 
 def _sentimen(ctx: dict) -> dict:
-    pres = _subject(ctx, "SENTIMEN TERHADAP PRESIDEN PRABOWO", "Presiden", ctx["presiden"], 3)
-    bak = _subject(ctx, "SENTIMEN TERHADAP BAKOM RI", "Bakom", ctx["bakom"], 2)
+    cp, cb = ctx.get("comments_presiden"), ctx.get("comments_bakom")
+    pres = _subject(ctx, "SENTIMEN TERHADAP PRESIDEN PRABOWO", "Presiden", ctx["presiden"], 3, cp)
+    bak = _subject(ctx, "SENTIMEN TERHADAP BAKOM RI", "Bakom", ctx["bakom"], 2, cb)
+    social = (f"Sentimen media sosial: {b.PENDING.lower()}; lingkaran = Media Online saja." if cp is None else
+              f"Sikap komentar media sosial {ctx['social_span']}: {b.fmt(len(cp), 0)} soal Presiden, "
+              f"{b.fmt(len(cb), 0)} soal Bakom" + ("; sampel kecil, indikatif" if min(len(cp), len(cb)) < MIN_SENTIMENT else "")
+              + ". Lingkaran = rata-rata Media Online dan Media Sosial, bobot sama.")
     word = lambda s, rows: (f"sampel kecil ({b.fmt(s['n'], 0)} berita)" if s["small"] else
                             f"berita {b.sentiment_label(b.counts(rows)).lower()} ({b.fmt(s['pos'])}% positif, "
                             f"{b.fmt(s['neg'])}% negatif)")
@@ -507,8 +543,7 @@ def _sentimen(ctx: dict) -> dict:
             "subjects": [pres, bak],
             "footnote": f"Sentimen judul berita daring {ctx['period']} yang menyebut Presiden "
                         f"({b.fmt(len(ctx['presiden']), 0)} berita) atau Bakom ({b.fmt(len(ctx['bakom']), 0)} berita)"
-                        + (f"; {'; '.join(small)}" if small else "") + ". "
-                        f"Sentimen media sosial: {b.PENDING.lower()}; lingkaran = Media Online saja."}
+                        + (f"; {'; '.join(small)}" if small else "") + f". {social}"}
 
 
 def _row(i: dict, no: int) -> dict:

@@ -272,3 +272,85 @@ def test_officials_are_found_by_nickname_and_title():
     assert o["muhaimin-iskandar"]["pattern"].search("Cak Imin dorong pesantren cegah karhutla")
     assert o["meutya-hafid"]["pattern"].search("Menkomdigi buka data penurunan konten")
     assert build_pejabat.short_position("Gubernur Kalimantan Tengah") == "Gubernur Kalteng"
+
+
+def _lit_edition(monkeypatch, comments):
+    """A small closed edition (Menkes speaks, Kapolri named) with labelled comments on a post naming Menkes: the
+    builder end to end, comments through monkeypatched scores loaders (no DB)."""
+    import re
+
+    from bakom_pipeline.reports import scores
+
+    end = b.edition_end(b.as_day("2026-10-26"))
+    art = lambda i, title, stance, outlet="Kompas": _a(title, "", id=i, outlet=outlet, url=f"https://m{i}.id/x",
+                                                        published_at=end - timedelta(hours=i + 1), stance=stance,
+                                                        sentiment="negatif" if stance < 0 else "positif",
+                                                        issue_key="karhutla", source="rss", lang="id")
+    rows = [art(1, "Menkes: foto oksigen untuk edukasi", 0.3), art(2, "Kapolri kerahkan 2.000 personel", 0.8, "Detik"),
+            art(3, "Warga kritik Menkes soal asap", -0.6, "Tempo")]
+    menkes = _ent("bgs", "pejabat", "Kemenkes", rows[::2])
+    menkes.update(label="Menteri Kesehatan", name="Budi Gunadi Sadikin", tag="BGS", mas=7.6, vm=100.0)
+    kapolri = _ent("sas", "pejabat", "Polri", rows[1:2])
+    kapolri.update(label="Kapolri", name="Sigit", tag="SAS", mas=83.3, vm=55.5)
+    kemenkes = _ent("Kemenkes", "lembaga", "Kemenkes", rows[::2])
+    kemenkes.update(mas=7.6, vm=90.0)
+    s = {"no": 101, "who": menkes, "a": rows[0], "arts": [rows[0]], "outlets": ["Kompas"], "arah": "Perlu diselaraskan",
+         "vm": 90.0, "risk": 54.0, "release": False}
+    ctx = {"day": end.date(), "end": end, "start": end - timedelta(hours=24), "issue": {"key": "karhutla", "name": "Karhutla",
+           "short": "Karhutla"}, "now": rows, "rows": rows, "prev_rows": [], "prev": None, "series": 1,
+           "posts": [{"platform": "tiktok", "url": "https://tt/1", "text": "Menkes klarifikasi foto oksigen", "author_handle": None,
+                      "published_at": end - timedelta(hours=3), "likes": 5, "comments": 41, "shares": 0, "views": 900,
+                      "issue_key": "karhutla", "hashtags": []}],
+           "snaps": [{"key": "karhutla", "vm": 68.8, "tier": "sedang"}], "snap": {"key": "karhutla", "vm": 68.8, "tier": "sedang"},
+           "median_vm": 66.6, "weights": {}, "vm": {"top": 10}, "window": "25 Okt 07.00–26 Okt 07.00 WIB",
+           "prev_window": "", "prev_label": "25 Okt", "mas": 10.0, "prev_mas": None, "officials": [menkes, kapolri],
+           "insts": [kemenkes], "statements": [s], "speakers": [menkes], "carried": []}
+    officials = [{"slug": "bgs", "pattern": re.compile(r"\bMenkes\b")}, {"slug": "sas", "pattern": re.compile(r"\bKapolri\b")}]
+    insts = [{"abbr": "Kemenkes", "pattern": re.compile(r"\bKemenkes\b")}]
+    monkeypatch.setattr(scores, "load_comments", lambda con, a, z: comments)
+    monkeypatch.setattr(scores, "prs_settings", lambda con: dict(scores.PRS_DEFAULTS))
+    build_pejabat.reaction(None, ctx, officials, insts)
+    monkeypatch.setattr(build_pejabat, "context", lambda con, day, params: ctx)
+    monkeypatch.setenv("BAKOM_REPORTS_SCREENSHOTS", "0")
+    return build_pejabat.build(None, "2026-10-26", {"issue": "karhutla"})
+
+
+def _comment(i, cls, text, likes=0):
+    return {"id": i, "post_id": 1, "text": text, "likes": likes, "issue_key": "karhutla",
+            "stance": {"P": 0.7, "K": -0.7, "N": 0.0}[cls], "provenance": {"label": {"class": cls}},
+            "post_text": "Menkes klarifikasi foto oksigen", "published_at": datetime(2026, 10, 25, 16, 23, tzinfo=WIB)}
+
+
+def test_labelled_comments_light_up_official_prs_quadrant_comment_pages_and_pts(monkeypatch):
+    comments = ([_comment(i, "K", f"oksigen buat edukasi katanya {i}", likes=i) for i in range(30)]
+                + [_comment(100 + i, "N", "asap makin tebal") for i in range(10)]
+                + [_comment(200, "P", "untung ada klarifikasi dari Kemenkes", likes=3)])
+    data = _lit_edition(monkeypatch, comments)
+    page = {p["type"]: p for p in data["pages"]}
+    vm = {r["pejabat"]: r for r in page["pj_vm"]["rows"]}
+    menkes = vm["Menteri Kesehatan"]["prs"]
+    assert menkes["v"] < -30 and menkes["ind"] is True  # 41 comments (≥30) but 2 headlines (<10): indicative
+    assert vm["Kapolri"]["komentar"]["v"] is None and vm["Kapolri"]["prs"]["v"] == 25.0  # C counts 0: 0,2·100 / 0,8 (no labelled posts)
+    assert page["pj_kuadran"]["points"] and page["pj_kuadran"]["points"][0]["measured"]
+    pos = {r["pejabat"]: r for r in page["pj_posisi"]["rows"]}
+    assert pos["Menteri Kesehatan (BGS)"]["kuadran"] == "Krisis Prioritas" and pos["Menteri Kesehatan (BGS)"]["data"] == "terukur"
+    assert pos["Kapolri (SAS)"]["data"] == "judul berita saja"
+    kom = next(p for p in data["pages"] if p["type"] == "pj_komentar")
+    assert kom["clusters"] and kom["split"]["kontra"] == round(100 * 30 / 41, 1) and kom["comments"][0]["likes"] == 29
+    assert "untung ada klarifikasi" in kom["pro_quote"]
+    pts = {r["pejabat"]: r for r in page["pj_pts"]["rows"]}
+    assert pts["Menteri Kesehatan"]["bobot"] == "50%" and pts["Kapolri"]["bobot"] == "0%" and pts["Kapolri"]["pts"] == 83.3
+    assert "Krisis Prioritas: Menteri Kesehatan" in data["summary"] and "belum terhubung" not in data["summary"]
+    assert data["_edition"]["prs"]["bgs"] == menkes["v"]
+    html = render.render_html("pejabat", {k: v for k, v in data.items() if not k.startswith("_")})
+    assert "KLUSTER TEMA KOMENTAR" in html and "PRS isu karhutla (topik)" in html
+
+
+def test_without_comments_the_pages_stay_pending(monkeypatch):
+    data = _lit_edition(monkeypatch, None)
+    page = {p["type"]: p for p in data["pages"]}
+    assert page["pj_kuadran"]["points"] == [] and page["pj_kuadran"]["pending"]
+    assert all(r["prs"]["v"] is None for r in page["pj_vm"]["rows"])
+    assert [p["clusters"] for p in data["pages"] if p["type"] == "pj_komentar"] == [[], []]
+    assert "belum terhubung (komentar warga belum ditarik)" in data["summary"]
+    assert data["_edition"]["prs"] == {"issue": None}

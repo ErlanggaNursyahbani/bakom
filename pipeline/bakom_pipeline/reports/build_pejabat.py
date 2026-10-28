@@ -8,9 +8,12 @@ on from that edition (#101.. then #201..). A statement = a story (the same event
 whose headline + snippet has a government official (build_common.officials) or K/L (build_common.institutions)
 speaking (a colon, quote marks or a speech verb), or a release on the K/L's own site; it is credited to the official
 whenever one of the K/L's officials is named in it. MAS = scores.mas (headline stance x
-outlet weight). PRS needs stance-labelled comments, which do not exist yet (no Apify comment pull): scores.prs() is
-None, so PRS, the PRS x Viral Meter quadrant and the comment clusters show "belum terhubung", and PTS = MAS with a
-PRS weight of 0% (the fixture's own rule: the PRS weight shrinks with the comment count). Officials, K/L and outlets
+outlet weight). PRS = scores.prs over the issue's cleaned, labelled comments of the window (scores.load_comments), its
+posts and headlines; per official / K/L, scores.for_entities: the comments on posts naming them, those posts, their
+issue headlines (* = under 30 comments or 10 headlines). Without labelled comments on the issue PRS is None: PRS,
+the PRS x Viral Meter quadrant and the comment pages show "belum terhubung", and PTS = MAS with a PRS weight of 0%
+(scores.pts: the PRS weight shrinks with the comment count). Comment pages quote text and likes only (comments are
+pseudonymised; no handle is ever stored or shown); their themes are the most frequent words. Officials, K/L and outlets
 have no Viral Meter snapshot of their own; theirs is an estimate (*) with score.py's formula, see vm_estimate().
 The narrative is deterministic sentences from these numbers; worker.py's writer pass rewrites it later.
 """
@@ -31,6 +34,9 @@ GOV = {"presiden", "kementerian", "kemenko", "lembaga", "aparat", "pemda", "bumn
 SEJALAN, SELARAS, MENEKAN, NOLABEL = "Sejalan", "Perlu diselaraskan", "Menekan/berbeda arah", "Belum dilabel"
 RISK = {MENEKAN: 1.0, SELARAS: 0.6, SEJALAN: 0.3, NOLABEL: 0.3}  # risk = VM K/L x weight (fixture, pj_respons lead)
 MAX_STATEMENTS, PER_SPEAKER, MAX_OFFICIALS = 12, 2, 21
+MIN_HEADLINES = 10  # an official's PRS / MAS under this many headlines is indicative (*)
+NEUTRAL = 5  # |PRS| under this in the viral zone = "garis netral, zona viral" (Peta Pejabat p5)
+THEMES = 7  # comment theme bars on a comment page
 SPEECH = re.compile(
     r"(?<!\w)(?:kata|ujar|ungkap|mengungkapkan|sebut|menyebut|menyebutkan|tegas|tegaskan|menegaskan|minta|meminta|"
     r"imbau|mengimbau|klaim|mengklaim|akui|mengakui|bantah|membantah|pastikan|memastikan|jelaskan|menjelaskan|"
@@ -87,7 +93,9 @@ def build(con: psycopg.Connection, day: str, params: dict) -> dict:
     lede = (f"{len(st)} pernyataan pejabat soal {iss['short']} tercatat sejak edisi {ctx['prev_label']}"
             + (f"; {top} paling disorot." if top else ".")
             + (f" Viral Meter isu {charts.num(ctx['snap']['vm'])}" if ctx["snap"] else " Isu ini belum punya Viral Meter di edisi ini")
-            + f", MAS isu {_s(ctx['mas'])}. PRS belum dihitung karena komentar warga belum terhubung.")
+            + f", MAS isu {_s(ctx['mas'])}."
+            + (f" PRS isu {_p(ctx.get('prs'))} dari {ctx.get('prs')['n_comments']} komentar warga." if ctx.get("prs")
+               else " PRS belum dihitung karena komentar warga belum terhubung."))
     return {
         "kind": "pejabat", "date": day.isoformat(), "date_label": b.date_label(day), "data_as_of": b.as_of_label(ctx["end"]),
         "classification": "TERBATAS", "title": f"Peta Pernyataan Pejabat {iss['short']}",
@@ -104,7 +112,10 @@ def build(con: psycopg.Connection, day: str, params: dict) -> dict:
                      "end": ctx["end"].isoformat(), "series": ctx["series"],
                      "statements": [{"no": s["no"], "key": s["who"]["key"], "kind": s["who"]["kind"], "label": s["who"]["label"],
                                      "name": s["who"]["name"], "abbr": s["who"]["abbr"], "tag": s["who"]["tag"],
-                                     "title": s["a"]["title"], "date": _when(s["a"])} for s in st]},
+                                     "title": s["a"]["title"], "date": _when(s["a"])} for s in st],
+                     # PRS of the issue and of each official, the "(dari …)" of the next edition
+                     "prs": {"issue": scores.value(ctx.get("prs")),
+                             **{o["key"]: scores.value(o.get("reaction")) for o in ctx["officials"] if o.get("reaction")}}},
         "_sumber": b.sources([(iss["name"], ctx["rows"], ctx["posts"])]
                              + [(w["label"], w["issue_rows"], []) for w in ctx["speakers"][:6]]),
     }
@@ -143,6 +154,7 @@ def context(con: psycopg.Connection, day: str, params: dict) -> dict:
     ctx["mas"] = scores.mas(rows, ctx["weights"])
     ctx["prev_mas"] = scores.mas(prev_rows, ctx["weights"])
     ctx["officials"], ctx["insts"] = entities(ctx, now, officials, insts)
+    reaction(con, ctx, officials, insts)
     ctx["statements"] = statements(ctx, officials, insts)
     ctx["speakers"] = list({s["who"]["key"]: s["who"] for s in ctx["statements"]}.values())
     # officials with a statement in the previous edition who are not named in this one stay on the map (posisi)
@@ -150,6 +162,25 @@ def context(con: psycopg.Connection, day: str, params: dict) -> dict:
     ctx["carried"] = list({x["key"]: x for x in (prev or {}).get("statements", [])
                            if x.get("kind") == "pejabat" and x["key"] not in named}.values())
     return ctx
+
+
+def reaction(con: psycopg.Connection, ctx: dict, officials: list[dict], insts: list[dict]) -> None:
+    """PRS of the issue (ctx.get("prs")) and of each official / K/L (e["reaction"], e["comments"]) from the issue's
+    labelled comments of the window; all None when the issue has none (the "belum terhubung" path)."""
+    every = scores.load_comments(con, ctx["start"], ctx["end"])
+    key = ctx["issue"]["key"]
+    comments = [c for c in every or [] if c["issue_key"] == key] or None
+    target = scores.prs_settings(con)["per_issue"] if comments else scores.PRS_DEFAULTS["per_issue"]
+    ctx["comments"], ctx["prs"] = comments, scores.prs(comments, ctx["posts"], ctx["rows"], target)
+    ents = ctx["officials"] + ctx["insts"]
+    keys = {e["key"] for e in ents}
+    named = [o for o in officials if o["slug"] in keys] + [i for i in insts if i["abbr"] in keys]
+    per = scores.for_entities(comments, named, {e["key"]: e["issue_rows"] for e in ents}, ctx["posts"],
+                              scores.OFFICIAL_TARGET, MIN_HEADLINES, ctx["rows"])
+    on_posts, _ = scores.on_posts_naming(comments, named)
+    for e in ents:
+        e["reaction"], e["comments"] = per.get(e["key"]), on_posts.get(e["key"], [])
+    ctx["prev_prs"] = (ctx["prev"] or {}).get("prs") or {}
 
 
 def previous(con: psycopg.Connection, key: str, day) -> dict | None:
@@ -408,6 +439,40 @@ def _s(v) -> str:
     return "—" if v is None else "±0,0" if v == 0 else charts.snum(v)
 
 
+def _p(r: dict | None) -> str:
+    """PRS text of a scores.prs() result: −39,9 / −2,5* / —."""
+    return "—" if not r else _s(r["value"]) + ("*" if r["indicative"] else "")
+
+
+def quadrant(prs: float, vm: float | None, median_vm: float | None) -> str:
+    """Krisis Prioritas / Amplifikasi (viral: VM at or above the median) / Pantau / Peluang; PRS 0 = garis netral."""
+    viral = vm is not None and median_vm is not None and vm >= median_vm
+    if prs == 0:
+        return "garis netral"
+    if viral and abs(prs) < NEUTRAL:
+        return "garis netral, zona viral"
+    return ("Krisis Prioritas" if prs < 0 else "Amplifikasi") if viral else "Pantau" if prs < 0 else "Peluang"
+
+
+def themes(comments: list[dict], n: int = THEMES) -> list[dict]:
+    """Comment themes for the cluster bars: the most frequent words (in >= 2 comments); a comment joins the first
+    theme word it holds, the rest is "Lainnya". {label, pct, likes, tone}; tone from the theme's comment classes."""
+    words = lambda c: {w for w in re.findall(r"[a-z][a-z-]{3,}", (c.get("text") or "").lower()) if w not in STORY_STOP}
+    count = Counter(w for c in comments for w in words(c))
+    top = [w for w, k in count.most_common(n - 1) if k >= 2]
+    groups: dict[str, list[dict]] = {}
+    for c in comments:
+        ws = words(c)
+        groups.setdefault(next((w for w in top if w in ws), ""), []).append(c)
+    out = []
+    for w, g in sorted(groups.items(), key=lambda kv: (kv[0] == "", -len(kv[1]))):
+        cls = Counter(scores.comment_class(c) for c in g)
+        tone = ("pro" if cls["P"] > cls["K"] else "kontra" if cls["K"] >= 0.6 * len(g) else "kontra-soft")
+        out.append({"label": f"Menyebut “{w}”" if w else "Lainnya", "pct": round(100 * len(g) / len(comments), 1),
+                    "likes": sum(c.get("likes") or 0 for c in g), "tone": tone})
+    return out[:n]
+
+
 def _vm_s(v) -> str:
     return "–" if v is None else f"{charts.num(v)}*"
 
@@ -465,8 +530,14 @@ def _ringkasan(ctx: dict) -> dict:
         o = offs[0]
         points.append({"lead": "Pejabat paling viral.",
                        "text": f"{o['label']}: Viral Meter {_vm_s(o['vm'])} (estimasi), {len(o['issue_rows'])} judul isu ini, MAS {_s(o['mas'])}."})
-    points.append({"lead": "Reaksi publik belum terukur.",
-                   "text": f"{len(ctx['posts'])} unggahan media sosial terkait isu; komentar warga belum ditarik, jadi PRS belum dihitung."})
+    if ctx.get("prs"):
+        r = ctx.get("prs")
+        points.append({"lead": f"Reaksi publik: PRS isu {_p(r)}.",
+                       "text": f"{r['n_comments']} komentar warga berlabel: {charts.pct(r['split']['kontra'])} kontra, "
+                               f"{charts.pct(r['split']['pro'])} pro; {len(ctx['posts'])} unggahan terkait isu."})
+    else:
+        points.append({"lead": "Reaksi publik belum terukur.",
+                       "text": f"{len(ctx['posts'])} unggahan media sosial terkait isu; komentar warga belum ditarik, jadi PRS belum dihitung."})
     seen, arahan = set(), []
     for s in risky:  # one line per K/L: "Kemenkes" and "Menteri Kesehatan" get one arahan
         if _kl(s["who"]) not in seen and len(arahan) < 4:
@@ -509,37 +580,67 @@ def _perubahan(ctx: dict) -> dict:
             "title": b.clip(f"{len(baru)} penutur baru, {len(menguat)} menguat, {len(mereda)} mereda dibanding {ctx['prev_label']}", 90),
             "columns": cols,
             "scores": {"title": "SKOR · −100 kontra s.d. +100 pro",
-                       "chips": [{"label": f"PRS isu {short}", "value": "—", "note": "belum terhubung · komentar warga"},
+                       "chips": [{"label": f"PRS isu {short}", "value": _p(ctx.get("prs")),
+                                  "note": (f"{_stance(ctx.get('prs')['value'])} · reaksi publik" if ctx.get("prs") else "belum terhubung · komentar warga")
+                                  + (f" (dari {_s(ctx['prev_prs']['issue'])})" if ctx.get("prs") and ctx.get("prev_prs", {}).get("issue") is not None else "")},
                                  {"label": f"MAS isu {short}", "value": _s(ctx["mas"]), "note": f"{ctx['prev_label']}: {_s(ctx['prev_mas'])}"}],
-                       "cards": [{"who": f"{b.clip(o['label'], 28)} · MAS", "value": f"{_s(o['mas'])} (dari {_s(o['prev_mas'])})",
-                                  "note": f"{len(o['issue_rows'])} judul berita; PRS belum terhubung"} for o in ctx["officials"][:3]]},
+                       "cards": [_change_card(ctx, o) for o in ctx["officials"][:3]]},
             "footnote": _foot(ctx, f"{_news(ctx)} dibanding {ctx['prev_window']} (edisi {ctx['prev_label']}); jumlah judul yang "
                                    "menyebut pejabat/K-L, dihitung per K/L")}
+
+
+def _stance(v: float) -> str:
+    return "kontra kuat" if v <= -30 else "cenderung kontra" if v <= -10 else "berimbang" if v < 10 else (
+        "cenderung pro" if v < 30 else "pro kuat")
+
+
+def _change_card(ctx: dict, o: dict) -> dict:
+    if o.get("reaction"):
+        prev = ctx.get("prev_prs", {}).get(o["key"])
+        return {"who": f"{b.clip(o['label'], 28)} · PRS", "value": _p(o.get("reaction")) + (f" (dari {_s(prev)})" if prev is not None else ""),
+                "note": f"{o.get('reaction')['n_comments']} komentar warga; MAS {_s(o['mas'])}"}
+    return {"who": f"{b.clip(o['label'], 28)} · MAS", "value": f"{_s(o['mas'])} (dari {_s(o['prev_mas'])})",
+            "note": f"{len(o['issue_rows'])} judul berita; PRS belum terhubung"}
 
 
 def _vm(ctx: dict) -> dict:
     offs, kls = ctx["officials"], [k for k in ctx["insts"] if k["vm"] is not None][:12]
     prev_keys = {o["key"] for o in offs if o["prev_rows"]}
-    rows = [{"pejabat": b.clip(o["label"], 38), "komentar": {"v": None, "ind": False}, "prs": {"v": scores.prs(), "ind": False},
+    lit = ctx.get("prs") is not None
+    cs = lambda r: r["comment_score"] if r else None
+    rows = [{"pejabat": b.clip(o["label"], 38),
+             "komentar": {"v": cs(o.get("reaction")), "ind": bool(o.get("reaction")) and o.get("reaction")["n_comments"] < 0.6 * scores.OFFICIAL_TARGET},
+             "prs": {"v": scores.value(o.get("reaction")), "ind": scores.indicative(o.get("reaction"))},
              "mas": {"v": o["mas"], "ind": len(o["issue_rows"]) < 10}, "vm": {"v": o["vm"] or 0.0, "ind": True},
              "new": o["key"] not in prev_keys} for o in offs]
     hot = [k["label"] for k in kls[:3]]
     return {"type": "pj_vm", "eyebrow": "Viral Meter dan skor per pejabat",
-            "title": b.clip(f"{', '.join(hot)} teratas di Viral Meter K/L; PRS menunggu data komentar" if hot
-                            else "Belum ada K/L yang disebut di berita isu ini", 90),
+            "title": b.clip(f"{', '.join(hot)} teratas di Viral Meter K/L; " + (_measured_line(offs) if lit else "PRS menunggu data komentar")
+                            if hot else "Belum ada K/L yang disebut di berita isu ini", 90),
             "bars": [{"label": k["label"], "vm": k["vm"]} for k in kls],
             "bars_caption": f"Viral Meter 0–100 (estimasi) · {ctx['window']}",
             "bars_note": "Viral Meter K/L estimasi: rumus Viral Meter edisi ini atas berita yang menyebut K/L atau pejabatnya "
                          "(pangsa berita dan jangkauan media; momentum netral). Merah > 72 = siapkan respons.",
             "table_title": f"SKOR PER PEJABAT · {len(rows)} PEJABAT", "columns": ["Pejabat", "Skor komentar", "PRS", "MAS", "VM"],
             "rows": rows,
-            "table_note": "Bacaan: skor komentar dan PRS belum terhubung (komentar warga belum ditarik). MAS = arah judul berita "
-                          "berbobot media; * = berita <10 (indikatif). VM = estimasi. Nama emas = baru dibanding edisi sebelumnya.",
+            "table_note": ("Bacaan: skor komentar = % pro − % kontra (tampil bila ≥5 komentar). PRS = komentar 60%, unggahan 20%, "
+                           "judul berita 20%; * = komentar <30 atau berita <10 (indikatif). VM = estimasi. Nama emas = baru "
+                           "dibanding edisi sebelumnya." if lit else
+                           "Bacaan: skor komentar dan PRS belum terhubung (komentar warga belum ditarik). MAS = arah judul berita "
+                           "berbobot media; * = berita <10 (indikatif). VM = estimasi. Nama emas = baru dibanding edisi sebelumnya."),
             "footnote": _foot(ctx, f"{_news(ctx)}; Viral Meter isu dari skor edisi, Viral Meter pejabat dan K/L estimasi")}
+
+
+def _measured_line(offs: list[dict]) -> str:
+    m = [o for o in offs if o.get("reaction") and o.get("reaction")["grade"] == "terukur"]
+    neg = sum(o.get("reaction")["value"] < 0 for o in m)
+    return (f"{len(m)} pejabat terukur, {neg} dikritik warga" if m else "belum ada pejabat dengan ≥10 komentar warga")
 
 
 def _kuadran(ctx: dict) -> dict:
     snap = ctx["snap"]
+    if ctx.get("prs"):
+        return _kuadran_lit(ctx)
     return {"type": "pj_kuadran", "eyebrow": f"Peta kuadran · PRS (Public Reaction Score) × Viral Meter · {len(ctx['officials'])} pejabat",
             "title": "Peta kuadran PRS × Viral Meter menunggu data komentar warga",
             "median_vm": ctx["median_vm"],
@@ -552,22 +653,48 @@ def _kuadran(ctx: dict) -> dict:
             "footnote": _foot(ctx, "skor edisi (Viral Meter isu); PRS belum terhubung")}
 
 
+def _kuadran_lit(ctx: dict) -> dict:
+    snap, offs = ctx["snap"], [o for o in ctx["officials"] if o.get("reaction")]
+    pts = [{"initials": o["tag"], "label": b.clip(o["label"], 24), "prs": o.get("reaction")["value"], "vm": o["vm"] or 0.0,
+            "measured": o.get("reaction")["grade"] == "terukur"} for o in offs]
+    krisis = [o["label"] for o in offs if quadrant(o.get("reaction")["value"], o["vm"], ctx["median_vm"]) == "Krisis Prioritas"]
+    title = (f"{', '.join(krisis[:3])} masuk Krisis Prioritas" + (f" bersama isu {ctx['issue']['short']}"
+             if quadrant(ctx.get("prs")["value"], snap["vm"] if snap else None, ctx["median_vm"]) == "Krisis Prioritas" else "")
+             if krisis else f"Tidak ada pejabat di Krisis Prioritas; PRS isu {ctx['issue']['short']} {_p(ctx.get('prs'))}")
+    return {"type": "pj_kuadran", "eyebrow": f"Peta kuadran · PRS (Public Reaction Score) × Viral Meter · {len(pts)} pejabat",
+            "title": b.clip(title, 90), "median_vm": ctx["median_vm"],
+            "median_label": f"garis viral {charts.num(ctx['median_vm'])} (median isu hari ini)" if ctx["median_vm"] is not None else "",
+            "issue": {"label": f"Isu {ctx['issue']['short']} (topik)", "prs": ctx.get("prs")["value"],
+                      "vm": snap["vm"] if snap else ctx["median_vm"] or 0.0},
+            "points": pts, "pending": "",
+            "zoom_title": "Perbesaran: Pantau dan Peluang dekat garis netral", "zoom_below_vm": 30,
+            "footnote": _foot(ctx, f"PRS isu dan pejabat dari {ctx.get('prs')['n_comments']} komentar warga berlabel (dibersihkan: "
+                                   "komentar seragam/bot dikeluarkan), unggahan, dan judul berita; Viral Meter isu dari skor "
+                                   "edisi, pejabat estimasi; * = indikatif")}
+
+
 def _posisi(ctx: dict) -> dict:
     nos = b.by(ctx["statements"], lambda s: s["who"]["key"])
     rows = [{"pejabat": b.clip(f"{o['label']} ({o['tag']})", 40),
              "pernyataan": ", ".join(f"#{s['no']}" for s in nos.get(o["key"], [])) or "tanpa pernyataan",
-             "prs": "—", "vm": _vm_s(o["vm"]), "kuadran": "—", "data": "judul berita saja",
+             "prs": _p(o.get("reaction")), "vm": _vm_s(o["vm"]),
+             "kuadran": quadrant(o.get("reaction")["value"], o["vm"], ctx["median_vm"]) if o.get("reaction") else "—",
+             "data": o.get("reaction")["grade"] if o.get("reaction") else "judul berita saja",
              "catatan": b.clip(b.top_articles(o["issue_rows"], 1)[0]["title"], 80), "new_point": not o["prev_rows"]}
             for o in ctx["officials"]]
     rows += [{"pejabat": b.clip(f"{x['label']} ({x['tag']})", 40), "pernyataan": f"#{x['no']} ({x['date']})", "prs": "—", "vm": "–",
               "kuadran": "—", "data": "tanpa berita baru", "catatan": b.clip(f"Edisi {ctx['prev_label']}: {x['title']}", 80),
               "new_point": False} for x in ctx["carried"]]
     return {"type": "pj_posisi", "eyebrow": "Posisi semua pejabat",
-            "title": b.clip(f"{len(rows)} pejabat disebut; posisi kuadran menunggu PRS dari komentar warga", 90),
+            "title": b.clip(f"{len(rows)} pejabat disebut; " + (_measured_line(ctx["officials"]) if ctx.get("prs") else
+                                                                 "posisi kuadran menunggu PRS dari komentar warga"), 90),
             "columns": ["Pejabat", "Pernyataan", "PRS", "Viral Meter", "Kuadran", "Data warga", "Catatan"], "rows": rows,
-            "note": "Bacaan: ● = baru disebut dibanding edisi sebelumnya. \"judul berita saja\" = belum ada komentar warga; "
-                    "PRS dan kuadran tampil setelah komentar ditarik. Catatan = judul berita teratas yang menyebut pejabat; "
-                    "bertanggal = pernyataan edisi sebelumnya yang masih dalam lingkup.",
+            "note": ("Bacaan: ● = baru disebut dibanding edisi sebelumnya. \"terukur\" = ≥10 komentar warga; \"indikatif\" = "
+                     "1–9 komentar; PRS tanpa komentar hanya bersandar pada unggahan dan judul berita, sehingga mendekati 0. "
+                     "Catatan = judul berita teratas yang menyebut pejabat; bertanggal = pernyataan edisi sebelumnya." if ctx.get("prs") else
+                     "Bacaan: ● = baru disebut dibanding edisi sebelumnya. \"judul berita saja\" = belum ada komentar warga; "
+                     "PRS dan kuadran tampil setelah komentar ditarik. Catatan = judul berita teratas yang menyebut pejabat; "
+                     "bertanggal = pernyataan edisi sebelumnya yang masih dalam lingkup."),
             "footnote": _foot(ctx, f"{_news(ctx)}; nomor pernyataan merujuk edisi ini"
                                    + (f" dan edisi {ctx['prev_label']}" if ctx["prev"] else ""))}
 
@@ -609,7 +736,9 @@ def _card(ctx: dict, s: dict) -> dict:
             "outlet": a["outlet"] or "berita",
             "domain": "" if domain.lower() == (a["outlet"] or "").lower() else domain,  # never "Antara · Antara"
             "positif": b.clip(f"{c['pos']} dari {c['n']} judul isu ini yang menyebut {b.clip(who['label'], 28)} bernada positif.", 90),
-            "negatif": b.clip(f"{c['neg']} dari {c['n']} judul bernada negatif. Reaksi komentar warga belum terhubung.", 130),
+            "negatif": b.clip(f"{c['neg']} dari {c['n']} judul bernada negatif. " + (
+                f"Komentar warga: PRS {_p(who.get('reaction'))} ({who.get('reaction')['n_comments']} komentar)." if who.get("reaction")
+                else "Reaksi komentar warga belum terhubung."), 130),
             "arahan": b.clip(_guidance(s["arah"], who["abbr"] or who["label"]), 130),
             "_ctx": b.grounding(who["issue_rows"], 5, near=a["title"])}
 
@@ -628,6 +757,23 @@ def _komentar(ctx: dict, s: dict | None, i: int) -> dict:
     who = s["who"]["label"] if s else "—"
     trigger = (f"#{s['no']} {who}: {b.clip(s['a']['title'], 140)} ({s['a']['outlet'] or 'berita'}, {_when(s['a'])})." if s
                else "Tidak ada pernyataan di edisi ini.")
+    cs = (s["who"].get("comments") or []) if s and ctx.get("prs") else []
+    if cs:
+        r = scores.prs(cs)
+        top = scores.top_comments(cs, 8, per_post=8)  # one trigger post usually carries them all
+        pro = next((c for c in sorted(cs, key=lambda c: -(c.get("likes") or 0)) if scores.comment_class(c) == "P"), None)
+        sp = r["split"]
+        when = lambda c: f"{c['published_at'].astimezone(WIB):%d} {b.MON[c['published_at'].astimezone(WIB).month - 1]} " \
+                         f"{c['published_at'].astimezone(WIB):%H:%M} WIB" if c.get("published_at") else ""
+        return {"type": "pj_komentar", "eyebrow": f"Analisis komentar teratas · {i}/2",
+                "title": b.clip(f"Risiko #{i} · {who}: {charts.pct(sp['kontra'])} komentar kontra, skor komentar {_s(r['components']['C'])}", 90),
+                "trigger": trigger + f" Komentar = balasan publik pada unggahan yang menyebut {who}.",
+                "clusters": themes(cs), "split": {**sp, "skor": r["components"]["C"]},
+                "pro_quote": f"\"{b.clip(pro['text'], 160)}\" ({pro['likes']} suka)" if pro else "tidak ada komentar pro.",
+                "comments": [{"likes": c["likes"], "replies": "–", "when": when(c), "text": b.clip(c["text"], 200)} for c in top],
+                "footnote": _foot(ctx, f"{len(cs)} komentar publik berlabel pada unggahan yang menyebut {who}, {ctx['window']}; "
+                                       "komentar seragam/terindikasi bot dikeluarkan; tema = kata yang paling sering muncul; "
+                                       "akun tidak ditampilkan")}
     return {"type": "pj_komentar", "eyebrow": f"Analisis komentar teratas · {i}/2",
             "title": b.clip(f"Risiko #{i} · {who}: komentar warga belum terhubung" if s else f"Risiko #{i} · belum ada pernyataan", 90),
             "trigger": trigger, "clusters": [], "split": None, "pro_quote": "", "comments": [],
@@ -676,7 +822,8 @@ def _divider(ctx: dict) -> dict:
     return {"type": "pj_divider", "eyebrow": "", "title": "Analisis Situasi",
             "lead": f"Tiga cara membaca persepsi {ctx['issue']['short']} hari ini:",
             "items": [{"term": "MAS (Media Agenda Score)", "text": "Ke mana arah redaksi kanal berita: mendukung atau mengkritik pemerintah."},
-                      {"term": "PRS (Public Reaction Score)", "text": "Bagaimana warga bereaksi terhadap pejabat, dari komentar (belum terhubung)."},
+                      {"term": "PRS (Public Reaction Score)", "text": "Bagaimana warga bereaksi terhadap pejabat, dari komentar"
+                       + (f" (PRS isu {_p(ctx.get('prs'))})." if ctx.get("prs") else " (belum terhubung).")},
                       {"term": "PTS (Perception Total Score)", "text": "Gabungan keduanya: separuh dari media, separuh dari publik."}]}
 
 
@@ -710,18 +857,26 @@ def _mas(ctx: dict) -> dict:
 
 
 def _pts(ctx: dict) -> dict:
-    rows = sorted(({"pejabat": b.clip(o["label"], 34), "initials": o["tag"], "mas": float(o["mas"]), "prs": scores.prs(),
-                    "bobot": "0%", "pts": float(o["mas"]), "pts_ind": True,
-                    "prev": None if o["prev_mas"] is None else float(o["prev_mas"]), "prev_ind": True,
-                    "new": not o["prev_rows"]} for o in ctx["officials"] if o["mas"] is not None), key=lambda r: -r["pts"])
-    title = (f"{rows[0]['pejabat']} tertinggi, {rows[-1]['pejabat']} terendah dari judul berita" if len(rows) > 1
-             else "PTS per pejabat dari judul berita")
+    def row(o: dict) -> dict:
+        t = scores.pts(float(o["mas"]), o.get("reaction"))
+        return {"pejabat": b.clip(o["label"], 34), "initials": o["tag"], "mas": float(o["mas"]), "prs": scores.value(o.get("reaction")),
+                "bobot": f"{round(100 * t['weight'])}%" if t else "0%", "pts": t["value"] if t else float(o["mas"]),
+                "pts_ind": t["indicative"] if t else True,
+                "prev": None if o["prev_mas"] is None else float(o["prev_mas"]), "prev_ind": True, "new": not o["prev_rows"]}
+
+    lit = ctx.get("prs") is not None
+    rows = sorted((row(o) for o in ctx["officials"] if o["mas"] is not None), key=lambda r: -r["pts"])
+    title = (f"{rows[0]['pejabat']} tertinggi, {rows[-1]['pejabat']} terendah" + ("" if lit else " dari judul berita")
+             if len(rows) > 1 else "PTS per pejabat" + ("" if lit else " dari judul berita"))
     return {"type": "pj_pts", "eyebrow": "PTS (Perception Total Score) · gabungan media dan publik", "title": b.clip(title, 90),
             "columns": ["Pejabat", "MAS", "PRS", "Bobot PRS", "PTS", ctx["prev_label"]], "rows": rows,
             "axis_label": "PTS (Perception Total Score): −100 s.d. +100",
-            "note": "Cara membaca: PTS = separuh MAS pejabat dan separuh PRS. PRS belum terhubung (komentar warga belum ditarik), "
-                    "jadi bobot PRS 0% dan PTS = MAS (*). Kolom tanggal = MAS edisi sebelumnya. Nama emas = baru di edisi ini.",
-            "footnote": _foot(ctx, f"judul {_news(ctx)} yang menyebut pejabat; MAS = arah judul berbobot media")}
+            "note": ("Cara membaca: PTS = separuh MAS pejabat dan separuh PRS. Komentar warga <30: bobot PRS dikurangi, sisanya "
+                     "ke MAS (*). Kolom tanggal = MAS edisi sebelumnya. Nama emas = baru di edisi ini." if lit else
+                     "Cara membaca: PTS = separuh MAS pejabat dan separuh PRS. PRS belum terhubung (komentar warga belum ditarik), "
+                     "jadi bobot PRS 0% dan PTS = MAS (*). Kolom tanggal = MAS edisi sebelumnya. Nama emas = baru di edisi ini."),
+            "footnote": _foot(ctx, f"judul {_news(ctx)} yang menyebut pejabat" + (" dan komentar warga berlabel" if lit else "")
+                                   + "; MAS = arah judul berbobot media")}
 
 
 def _arahan(ctx: dict) -> dict:
@@ -751,7 +906,9 @@ def _sumber(ctx: dict) -> dict:
             "data": f"Data: {_news(ctx)}: {len(ctx['rows'])} judul isu {ctx['issue']['short']} dari {outlets} media; "
                     f"{len(ctx['posts'])} unggahan media sosial pada jendela yang sama. Arah pernyataan dari label sikap judul "
                     "(Jev). Viral Meter pejabat, K/L, dan kanal = estimasi dengan rumus Viral Meter edisi ini (momentum netral), "
-                    "bertanda *. PRS dan komentar warga belum terhubung. Semua waktu WIB."}
+                    "bertanda *. " + (f"PRS dari {ctx.get('prs')['n_comments']} komentar warga berlabel (dibersihkan), unggahan, dan "
+                                      "judul berita; akun warga tidak ditampilkan." if ctx.get("prs") else
+                                      "PRS dan komentar warga belum terhubung.") + " Semua waktu WIB."}
 
 
 # ---------------------------------------------------------------------------- WhatsApp text
@@ -759,8 +916,8 @@ def _sumber(ctx: dict) -> dict:
 def whatsapp(ctx: dict, pages: list[dict]) -> str:
     """The WhatsApp text sent with the PDF (worker.summary), after the Peta Pejabat part of the reference messages:
     what changed since the previous edition, the officials who spoke grouped by direction, and the arahan. The
-    reference also groups officials by PRS x Viral Meter quadrant; that needs PRS (comments are not pulled yet), so
-    it is one "belum terhubung" line until scores.prs() has a value."""
+    reference also groups officials by PRS x Viral Meter quadrant: one "belum terhubung" line while the issue has no
+    labelled comments."""
     iss, st, snap = ctx["issue"], ctx["statements"], ctx["snap"]
     page = {p["type"]: p for p in pages}
     end = ctx["end"].astimezone(WIB)
@@ -784,8 +941,15 @@ def whatsapp(ctx: dict, pages: list[dict]) -> str:
             out += ["", arah]
             out += [f"•⁠  ⁠{g[0]['who']['label']} ({', '.join('#' + str(s['no']) for s in g)}): {b.clip(g[0]['a']['title'], 110)}"
                     for g in by_who.values()]
-    if scores.prs() is None:
+    if ctx.get("prs") is None:
         out += ["", "Peta kuadran PRS (Public Reaction Score) × Viral Meter: belum terhubung (komentar warga belum ditarik)."]
+    else:
+        out += ["", f"Peta kuadran PRS (Public Reaction Score) × Viral Meter · PRS isu {_p(ctx.get('prs'))}"]
+        by_q = b.by([o for o in ctx["officials"] if o.get("reaction")],
+                    lambda o: quadrant(o.get("reaction")["value"], o["vm"], ctx["median_vm"]))
+        for q in ("Krisis Prioritas", "Amplifikasi", "Pantau", "Peluang"):
+            if by_q.get(q):
+                out.append(f"•⁠  ⁠{q}: " + ", ".join(f"{o['label']} ({_p(o.get('reaction'))})" for o in by_q[q][:5]) + ".")
     rows = page["pj_arahan"]["rows"][:4]
     if rows:
         out += ["", "Arahan"] + [f"{r['pejabat']}: {r['arahan'].rstrip('.')} ({r['kapan'].lower()})." for r in rows]
