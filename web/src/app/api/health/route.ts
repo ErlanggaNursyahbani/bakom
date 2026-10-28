@@ -10,6 +10,7 @@ export async function GET(): Promise<NextResponse> {
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("health: DB check failed:", err instanceof Error ? `${err.name}: ${err.message}` : err);
-    return NextResponse.json({ ok: false }, { status: 503 });
+    // TEMP debug: remove once the Supabase connection problem is understood.
+    return NextResponse.json({ ok: false, err: err instanceof Error ? `${err.name}: ${err.message}`.slice(0, 200) : "?" }, { status: 503 });
   }
 }
