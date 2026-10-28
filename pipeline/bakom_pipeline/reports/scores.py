@@ -177,7 +177,7 @@ def comment_class(c: dict) -> str | None:
 
 def load_comments(con: psycopg.Connection, start: datetime, end: datetime) -> list[dict] | None:
     """The cleaned, labelled public comments of the window (comment time, else its post's), one query with their post
-    (post_text, post_url, post_issue). None when social_comments does not exist or nothing in the window is
+    (post_text, post_url, post_issue), cleaned per issue; C counts P / K / N with a stance. None when social_comments does not exist or nothing in the window is
     labelled: the report's PRS stays None ("belum terhubung")."""
     if not con.execute("select to_regclass('social_comments') as t").fetchone()["t"]:
         return None
@@ -189,7 +189,11 @@ def load_comments(con: psycopg.Connection, start: datetime, end: datetime) -> li
            from social_comments c join social_posts p on p.id = c.post_id
            where coalesce(c.published_at, p.published_at) > %s and coalesce(c.published_at, p.published_at) <= %s""",
         (start, end))]
-    kept = [r for r in _clean(rows, int(cfg["per_post"]), int(cfg["per_account"])) if comment_class(r) in CLASS]
+    groups: dict = {}
+    for r in rows:  # comment_clean counts the account cap within one issue's comments
+        groups.setdefault(r["issue_key"], []).append(r)
+    kept = [r for g in groups.values() for r in _clean(g, int(cfg["per_post"]), int(cfg["per_account"]))
+            if comment_class(r) in CLASS and r.get("stance") is not None]  # I / B keep a null stance
     log.info("PRS comments %s..%s: %d raw, %d kept", start, end, len(rows), len(kept))
     return kept or None
 

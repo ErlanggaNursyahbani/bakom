@@ -59,7 +59,8 @@ _IDS = itertools.count(1)
 
 
 def _c(cls, post=1, likes=0, issue="a", text="komentar"):
-    return {"id": next(_IDS), "post_id": post, "text": text, "likes": likes, "issue_key": issue, "stance": None,
+    return {"id": next(_IDS), "post_id": post, "text": text, "likes": likes, "issue_key": issue,
+            "stance": {"P": 0.8, "K": -0.8, "N": 0.0}.get(cls),
             "provenance": {"label": {"class": cls}}, "post_text": "unggahan"}
 
 
@@ -161,7 +162,9 @@ def test_load_comments_none_without_table_or_labels(monkeypatch):
 
 def test_clean_fallback_caps_per_post_and_account(monkeypatch):
     import sys
-    monkeypatch.setitem(sys.modules, "bakom_pipeline.comment_clean", None)  # not merged yet: ImportError
+    import bakom_pipeline
+    monkeypatch.setitem(sys.modules, "bakom_pipeline.comment_clean", None)  # not installed: ImportError
+    monkeypatch.delattr(bakom_pipeline, "comment_clean", raising=False)
     rows = [{"post_id": 1, "author_hash": "a", "likes": 3}, {"post_id": 1, "author_hash": "a", "likes": 2},
             {"post_id": 1, "author_hash": "b", "likes": 1}, {"post_id": 2, "author_hash": "a", "likes": 0}]
     kept = scores._clean(rows, per_post=2, per_account=1)
