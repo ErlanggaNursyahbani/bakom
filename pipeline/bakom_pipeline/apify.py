@@ -194,10 +194,12 @@ def _call(http: httpx.Client, method: str, path: str, token: str, **kw) -> dict 
 
 
 def fetch(http: httpx.Client, platform: str, payload: dict, max_items: int, token: str,
-          clock=time.monotonic) -> tuple[dict, list[dict]]:
-    """Start the run (capped by maxItems and maxTotalChargeUsd), wait for it, return (run, dataset items)."""
-    actor = ACTORS[platform]["actor"]
-    cap_usd = max(MIN_CHARGE_CAP_USD, estimate_usd(platform, max_items, n_queries(payload)))
+          clock=time.monotonic, actor: str | None = None, cap_usd: float | None = None) -> tuple[dict, list[dict]]:
+    """Start the run (capped by maxItems and maxTotalChargeUsd), wait for it, return (run, dataset items).
+    `actor` and `cap_usd` override the post actor and its estimate (comments.py)."""
+    actor = actor or ACTORS[platform]["actor"]
+    if cap_usd is None:
+        cap_usd = max(MIN_CHARGE_CAP_USD, estimate_usd(platform, max_items, n_queries(payload)))
     params = {"maxItems": max_items, "maxTotalChargeUsd": cap_usd, "waitForFinish": 60}
     run = _call(http, "POST", f"/acts/{actor}/runs", token, params=params, json=payload)["data"]
     deadline = clock() + POLL_DEADLINE_S

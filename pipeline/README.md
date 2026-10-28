@@ -382,6 +382,32 @@ To schedule it later: add a flow in `flows.py` that calls
 `BAKOM_APIFY_ENABLED=1` and `APIFY_TOKEN` on the pipeline service (compose). The runbook plans 04.30 and
 16.30 WIB (`docs/ops/runbook-harian.md`). Decide the daily budget first.
 
+## Komentar PRS (nonaktif)
+
+`comments` (`bakom_pipeline/comments.py`) pulls comments on the top posts per issue into `social_comments`
+(migration 026) for PRS. **Off by default**: while settings `prs_comments.enabled` is false it logs "PRS komentar
+nonaktif" and exits 0 with no HTTP; `run-daily.sh` calls it after the Apify post pulls and never stops on it.
+
+- Plan: posts of the last 48 h with an active issue, ranked per issue by comment count; `per_issue` (200) comments
+  spread over them, at most `per_post` (20) each and never more than the post has. Posts pulled < 20 h ago are skipped.
+- Actors (Bronze prices, 2026-10-28): TikTok `clockworks/tiktok-comments-scraper` $0.001/comment, Instagram
+  `apify/instagram-comment-scraper` $0.0023, YouTube `streamers/youtube-comments-scraper` $0.0015 (min charge
+  $0.50 per run), Threads `futurizerush/threads-replies-scraper` $0.0025/item + $0.005/run, X
+  `apidojo/twitter-scraper-lite` one `conversation_id:` query per post ($0.016) + per tweet by tier, Facebook
+  `apify/facebook-comments-scraper` $0.002 (not in the default platforms: no citizen Facebook posts).
+- Cost: every run carries `maxTotalChargeUsd` = its estimate; the collector stops before a run that would take the
+  day's committed spend (pipeline_runs flow `comments`) past `max_usd_day` (8).
+- Comments are stored raw and pseudonymised (author_hash, no handle, mentions/e-mails/phones removed); the cleaning
+  rules (3 per account, 20 per post, template "B" / irrelevant "I") apply when they are labelled and scored.
+
+```bash
+pipeline/run-with-keys.sh comments --dry-run --as-of 2026-10-27T07:10+07:00   # plan + USD, no HTTP, no token
+```
+
+Switch on (after budget approval): apply migration 026, then
+`UPDATE settings SET value = jsonb_set(value, '{enabled}', 'true'), version = version + 1 WHERE key = 'prs_comments';`
+The daily LaunchAgent (`com.bakom.daily-report`) already runs the step; nothing else changes.
+
 ## Tests
 
 ```bash
