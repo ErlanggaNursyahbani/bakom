@@ -22,6 +22,8 @@ When TypeSafe answers 402 (no credits) the run falls back to the Claude Code CLI
 `claude-fallback`): batches of titles per call, capped per run, labels that count and show as interim
 like the one-shot ones and are relabelled once Jev answers again. A batch the CLI cannot answer gets
 stub labels, so issues are still tagged.
+
+The same step labels raw social comments (social_comments, PRS) when that table exists: see run_comments.
 """
 import json
 import logging
@@ -31,6 +33,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
@@ -38,7 +41,7 @@ import httpx
 import psycopg
 from psycopg.types.json import Jsonb
 
-from . import db
+from . import comment_clean, db
 from .config import now_utc
 from .issues import ISSUES, load_issues, match_issues
 
@@ -324,6 +327,27 @@ def active_issues(con: psycopg.Connection) -> list[dict]:
 
 def run(con: psycopg.Connection, dry_run: bool = False, limit: int = 2000,
         ask: Callable[[dict, dict], dict] | None = None, claude: Callable[[str], str] = call_claude) -> dict:
+    """Label pending articles, then pending social comments (result under "comments"). A comment failure never
+    fails the article step; an article failure is raised after the comments ran."""
+    err = None
+    try:
+        out = run_articles(con, dry_run, limit, ask, claude)
+    except Exception as exc:  # noqa: BLE001 - re-raised below, after the comments
+        err, out = exc, {}
+    try:
+        comments = run_comments(con, dry_run=dry_run, ask=ask, claude=claude)
+    except Exception as exc:  # noqa: BLE001 - PRS is optional; its failure is reported, not fatal
+        log.warning("label komentar gagal: %s", exc)
+        comments = {"error": f"{type(exc).__name__}: {str(exc)[:200]}"}
+    if err:
+        raise err
+    if comments:
+        out["comments"] = comments
+    return out
+
+
+def run_articles(con: psycopg.Connection, dry_run: bool = False, limit: int = 2000,
+                 ask: Callable[[dict, dict], dict] | None = None, claude: Callable[[str], str] = call_claude) -> dict:
     """Label pending articles. `ask(state, questions)` and `claude(prompt)` override the transports (tests)."""
     try:
         key = api_key()
@@ -387,6 +411,211 @@ def run(con: psycopg.Connection, dry_run: bool = False, limit: int = 2000,
         raise RuntimeError(f"semua {failed} label gagal: {'; '.join(errors)}")
     return {"rows_in": len(rows), "rows_out": ok, "failed": failed, "errors": errors,
             "model": mode, "input_tokens": tokens}
+
+
+# --- Social comments (PRS) -------------------------------------------------------------------------------------
+# Raw comments from social_comments (migration 026) get a class and a stance toward the government on their
+# issue, with the post they reply to as context: P pro, K kontra, N netral, I irrelevant, B bot/template.
+# Empty, emoji-only and very short comments are classed I, and copy-paste text from several accounts B, by rule
+# (model 'rule', no API call). The rest go to Jev, or to the Claude Code fallback with no key or no credits; a
+# batch Claude cannot answer stays unlabelled for the next run (no stub: a keyword stance on a comment means
+# nothing). I and B keep stance null; provenance.label = {model, class, about_government, at[, rule]}.
+
+COMMENT_LIMIT = 1000        # comments per run
+COMMENT_CLAUDE_CAP = 300    # comments per run on the Claude fallback
+RULE_MODEL = "rule"
+POST_CHARS = 600
+COMMENT_CHARS = 800
+COMMENT_INTRO = ("This is a public comment (`comment`) on an Indonesian social media post (`post`, on"
+                 " `platform`), collected for the monitored national issue `issue`.")
+COMMENT_CLASSES = {
+    "P": "Pro: the comment supports, defends, thanks or praises the government, an official or a government"
+         " policy on this issue.",
+    "K": "Kontra: the comment criticises, mocks, blames, distrusts or is angry at the government, an official"
+         " or a government policy on this issue.",
+    "N": "Netral: the comment is about the issue or the government but takes no side: a question, a plain fact,"
+         " a prayer or worry with no blame, or mixed views.",
+    "I": "Irrelevant: the comment is about something else: the post's creator, a joke, a greeting, a tag of a"
+         " friend, or nothing readable.",
+    "B": "Bot or template: spam, promotion, a link drop, giveaway or buzzer copy-paste text.",
+}
+COMMENT_LEVELS = [
+    "Strongly against the government on this issue: open anger, mockery, blame or distrust",
+    "Somewhat against the government on this issue: complaint, doubt or criticism",
+    "Neutral toward the government, or no view on it",
+    "Somewhat with the government on this issue: approval, patience or trust",
+    "Strongly with the government on this issue: praise, thanks or open defence",
+]
+
+
+def comment_questions() -> dict:
+    return {
+        "class": {"type": "choice", "instructions": f"{COMMENT_INTRO} The government means {GOVERNMENT}. Which"
+                  " class fits the comment? Judge the comment itself; the post is only context.",
+                  "criteria": COMMENT_CLASSES},
+        "stance": {"type": "score", "instructions": f"{COMMENT_INTRO} What does the commenter think of"
+                   f" {GOVERNMENT}, on this issue? A comment with no view on the government is neutral.",
+                   "criteria": COMMENT_LEVELS},
+    }
+
+
+def comment_state(row: dict, issue_names: dict[str, str]) -> dict:
+    fold = lambda s: re.sub(r"\s+", " ", s or "").strip()
+    key = row.get("issue_key")
+    issue = ISSUES.get(key, {}).get("about") or issue_names.get(key) or key or "none"
+    return {"platform": row.get("platform") or "", "issue": issue, "post": fold(row.get("post_text"))[:POST_CHARS],
+            "comment": fold(row.get("text"))[:COMMENT_CHARS]}
+
+
+def comments_table(con: psycopg.Connection) -> bool:
+    """social_comments exists (migration 026 applied): one catalog lookup, nothing else."""
+    rows = con.execute("select to_regclass('social_comments') is not null as ok").fetchall()
+    return bool(rows and rows[0]["ok"])
+
+
+def pending_comments(con: psycopg.Connection, real: bool, limit: int) -> list[dict]:
+    """Unlabelled comments with their post's text; with a Jev key also those the Claude fallback labelled."""
+    redo = "or c.provenance->'label'->>'model' = %s" if real else ""
+    # Only the constant `redo` is interpolated; values are bound parameters.
+    return con.execute(  # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
+        f"""select c.id, c.post_id, c.platform, c.text, c.author_hash, c.likes,
+                   coalesce(c.issue_key, p.issue_key) as issue_key, p.text as post_text,
+                   c.provenance->'label'->>'model' as model
+            from social_comments c join social_posts p on p.id = c.post_id
+            where c.provenance->'label' is null {redo}
+            order by c.published_at desc nulls last limit %s""",
+        ((FALLBACK_MODEL,) if real else ()) + (limit,),
+    ).fetchall()
+
+
+def comment_rules(rows: list[dict]) -> dict:
+    """id -> (class, rule) for comments decided without a model: empty/short -> I, template -> B. Templates are
+    looked for per issue, among the rows given."""
+    out = {}
+    for r in rows:
+        if why := comment_clean.junk_reason(r.get("text")):
+            out[r["id"]] = ("I", why)
+    by_issue: dict = {}
+    for r in rows:
+        if r["id"] not in out:
+            by_issue.setdefault(r.get("issue_key"), []).append(r)
+    for group in by_issue.values():
+        for i in comment_clean.templates(group):
+            out[i] = ("B", "template")
+    return out
+
+
+def parse_comment(res: dict) -> dict:
+    """{stance, label} for one comment from a Jev-shaped answer. Raises on a malformed one."""
+    a = res["answers"]
+    cls = a["class"].get("choice")
+    if cls not in COMMENT_CLASSES:
+        raise ValueError(f"kelas komentar tidak dikenal: {cls!r}")
+    stance = stance_value(a["stance"]["probabilities"]) if cls in ("P", "K", "N") else None
+    return {"stance": stance, "label": {
+        "model": res.get("model") or MODEL, "class": cls,
+        "class_conf": round(max(0.0, min(1.0, float(a["class"].get("confidence") or 0))), 3),
+        "about_government": cls in ("P", "K"), "at": now_utc().isoformat()}}
+
+
+def comment_prompt(states: list[dict]) -> str:
+    classes = "\n".join(f"- {k}: {v}" for k, v in COMMENT_CLASSES.items())
+    levels = "\n".join(f"{i}. {t}" for i, t in enumerate(COMMENT_LEVELS, 1))
+    items = "\n".join(json.dumps({"i": n, **s}, ensure_ascii=False) for n, s in enumerate(states))
+    return ("Label each public comment below on an Indonesian social media post (one JSON object per line: the"
+            " platform, the monitored issue, the post as context, the comment).\n\n"
+            f"The government means {GOVERNMENT}.\n\nclass: judge the comment itself; the post is only context.\n"
+            f"{classes}\n\nlevel: what the commenter thinks of the government on this issue; no view is 3.\n"
+            f"{levels}\n\nComments:\n{items}\n\n"
+            'Answer with only a JSON array, one object per comment, no prose: [{"i": 0, "class": "K", "level": 2},'
+            " ...]")
+
+
+def ask_claude_comments(states: list[dict], call: Callable[[str], str] = call_claude) -> list[dict]:
+    """Jev-shaped answers for a batch (model claude-fallback). Raises unless every comment has a valid one."""
+    out = call(comment_prompt(states))
+    by_i = {int(x["i"]): x for x in json.loads(out[out.index("["):out.rindex("]") + 1])}
+    res = []
+    for n in range(len(states)):
+        x = by_i[n]
+        cls, level = x["class"], x["level"]
+        if cls not in COMMENT_CLASSES or type(level) is not int or level not in range(1, 6):
+            raise ValueError(f"jawaban claude tidak valid untuk komentar {n}")
+        res.append({"model": FALLBACK_MODEL, "answers": {
+            "class": {"type": "choice", "choice": cls, "confidence": ONESHOT_CONF},
+            "stance": {"type": "score", "probabilities": {str(level - 1): 1.0}, "confidence": ONESHOT_CONF},
+        }, "usage": {"input_tokens": 0}})
+    return res
+
+
+def run_comments(con: psycopg.Connection, dry_run: bool = False, limit: int = COMMENT_LIMIT,
+                 ask: Callable[[dict, dict], dict] | None = None, claude: Callable[[str], str] = call_claude) -> dict:
+    """Label pending social comments. {} when the table does not exist yet; no model call without pending rows."""
+    if not comments_table(con):
+        return {}
+    try:
+        key = api_key()
+    except NoKey:
+        key = None
+    rows = pending_comments(con, real=key is not None, limit=limit)
+    if dry_run or not rows:
+        return {"rows_in": len(rows), "rows_out": 0, "dry_run": dry_run}
+    names = {r["key"]: r["name"] for r in con.execute("select key, name from issues").fetchall()}
+    rules = comment_rules([r for r in rows if r["model"] is None])
+    rest = [r for r in rows if r["id"] not in rules]
+    qs = comment_questions()
+    results, errors = [], []  # (row, answer)
+    first = None
+    if rest and key:
+        if ask is None:
+            http = httpx.Client()
+            ask = lambda st, q: ask_typesafe(st, q, key, http)
+        one = lambda r: (r, ask(comment_state(r, names), qs))
+        first = _safe(one, rest[0])  # the probe, as for articles
+        if not isinstance(first[2], NoCredits):
+            with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+                done = [first] + list(pool.map(lambda r: _safe(one, r), rest[1:]))
+            results = [(r, a) for r, a, e in done if not e]
+            errors = [str(e)[:200] for _, _, e in done if e][:5]
+        else:
+            db.source_error(con, "typesafe", str(first[2]))
+    if rest and (not key or isinstance(first[2], NoCredits)):
+        todo = [r for r in rest if r["model"] is None][:COMMENT_CLAUDE_CAP]
+        batches = [todo[i:i + CLAUDE_BATCH] for i in range(0, len(todo), CLAUDE_BATCH)]
+
+        def batch(b):
+            try:
+                return list(zip(b, ask_claude_comments([comment_state(r, names) for r in b], claude))), None
+            except Exception as exc:  # noqa: BLE001 - the batch stays unlabelled for the next run
+                return [], f"claude: {type(exc).__name__}: {str(exc)[:160]}"
+
+        with ThreadPoolExecutor(max_workers=CLAUDE_WORKERS) as pool:
+            for got, err in pool.map(batch, batches):
+                results += got
+                errors += [err] if err else []
+    at = now_utc().isoformat()
+    writes = [(None, {"model": RULE_MODEL, "class": cls, "rule": rule, "about_government": False, "at": at}, i)
+              for i, (cls, rule) in rules.items()]
+    failed = 0
+    for row, res in results:
+        try:
+            cols = parse_comment(res)
+        except Exception as exc:  # noqa: BLE001 - one bad answer must not drop the batch
+            failed += 1
+            if len(errors) < 5:
+                errors.append(str(exc)[:200])
+            continue
+        writes.append((cols["stance"], cols["label"], row["id"]))
+    with con.transaction():
+        for stance, meta, i in writes:
+            con.execute(
+                """update social_comments set stance = %s,
+                     provenance = coalesce(provenance, '{}') || jsonb_build_object('label', %s::jsonb)
+                   where id = %s""", (stance, Jsonb(meta), i))
+    classes = Counter(m["class"] for _, m, _ in writes)
+    models = Counter(m["model"] for _, m, _ in writes)
+    return {"rows_in": len(rows), "rows_out": len(writes), "failed": failed, "errors": errors[:5],
+            "classes": dict(classes), "models": dict(models)}
 
 
 def retag(con: psycopg.Connection, dry_run: bool = False) -> dict:
