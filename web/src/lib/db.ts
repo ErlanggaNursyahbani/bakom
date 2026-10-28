@@ -1,5 +1,6 @@
 import "server-only";
 import { createSql, type Sql } from "./db-core";
+import { cachedQuery, clearQueryCache } from "./query-cache";
 import { env } from "./env";
 
 export type { Sql, TxSql } from "./db-core";
@@ -27,10 +28,12 @@ export function getSql(): Sql {
 /** Tagged-template proxy so callers can just `import { sql } from "@/lib/db"`. */
 export const sql: Sql = new Proxy((() => undefined) as unknown as Sql, {
   apply(_target, _this, args) {
-    return (getSql() as unknown as (...a: unknown[]) => unknown)(...args);
+    const run = getSql() as unknown as (...a: unknown[]) => unknown;
+    return process.env.VERCEL ? cachedQuery(run, args) : run(...args);
   },
   get(_target, prop) {
     const real = getSql() as unknown as Record<PropertyKey, unknown>;
+    if (prop === "begin") clearQueryCache(); // a transaction may write
     const value = real[prop];
     return typeof value === "function" ? (value as (...a: unknown[]) => unknown).bind(real) : value;
   },
