@@ -35,7 +35,11 @@ function paramKey(params: unknown[]): string | null {
   return parts.join("\u0001");
 }
 
-/** Runs a tagged-template query, through the cache when it is a cacheable read; `run` is the real sql tag. */
+/**
+ * Runs a tagged-template query, through the cache when it is a cacheable read; `run` is the real sql tag.
+ * Returns the real (lazy) query object, so it still works as an inline fragment inside another query; only when it is
+ * awaited does it consult the cache, and it only reaches the database on a miss.
+ */
 export function cachedQuery(run: Run, args: unknown[]): unknown {
   const [strings, ...params] = args;
   const tagged = Array.isArray(strings) && "raw" in strings;
@@ -49,12 +53,21 @@ export function cachedQuery(run: Run, args: unknown[]): unknown {
   if (!READ.test(text) || NEVER.test(text) || !PIPELINE.test(text) || params_ === null) return run(...args);
 
   const key = `${text}\u0002${params_}`;
-  const hit = entries.get(key);
-  if (hit && Date.now() - hit.at < ttlMs()) return hit.result;
-
-  const result = (async () => await (run(...args) as Promise<unknown>))();
-  result.catch(() => entries.delete(key));
-  entries.set(key, { at: Date.now(), result });
-  if (entries.size > MAX_ENTRIES) entries.delete(entries.keys().next().value as string);
-  return result;
+  const pending = run(...args) as { then: (...a: unknown[]) => unknown };
+  const execute = pending.then.bind(pending);
+  pending.then = (onFulfilled: unknown, onRejected: unknown) => {
+    const hit = entries.get(key);
+    let result = hit && Date.now() - hit.at < ttlMs() ? hit.result : undefined;
+    if (!result) {
+      result = new Promise((resolve, reject) => execute(resolve, reject));
+      const mine = result;
+      mine.catch(() => {
+        if (entries.get(key)?.result === mine) entries.delete(key);
+      });
+      entries.set(key, { at: Date.now(), result });
+      if (entries.size > MAX_ENTRIES) entries.delete(entries.keys().next().value as string);
+    }
+    return result.then(onFulfilled as never, onRejected as never);
+  };
+  return pending;
 }
