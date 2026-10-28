@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { saveFourEyesAction, saveSessionAction, saveViralAction } from "@/lib/admin/actions";
+import { useAdminActions } from "./AdminActions";
 import { parseFormNumber } from "@/lib/admin/settings-form";
 import { fmtNumber } from "@/lib/format";
 import type { ViralConfig } from "@/lib/viral";
@@ -10,7 +10,7 @@ import { Field, FormError, SubmitButton, useResultToast } from "./Form";
 const num = (n: number) => fmtNumber(n);
 
 export function ViralForm({ value, version }: { value: ViralConfig; version: number }) {
-  const [state, action] = useActionState(saveViralAction, {});
+  const [state, action] = useActionState(useAdminActions().saveViral, {});
   useResultToast(state);
   const [gold, setGold] = useState(String(value.tierGoldMin).replace(".", ","));
   const [red, setRed] = useState(String(value.tierRedMin).replace(".", ","));
@@ -80,7 +80,7 @@ export function ViralForm({ value, version }: { value: ViralConfig; version: num
 }
 
 export function FourEyesForm({ enabled, version }: { enabled: boolean; version: number }) {
-  const [state, action] = useActionState(saveFourEyesAction, {});
+  const [state, action] = useActionState(useAdminActions().saveFourEyes, {});
   useResultToast(state);
   return (
     <form action={action} className="space-y-4">
@@ -114,7 +114,7 @@ export function SessionForm({
   value: { idleMinutes: number; absoluteHours: number };
   version: number;
 }) {
-  const [state, action] = useActionState(saveSessionAction, {});
+  const [state, action] = useActionState(useAdminActions().saveSession, {});
   useResultToast(state);
   return (
     <form action={action} className="space-y-4">

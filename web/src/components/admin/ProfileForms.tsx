@@ -3,16 +3,11 @@
 import { useActionState, useState } from "react";
 import { LogOut } from "lucide-react";
 import { Button, Dialog } from "@/components/ui";
-import {
-  changePasswordAction,
-  logoutAllAction,
-  restartMfaAction,
-  revokeSessionAction,
-} from "@/lib/admin/profile-actions";
+import { useAdminActions } from "./AdminActions";
 import { Field, FormError, SubmitButton, useResultToast } from "./Form";
 
 export function ChangePasswordForm() {
-  const [state, action] = useActionState(changePasswordAction, {});
+  const [state, action] = useActionState(useAdminActions().changePassword, {});
   useResultToast(state);
   return (
     // key: clear the fields after a successful change
@@ -37,7 +32,7 @@ export function ChangePasswordForm() {
 }
 
 export function RestartMfaForm() {
-  const [state, action] = useActionState(restartMfaAction, {});
+  const [state, action] = useActionState(useAdminActions().restartMfa, {});
   return (
     <form action={action} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
@@ -62,7 +57,7 @@ export function RestartMfaForm() {
 }
 
 export function RevokeSessionButton({ sessionRef, label }: { sessionRef: string; label: string }) {
-  const [state, action] = useActionState(revokeSessionAction, {});
+  const [state, action] = useActionState(useAdminActions().revokeSession, {});
   useResultToast(state);
   return (
     <form action={action} className="inline-flex flex-col items-end gap-1">
@@ -83,6 +78,7 @@ export function RevokeSessionButton({ sessionRef, label }: { sessionRef: string;
 
 export function LogoutAllButton() {
   const [open, setOpen] = useState(false);
+  const { logoutAll } = useAdminActions();
   return (
     <>
       <Button variant="danger" icon={<LogOut aria-hidden className="size-4" />} onClick={() => setOpen(true)}>
@@ -94,7 +90,7 @@ export function LogoutAllButton() {
         title="Keluar dari semua perangkat?"
         description="Semua sesi diakhiri, termasuk yang ini. Anda perlu masuk ulang dengan kata sandi dan kode MFA."
         footer={
-          <form action={logoutAllAction} className="flex gap-2">
+          <form action={logoutAll} className="flex gap-2">
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Batal
             </Button>
