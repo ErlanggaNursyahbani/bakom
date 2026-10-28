@@ -2,6 +2,7 @@
 | discover [--dry-run] [--as-of ISO] [--no-claude]  (new issues from the news, see discover.py)
 | rescore [--dry-run] | label-oneshot FILE [--dry-run] | realtime | search | freeze | retention | status | serve
 | apify --platform tiktok|instagram|x|facebook|youtube|threads --max-items N [--since 24h] [--dry-run]  (locked, see apify.py)
+| comments [--dry-run] [--as-of ISO]  (PRS comments via Apify, off unless settings prs_comments.enabled, see comments.py)
 | report --kind daily|media|mbg|daily_lite|media_v2|pejabat [--date YYYY-MM-DD] [--issue KEY] [--fixture PATH] [--out DIR] [--store] [--html-only]
 | media-sync (--date YYYY-MM-DD | --days N) [--kind media|mbg]   (/media dashboard rows, see reports/media_sync.py)
 | worker [--once]"""
@@ -15,7 +16,7 @@ from datetime import date, datetime, timedelta
 
 import psycopg
 
-from . import apify, backfill, db, discover, ingest, label, realtime, retention, score
+from . import apify, backfill, comments, db, discover, ingest, label, realtime, retention, score
 from .config import WIB, now_utc, parse_since
 from .issues import ISSUES, load_issues
 
@@ -328,6 +329,33 @@ def cmd_apify(args: argparse.Namespace) -> int:
     return 0 if result["status"] == "ok" else 1
 
 
+def cmd_comments(args: argparse.Namespace) -> int:
+    """PRS comments on the top posts per issue (comments.py). Off unless settings prs_comments.enabled: then it logs
+    so and exits 0 without any HTTP. --dry-run prints the plan (posts, comments per platform, estimated USD) from the
+    DB only, enabled or not, and needs no Apify token; a real run also needs the Apify lock (apify.unlock)."""
+    as_of = datetime.fromisoformat(args.as_of) if args.as_of else now_utc()
+    if as_of.tzinfo is None:
+        as_of = as_of.replace(tzinfo=WIB)
+    con = db.connect()
+    try:
+        cfg = comments.load_settings(con)
+        if not args.dry_run and not cfg["enabled"]:
+            log.info("PRS komentar nonaktif (settings prs_comments.enabled = false): tidak ada tarikan")
+            return 0
+        if not args.dry_run:
+            token = apify.unlock()
+        plan = comments.plan(con, as_of, cfg)
+        if args.dry_run:
+            print(json.dumps({"dry_run": True, **comments.summary(plan), "citizen_hmac_key_ok": apify.hmac_key_ok()},
+                             indent=1, ensure_ascii=False, default=str))
+            return 0
+        results = comments.run(con, plan, token)
+    finally:
+        con.close()
+    print(json.dumps(results, indent=1, ensure_ascii=False, default=str))
+    return 0 if all(r["status"] in ("ok", "skipped") for r in results) else 1
+
+
 def cmd_retention(_args: argparse.Namespace) -> int:
     con = db.connect()
     try:
@@ -526,6 +554,10 @@ def main(argv: list[str] | None = None) -> int:
     af.add_argument("--since", default="24h", help="jendela unggahan, mis. 24h, 7d (default 24h)")
     af.add_argument("--dry-run", action="store_true", help="cetak aktor, input, jendela dan estimasi biaya; tanpa memanggil Apify")
     af.set_defaults(func=cmd_apify)
+    cm = sub.add_parser("comments", help="BERBAYAR, nonaktif bawaan: komentar unggahan teratas per isu untuk PRS (lihat comments.py)")
+    cm.add_argument("--dry-run", action="store_true", help="cetak rencana (unggahan, komentar per platform, estimasi USD); tanpa HTTP")
+    cm.add_argument("--as-of", help="akhir jendela 48 jam, ISO 8601, mis. 2026-10-26T07:00+07:00 (default sekarang)")
+    cm.set_defaults(func=cmd_comments)
     rp = sub.add_parser("report", help="render laporan PDF (Daily Brief, Media Summary, Media Summary MBG/BGN, Daily Brief Lite)")
     rp.add_argument("--kind", required=True, choices=["daily", "media", "mbg", "daily_lite", "media_v2", "pejabat", "topik"])
     rp.add_argument("--date", help="tanggal edisi YYYY-MM-DD (default hari ini WIB)")
