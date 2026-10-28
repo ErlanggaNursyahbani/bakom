@@ -4,10 +4,10 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { CornerDownLeft, Search } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
-import { logoutAction } from "@/lib/auth/actions";
 import { cn } from "@/lib/cn";
 import { PRODUCT_NAV } from "@/lib/nav";
 import { rangeQuery } from "@/lib/range";
+import { useShellActions } from "./ShellActions";
 import { buildCommands, SEARCH_MIN, type Command, type Hit } from "./commands";
 import type { EditionOption } from "./EditionPicker";
 
@@ -41,6 +41,7 @@ export function CommandPalette({
   const [hits, setHits] = useState<Hit[]>([]);
   const [cursor, setCursor] = useState(0);
   const [loading, setLoading] = useState(false);
+  const { logout } = useShellActions();
   const logoutForm = useRef<HTMLFormElement>(null);
   const listId = useId();
   const optionId = (i: number) => `${listId}-${i}`;
@@ -108,7 +109,7 @@ export function CommandPalette({
 
   return (
     <>
-      <form ref={logoutForm} action={logoutAction} hidden />
+      <form ref={logoutForm} action={logout} hidden />
       <Dialog open={open} onClose={close} title="Cari perintah" className="max-w-xl">
         <div className="relative">
           <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-fg-subtle" />

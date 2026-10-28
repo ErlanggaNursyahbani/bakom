@@ -3,13 +3,13 @@
 import { useActionState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { Chip } from "@/components/ui";
-import { verifyChainAction } from "@/lib/admin/actions";
+import { useAdminActions } from "./AdminActions";
 import { fmtNumber } from "@/lib/format";
 import { SubmitButton } from "./Form";
 
 /** Recomputes the audit hash chain on the server and shows OK / broken-at-id. */
 export function VerifyChainButton() {
-  const [state, action] = useActionState(verifyChainAction, {});
+  const [state, action] = useActionState(useAdminActions().verifyChain, {});
   return (
     <form action={action} className="flex flex-wrap items-center gap-2">
       <SubmitButton variant="secondary">

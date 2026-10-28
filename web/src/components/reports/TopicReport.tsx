@@ -17,11 +17,14 @@ export function TopicReport({
   initial,
   clarify,
   issues,
+  action = createTopicDraftAction,
 }: {
   date: string;
   initial: string;
   clarify: boolean;
   issues: { key: string; name: string }[];
+  /** Form action; the OLR build posts to its JSON route instead of the server action. */
+  action?: (form: FormData) => void | Promise<void>;
 }) {
   return (
     <SectionPanel
@@ -29,7 +32,7 @@ export function TopicReport({
       description="Tulis jenis, topik dan tanggal. Isu yang terpantau memakai Viral Meter dan arahan; topik lain dicari di berita 7 hari terakhir."
     >
       <div id="topik" className="scroll-mt-28">
-        <form action={createTopicDraftAction} className="flex flex-wrap items-end gap-2">
+        <form action={action} className="flex flex-wrap items-end gap-2">
           <input type="hidden" name="d" value={date} />
           <div className="min-w-0 flex-[1_1_16rem]">
             <label htmlFor="topik-q" className="mb-1 block text-xs font-semibold text-fg-muted">
@@ -68,7 +71,7 @@ export function TopicReport({
               <ul className="mt-3 flex flex-wrap gap-2">
                 {issues.slice(0, 6).map((i) => (
                   <li key={i.key}>
-                    <form action={createTopicDraftAction}>
+                    <form action={action}>
                       <input type="hidden" name="d" value={date} />
                       <input type="hidden" name="topik" value={`analisis ${i.name}`} />
                       <button

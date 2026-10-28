@@ -63,8 +63,17 @@ function useFocusOnError(state: FormState, target: RefObject<HTMLInputElement | 
   }, [state, target]);
 }
 
-export function LoginForm({ next, initialError }: { next?: string; initialError?: string }) {
-  const [state, action] = useActionState(loginAction, { error: initialError });
+export function LoginForm({
+  next,
+  initialError,
+  submit = loginAction,
+}: {
+  next?: string;
+  initialError?: string;
+  /** OLR build: posts to /api/olr/login instead of the server action. */
+  submit?: (prev: FormState, form: FormData) => Promise<FormState>;
+}) {
+  const [state, action] = useActionState(submit, { error: initialError });
   const [show, setShow] = useState(false);
   const [caps, setCaps] = useState(false);
   const password = useRef<HTMLInputElement>(null);

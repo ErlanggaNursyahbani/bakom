@@ -8,7 +8,7 @@ import { safeUrl } from "@/components/issues/model";
 import { spreadBubbles } from "@/components/programs/mapLayout";
 import { cn } from "@/lib/cn";
 import { fmtDateTime, fmtNumber, fmtSigned } from "@/lib/format";
-import { ALL_LAYER, bandEdges, bandOf, type GeoLayer, type ProvinceStat } from "@/lib/geo/mentions";
+import { ALL_LAYER, bandEdges, bandOf, type GeoHeadline, type GeoLayer, type ProvinceStat } from "@/lib/geo/mentions";
 import { GEO_VIEWBOX, NEIGHBOUR_PATH, PROVINCE_SHAPES } from "@/lib/geo/shapes";
 
 const NAME = new Map(PROVINCE_SHAPES.map((p) => [p.key, p.name]));
@@ -33,6 +33,8 @@ export interface ProvinceMapProps {
   initialLayer?: string;
   /** Issue key → its detail link with the page's date or range. */
   issueHrefs: Record<string, string>;
+  /** OLR build: `headlines` are left out of the page payload and fetched when a province's drawer opens. */
+  loadHeadlines?: (layer: string, province: string) => Promise<GeoHeadline[]>;
 }
 
 /**
@@ -40,7 +42,7 @@ export interface ProvinceMapProps {
  * band), layer chips per hot issue (?peta=), hover tooltip, click = drawer, and "Provinsi paling disorot".
  * Sentiment is never a fill colour: it is written next to each count (net, n<10 rule).
  */
-export function ProvinceMap({ layers, initialLayer, issueHrefs }: ProvinceMapProps) {
+export function ProvinceMap({ layers, initialLayer, issueHrefs, loadHeadlines }: ProvinceMapProps) {
   const [layerKey, setLayerKey] = useState(layers.some((l) => l.key === initialLayer) ? initialLayer! : ALL_LAYER);
   const [hover, setHover] = useState<{ key: string; x: number; y: number } | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -100,6 +102,15 @@ export function ProvinceMap({ layers, initialLayer, issueHrefs }: ProvinceMapPro
 
   const tip = hover && stats.get(hover.key);
   const sel = open ? stats.get(open) : undefined;
+  const [fetched, setFetched] = useState<Record<string, GeoHeadline[]>>({});
+  const want = sel && loadHeadlines ? `${layer.key}|${sel.key}` : null;
+  useEffect(() => {
+    if (!want || !loadHeadlines || fetched[want]) return;
+    const [l, p] = want.split("|");
+    loadHeadlines(l, p)
+      .catch(() => [])
+      .then((h) => setFetched((f) => ({ ...f, [want]: h })));
+  }, [want, fetched, loadHeadlines]);
 
   return (
     <div className="space-y-4">
@@ -258,7 +269,7 @@ export function ProvinceMap({ layers, initialLayer, issueHrefs }: ProvinceMapPro
           eyebrow={`Provinsi · ${layer.label}`}
           title={NAME.get(sel.key)}
         >
-          <ProvinceDetail p={sel} issueHrefs={issueHrefs} />
+          <ProvinceDetail p={sel} headlines={want ? (fetched[want] ?? null) : sel.headlines} issueHrefs={issueHrefs} />
         </Drawer>
       )}
     </div>
@@ -291,7 +302,8 @@ const PARTS = [
   { key: "negatif", label: "Negatif", fill: "var(--negative)" },
 ] as const;
 
-function ProvinceDetail({ p, issueHrefs }: { p: ProvinceStat; issueHrefs: Record<string, string> }) {
+/** `headlines` null = still loading (OLR build). */
+function ProvinceDetail({ p, headlines, issueHrefs }: { p: ProvinceStat; headlines: GeoHeadline[] | null; issueHrefs: Record<string, string> }) {
   return (
     <div className="space-y-6">
       <dl className="grid grid-cols-3 gap-3">
@@ -366,8 +378,9 @@ function ProvinceDetail({ p, issueHrefs }: { p: ProvinceStat; issueHrefs: Record
         <h3 id="prov-berita" className="label-caps mb-2">
           Berita terbaru
         </h3>
+        {headlines === null && <p className="text-sm text-fg-subtle">Memuat berita…</p>}
         <ul className="divide-y divide-line">
-          {p.headlines.map((h) => {
+          {headlines?.map((h) => {
             const href = safeUrl(h.url);
             return (
             <li key={h.id} className="py-2.5">

@@ -1,12 +1,12 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { BadgeCheck, Send, Undo2 } from "lucide-react";
 import { Button, Dialog, useToast } from "@/components/ui";
-import { approveBriefAction, requestChangesAction, submitBriefAction, type ActionResult } from "@/lib/reports/actions";
+import type { ActionResult } from "@/lib/reports/brief-ops";
 import type { BriefStatus, Check } from "@/lib/reports/workflow";
 import { useEditorDirty, useEditorFlush } from "./EditorContext";
+import { useReportActions } from "./ReportActions";
 
 interface Props {
   briefId: string;
@@ -21,7 +21,7 @@ type Open = null | "submit" | "approve" | "changes";
 
 /** Approva-style action block: Ajukan → Setujui & terbitkan / Minta perubahan. */
 export function WorkflowActions({ briefId, status, approve, submit: submitCheck, review }: Props) {
-  const router = useRouter();
+  const ops = useReportActions();
   const { toast } = useToast();
   const flush = useEditorFlush();
   const [dirty] = useEditorDirty();
@@ -46,13 +46,13 @@ export function WorkflowActions({ briefId, status, approve, submit: submitCheck,
       }
       close();
       toast(success, "success");
-      router.refresh();
+      ops.refresh();
     });
 
   const submit = () =>
     run(async () => {
       if (flush?.current && !(await flush.current())) return { ok: false, error: "Perubahan terakhir gagal disimpan. Simpan dulu lalu ajukan lagi." };
-      return submitBriefAction(briefId);
+      return ops.submitBrief(briefId);
     }, "Brief diajukan untuk persetujuan.");
 
   if (status === "published") return null;
@@ -141,7 +141,7 @@ export function WorkflowActions({ briefId, status, approve, submit: submitCheck,
             <Button variant="ghost" onClick={close}>
               Batal
             </Button>
-            <Button onClick={() => run(() => approveBriefAction(briefId, comment), "Brief disetujui dan terbit.")} loading={pending}>
+            <Button onClick={() => run(() => ops.approveBrief(briefId, comment), "Brief disetujui dan terbit.")} loading={pending}>
               Setujui &amp; terbitkan
             </Button>
           </>
@@ -162,7 +162,7 @@ export function WorkflowActions({ briefId, status, approve, submit: submitCheck,
             </Button>
             <Button
               variant="danger"
-              onClick={() => run(() => requestChangesAction(briefId, comment), "Brief dikembalikan ke draf.")}
+              onClick={() => run(() => ops.requestChanges(briefId, comment), "Brief dikembalikan ke draf.")}
               loading={pending}
               disabled={comment.trim().length < 3}
             >

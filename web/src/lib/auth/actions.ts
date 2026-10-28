@@ -8,15 +8,10 @@ import { z } from "zod";
 import { sql } from "../db";
 import { requestIp, writeAudit } from "../audit";
 import { getSession } from "./index";
-import { demoNoLogin } from "./demo";
 import { checkMfaCode } from "./mfa";
 import { safeNext } from "./redirect";
-import { dummyPasswordHash, verifyPassword } from "./password";
-import { MAX_FAILS_PER_EMAIL, MAX_FAILS_PER_IP, emailKey, ipKey, reserveAttempt, settleAttempt } from "./rate-limit";
-import { createSession, revokeCurrentSession, rotateSession } from "./session";
-
-/** A temporary password set by an admin stops working this long after it was set. */
-const TEMP_PASSWORD_TTL_HOURS = 72;
+import { passwordLogin } from "./login";
+import { revokeCurrentSession, rotateSession } from "./session";
 
 export interface FormState {
   error?: string;
@@ -45,47 +40,18 @@ export async function loginAction(_prev: FormState, form: FormData): Promise<For
     return { error: "Masukkan email dan kata sandi yang valid.", email: String(form.get("email") ?? "").slice(0, 254) };
   }
   const { email, password } = parsed.data;
-  const remember = parsed.data.remember === "on";
-  const meta = await clientMeta();
-  const ip = ipKey(meta.ip);
-  const attempt = await reserveAttempt({ [emailKey(email)]: MAX_FAILS_PER_EMAIL, ...(ip ? { [ip]: MAX_FAILS_PER_IP } : {}) });
-
-  if (!attempt) {
-    await writeAudit({ actorId: null, action: "auth.locked", meta: { email }, ip: meta.ip });
-    return { error: "Terlalu banyak percobaan masuk. Coba lagi dalam 15 menit.", email };
-  }
-
-  const [user] = await sql<{ id: string; passwordHash: string; active: boolean; mfaEnabled: boolean; tempExpired: boolean }[]>`
-    select id, password_hash, active, mfa_enabled,
-           must_change_password and password_changed_at < now() - make_interval(hours => ${TEMP_PASSWORD_TTL_HOURS}) as temp_expired
-    from users where email = ${email}`;
-  const ok = await verifyPassword(user?.passwordHash ?? (await dummyPasswordHash()), password);
-
-  if (!user || !ok || !user.active || user.tempExpired) {
-    await settleAttempt(attempt, false);
-    const reason = !user ? "unknown_email" : !user.active ? "inactive" : !ok ? "bad_password" : "temp_password_expired";
-    await writeAudit({ actorId: user?.id ?? null, action: "auth.login_failed", meta: { email, reason }, ip: meta.ip });
-    if (reason === "temp_password_expired") {
+  const result = await passwordLogin(email, password, parsed.data.remember === "on", await clientMeta());
+  if (!result.ok) {
+    if (result.reason === "locked") return { error: "Terlalu banyak percobaan masuk. Coba lagi dalam 15 menit.", email };
+    if (result.reason === "temp_password_expired") {
       return { error: "Kata sandi sementara sudah kedaluwarsa (72 jam). Minta admin membuat yang baru.", email };
     }
     return { error: "Email atau kata sandi salah.", email };
   }
-
-  await settleAttempt(attempt, true);
-  // Demo mode (lib/auth/demo.ts): the password alone signs in, no MFA step.
-  const demo = demoNoLogin();
-  // "Ingat saya": the session (carried through the MFA step) gets the 30-day absolute limit; idle timeout stays.
-  await createSession(user.id, demo, meta, remember);
-  await writeAudit({
-    actorId: user.id,
-    action: "auth.login",
-    meta: { stage: "password", ...(demo && { demo }), ...(remember && { remember }) },
-    ip: meta.ip,
-  });
   const next = safeNext(form.get("next"));
-  if (demo) redirect(next);
+  if (result.demo) redirect(next);
   const q = next === "/" ? "" : `?next=${encodeURIComponent(next)}`;
-  redirect(user.mfaEnabled ? `/login/mfa${q}` : `/setup-mfa${q}`);
+  redirect(result.mfaEnabled ? `/login/mfa${q}` : `/setup-mfa${q}`);
 }
 
 const codeSchema = z

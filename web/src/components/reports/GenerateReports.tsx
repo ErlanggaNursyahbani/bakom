@@ -37,6 +37,7 @@ export function GenerateReports({
   selected,
   userId,
   drafter,
+  action = generateReportAction,
 }: {
   date: string | null;
   issues: { key: string; name: string; vm: number | null }[];
@@ -44,6 +45,8 @@ export function GenerateReports({
   selected: number | null;
   userId: string;
   drafter: boolean;
+  /** Form action; the OLR build posts to its JSON route instead of the server action. */
+  action?: (form: FormData) => void | Promise<void>;
 }) {
   return (
     <SectionPanel
@@ -62,7 +65,7 @@ export function GenerateReports({
               <li key={g.kind} className="rounded-[var(--radius-md)] px-2 py-3 transition-colors duration-[var(--dur-fast)] hover:bg-sunken">
                 {/* One shape per row: title + description left, the action in a fixed slot right (aligned with the title),
                     the row's input underneath. A report whose template is still coming shows no input. */}
-                <form action={generateReportAction} className="grid grid-cols-[18px_minmax(0,1fr)] gap-x-3 gap-y-2.5 sm:grid-cols-[18px_minmax(0,1fr)_auto]">
+                <form action={action} className="grid grid-cols-[18px_minmax(0,1fr)] gap-x-3 gap-y-2.5 sm:grid-cols-[18px_minmax(0,1fr)_auto]">
                   <Icon aria-hidden className={cn("mt-0.5 size-[18px]", g.ready ? "text-accent-fg" : "text-fg-subtle")} />
                   <div className="min-w-0">
                     <h3 className="flex flex-wrap items-baseline gap-x-2 font-display text-base font-extrabold text-fg">

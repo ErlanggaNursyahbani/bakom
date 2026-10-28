@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { UserPlus } from "lucide-react";
 import { Button, Dialog } from "@/components/ui";
-import { createUserAction } from "@/lib/admin/actions";
+import { useAdminActions } from "./AdminActions";
 import { ROLE_LABEL, type Role } from "@/lib/auth/capabilities";
 import { Field, FormError, SecretReveal, SubmitButton, inputCls, useResultToast } from "./Form";
 
@@ -32,7 +32,7 @@ export function CreateUserDialog({ roles }: { roles: readonly Role[] }) {
 }
 
 function CreateUserForm({ roles }: { roles: readonly Role[] }) {
-  const [state, action] = useActionState(createUserAction, {});
+  const [state, action] = useActionState(useAdminActions().createUser, {});
   useResultToast(state);
   if (state.ok && state.secret) return <SecretReveal secret={state.secret} label="Kata sandi sementara" />;
   return (

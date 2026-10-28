@@ -1,14 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
 import { Check, CircleAlert, LoaderCircle, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button, Dialog, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import { saveBriefAction } from "@/lib/reports/actions";
 import type { BriefSection } from "@/lib/reports/template";
 import { useEditorDirty, useEditorFlush } from "./EditorContext";
 import { Markdown } from "./Markdown";
+import { useReportActions } from "./ReportActions";
 
 /** Autosave fires this long after the last keystroke. */
 const AUTOSAVE_MS = 8000;
@@ -34,7 +33,7 @@ function newKey(existing: BriefSection[]): string {
 
 /** Section-by-section Markdown editor with live preview and autosave (each save = new version). */
 export function BriefEditor({ briefId, version, initialSections, actions }: Props) {
-  const router = useRouter();
+  const ops = useReportActions();
   const { toast } = useToast();
   const flushRef = useEditorFlush();
   const [sections, setSections] = useState(() => pick(initialSections));
@@ -62,7 +61,7 @@ export function BriefEditor({ briefId, version, initialSections, actions }: Prop
       if (autosave && json === saved.current) return true;
       const run = (async () => {
         setStatus({ kind: "saving" });
-        const res = await saveBriefAction({
+        const res = await ops.saveBrief({
           briefId,
           baseVersion: base.current,
           sections,
@@ -83,7 +82,7 @@ export function BriefEditor({ briefId, version, initialSections, actions }: Prop
           setNote("");
           toast(res.unchanged ? "Tidak ada perubahan untuk disimpan." : `Tersimpan sebagai versi ${base.current}.`, "success");
         }
-        if (!res.unchanged) router.refresh();
+        if (!res.unchanged) ops.refresh();
         return true;
       })();
       inflight.current = run;
@@ -93,7 +92,7 @@ export function BriefEditor({ briefId, version, initialSections, actions }: Prop
         inflight.current = null;
       }
     },
-    [briefId, note, router, sections, toast],
+    [briefId, note, ops, sections, toast],
   );
 
   // Autosave after a pause in typing; never after a conflict.
