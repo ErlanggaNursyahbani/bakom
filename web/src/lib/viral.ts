@@ -4,10 +4,11 @@
  * the formula's calibration from the `viral_calibration` setting (`getSetting("viral_calibration")`).
  *
  * Mirrors pipeline/bakom_pipeline/score.py, which computes every stored VM (formula in
- * pipeline/README.md, Calibration); pipeline/tests/fixtures/vm_vectors.json pins both to the same numbers.
- * VM 0–100 = base + span × (wViral × viral index + (1 − wViral) × momentum) / 100 + trigger bonus.
- * Viral index = wArticles × logRange(article share) + (1 − wArticles) × logRange(outlet reach), each
- * against trailing reference values (`componentRefs`).
+ * pipeline/README.md, Score); pipeline/tests/fixtures/vm_vectors.json pins both to the same numbers.
+ * The client's reference method: VM 0–100 = 0,6 × indeks viral + 0,4 × momentum + 5 bila ada pemicu terjadwal.
+ * Indeks viral = mean of logScale(x, board max) over berita 24 jam, unggahan 24 jam and interaksi video 48 jam
+ * (components no issue has are left out). Momentum = 50 + 25·log2((n 6 jam + 1)/(n 6 jam kemarin + 1)) on
+ * posts, else articles, else 50.
  * Tier:  grey ≤ tierGoldMin (55) < gold ≤ tierRedMin (72) < red
  * Level: Siaga if (VM > siagaVmHigh & kontra ≥ siagaKontraHigh) or (VM ≥ siagaVmMid & kontra ≥ siagaKontraMid),
  *        else Waspada. Krisis (L3) is never computed: it is set explicitly by an analyst/edition.
@@ -73,93 +74,90 @@ export function levelOf(
   return high || mid ? "siaga" : "waspada";
 }
 
-export interface ComponentCalibration {
-  /** hi is never below this */
-  floorHigh: number;
-  /** [lo, hi] when the trailing history is too short */
-  fallback: [number, number];
+/** A scheduled trigger ("pemicu terjadwal") an analyst set for an issue: dates inclusive, `to` defaults to `from`. */
+export interface ScheduledTrigger {
+  issue: string;
+  from: string;
+  to?: string;
+  label?: string;
 }
 
 export interface ViralCalibration {
-  historyDays: number;
-  minHistoryDays: number;
-  minHistoryPoints: number;
-  lowPct: number;
-  highPct: number;
-  share: ComponentCalibration;
-  reach: ComponentCalibration;
-  wArticles: number;
+  /** Tells this shape from the fitted v1 one (base/span/refs, migration 015), which is ignored. */
+  method: "reference-2026-10";
+  /** weight of the viral index; momentum gets 1 − wViral */
   wViral: number;
-  base: number;
-  span: number;
+  /** points for a scheduled trigger */
+  triggerBonus: number;
+  /** posts (else articles) in the two 6 h windows below which momentum falls back */
+  momentumMinVolume: number;
+  triggers: ScheduledTrigger[];
 }
 
-/** Same numbers as score.py DEFAULT_CAL and db/migrations/015_viral_calibration.sql. */
+/** Same numbers as score.py DEFAULT_CAL and db/migrations/025_viral_calibration_reference.sql. */
 export const DEFAULT_VIRAL_CALIBRATION: ViralCalibration = {
-  historyDays: 30,
-  minHistoryDays: 3,
-  minHistoryPoints: 30,
-  lowPct: 10,
-  highPct: 95,
-  share: { floorHigh: 0.06, fallback: [0.005, 0.15] },
-  reach: { floorHigh: 0.08, fallback: [0.01, 0.2] },
-  wArticles: 0.5,
-  wViral: 0.5,
-  base: 17.7,
-  span: 82.4,
+  method: "reference-2026-10",
+  wViral: 0.6,
+  triggerBonus: 5,
+  momentumMinVolume: 10,
+  triggers: [],
 };
 
-/** Linear interpolation between closest ranks (numpy's default). */
-export function percentile(values: number[], p: number): number {
-  const v = [...values].sort((a, b) => a - b);
-  const k = ((v.length - 1) * p) / 100;
-  const f = Math.floor(k);
-  const c = Math.min(f + 1, v.length - 1);
-  return v[f] + (v[c] - v[f]) * (k - f);
+export const VM_COMPONENTS = ["articles", "posts", "video"] as const;
+export type VmComponent = (typeof VM_COMPONENTS)[number];
+
+/** 0–100: ln(1 + x) over ln(1 + top), the board's largest value of the component; clamped. */
+export function logScale(x: number, top: number): number {
+  if (x <= 0 || top <= 0) return 0;
+  return clamp((Math.log1p(x) / Math.log1p(top)) * 100, 0, 100);
 }
 
-/** [lo, hi] for a component from its trailing per-issue-day values (`days` windows with data), or the fallback. */
-export function componentRefs(
-  history: number[],
-  days: number,
-  cal: ViralCalibration,
-  kind: "share" | "reach",
-): [number, number] {
-  const c = cal[kind];
-  const [lo, hi] =
-    days < cal.minHistoryDays || history.length < cal.minHistoryPoints
-      ? c.fallback
-      : [percentile(history, cal.lowPct), Math.max(c.floorHigh, percentile(history, cal.highPct))];
-  return [Math.min(lo, hi / 2), hi];
+/** Mean of the log-scaled components the board has (top > 0); 0 when it has none. */
+export function viralIndex(values: Partial<Record<VmComponent, number>>, tops: Partial<Record<VmComponent, number>>): number {
+  const scores = VM_COMPONENTS.filter((k) => (tops[k] ?? 0) > 0).map((k) => logScale(values[k] ?? 0, tops[k] ?? 0));
+  return scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0;
 }
 
-/** 0 at lo, 100 at hi, on a log scale, clamped. */
-export function logRange(x: number, lo: number, hi: number): number {
-  if (x <= 0) return 0;
-  return clamp((Math.log(x / lo) / Math.log(hi / lo)) * 100, 0, 100);
+/** 50 + 25·log2((cur + 1)/(prev + 1)), clamped 0–100. */
+export function momentumOf(cur: number, prev: number): number {
+  return clamp(50 + 25 * Math.log2((cur + 1) / (prev + 1)), 0, 100);
 }
 
-/** 50 + 25·log2((cur + 1)/(base + 1)), clamped; null without a baseline of ≥ 3 articles/day. */
-export function momentumOf(cur: number, base: number | null): number | null {
-  if (base === null || base < 3) return null;
-  return clamp(50 + 25 * Math.log2((cur + 1) / (base + 1)), 0, 100);
+export type MomentumBasis = "posts" | "articles" | "none";
+
+/** [momentum, basis, n 6 h, n same 6 h yesterday]: posts, else articles, else neutral 50. */
+export function momentumFrom(
+  posts: [number, number],
+  articles: [number, number],
+  minVolume: number,
+): [number, MomentumBasis, number, number] {
+  for (const [basis, [cur, prev]] of [["posts", posts], ["articles", articles]] as const) {
+    if (cur + prev >= minVolume) return [momentumOf(cur, prev), basis, cur, prev];
+  }
+  return [50, "none", posts[0], posts[1]];
 }
 
 export interface VmInputs {
   /** 0–100 viral index */
   viralIndex: number;
-  /** 0–100 momentum (50 when there is no baseline) */
+  /** 0–100 momentum (50 when there is no volume) */
   momentum: number;
-  /** bonus points for a trigger event (default 0) */
+  /** bonus points for a scheduled trigger (default 0) */
   triggerBonus?: number;
 }
 
 export function computeVm(
   { viralIndex, momentum, triggerBonus = 0 }: VmInputs,
-  cal: ViralCalibration = DEFAULT_VIRAL_CALIBRATION,
+  cal: Pick<ViralCalibration, "wViral"> = DEFAULT_VIRAL_CALIBRATION,
 ): number {
-  const raw = cal.base + (cal.span * (cal.wViral * viralIndex + (1 - cal.wViral) * momentum)) / 100 + triggerBonus;
+  const raw = cal.wViral * viralIndex + (1 - cal.wViral) * momentum + triggerBonus;
   return Math.round(clamp(raw, 0, 100) * 10) / 10;
+}
+
+/** Estimate (*) for a set of articles that is not an issue (score.py estimate_vm): the viral index alone. */
+export function estimateVm(articles: number, topArticles: number, posts = 0, topPosts = 0): number | null {
+  if (!articles || !topArticles) return null;
+  return Math.round(viralIndex({ articles, posts }, { articles: topArticles, posts: topPosts }) * 10) / 10;
 }
 
 /** VM delta vs previous edition; null when either side is missing. */

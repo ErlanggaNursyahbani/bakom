@@ -22,38 +22,42 @@ describe("tierBands", () => {
 });
 
 describe("formulaText", () => {
-  it("prints the calibration in id-ID numbers", () => {
-    expect(formulaText(DEFAULT_VIRAL_CALIBRATION)).toBe(
-      "VM = 17,7 + 82,4 × (0,50 × indeks viral + 0,50 × momentum) / 100 + bonus pemicu",
-    );
+  it("prints the reference formula in id-ID numbers", () => {
+    expect(formulaText(DEFAULT_VIRAL_CALIBRATION)).toBe("VM = 0,6 × indeks viral + 0,4 × momentum + 5 bila ada pemicu terjadwal");
   });
 });
 
 describe("parseVmExample", () => {
   const provenance = {
-    refs: { reach: [0.0354, 0.1671], share: [0.0132, 0.1115] },
-    reach: 0.1828,
-    share: 0.152,
-    outlets: 100,
-    articles: 329,
-    baseline: 209.5,
-    momentum: 66.2,
-    viral_index: 100,
+    articles: 101,
+    outlets: 40,
+    posts: 3,
+    video_interactions: 865567,
+    video_posts: 2,
+    scores: { articles: 100, posts: 60.2, video: 100 },
+    board_max: { articles: 101, posts: 9, video: 865567 },
+    viral_index: 86.7,
+    momentum: 64.6,
+    momentum_basis: "articles",
+    momentum_6h: 14,
+    momentum_6h_prev: 9,
     trigger_bonus: 0,
-    momentum_basis: "feeds",
-    calibration_version: 1,
+    trigger_label: null,
+    calibration_version: 2,
   };
 
-  it("reads the stored components and rescales them", () => {
+  it("reads the stored components", () => {
     const ex = parseVmExample(provenance)!;
-    expect(ex.shareScore).toBe(100);
-    expect(ex.reachScore).toBe(100);
-    expect(computeVm({ viralIndex: ex.viralIndex, momentum: ex.momentum, triggerBonus: ex.triggerBonus })).toBe(86.2);
+    expect(ex.values).toEqual({ articles: 101, posts: 3, video: 865567 });
+    expect(ex.scores.posts).toBe(60.2);
+    expect(ex.momentumBasis).toBe("articles");
+    expect(computeVm({ viralIndex: ex.viralIndex, momentum: ex.momentum, triggerBonus: ex.triggerBonus })).toBe(77.9);
   });
 
-  it("returns null for curated provenance (PDF page)", () => {
+  it("returns null for curated provenance (PDF page) and the old fitted shape", () => {
     expect(parseVmExample({ pdf: "Daily_Brief.pdf", page: 3 })).toBeNull();
     expect(parseVmExample(null)).toBeNull();
+    expect(parseVmExample({ share: 0.15, reach: 0.18, refs: {}, articles: 329, viral_index: 100, momentum: 66 })).toBeNull();
   });
 });
 
