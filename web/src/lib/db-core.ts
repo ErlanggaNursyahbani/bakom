@@ -10,9 +10,10 @@ export function createSql(url: string, opts: { max?: number } = {}) {
   const txPooler = !!process.env.VERCEL && /\.pooler\.supabase\.com:5432\//.test(url);
   return postgres(txPooler ? url.replace(":5432/", ":6543/") : url, {
     prepare: !txPooler,
-    // On Vercel every serverless instance has its own pool, and the Supabase pooler allows few clients in total,
-    // so keep each instance small and release idle connections fast.
-    max: opts.max ?? (process.env.VERCEL ? 2 : 10),
+    // On Vercel every serverless instance has its own pool; release idle connections fast. 5, not 2: the shell runs
+    // 4 queries in parallel, and with fewer connections postgres.js pipelines them on one connection, which the
+    // transaction pooler leaves hanging (server side "active, ClientRead" for minutes, the page never loads).
+    max: opts.max ?? (process.env.VERCEL ? 5 : 10),
     idle_timeout: process.env.VERCEL ? 10 : 30,
     connect_timeout: 10,
     onnotice: () => {},
