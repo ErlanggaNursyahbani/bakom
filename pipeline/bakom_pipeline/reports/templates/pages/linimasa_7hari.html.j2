@@ -9,6 +9,10 @@
 .page-linimasa_7hari .timeline-row > div:nth-child(2) { padding-bottom: 4.8pt; }
 .page-linimasa_7hari .timeline-row .date, .page-linimasa_7hari .timeline-row .tag { height: 15.4pt; margin-top: 1pt; }
 .l7-chart svg { display: block; width: 480pt; height: auto; }
+/* Media v2: issue tags of any length stay inside the right margin (the tag column sizes to its pill) */
+.kind-media_v2 .page-linimasa_7hari .timeline-row { grid-template-columns: 68.3pt 1fr max-content; }
+.kind-media_v2 .page-linimasa_7hari .timeline-row .tag { padding: 0 6pt; white-space: nowrap; max-width: 110pt; overflow: hidden;
+  text-overflow: ellipsis; }
 </style>
 <div style="margin-top: -2.3pt; height: 19.9pt">{{ c.intro(page.intro) }}</div>
 <div class="l7-chart">{{ chart.bars_with_line(page.chart.days, width=480, height=216, line_title=page.chart.line_label, legend=page.chart.legend)|safe }}</div>

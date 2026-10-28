@@ -18,6 +18,13 @@
 .kind-media_v2 .page-ringkasan_eksekutif .temuan-text { font-size: 8.9pt; }
 .kind-media_v2 .page-ringkasan_eksekutif .arahan ol { font-size: 8.2pt; }
 .kind-media_v2 .page-ringkasan_eksekutif .arahan li + li { margin-top: 6pt; }
+/* Media v2: the page fills its height whatever the text length: temuan rows share the free space, the arahan box sits
+   on the footnote */
+.kind-media_v2 .page-ringkasan_eksekutif .content { display: flex; flex-direction: column; }
+.kind-media_v2 .page-ringkasan_eksekutif .re-temuan { flex: 1 1 auto; display: flex; flex-direction: column; }
+.kind-media_v2 .page-ringkasan_eksekutif .temuan { flex: 1 1 auto; display: flex; flex-direction: column;
+  justify-content: space-evenly; }
+.kind-media_v2 .page-ringkasan_eksekutif .re-arahan { margin-bottom: 8pt; }
 </style>
 {{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
 {{ c.callout(page.lede) }}

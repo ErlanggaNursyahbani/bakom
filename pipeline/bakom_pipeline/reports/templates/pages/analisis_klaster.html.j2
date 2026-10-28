@@ -13,6 +13,7 @@
 .ak-tbl .pos, .ak-tbl .neg { font-weight: 700; color: var(--green); }
 .ak-tbl .neg { color: var(--red); }
 .ak-tbl .neu { color: #6B7685; }
+.ak-tbl .prev { display: block; font-size: 6.2pt; font-weight: 400; color: var(--muted); }
 .page-analisis_klaster .intro { margin: -2.3pt 0 {{ "13.8pt" if kind == "mbg" else "16.3pt" }}; }
 .ak-total { margin-top: 12pt; }
 /* Media v2: 20 rows (19 isu + isu lain) in the space of 12 klaster */
@@ -42,7 +43,7 @@
     <tr><td class="label">{{ k.label }}</td><td class="num">{{ chart.pct(k.porsi) }}</td>
       {% if v2 %}
       <td class="num {{ chart.tone(k.prs or 0) }}">{{ chart.score_text(k.prs, k.prs_indicative) }}</td>
-      <td class="num {{ chart.tone(k.mas) }}">{{ chart.score_text(k.mas) }}</td>
+      <td class="num {{ chart.tone(k.mas) }}">{{ chart.score_text(k.mas) }}{% if k.mas_prev is defined and k.mas_prev is not none %}<small class="prev">{{ chart.score_text(k.mas_prev) }}</small>{% endif %}</td>
       {% else %}
       <td class="num {{ chart.tone(k.score) }}">{{ chart.signed(k.score) }}</td>
       {% endif %}

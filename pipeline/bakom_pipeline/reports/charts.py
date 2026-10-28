@@ -1004,7 +1004,9 @@ def line_band(panel, width=300, height=150):
     for t in range(lo, hi + 1, 25):
         body += [_l(x0, sy(t), x1, sy(t), GRID if t else AXIS, 0.6), _t(x0 - 6, sy(t), _tick(t), 6.5, MUTED, "end")]
     for i, lab in (panel.get("x_labels") or {}).items():
-        body.append(_t(sx(int(i)), y1 + 11, lab, 6.5, MUTED, "middle"))
+        x = sx(int(i))  # a label at either end is kept inside the panel (it was clipped: "19 Ok")
+        x = min(max(x, tw(lab, 6.5) / 2 + 1), width - tw(lab, 6.5) / 2 - 1)
+        body.append(_t(x, y1 + 11, lab, 6.5, MUTED, "middle"))
     runs = [[]]
     for i, p in enumerate(pts):
         if p["v"] is None:

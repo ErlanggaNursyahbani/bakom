@@ -708,7 +708,7 @@ def _metodologi(ctx: dict) -> list[dict]:
                 f"kata kunci di bawah{rule} (kata kunci {how})."),
                (f"**Jendela:** {LOOKBACK_DAYS} hari s.d. penutupan edisi {b.short(ctx['day'])} {ctx['day'].year} "
                 f"07.00 WIB, sejak hari pertama data terkumpul; satu berita per judul dan media."),
-               (f"**Ukuran:** sentimen dan sikap judul dari pelabel Jev; Score Narasi Positif = % positif − % negatif; "
+               ("**Ukuran:** sentimen dan sikap judul dari pelabel Jev; Score Narasi Positif = % positif − % negatif; "
                 "MAS = selisih judul pro dan kontra, berbobot jenis media (nasional/asing 1,0, daerah 0,75, "
                 "pemerintah 0,5)."),
                ("**Keterbatasan:** PRS (Public Reaction Score) belum terhubung; unggahan belum dilabel sentimen; data "
