@@ -31,7 +31,10 @@ let cached: ServerEnv | null = null;
 
 export function env(): ServerEnv {
   if (cached) return cached;
-  const parsed = schema.safeParse(process.env);
+  // BAKOM_DATABASE_URL wins over DATABASE_URL: the Vercel Neon integration locks DATABASE_URL (no Edit), so a
+  // different database is pointed at through this one.
+  const raw = process.env.BAKOM_DATABASE_URL ? { ...process.env, DATABASE_URL: process.env.BAKOM_DATABASE_URL } : process.env;
+  const parsed = schema.safeParse(raw);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
     throw new Error(`Konfigurasi environment tidak valid: ${issues}`);
