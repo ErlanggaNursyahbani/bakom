@@ -140,3 +140,134 @@ export interface OlrPresidenPage {
   /** Both persons; the view (?p=presiden|wapres|bandingkan) is chosen client-side. */
   data: PresidenWatch;
 }
+
+// ---- Isu & Program (/isu, /isu/[key], /program, /program/[key]) ----
+// Type-only imports placed here so the section stays self-contained.
+import type { ActorEntry, ActorMatch, KlEdge } from "@/components/issues/actorDb";
+import type { ClusterStance } from "@/components/issues/actors";
+import type { IssueRow as IsuIssueRow } from "@/components/issues/model";
+import type { ProfileReport } from "@/components/issues/profile";
+import type { PortfolioSource, ProgramIssue, ProgramRow, RecommendationRow } from "@/components/programs/model";
+import type { DayValue } from "@/components/media/model";
+import type { IssueBase, IssueDetail } from "@/lib/queries/issues";
+import type { listLiveIssueArticles } from "@/lib/queries/live";
+import type { IssueSeries } from "@/lib/queries/range";
+import type { Coverage, RangeState } from "@/lib/range";
+
+/** /isu ?step= (default aktor). */
+export type IsuStep = "aktor" | "isu" | "topik";
+type LiveIssueArticles = Awaited<ReturnType<typeof listLiveIssueArticles>>;
+
+/** GET /api/olr/isu?d|r|from&to & step & q & item. Filters (?isu ?sikap ?urut ?level ?tier ?kind ?sort) apply client-side. */
+export interface OlrIsu {
+  /** null = no editions yet. */
+  page: Json<OlrIsuPage> | null;
+}
+
+export interface OlrIsuPage {
+  state: RangeState;
+  span: DateSpan;
+  coverage: Coverage;
+  rangeLabel: string;
+  step: IsuStep;
+  canProfile: boolean;
+  /** fmtWindow of the actor window ("Sebutan berita …"). */
+  windowLabel: string;
+  scanned: number;
+  registerDate: string | null;
+  actors: ActorEntry[];
+  /** Issue keys the ?isu= filter accepts. */
+  issueKeys: string[];
+  kl: { date: string; edges: KlEdge[] } | null;
+  /** ?q= profiling: resolved (and audited) on the server; match/report null without the capability. */
+  profile: { query: string | null; rawQuery: string; match: ActorMatch | null; report: ProfileReport | null };
+  /** Day mode, steps isu/topik: the edition's issues, VM history (by key) and config. */
+  rows: IsuIssueRow[] | null;
+  history: Record<string, (number | null)[]> | null;
+  cfg: ViralConfig | null;
+  /** Day mode, step topik. */
+  clusters: ClusterStance[] | null;
+  /** Range mode, step isu (IsuPeriod). */
+  period: IssueSeriesResult | null;
+  /** ?item= drawer (day mode). */
+  detail: IssueDetail | null;
+}
+
+/** GET /api/olr/isu/<key>?d|r|from&to. 404 = notFound() on the server page. */
+export type OlrIsuKey = Json<
+  | {
+      mode: "day";
+      date: string;
+      /** editionDayLong(date, running). */
+      dayLabel: string;
+      detail: IssueDetail;
+      cfg: ViralConfig;
+      live: LiveIssueArticles;
+      drivers: IssueDrivers;
+      windowLabel: string;
+    }
+  | {
+      mode: "range";
+      state: RangeState;
+      span: DateSpan;
+      rangeLabel: string;
+      issue: IssueBase;
+      /** null = the issue has no snapshot in the span. */
+      series: IssueSeries | null;
+      cfg: ViralConfig;
+      live: LiveIssueArticles;
+      windowLabel: string;
+    }
+>;
+
+/** GET /api/olr/program?d|r|from&to (?urut= sorts client-side). */
+export type OlrProgram = Json<
+  | {
+      mode: "day";
+      /** null = no editions. */
+      date: string | null;
+      progDate: string | null;
+      /** editionLabel(progDate, running). */
+      progLabel: string | null;
+      /** latestProgramEdition() when the edition has no cards (EditionEmpty link). */
+      latestProgram: string | null;
+      source: PortfolioSource;
+      programs: ProgramRow[];
+      issues: ProgramIssue[];
+      cfg: ViralConfig;
+      /** VM sparkline per linked issue key (cards only). */
+      history: Record<string, (number | null)[]> | null;
+      /** "Berita 7 hari" per issue key. */
+      articles: Record<string, number>;
+    }
+  | {
+      mode: "range";
+      state: RangeState;
+      span: DateSpan;
+      rangeLabel: string;
+      /** Range params that program links keep (lib/range rangeParams). */
+      keep: Record<string, string>;
+      /** Days of the span with any issue snapshot (coverage). */
+      vmDays: string[];
+      all: { key: string; name: string; issueKey: string | null; series: IssueSeries | null }[];
+      progDate: string | null;
+      programs: ProgramRow[];
+      cfg: ViralConfig;
+    }
+>;
+
+/** GET /api/olr/program/<key>?d|r|from&to. 404 = notFound(); { none: true } = no editions yet. */
+export type OlrProgramKey = Json<{
+  date: string;
+  /** editionLabel(date, running). */
+  dateLabel: string;
+  progDate: string | null;
+  recDate: string | null;
+  program: ProgramRow;
+  recs: RecommendationRow[];
+  trend: { points: DayValue[]; label: string | null };
+  cfg: ViralConfig;
+  /** "Berita 7 hari"; null = program has no linked issue. */
+  articles: number | null;
+  linked: ProgramIssue | null;
+}>;
