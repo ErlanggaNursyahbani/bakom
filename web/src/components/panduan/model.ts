@@ -3,16 +3,16 @@
  */
 import { z } from "zod";
 import { fmtNumber } from "@/lib/format";
-import { logRange, type ViralCalibration, type ViralConfig } from "@/lib/viral";
+import { VM_COMPONENTS, type ViralCalibration, type ViralConfig, type VmComponent } from "@/lib/viral";
 
 /** Pipeline constants that are not settings (pipeline/bakom_pipeline/score.py). */
 export const PIPELINE_RULES = {
-  triggerBonus: 5,
-  triggerRatio: 3,
-  triggerMinArticles: 10,
-  momentumDays: 6,
-  minBaselineDays: 3,
-  minBaseDaily: 3,
+  newsHours: 24,
+  postsHours: 24,
+  videoHours: 48,
+  momentumHours: 6,
+  surgeRatio: 3,
+  surgeMin: 10,
   minLabelled: 10,
   minIssueArticles: 3,
 } as const;
@@ -28,68 +28,85 @@ export function tierBands(cfg: Pick<ViralConfig, "tierGoldMin" | "tierRedMin">):
   ];
 }
 
-/** "VM = 17,7 + 82,4 × (0,50 × indeks viral + 0,50 × momentum) / 100 + bonus pemicu" */
-export function formulaText(cal: Pick<ViralCalibration, "base" | "span" | "wViral">): string {
-  return `VM = ${n(cal.base, 1)} + ${n(cal.span, 1)} × (${n(cal.wViral, 2)} × indeks viral + ${n(1 - cal.wViral, 2)} × momentum) / 100 + bonus pemicu`;
+/** The reference's own sentence, identical to score.py formula() (stored in each snapshot and printed in the PDF). */
+export function formulaText(cal: Pick<ViralCalibration, "wViral" | "triggerBonus">): string {
+  const r = PIPELINE_RULES;
+  return (
+    `Viral Meter = ${n(cal.wViral * 100, 0)}% indeks viralitas (berita ${r.newsHours} jam, unggahan ${r.postsHours} jam, ` +
+    `interaksi video ${r.videoHours} jam; skala log) + ${n((1 - cal.wViral) * 100, 0)}% momentum (unggahan ` +
+    `${r.momentumHours} jam terakhir vs periode sama kemarin) + ${n(cal.triggerBonus, 0)} poin bila ada pemicu terjadwal`
+  );
 }
 
-export function viralIndexText(cal: Pick<ViralCalibration, "wArticles">): string {
-  return `Indeks viral = ${n(cal.wArticles, 2)} × skala(porsi berita) + ${n(1 - cal.wArticles, 2)} × skala(jangkauan media)`;
+export function viralIndexText(): string {
+  return (
+    `Indeks viral = rata-rata skala log (terhadap isu teratas) berita ${PIPELINE_RULES.newsHours} jam, ` +
+    `unggahan ${PIPELINE_RULES.postsHours} jam, dan interaksi video ${PIPELINE_RULES.videoHours} jam`
+  );
 }
 
-const pair = z.tuple([z.number(), z.number()]);
+export function momentumText(): string {
+  const h = PIPELINE_RULES.momentumHours;
+  return `Momentum = 50 + 25 × log₂(unggahan ${h} jam terakhir ÷ ${h} jam yang sama kemarin)`;
+}
+
+const counts = z.object({ articles: z.number(), posts: z.number(), video: z.number() });
 const exampleSchema = z.object({
-  share: z.number(),
-  reach: z.number(),
-  refs: z.object({ share: pair, reach: pair }),
   articles: z.number(),
   outlets: z.number(),
-  baseline: z.number().nullable(),
+  posts: z.number(),
+  video_interactions: z.number(),
+  video_posts: z.number(),
+  scores: z.object({ articles: z.number().nullable(), posts: z.number().nullable(), video: z.number().nullable() }),
+  board_max: counts,
   viral_index: z.number(),
   momentum: z.number(),
-  momentum_basis: z.string(),
+  momentum_basis: z.enum(["posts", "articles", "none"]),
+  momentum_6h: z.number(),
+  momentum_6h_prev: z.number(),
   trigger_bonus: z.number(),
-  calibration_version: z.number(),
+  trigger_label: z.string().nullable().optional(),
+  calibration_version: z.number().nullable(),
 });
 
 export interface VmExample {
-  share: number;
-  reach: number;
-  shareRefs: [number, number];
-  reachRefs: [number, number];
-  /** 0–100 log-scaled components, recomputed from the stored refs. */
-  shareScore: number;
-  reachScore: number;
-  articles: number;
+  /** Raw counts: articles 24 h, posts 24 h, video interactions 48 h. */
+  values: Record<VmComponent, number>;
+  /** 0–100 log score per component; null when no issue on the board had that component. */
+  scores: Record<VmComponent, number | null>;
+  boardMax: Record<VmComponent, number>;
   outlets: number;
-  baseline: number | null;
+  videoPosts: number;
   viralIndex: number;
   momentum: number;
-  /** "none" = no baseline yet, momentum fixed at 50. */
-  momentumBasis: string;
+  /** posts / articles in the 6 h windows, or "none" = too little volume, momentum fixed at 50. */
+  momentumBasis: "posts" | "articles" | "none";
+  momentumNow: number;
+  momentumPrev: number;
   triggerBonus: number;
-  calibrationVersion: number;
+  triggerLabel: string | null;
+  calibrationVersion: number | null;
 }
 
-/** The components a pipeline snapshot stores in its provenance; null when the shape is not there. */
+/** The components a pipeline snapshot stores in its provenance; null when the shape is not there (curated, or a
+ * snapshot scored with the old fitted method). */
 export function parseVmExample(provenance: unknown): VmExample | null {
   const p = exampleSchema.safeParse(provenance);
   if (!p.success) return null;
   const d = p.data;
   return {
-    share: d.share,
-    reach: d.reach,
-    shareRefs: d.refs.share,
-    reachRefs: d.refs.reach,
-    shareScore: logRange(d.share, d.refs.share[0], d.refs.share[1]),
-    reachScore: logRange(d.reach, d.refs.reach[0], d.refs.reach[1]),
-    articles: d.articles,
+    values: { articles: d.articles, posts: d.posts, video: d.video_interactions },
+    scores: Object.fromEntries(VM_COMPONENTS.map((k) => [k, d.scores[k]])) as Record<VmComponent, number | null>,
+    boardMax: d.board_max,
     outlets: d.outlets,
-    baseline: d.baseline,
+    videoPosts: d.video_posts,
     viralIndex: d.viral_index,
     momentum: d.momentum,
     momentumBasis: d.momentum_basis,
+    momentumNow: d.momentum_6h,
+    momentumPrev: d.momentum_6h_prev,
     triggerBonus: d.trigger_bonus,
+    triggerLabel: d.trigger_label ?? null,
     calibrationVersion: d.calibration_version,
   };
 }
