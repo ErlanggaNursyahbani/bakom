@@ -13,7 +13,8 @@ Brief: `~/bakom-db/OLR_FULL_BRIEF.md`. Two builds from one codebase:
    - Return 403 or 404 JSON where the server page would call `notFound()` or fail `requireCapability()`.
    - Call the **same** query functions the server page uses (`lib/queries/*`), and pass the same constants.
    - `rangeParams(req)` (in `lib/olr/data.ts`) reads `?d=`, `?r=`, `?from=` and `?to=`; `resolvePageRange(params)` resolves them.
-   - Return the payload with `olrJson(req, body)`, which gzips it. Budget: about 40 KB gzipped. Send numbers, not geometry, and lazy-load drawer detail the way the overview loads province headlines (`/api/olr/overview/headlines`).
+   - Return the payload with `olrJson(req, body)` (`lib/olr/http.ts`, re-exported by `data.ts`). It gzips it and sends `ETag` + `Cache-Control: private, max-age=0, must-revalidate`; a refetch of an unchanged payload gets a 304 with no body.
+   - Don't write view audit rows in a GET (payloads are prefetched and bundled). Where the server page calls `auditView()`, call `useOlrAuditView(page, meta)` in the page instead; it posts `/api/olr/actions/audit-view` when the page is shown. Budget: about 40 KB gzipped. Send numbers, not geometry, and lazy-load drawer detail the way the overview loads province headlines (`/api/olr/overview/headlines`).
    - Don't include the shell in the payload; it has its own call.
 3. **Mutations**: `src/app/api/olr/actions/<name>/route.ts` (POST, JSON in and out).
    - Do the same auth, zod validation and audit (`writeAudit`) as the server action. When the logic lives inside a `"use server"` file, move it into a `lib/` function that both the action and the route call.
@@ -29,12 +30,16 @@ Brief: `~/bakom-db/OLR_FULL_BRIEF.md`. Two builds from one codebase:
    - or make a thin client copy under `src/components/olr/<page>/`.
 
    Server components can't be imported; redraw them from the payload. Production behaviour must not change.
-6. Run `npx tsc --noEmit` and `npx eslint <touched files>`. To check the Vercel build locally, run `VERCEL=1 BAKOM_OLR_TEST=1 npx next build`. You first have to remove the `outputFileTracingExcludes` line temporarily, because Turbopack rejects `../.git` outside Vercel. Restore it before you commit.
+6. **Prefetch + bundle** (navigation feels instant; every Funnel call costs ~0.8 s):
+   - `src/lib/olr/client/prefetch.ts` `ROUTES`: add one line `"/kl": (sp) => \`/api/olr/kl${rangeQuery(sp)}\``, the exact URL your page passes to `useOlr`. The shell then prefetches it on link hover/focus/click and for the previous/next edition.
+   - `src/lib/olr/bundle.ts` `OLR_BUNDLE`: add `kl: { capability?, apiUrl: (d) => …, build: (user, d) => … }`. `apiUrl(d)` is the same URL for `?d=`, and `build` returns exactly what your GET route returns for `?d=` (share one function with the route), or undefined to omit it. The key must be in the client's `BUNDLE_KEYS` (the 8 sidebar modules already are).
+7. Run `npx tsc --noEmit` and `npx eslint <touched files>`. To check the Vercel build locally, run `VERCEL=1 BAKOM_OLR_TEST=1 npx next build`. You first have to remove the `outputFileTracingExcludes` line temporarily, because Turbopack rejects `../.git` outside Vercel. Restore it before you commit.
 
 ## Client helpers (`src/lib/olr/client/`)
 
-- `useOlr<T>(path | null)`: GET with an in-memory SWR cache keyed by URL (fresh for 30 s, then shown and refetched). It keeps the previous data while loading. It returns `{ data, loading, error, reload }`.
-- `invalidateOlr(prefix?)`: marks cached payloads stale after a mutation; mounted pages refetch.
+- `useOlr<T>(path | null)`: GET with an SWR cache keyed by URL (`cache.ts`; fresh for 30 s, then shown at once and refetched with `If-None-Match`). The cache is copied to the tab's sessionStorage (newest 40 entries, about 2 MB; never `/me`, auth or actions; cleared on logout and on any 401). It keeps the previous URL's data while a new URL loads. It returns `{ data, loading, isValidating, isStale, error, reload }`: `loading` = no payload for this URL yet; `isValidating` = any request in flight, including a background refetch; `isStale` = `data` is the previous URL's. You don't need to dim the page yourself: while `isStale`, the shell shows a top progress bar, dims `<main>` and shows a "Memuat 27 Okt…" pill.
+- `prefetchOlr(path, { priority? })`: warms the cache without mounting. It does nothing when the entry is fresh, in flight or queued, or under Save-Data, and runs at most 2 at once. `olrPrefetchFor(href)` maps a page href to its data URL (see step 6). `warmOlrBundle(d)` loads every module for one edition in one call; the shell runs it after the first page loads, when the date changes and every 5 minutes while the tab is visible.
+- `invalidateOlr(prefix?)`: marks cached payloads stale after a mutation; mounted pages refetch. `clearOlrCache()` forgets everything.
 - `olrPost<T>(path, body)`: POST JSON. It redirects on 401 and throws `OlrHttpError(status, message)` for any other non-2xx.
 - `useOlrPost()`: the same call with production-style feedback: an error toast, an optional success toast and `opts.invalidate`.
 - `core.ts`: `olrFetch` (the timed fetch used by everything above) and the timing store behind `components/olr/TimingBadge.tsx`. The badge sits at the bottom left and shows the last call's ms and KB; click it to hide it.
@@ -43,6 +48,7 @@ Brief: `~/bakom-db/OLR_FULL_BRIEF.md`. Two builds from one codebase:
 
 `src/components/olr/OlrAppShell.tsx`, mounted by `src/app/(app)/layout.olr.tsx`, renders the production Sidebar, TopBar, AlertStrip and CommandPalette from `GET /api/olr/shell` (`OlrShell`).
 
+- The edition picker's arrows, calendar and keyboard go through `EditionNavContext` (EditionPicker): the new date shows at once and its page and shell calls start before the router navigates.
 - The shell is fetched once. When the picker selects another date it is fetched again, through `ShellDataProvider`'s `fetcher`.
 - `useOlrShell()` returns the `OlrShell` (`me` with `isAdmin`/`canProfile`/`canDraft`, `editions`, `running`, `unread`, `snapshot`), or null while loading.
 - Pages render in parallel with the shell. Don't wait for the shell; put what the page needs in its own payload.

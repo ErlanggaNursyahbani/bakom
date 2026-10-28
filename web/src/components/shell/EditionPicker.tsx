@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { createContext, useContext, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { Chip } from "@/components/ui/Chip";
@@ -14,6 +14,16 @@ export interface EditionOption extends EditionDay {
   /** Three PDFs published and every source in the windows (listCompleteDays): "Edisi lengkap" in the calendar. */
   complete: boolean;
 }
+
+/**
+ * Optional navigation override (OLR build): `navigate` replaces router.push so the shell can show the new date at
+ * once and start its data call; `pending` is the selection being navigated to (the picker shows it until the URL
+ * catches up). Production leaves it unset: plain router.push.
+ */
+export const EditionNavContext = createContext<{
+  navigate: (href: string, next: RangeState) => void;
+  pending: URLSearchParams | null;
+} | null>(null);
 
 const arrowBtn =
   "inline-flex w-10 shrink-0 items-center justify-center text-fg-muted transition-colors duration-[var(--dur-fast)] hover:bg-sunken hover:text-fg active:bg-line disabled:pointer-events-none disabled:opacity-50";
@@ -37,7 +47,9 @@ export function EditionPicker({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const search = useSearchParams();
+  const nav = useContext(EditionNavContext);
+  const urlSearch = useSearchParams();
+  const search = nav?.pending ?? urlSearch;
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const days = useMemo(() => new Map<string, DayKind>(editions.map((e) => [e.date, e.complete ? "complete" : "auto"])), [editions]);
@@ -65,7 +77,9 @@ export function EditionPicker({
 
   const go = (next: RangeState) => {
     setOpen(false);
-    router.push(hrefWith(pathname, search, next, latest));
+    const href = hrefWith(pathname, search, next, latest);
+    if (nav) nav.navigate(href, next);
+    else router.push(href);
     onNavigate?.();
   };
 
