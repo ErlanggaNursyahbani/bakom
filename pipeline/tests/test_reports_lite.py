@@ -101,12 +101,15 @@ def test_builder_matches_the_fixture_contract():
 
     data = build_daily_lite.compose(_edition())
     assert data.pop("_sumber")
+    todo = writer.fields(data)
+    writer._strip_ctx(data)  # item grounding for the writer, popped before render
     assert [p["type"] for p in data["pages"]] == REFERENCE_ORDER
     assert _keys(data, FIXTURE) == []
     assert [path for a, b in zip(data["pages"], FIXTURE["pages"]) for path in _keys(a, b, a["type"])] == []
     sentimen = next(p for p in data["pages"] if p["type"] == "lite_sentimen")
     assert [s["social"] for s in sentimen["subjects"]] == [None, None]  # until social tone is labelled
-    assert [k for k, v in writer.fields(data).items() if len(v["asli"]) > v["maks"]] == []
+    assert [k for k, v in todo.items() if len(v["asli"]) > v["maks"]] == []
+    assert {v["bentuk"] for v in todo.values() if "bentuk" in v} == {"narasumber"}  # empty slots, each with articles
 
 
 def test_builder_without_prs_runs_the_quadrant_on_mas_and_keeps_prs_out_of_the_text():

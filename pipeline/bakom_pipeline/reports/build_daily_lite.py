@@ -209,7 +209,7 @@ def _ringkasan(ctx: dict) -> dict:
     items = [{"when": f"{b.DAYS[day.weekday()]} {b.short(day)}, {WHEN[i['tier']]}",
               "text": b.clip(f"{i['label']}: data resmi {', '.join(_owners(i)[:3])}; jawab "
                              f"{b.fmt(i['counts']['neg'], 0)} berita bernada negatif.", 130),
-              "owners": _owners(i)} for i in iss[:5]]
+              "owners": _owners(i), "_ctx": b.grounding(i["rows"], 4)} for i in iss[:5]]
     return {"type": "lite_ringkasan", "eyebrow": "RINGKASAN EKSEKUTIF", "title": b.clip(title, 110),
             "intinya": b.clip(intinya, 480), "temuan": temuan[:5],
             "arahan": {"title": "ARAHAN TINDAKAN BAKOM · 24–72 JAM", "items": items},
@@ -386,7 +386,8 @@ def _tabel(ctx: dict) -> list[dict]:
             "title": b.clip(f"Isu {first + 1}–{first + len(chunk)} menurut Viral Meter: {_names([i['short'] for i in chunk])}", 110),
             "rows": [{**_row(i, first + j + 1),
                       "isu": _isu(i, 75),
-                      "ringkasan": _ringkasan_isu(i), "narasumber": [], "sumber": _links(i, 2)}
+                      "ringkasan": _ringkasan_isu(i), "narasumber": [], "sumber": _links(i, 2),
+                      "_ctx": b.grounding(i["rows"], 6)}
                      for j, i in enumerate(chunk)],
             "footnote": f"Viral Meter 0–100 ({ctx['as_of']}). Siaga = Viral Meter di atas 72 dan porsi judul kontra "
                         "≥60%, atau Viral Meter ≥60 dan porsi kontra ≥50%; Waspada = Viral Meter ≥55; Pantau = di bawah "
@@ -400,7 +401,7 @@ def _tabel(ctx: dict) -> list[dict]:
             "title": b.clip(f"{len(rest)} isu lain: {lv['Waspada']} Waspada, {lv['Pantau']} Pantau"
                             + (f"; judul paling kontra: {worst['short']} (MAS {_mas(worst)})" if worst else ""), 110),
             "rows": [{**_row(i, sum(TABLE_PAGES) + j + 1), "isu": i["label"], "ringkasan": _issue_line(i, 190),
-                      "sumber": _home(i)}
+                      "sumber": _home(i), "_ctx": b.grounding(i["rows"], 3)}
                      for j, i in enumerate(rest)],
             "footnote": f"Level: Waspada = Viral Meter ≥55; Pantau = di bawah 55. Urutan menurut Viral Meter. {MAS_NOTE}"})
     return pages
@@ -430,7 +431,7 @@ def _kritis(ctx: dict, i: dict, k: int, n: int) -> dict:
     rek.append(f"Indikator: porsi berita negatif di bawah {b.fmt(sh['neg'])}% dan Viral Meter di bawah {_vm(i)} "
                "pada edisi berikutnya.")
     return {"type": "lite_isu_kritis", "eyebrow": f"ISU KRITIS {k}/{n}", "title": "ANALISIS & REKOMENDASI",
-            "headline": _isu(i, 120), "vm": i["vm"], "mas": i["mas"], "prs": i["prs"], "prs_indicative": False,
+            "headline": _isu(i, 120), "_ctx": b.grounding(i["rows"], 8), "vm": i["vm"], "mas": i["mas"], "prs": i["prs"], "prs_indicative": False,
             "analisis": [b.clip(t, 300) for t in analisis], "rekomendasi": [b.clip(t, 200) for t in rek],
             "footnote": f"Data {ctx['as_of']}. Sumber: tautan di Tabel Isu; berita daring dan unggahan publik "
                         f"{ctx['period']}. Gauge = Viral Meter isu. {MAS_NOTE}"}
