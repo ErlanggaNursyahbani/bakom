@@ -5,13 +5,13 @@ import type { NextConfig } from "next";
  * per-request CSP nonce, so everything renders dynamically. See docs/CONTRACT.md.
  */
 /**
- * OLR pattern (branch imac/olr-test only): this Vercel build serves the client-rendered UI itself — only the
- * *.olr.tsx / *.olr.ts files are routes (and no proxy.ts / instrumentation.ts) — and rewrites every /api/* call to
- * the iMac test server, instead of redirecting everything to the iMac. Off everywhere else (main, the iMac builds),
- * so their config is unchanged. See src/lib/olr/README.md.
+ * OLR pattern (every Vercel build): Vercel serves the client-rendered UI itself — only the *.olr.tsx / *.olr.ts
+ * files are routes (and no proxy.ts / instrumentation.ts) — and rewrites every /api/* call to the iMac server
+ * (Tailscale Funnel, path /olrnext -> the iMac web server), where the data and the database live. The iMac builds
+ * (no VERCEL) are the classic server-rendered app plus that JSON API. See src/lib/olr/README.md.
  */
-const OLR_TEST = !!process.env.VERCEL && (process.env.BAKOM_OLR_TEST === "1" || process.env.VERCEL_GIT_COMMIT_REF === "imac/olr-test");
-const OLR_API = "https://imac-social-media.tailb14351.ts.net:10000/olrtest/api/:path*";
+const OLR_TEST = !!process.env.VERCEL;
+const OLR_API = "https://imac-social-media.tailb14351.ts.net:10000/olrnext/api/:path*";
 
 const nextConfig: NextConfig = {
   // Inlined into every bundle (proxy.ts reads it) only on the test build.
@@ -36,11 +36,6 @@ const nextConfig: NextConfig = {
   // K/L Watch moved from /tokoh (revamp, Oct 2026); old links and bookmarks keep working (308).
   async redirects() {
     return [
-      // Server and database live on the iMac (Oct 2026). On Vercel this app only sends the browser there, through the
-      // iMac's Tailscale Funnel. A redirect, not a rewrite: proxying every request through Vercel made pages hang.
-      ...(process.env.VERCEL && !OLR_TEST
-        ? [{ source: "/:path*", destination: "https://imac-social-media.tailb14351.ts.net:10000/:path*", permanent: false }]
-        : []),
       { source: "/tokoh", destination: "/kl", permanent: true },
       { source: "/tokoh/:path*", destination: "/kl/:path*", permanent: true },
     ];
