@@ -20,8 +20,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // Kept from the time Vercel proxied to the iMac; harmless.
-  experimental: { serverActions: { allowedOrigins: ["bakom-comint.vercel.app"] } },
+  // Vercel proxies to the iMac and Tailscale Funnel rewrites x-forwarded-host to its own name, so server actions
+  // arrive with a vercel.app origin. *.vercel.app covers the preview URLs; the session cookie is SameSite and
+  // vercel.app is on the public suffix list, so another project's site cannot post with it.
+  experimental: { serverActions: { allowedOrigins: ["bakom-comint.vercel.app", "*.vercel.app"] } },
   // K/L Watch moved from /tokoh (revamp, Oct 2026); old links and bookmarks keep working (308).
   async redirects() {
     return [
