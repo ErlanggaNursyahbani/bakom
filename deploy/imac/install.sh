@@ -13,7 +13,7 @@ set -o pipefail
 
 REPO_SLUG="ErlanggaNursyahbani/bakom"
 REPO="${BAKOM_DIR:-$HOME/bakom}"
-LABELS="feed search daily-report deliver report-worker"
+LABELS="feed search daily-report deliver report-worker backup"
 KEYCHAIN_ITEMS="bakom-neon-url bakom-typesafe bakom-apify bakom-citizen-hmac"
 # Same PATH the plists give the jobs (feed, search, daily-report and report-worker put ~/.local/bin first for claude).
 PLIST_PATH="$HOME/.local/bin:$HOME/.npm-global/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
