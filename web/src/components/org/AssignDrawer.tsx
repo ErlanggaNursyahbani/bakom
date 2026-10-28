@@ -4,7 +4,6 @@ import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, UserPlus } from "lucide-react";
 import { Button, Chip, Drawer, useToast } from "@/components/ui";
-import { assignOrgAction } from "@/lib/org/actions";
 import {
   dueAt,
   SLA_LABEL,
@@ -15,6 +14,7 @@ import {
 import { DEPUTI, UNITS, unitOf, type UnitKey } from "@/lib/org/units";
 import { fmtDate, fmtDateTime } from "@/lib/format";
 import { fieldCls } from "./field";
+import { useOrgActions } from "./OrgActions";
 
 export interface AssignProps {
   /** Edition the item comes from (e.g. the Overview's `arahanDate`), YYYY-MM-DD. */
@@ -61,6 +61,7 @@ export function AssignDrawerButton({
   const [pending, startTransition] = useTransition();
   const { toast } = useToast();
   const router = useRouter();
+  const actions = useOrgActions();
   const ids = { pic: useId(), support: useId() };
 
   const label = assigned ? unitOf(assigned).short : null;
@@ -74,7 +75,7 @@ export function AssignDrawerButton({
   function save() {
     setError(null);
     startTransition(async () => {
-      const res = await assignOrgAction({
+      const res = await actions.assign({
         ...item,
         pic,
         support: support || null,
@@ -86,7 +87,8 @@ export function AssignDrawerButton({
         `Ditugaskan ke ${unitOf(pic).name} · lihat di Organisasi Deputi I`,
         "success",
       );
-      router.refresh();
+      if (actions.refresh) actions.refresh();
+      else router.refresh();
     });
   }
 
