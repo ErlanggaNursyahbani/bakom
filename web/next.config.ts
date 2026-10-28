@@ -20,6 +20,15 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // Server and database live on the iMac (Oct 2026). On Vercel this app only forwards every path there, through the
+  // iMac's Tailscale Funnel, so the bakom-comint.vercel.app address keeps working.
+  ...(process.env.VERCEL && {
+    async rewrites() {
+      return { beforeFiles: [{ source: "/:path*", destination: "https://imac-social-media.tailb14351.ts.net:10000/:path*" }] };
+    },
+  }),
+  // Server actions posted through that forward arrive with the Vercel origin.
+  experimental: { serverActions: { allowedOrigins: ["bakom-comint.vercel.app"] } },
   // K/L Watch moved from /tokoh (revamp, Oct 2026); old links and bookmarks keep working (308).
   async redirects() {
     return [
