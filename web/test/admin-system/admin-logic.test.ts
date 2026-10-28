@@ -18,7 +18,8 @@ import {
   runState,
   sourceState,
 } from "@/lib/admin/health";
-import { checkCreate, checkCredentialReset, checkRoleChange, checkSetActive, generateTempPassword, tierRules, usersHeadline } from "@/lib/admin/rules";
+import { checkCreate, checkCredentialReset, checkRoleChange, checkSetActive, tierRules, usersHeadline } from "@/lib/admin/rules";
+import { generateTempPassword } from "@/lib/admin/temp-password";
 import { describeUserAgent, sessionRef } from "@/lib/admin/sessions";
 import { parseFormNumber, sessionSchema, viralFromForm, viralProblem } from "@/lib/admin/settings-form";
 import { DEFAULT_VIRAL_CONFIG } from "@/lib/viral";

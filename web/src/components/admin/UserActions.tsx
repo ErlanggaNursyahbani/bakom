@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { KeyRound, ShieldOff, UserCheck, UserCog, UserX } from "lucide-react";
 import { Button, Dialog } from "@/components/ui";
 import type { ButtonVariant } from "@/components/ui/Button";
-import { updateUserAction } from "@/lib/admin/actions";
+import { useAdminActions } from "./AdminActions";
 import { ROLE_LABEL, type Role } from "@/lib/auth/capabilities";
 import { FormError, SecretReveal, SubmitButton, inputCls, useResultToast } from "./Form";
 
@@ -175,7 +175,7 @@ function ConfirmForm({
   onDone: () => void;
   onSecret: () => void;
 }) {
-  const [state, action] = useActionState(updateUserAction, {});
+  const [state, action] = useActionState(useAdminActions().updateUser, {});
   const ok = useResultToast(state);
   useEffect(() => {
     if (!ok) return;

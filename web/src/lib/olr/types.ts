@@ -430,3 +430,27 @@ export interface OlrOrgPage {
  * (`ok: false` carries the action's message); 401/403 without the session/capability.
  */
 export type OlrOrgActionResult = import("@/lib/org/mutations").OrgActionResult;
+// ---- Sistem, Profil & Knowledge Management (/admin/kesehatan, /admin/log, /admin/pengaturan, /admin/pengguna, /profil, /panduan) ----
+// Payloads are the loaders' results (lib/admin/pages), as JSON; the OLR pages revive the dates and render the same views.
+
+/** GET /api/olr/admin/kesehatan (lihat_log_audit; else 404). */
+export type OlrAdminKesehatan = Json<import("@/lib/admin/pages").KesehatanData>;
+/** GET /api/olr/admin/log?<the page's filters>&item= (lihat_log_audit; else 404). CSV: GET /api/olr/admin/log/export?<filters>. */
+export type OlrAdminLog = Json<import("@/lib/admin/pages").LogData>;
+/** GET /api/olr/admin/pengaturan (Sistem area; read-only without ubah_pengaturan; else 404). */
+export type OlrAdminPengaturan = Json<import("@/lib/admin/pages").PengaturanData>;
+/** GET /api/olr/admin/pengguna?item=<user id> (kelola_pengguna; else 404). Status/search filtering is client-side. */
+export type OlrAdminPengguna = Json<import("@/lib/admin/pages").PenggunaData>;
+/** GET /api/olr/profil (signed in; a temporary password is allowed). */
+export type OlrProfil = Json<import("@/lib/admin/pages").ProfilData>;
+/** GET /api/olr/panduan (signed in). */
+export type OlrPanduan = Json<import("@/lib/admin/pages").PanduanData>;
+
+/**
+ * POST /api/olr/actions/admin/<create-user|update-user|verify-chain|save-viral|save-four-eyes|save-session> and
+ * /api/olr/actions/profil/<change-password|restart-mfa|revoke-session|logout-all>. Body: the form's fields as a JSON
+ * object of strings. 200 = the server action's result (validation errors in `error`); `redirect` = navigate there
+ * (where the server action redirects). 401 not signed in, 404 no capability / unknown action, 400/413/415 bad body.
+ */
+export type OlrActionResult = import("@/lib/admin/form-state").ActionState &
+  import("@/lib/admin/form-state").ChainState & { redirect?: string };
