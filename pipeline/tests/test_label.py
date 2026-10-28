@@ -173,4 +173,4 @@ def test_claude_answer_is_parsed_strictly():
                   f'[{{"i": 0, "level": 3, "gov": false, "issue": "x"}}, {ok}]',
                   "tidak bisa"):
         with pytest.raises((KeyError, ValueError)):
-            label.ask_claude(states, ISSUES, keys, lambda p: reply)
+            label.ask_claude(states, ISSUES, keys, lambda p, reply=reply: reply)

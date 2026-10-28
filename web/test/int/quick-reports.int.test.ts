@@ -21,15 +21,25 @@ vi.mock("@/lib/auth", async () => {
 
 const { createQuickDraftAction, createTopicDraftAction } = await import("@/lib/reports/actions");
 const { sql } = await import("@/lib/db");
+const { PERSONS } = await import("@/components/presiden/model");
 
-/* Fixtures on 2003-06-0x (no other suite uses them): D1 and D2 editions, one issue, one article. */
+/*
+ * Fixtures on 2003-06-xx (no other suite uses them): D1 and D2 editions, one issue, one article. D10 keeps D2 from
+ * being the latest edition (the latest one's news window runs to now), as on a database with real editions.
+ */
 const tag = randomUUID().slice(0, 8);
-const [D1, D2] = ["2003-06-01", "2003-06-02"];
+const [D1, D2, D10] = ["2003-06-01", "2003-06-02", "2003-06-10"];
 const ISSUE = `zz-qr-${tag}`;
 const WORD = `gempaqr${tag}`;
 const KEYWORD = `zebraqr${tag}`;
 const created: string[] = [];
 let userId = "";
+// The President & VP Watch needs both people in officials (seeded reference data); add them on an unseeded DB.
+const PEOPLE = [
+  { slug: PERSONS.presiden.slug, name: "Prabowo Subianto" },
+  { slug: PERSONS.wapres.slug, name: "Gibran Rakabuming Raka" },
+];
+let addedPeople: string[] = [];
 
 async function redirectOf(action: (f: FormData) => Promise<void>, fields: Record<string, string>): Promise<string> {
   const f = new FormData();
@@ -63,7 +73,9 @@ beforeAll(async () => {
   userId = u.id;
   current.user = { ...current.user, id: userId, email: `qr-${tag}@bakom.test`, role: "operator" };
   await sql`insert into editions (date, as_of, provenance) values (${D1}, ${`${D1}T07:00:00+07:00`}, ${sql.json({ pdf: "uji" })}),
-                                                             (${D2}, ${`${D2}T07:00:00+07:00`}, ${sql.json({ pdf: "uji" })})`;
+                                                             (${D2}, ${`${D2}T07:00:00+07:00`}, ${sql.json({ pdf: "uji" })}),
+                                                             (${D10}, ${`${D10}T07:00:00+07:00`}, ${sql.json({ pdf: "uji" })})`;
+  addedPeople = (await sql<{ slug: string }[]>`insert into officials ${sql(PEOPLE)} on conflict (slug) do nothing returning slug`).map((r) => r.slug);
   await sql`insert into issues (key, name, short_name) values (${ISSUE}, ${`Uji ${WORD}`}, ${`Uji ${WORD}`})`;
   await sql`insert into issue_snapshots (edition_date, issue_key, vm, tier, level, kontra_pct, trigger, rank)
             values (${D1}, ${ISSUE}, 70, 'gold', 'siaga', 55, 'Pemicu uji lama', 1),
@@ -81,7 +93,8 @@ afterAll(async () => {
   await sql`delete from recommendations where issue_key = ${ISSUE}`;
   await sql`delete from issue_snapshots where issue_key = ${ISSUE}`;
   await sql`delete from issues where key = ${ISSUE}`;
-  await sql`delete from editions where date in (${D1}, ${D2})`;
+  await sql`delete from editions where date in (${D1}, ${D2}, ${D10})`;
+  if (addedPeople.length) await sql`delete from officials where slug = any(${addedPeople})`;
   await sql`update users set active = false where id = ${userId}`;
   await sql.end();
 });

@@ -308,7 +308,7 @@ def _claude(prompt: str) -> dict:
     result = re.sub(r"^```(?:json)?\s*|\s*```$", "", result.strip())
     out = json.loads(result)
     if not isinstance(out, dict):
-        raise ValueError("jawaban bukan objek JSON")
+        raise TypeError("jawaban bukan objek JSON")
     return out
 
 

@@ -22,7 +22,7 @@ import psycopg
 from ..config import WIB
 from ..score import DEFAULT_CAL, STANCE_CUT, compute_vm, log_range
 from . import build_common as b
-from . import charts, scores
+from . import charts, scores, screenshots
 
 GOV = {"presiden", "kementerian", "kemenko", "lembaga", "aparat", "pemda", "bumn"}  # institutions.type of government
 SEJALAN, SELARAS, MENEKAN, NOLABEL = "Sejalan", "Perlu diselaraskan", "Menekan/berbeda arah", "Belum dilabel"
@@ -34,17 +34,17 @@ SPEECH = re.compile(
     r"nyatakan|menyatakan|mengatakan|umumkan|mengumumkan|janji|berjanji|desak|mendesak|dorong|mendorong|tanggapi|"
     r"menanggapi|ingatkan|mengingatkan|soroti|menyoroti|lapor|melaporkan|tetapkan|menetapkan|perintahkan|"
     r"memerintahkan|instruksikan|menginstruksikan|sampaikan|menyampaikan|beberkan|membeberkan|"
-    r"says|said|urges|calls|warns|vows)(?!\w)", re.I)
+    r"says|said|urges|calls|warns|vows)(?!\w)", re.IGNORECASE)
 NUM = r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?"
 FIGURES = [  # (label, pattern): a number with its unit in a statement, for the official-figures table
-    ("Anggaran / bantuan", re.compile(rf"Rp\s?(?:{NUM})\s*(?:ribu|juta|miliar|triliun)?", re.I)),
-    ("Luas", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:ribu\s+|juta\s+)?(?:ha|hektare|hektar)(?!\w)", re.I)),
-    ("Titik panas / titik api", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:titik(?:\s+(?:api|panas))?|hotspot)(?!\w)", re.I)),
-    ("Orang", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:ribu\s+|juta\s+)?(?:orang|jiwa|korban|warga|petugas|tersangka|individu|siswa|pekerja)(?!\w)", re.I)),
-    ("Perusahaan / korporasi", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:perusahaan|korporasi)(?!\w)", re.I)),
-    ("Persentase", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:%|persen)", re.I)),
-    ("Wilayah", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:provinsi|kabupaten(?:/kota)?|kab/kota|kota|desa|kecamatan)(?!\w)", re.I)),
-    ("Tonase", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:ribu\s+|juta\s+)?ton(?!\w)", re.I)),
+    ("Anggaran / bantuan", re.compile(rf"Rp\s?(?:{NUM})\s*(?:ribu|juta|miliar|triliun)?", re.IGNORECASE)),
+    ("Luas", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:ribu\s+|juta\s+)?(?:ha|hektare|hektar)(?!\w)", re.IGNORECASE)),
+    ("Titik panas / titik api", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:titik(?:\s+(?:api|panas))?|hotspot)(?!\w)", re.IGNORECASE)),
+    ("Orang", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:ribu\s+|juta\s+)?(?:orang|jiwa|korban|warga|petugas|tersangka|individu|siswa|pekerja)(?!\w)", re.IGNORECASE)),
+    ("Perusahaan / korporasi", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:perusahaan|korporasi)(?!\w)", re.IGNORECASE)),
+    ("Persentase", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:%|persen)", re.IGNORECASE)),
+    ("Wilayah", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:provinsi|kabupaten(?:/kota)?|kab/kota|kota|desa|kecamatan)(?!\w)", re.IGNORECASE)),
+    ("Tonase", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:ribu\s+|juta\s+)?ton(?!\w)", re.IGNORECASE)),
 ]
 
 
@@ -55,6 +55,9 @@ def build(con: psycopg.Connection, day: str, params: dict) -> dict:
         s["slide"] = 8 + (s["no"] - 1) // 2  # cover + 6 slides before the first statement slide
     pages = [_ringkasan(ctx), _perubahan(ctx), _vm(ctx), _kuadran(ctx), _posisi(ctx), _daftar(ctx)]
     cards = [_card(ctx, s) for s in st]
+    for c, shot in zip(cards, screenshots.headline_shots([(b.direct_url(s["a"]), s["a"]["title"]) for s in st])):
+        if shot:
+            c["screenshot"] = shot  # else the card keeps its text crop
     n_pages = max(1, math.ceil(len(cards) / 2))
     pages += [_pernyataan(ctx, cards[2 * i:2 * i + 2], i + 1, n_pages) for i in range(n_pages)]
     # riskiest statement per speaker, riskiest first
@@ -177,8 +180,8 @@ def speaks(a: dict, pattern: re.Pattern) -> int | None:
     right after a speech verb ("..., kata Kepala BNPB"). The position (title first) or None when it does not speak."""
     for off, t in ((0, a["title"]), (1000, a["snippet"] or "")):
         for m in pattern.finditer(t):
-            if (re.match(rf"[^,;.]{{0,60}}?(?::|[\"“”]|{SPEECH.pattern})", t[m.end():], re.I)
-                    or re.search(rf"{SPEECH.pattern}\s+(?:\w+\s+){{0,2}}$", t[:m.start()], re.I)):
+            if (re.match(rf"[^,;.]{{0,60}}?(?::|[\"“”]|{SPEECH.pattern})", t[m.end():], re.IGNORECASE)
+                    or re.search(rf"{SPEECH.pattern}\s+(?:\w+\s+){{0,2}}$", t[:m.start()], re.IGNORECASE)):
                 return off + m.start()
     return None
 
@@ -435,8 +438,10 @@ def _pernyataan(ctx: dict, cards: list[dict], i: int, n: int) -> dict:
     names = list(dict.fromkeys(c["label"] for c in cards))
     title = f"{' dan '.join(names)}: {cards[0]['headline']}" if cards else "Belum ada pernyataan pejabat di edisi ini"
     return {"type": "pj_pernyataan", "eyebrow": f"Pernyataan · {i}/{n}", "title": b.clip(title, 90), "cards": cards,
-            "footnote": _foot(ctx, f"{_news(ctx)}; potongan teks = judul berita (tangkapan layar belum diambil); "
-                                   "arah dari sikap judul, dampak dari sentimen judul yang menyebut penutur")}
+            "footnote": _foot(ctx, f"{_news(ctx)}; " + ("tangkapan layar = laman berita saat laporan dibuat, potongan teks bila "
+                                   "laman tak dapat diambil" if any(c.get("screenshot") for c in cards) else
+                                   "potongan teks = judul berita (tangkapan layar belum diambil)")
+                                   + "; arah dari sikap judul, dampak dari sentimen judul yang menyebut penutur")}
 
 
 def _komentar(ctx: dict, s: dict | None, i: int) -> dict:

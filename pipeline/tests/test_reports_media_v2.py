@@ -39,13 +39,13 @@ def test_20okt_media_summary_still_uses_its_own_score():
 
 # ---------------------------------------------------------------------------- DB builder (build_media_v2), no DB
 
-import copy  # noqa: E402
-import re  # noqa: E402
-from datetime import datetime  # noqa: E402
+import copy
+import re
+from datetime import datetime
 
-from bakom_pipeline.config import WIB  # noqa: E402
-from bakom_pipeline.reports import build_common as b  # noqa: E402
-from bakom_pipeline.reports import build_media_v2 as v2  # noqa: E402
+from bakom_pipeline.config import WIB
+from bakom_pipeline.reports import build_common as b
+from bakom_pipeline.reports import build_media_v2 as v2
 
 
 class FakeCon:
@@ -71,6 +71,23 @@ def test_jabatan_joins_successive_holders_and_names_translate_to_postgres():
     rx = re.compile(r"(?<!\w)(?:Prabowo\s+Subianto|K\.\s+Shanmugam|Prabowo)(?!\w)")
     assert v2.variants(rx) == ["Prabowo Subianto", "K. Shanmugam", "Prabowo"]
     assert v2.pg_regex(rx) == r"\m(?:Prabowo\s+Subianto|K\.\s+Shanmugam|Prabowo)\M"
+    s = next(o for o in OFFICIALS if o["slug"] == "s")
+    assert v2.variants(s["pattern"]) == ["Kepala Badan Komunikasi Pemerintah", "Syahganda Nainggolan", "Kepala Bakom",
+                                         "Nainggolan", "Syahganda"]  # titles of the current holder only, guards dropped
+    assert "Kepala Bakom" not in v2.variants(next(o for o in OFFICIALS if o["slug"] == "q")["pattern"])  # former
+
+
+def test_sql_blanks_guarded_titles_without_lookbehinds():
+    off = b.officials(FakeCon([
+        {"slug": "z", "name": "Zulkifli Hasan", "position": "Menko Pangan", "institution_abbr": "Kemenko Pangan"},
+        {"slug": "h", "name": "Hanif Faisol Nurofiq", "position": "Wakil Menko Pangan", "institution_abbr": "Kemenko Pangan"}]))
+    _, p = v2._sql(off, off, datetime(2026, 7, 1, tzinfo=WIB), datetime(2026, 10, 1, tzinfo=WIB), {})
+    assert "(?<!" not in p["anypat"] + p["blank"]  # Postgres lookbehinds are slow
+    py = lambda pg: re.compile(pg.replace(r"\m", r"(?<!\w)").replace(r"\M", r"(?!\w)"))
+    blank = lambda t: " ".join(py(p["blank"]).sub(" ", t).split())
+    assert blank("mantan Menko Pangan bicara") == "bicara"
+    assert blank("Wakil Menko Pangan bicara") == "Wakil Menko Pangan bicara"  # a title itself
+    assert blank("Menko Pangan Zulkifli Hasan bicara") == "Menko Pangan bicara"
 
 
 def _agg(wk, mo, cluster, n, num, den, ns=None):

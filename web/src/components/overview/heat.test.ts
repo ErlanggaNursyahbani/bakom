@@ -14,6 +14,8 @@ describe("HEAT mirror", () => {
     // Dark is the :root default; light overrides under [data-theme="light"].
     const light = css.indexOf(':root[data-theme="light"]');
     const read = (from: number, tier: string, n: number) =>
+      // Test-only: tier and n are this file's constants.
+      // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp
       new RegExp(`--heat-${tier}-${n}:\\s*(#[0-9a-f]{6})`, "i").exec(css.slice(from))?.[1].toLowerCase();
     for (const tier of TIERS) {
       expect([read(light, tier, 1), read(light, tier, 2)]).toEqual(HEAT.light[tier]);

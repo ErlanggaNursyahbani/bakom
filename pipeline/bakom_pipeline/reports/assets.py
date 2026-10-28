@@ -32,7 +32,7 @@ COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 UA = "BakomCOMINT-reports/0.1 (https://github.com/ErlanggaNursyahbani/bakom; report image credits)"
 BROWSER_UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
               "(KHTML, like Gecko) Chrome/130.0 Safari/537.36")
-FREE_LICENSE = re.compile(r"public domain|^pd|^cc0|^cc[ -]by", re.I)
+FREE_LICENSE = re.compile(r"public domain|^pd|^cc0|^cc[ -]by", re.IGNORECASE)
 MIN_LOGO_PX = 32
 
 
@@ -110,9 +110,9 @@ def fetch_tokoh(force: bool = False) -> dict:
     reg = _load(TOKOH)
     with httpx.Client(headers={"User-Agent": UA}, timeout=30, follow_redirects=True) as http:
         for name, e in reg.items():
-            if e.get("file") and (force or not (e.get("local") and (TOKOH / e["local"]).exists())):
-                if not _commons(http, e["file"], TOKOH, _slug(name), e):
-                    e["local"] = None
+            if (e.get("file") and (force or not (e.get("local") and (TOKOH / e["local"]).exists()))
+                    and not _commons(http, e["file"], TOKOH, _slug(name), e)):
+                e["local"] = None
     _save(TOKOH, reg)
     return reg
 
@@ -155,9 +155,9 @@ def _icon_px(data: bytes) -> int | None:
 def _icon_candidates(page: str, base: str) -> list[str]:
     """apple-touch-icon first, then <link rel=icon> by declared size (largest first), then /favicon.ico."""
     found = []
-    for tag in re.findall(r"<link\b[^>]*>", page, re.I):
-        rel = re.search(r'rel\s*=\s*["\']?([^"\'>]+)', tag, re.I)
-        href = re.search(r'href\s*=\s*["\']?([^"\'\s>]+)', tag, re.I)
+    for tag in re.findall(r"<link\b[^>]*>", page, re.IGNORECASE):
+        rel = re.search(r'rel\s*=\s*["\']?([^"\'>]+)', tag, re.IGNORECASE)
+        href = re.search(r'href\s*=\s*["\']?([^"\'\s>]+)', tag, re.IGNORECASE)
         if not rel or not href or "icon" not in rel.group(1).lower() or "mask-icon" in rel.group(1).lower():
             continue
         sizes = [int(n) for n in re.findall(r"(\d+)x\d+", tag)]

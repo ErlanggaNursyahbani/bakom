@@ -1,6 +1,6 @@
 """Citizen pseudonymisation, per-source raw retention, the DB retention prune and the Prefect entry point."""
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import psycopg
 import pytest
@@ -51,7 +51,7 @@ def test_scrub_refuses_a_weak_key_even_without_handles():
 
 def test_citizen_raw_is_pseudonymised_and_kept_7_days(tmp_path, monkeypatch):
     monkeypatch.setenv("CITIZEN_HMAC_KEY", KEY)
-    ts = datetime(2026, 10, 21, 1, tzinfo=timezone.utc)
+    ts = datetime(2026, 10, 21, 1, tzinfo=UTC)
     ingest.persist_raw("x", [{"handle": "@wargabiasa", "text": "t"}], ts, tmp_path)
     line = json.loads((tmp_path / "x" / "2026-10-21.jsonl").read_text())
     assert line["handle"] == pseudonymise("wargabiasa", KEY)

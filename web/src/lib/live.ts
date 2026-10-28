@@ -40,6 +40,8 @@ export function mentionMatcher(name: string): RegExp {
   const alts = nameVariants(name)
     .map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+"))
     .join("|");
+  // Names come from the officials table and are regex-escaped above.
+  // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp
   return new RegExp(`(?<![\\p{L}\\p{N}])(?:${alts})(?![\\p{L}\\p{N}])`, "iu");
 }
 

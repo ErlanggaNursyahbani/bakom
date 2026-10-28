@@ -51,7 +51,8 @@ services:
       SESSION_SECRET: ${SESSION_SECRET:?}
       TOTP_ENC_KEY: ${TOTP_ENC_KEY:?}
       # Brief PDFs: Chromium lives in pdf-renderer and prints the internal print URL.
-      PDF_BROWSER_WS_ENDPOINT: ws://pdf-renderer:3000/
+      # Plain ws on purpose: pdf-renderer is reachable only on the internal `pdf` network, never published.
+      PDF_BROWSER_WS_ENDPOINT: ws://pdf-renderer:3000/ # nosemgrep: javascript.lang.security.detect-insecure-websocket.detect-insecure-websocket
       PDF_RENDER_BASE_URL: http://web:3000
     networks: [app, backend, pdf]
     depends_on:

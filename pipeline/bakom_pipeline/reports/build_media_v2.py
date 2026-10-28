@@ -196,9 +196,9 @@ def _peta_sentimen(ctx: dict) -> dict:
     overall = {"title": "SECARA KESELURUHAN", "pos": sh["pos"], "neu": sh["neu"], "neg": sh["neg"], "score": m or 0,
                "center": _s(m), "score_caption": "Media Agenda Score", "legend": {"pos": "Judul pro pemerintah",
                                                                                    "neu": "Netral", "neg": "Judul kontra pemerintah"},
-               "bullets": [f"Angka tengah lingkaran = Media Agenda Score (MAS) {_s(m)}: arah judul berita menurut redaksi, "
-                           f"berbobot porsi berita tiap media; {b.fmt(s['counts']['labelled'], 0)} dari "
-                           f"{b.fmt(len(ctx['rows']), 0)} judul berlabel.",
+               "bullets": [(f"Angka tengah lingkaran = Media Agenda Score (MAS) {_s(m)}: arah judul berita menurut redaksi, "
+                            f"berbobot porsi berita tiap media; {b.fmt(s['counts']['labelled'], 0)} dari "
+                            f"{b.fmt(len(ctx['rows']), 0)} judul berlabel."),
                            f"{b.fmt(sh['pos'])}% judul pro pemerintah, terbanyak di " + ", ".join(pro) + ".",
                            f"{b.fmt(sh['neg'])}% judul kontra, terbanyak di " + ", ".join(kontra) + "."]}
     rows = [{"label": c["label"], "neg": round(c["shares"]["neg"]), "neu": round(c["shares"]["neu"]),
@@ -491,12 +491,12 @@ def _medsos_lanjutan(ctx: dict) -> dict:
     notes = [f"{b.fmt(len(ctx['posts']), 0)} unggahan publik dalam 24 jam terpetakan ke {len(by_issue)} isu; "
              f"sepekan terakhir {b.fmt(len(ctx['posts_7d']), 0)} unggahan"
              + (f", terbanyak pada {b.short(peak[0])} ({b.fmt(len(peak[1]), 0)} unggahan)." if peak else "."),
-             f"Komentar warga, PRS (Public Reaction Score), dan narasi unggahan: {b.PENDING.lower()}; angka di halaman ini "
-             "hanya volume dan interaksi."]
+             (f"Komentar warga, PRS (Public Reaction Score), dan narasi unggahan: {b.PENDING.lower()}; angka di halaman ini "
+              "hanya volume dan interaksi.")]
     if rows:
         notes.insert(1, f"Interaksi tertinggi ada di isu {rows[0]['isu']} ({rows[0]['interaksi']} interaksi pada satu unggahan).")
     return {"type": "medsos_lanjutan",
-            "header": bm._header("PERCAKAPAN MEDIA SOSIAL (LANJUTAN)", f"Unggahan dengan interaksi tertinggi per isu; "
+            "header": bm._header("PERCAKAPAN MEDIA SOSIAL (LANJUTAN)", "Unggahan dengan interaksi tertinggi per isu; "
                                  "komentar warga belum terhubung", "globe-chat"),
             "comments_title": f"KOMENTAR TERATAS · komentar warga per isu: {b.PENDING.lower()} (komentar belum dihimpun)",
             "comments": [],
@@ -521,7 +521,7 @@ def _pangsa(ctx: dict) -> dict:
     x_max, x_step = bm._nice(max((r["pos"] + r["neu"] + r["neg"] for r in rows), default=1), 4)
     bullets = [", ".join(f"{r['label']} ({b.fmt(r['pct'])}%)" for r in rows[:4]) + " paling sering disebut."] if rows else []
     pro = sorted(rows, key=lambda r: -r["score"])[:3]
-    bullets += [f"MAS tertinggi: " + ", ".join(f"{r['label']} ({_s(r['score'])})" for r in pro) + "."] if pro else []
+    bullets += ["MAS tertinggi: " + ", ".join(f"{r['label']} ({_s(r['score'])})" for r in pro) + "."] if pro else []
     bakom = next((r for r in rows if r["label"] == "Bakom"), None)
     bullets += [f"Bakom disebut {b.fmt(bakom['pct'])}% dari sebutan lembaga (MAS {_s(bakom['score'])})."] if bakom else []
     return {"title": "2 · PANGSA SUARA KEMENTERIAN/LEMBAGA", "caption": "Persen sebutan · Media Agenda Score (MAS)",
@@ -622,8 +622,9 @@ def pg_regex(rx: re.Pattern) -> str:
 
 def variants(rx: re.Pattern) -> list[str]:
     r"""The names a build_common._words pattern matches, single-spaced: r'(?<!\w)(?:Prabowo\s+Subianto|Prabowo)(?!\w)'
-    -> ['Prabowo Subianto', 'Prabowo']."""
-    alts = rx.pattern.removeprefix(r"(?<!\w)(?:").removesuffix(r")(?!\w)").split("|")
+    -> ['Prabowo Subianto', 'Prabowo'] (the guards around a title, b.ALIAS_PRE / b.ALIAS_POST, are dropped)."""
+    pat = rx.pattern.replace(b.ALIAS_PRE, "").replace(b.ALIAS_POST, "")
+    alts = pat.removeprefix(r"(?<!\w)(?:").removesuffix(r")(?!\w)").split("|")
     return [re.sub(r"\\(.)", r"\1", a.replace(r"\s+", " ")) for a in alts]
 
 
@@ -633,9 +634,17 @@ def _sql(officials: list[dict], gov: list[dict], start: datetime, end: datetime,
     far cheaper in Postgres than one regex per official."""
     names = [(v, jabatan_of(o["position"])) for o in gov for v in variants(o["pattern"])]
     allfull = "|".join(f"(?:{pg_regex(o['full'])})" for o in officials)
-    anypat = "|".join(f"(?:{pg_regex(o['pattern'])})" for o in gov)
+    # Postgres lookbehinds are slow, so the titles lose their ALIAS_PRE guard and a title after a guard word ("mantan
+    # Kapolri", "Wakil Menko Pangan" unless that is a title itself) is blanked with the full names instead
+    anypat = "|".join(f"(?:{pg_regex(o['pattern']).replace(b.ALIAS_PRE, '')})" for o in gov)
+    titles = [t for o in gov for t in o.get("titles", [])]
+    after: dict[tuple, list[str]] = {}
+    for w in b.ALIAS_PREFIXES:
+        after.setdefault(tuple(t for t in titles if f"{w} {t}" not in titles), []).append(w)
+    prefixed = "|".join(rf"\m(?:{'|'.join(ws)})\s+{pg_regex(b._words(list(ts)))}" for ts, ws in after.items() if ts)
     p = {"nv": [n for n, _ in names], "nj": [j for _, j in names], "wo": list(weights), "ww": list(weights.values()),
-         "start": start, "end": end, "allfull": allfull, "anypat": anypat, "capfull": f"({allfull})", "cappat": f"({anypat})"}
+         "start": start, "end": end, "allfull": allfull, "anypat": anypat, "capfull": f"({allfull})", "cappat": f"({anypat})",
+         "blank": f"{allfull}|{prefixed}" if prefixed else allfull}
     case = _cluster_case(p)
     sql = f"""
 with n(v, jabatan) as (select * from unnest(%(nv)s::text[], %(nj)s::text[])),
@@ -644,7 +653,7 @@ a as (select distinct on (lower(title), lower(coalesce(outlet, ''))) id, title, 
              title || ' ' || coalesce(snippet, '') as t, {case} as cluster
       from articles where published_at > %(start)s and published_at <= %(end)s and title is not null
       order by lower(title), lower(coalesce(outlet, '')), published_at, id),
-x as materialized (select a.*, regexp_replace(a.t, %(allfull)s, ' ', 'g') as bt from a where a.t ~ %(anypat)s),
+x as materialized (select a.*, regexp_replace(a.t, %(blank)s, ' ', 'g') as bt from a where a.t ~ %(anypat)s),
 hit as (select x.id, (regexp_matches(x.t, %(capfull)s, 'g'))[1] as v from x
         union all select x.id, (regexp_matches(x.bt, %(cappat)s, 'g'))[1] from x),
 m as materialized (
@@ -725,14 +734,14 @@ def series(rows: list[dict], officials: list[dict], cluster_names: dict[str, str
     holders: dict[str, list[dict]] = {}
     for o in _gov(officials):
         holders.setdefault(jabatan_of(o["position"]), []).append(o)
+    cell = lambda acc, th: {"mas": _mas_of(acc.get("num"), acc.get("den")), "n": int(acc.get("n", 0)),
+                            "ns": int(acc.get("ns", 0)), "npos": int(acc.get("npos", 0)),
+                            "nneg": int(acc.get("nneg", 0)), "ind": 0 < acc.get("ns", 0) < th}
+    kl = lambda d, th: sorted(({"key": k, "name": cluster_names.get(k, k), **cell(acc, th)} for k, acc in d.items()),
+                              key=lambda x: -x["n"])
     out = []
     for name, j in jab.items():
         hs = sorted(holders.get(name, []), key=lambda o: not re.search(r"\d{4}", o["position"]))
-        cell = lambda acc, th: {"mas": _mas_of(acc.get("num"), acc.get("den")), "n": int(acc.get("n", 0)),
-                                "ns": int(acc.get("ns", 0)), "npos": int(acc.get("npos", 0)),
-                                "nneg": int(acc.get("nneg", 0)), "ind": 0 < acc.get("ns", 0) < th}
-        kl = lambda d, th: sorted(({"key": k, "name": cluster_names.get(k, k), **cell(acc, th)} for k, acc in d.items()),
-                                  key=lambda x: -x["n"])
         out.append({"jabatan": name, "holders": hs, "holder": " → ".join(o["name"] for o in hs) or name,
                     "photo": hs[-1]["name"] if hs else name, "institution": hs[-1]["institution_abbr"] if hs else None,
                     "weeks": [cell(acc, IND_WEEK) for acc in j["weeks"]],

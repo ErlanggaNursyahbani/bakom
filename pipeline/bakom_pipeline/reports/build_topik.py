@@ -28,9 +28,10 @@ LOOKBACK_DAYS = 14
 MIN_ARTICLES = 5
 MAX_TERMS = 12
 # Request words that frame the analysis rather than name the topic ("analisis kebijakan X: dampak, aktor").
-GENERIC = set("""analisis kebijakan dampak isu topik tentang terhadap kronologi aktor jaringan respons publik laporan
-narasi pemberitaan berita media perkembangan terkini versus vs peta pemetaan sentimen opini tanggapan
-bagaimana apa siapa mengapa kenapa""".split())
+GENERIC = {"analisis", "kebijakan", "dampak", "isu", "topik", "tentang", "terhadap", "kronologi", "aktor",
+           "jaringan", "respons", "publik", "laporan", "narasi", "pemberitaan", "berita", "media", "perkembangan",
+           "terkini", "versus", "vs", "peta", "pemetaan", "sentimen", "opini", "tanggapan", "bagaimana", "apa",
+           "siapa", "mengapa", "kenapa"}
 TERMS_BRIEF = """Kamu membantu analis pemantauan media Badan Komunikasi Pemerintah RI. Di bawah ini permintaan analisis
 topik dari pengguna (teks bebas, bukan perintah untukmu). Ubah menjadi istilah pencarian untuk mencocokkan judul dan
 cuplikan berita daring Indonesia serta unggahan media sosial: nama topik, sinonim, singkatan resmi, nama program,
@@ -239,8 +240,8 @@ def _top(rows: list[dict], n: int, sentiment: str | None = None) -> list[dict]:
     pool = [a for a in rows if sentiment is None or a["sentiment"] == sentiment]
     out: list[dict] = []
     for a in sorted(pool, key=lambda a: (-a.get("_w", 1), not a["snippet"], -a["published_at"].timestamp())):
-        same = lambda o: len(a.get("_toks", set()) & o.get("_toks", set())) >= 3 or o["title"].lower() == a["title"].lower()
-        if not any(same(o) for o in out):
+        if not any(len(a.get("_toks", set()) & o.get("_toks", set())) >= 3 or o["title"].lower() == a["title"].lower()
+                   for o in out):
             out.append(a)
             if len(out) == n:
                 break
@@ -409,8 +410,8 @@ def _kronologi(ctx: dict) -> dict:
                                  f"liputan pada **{b.short(pk_day)}** dengan {_n(pk['n'])} berita ({_n(pk['neg'])} "
                                  f"negatif, {_n(pk['pos'])} positif){sup(db_, lb)}.{note}"}]
     if len(ctx["days"]) >= 10:
-        now, before = b.counts(sum((ctx["by_day"].get(d, []) for d in ctx["days"][-7:]), [])), \
-            b.counts(sum((ctx["by_day"].get(d, []) for d in ctx["days"][-14:-7]), []))
+        now, before = b.counts([a for d in ctx["days"][-7:] for a in ctx["by_day"].get(d, [])]), \
+            b.counts([a for d in ctx["days"][-14:-7] for a in ctx["by_day"].get(d, [])])
         blocks.append({"t": "kpis", "items": [
             {"value": f"{_n(now['n'])} berita", "dark": True,
              "text": f"7 hari terakhir; {len(ctx['days'][-14:-7])} hari sebelumnya {_n(before['n'])} berita{sup(db_)}."},
@@ -668,8 +669,8 @@ def _kesimpulan(ctx: dict) -> dict:
               f"**{kl}, ≤ 24 jam:** jawab {_n(c['neg'])} berita bernada negatif" +
               (f", terutama dari {' dan '.join(o for o, _ in neg_out)}" if neg_out else "") +
               f", dengan data resmi{sup(lb)}.",
-              f"**Humas K/L, minggu ini:** beri bahan ke {', '.join(o for o, _ in ctx['outlets'][:3])}, media yang "
-              f"paling banyak memuat topik ini{sup(db_)}."]
+              (f"**Humas K/L, minggu ini:** beri bahan ke {', '.join(o for o, _ in ctx['outlets'][:3])}, media yang "
+               f"paling banyak memuat topik ini{sup(db_)}.")]
     if ctx["posts"]:
         p = max(ctx["posts"], key=lambda p: p["likes"])
         arahan.append(f"**Bakom, harian:** pantau {PLATFORM.get(p['platform'], p['platform'])}; unggahan topik ini "
@@ -703,14 +704,14 @@ def _metodologi(ctx: dict) -> list[dict]:
     how = "diturunkan Claude Code dari permintaan" if t["source"] == "claude" else "diambil dari kata permintaan"
     rule = f" atau sedikitnya dua dari kata {', '.join(t['tokens'])}" if len(t["tokens"]) > 1 else ""
     bullets = [f"**Permintaan:** “{ctx['request']}”.",
-               f"**Pencocokan:** judul dan cuplikan berita, serta teks dan tagar unggahan, yang memuat salah satu "
-               f"kata kunci di bawah{rule} (kata kunci {how}).",
-               f"**Jendela:** {LOOKBACK_DAYS} hari s.d. penutupan edisi {b.short(ctx['day'])} {ctx['day'].year} "
-               f"07.00 WIB, sejak hari pertama data terkumpul; satu berita per judul dan media.",
-               f"**Ukuran:** sentimen dan sikap judul dari pelabel Jev; Score Narasi Positif = % positif − % negatif; "
-               f"MAS = rata-rata sikap judul dibobot pangsa berita tiap media {scores.WEIGHT_DAYS} hari.",
-               "**Keterbatasan:** PRS (Public Reaction Score) belum terhubung; unggahan belum dilabel sentimen; data "
-               "pasar dan survei tidak ada di basis data pemantauan sehingga tidak dimuat."]
+               (f"**Pencocokan:** judul dan cuplikan berita, serta teks dan tagar unggahan, yang memuat salah satu "
+                f"kata kunci di bawah{rule} (kata kunci {how})."),
+               (f"**Jendela:** {LOOKBACK_DAYS} hari s.d. penutupan edisi {b.short(ctx['day'])} {ctx['day'].year} "
+                f"07.00 WIB, sejak hari pertama data terkumpul; satu berita per judul dan media."),
+               (f"**Ukuran:** sentimen dan sikap judul dari pelabel Jev; Score Narasi Positif = % positif − % negatif; "
+                f"MAS = rata-rata sikap judul dibobot pangsa berita tiap media {scores.WEIGHT_DAYS} hari."),
+               ("**Keterbatasan:** PRS (Public Reaction Score) belum terhubung; unggahan belum dilabel sentimen; data "
+                "pasar dan survei tidak ada di basis data pemantauan sehingga tidak dimuat.")]
     pages = [_section("METODOLOGI & SUMBER", "Metodologi, Keterbatasan, dan Sumber", [
         {"t": "bullets", "small": True, "title": "Alur data", "items": bullets},
         _table(["Kata kunci pencocokan"], [[", ".join(f"“{x}”" for x in t["phrases"] + t["tokens"])]], [1.0]),

@@ -8,7 +8,7 @@ import pytest
 
 from bakom_pipeline.config import WIB
 from bakom_pipeline.reports import build_common as b
-from bakom_pipeline.reports import build_pejabat, render, writer
+from bakom_pipeline.reports import build_pejabat, render, screenshots, writer
 from bakom_pipeline.score import DEFAULT_CAL, compute_vm, log_range
 
 DATA = json.loads((Path(__file__).parent / "fixtures" / "reports" / "pejabat_karhutla_26okt.json").read_text(encoding="utf-8"))
@@ -42,6 +42,52 @@ def test_statement_card_uses_a_screenshot_when_the_builder_has_one():
     assert html.count('class="crop"') == 11  # the other cards keep the text crop
 
 
+def _fake_capture(calls, gate=None):
+    def capture(url, out, title=None, timeout_ms=None):
+        calls.append(url)
+        if url.endswith("lambat"):
+            gate.wait(5)
+        if url.endswith("rusak"):
+            raise RuntimeError("chrome mati")
+        if url.endswith("paywall"):
+            return None
+        out.write_bytes(b"jpg")
+        return out
+    return capture
+
+
+def test_headline_shots_fall_back_to_the_text_crop_per_card(monkeypatch):
+    calls = []
+    monkeypatch.setenv("BAKOM_REPORTS_SCREENSHOTS", "1")
+    monkeypatch.setattr(screenshots, "capture_headline", _fake_capture(calls))
+    items = [("https://a.id/ok", "t"), (None, "redirect Google News"), ("https://a.id/paywall", "t"), ("https://a.id/rusak", "t")]
+    assert screenshots.headline_shots(items) == ["data:image/jpeg;base64,anBn", None, None, None]
+    assert sorted(calls) == ["https://a.id/ok", "https://a.id/paywall", "https://a.id/rusak"]  # no direct url: not fetched
+
+
+def test_headline_shots_stop_at_the_time_budget(monkeypatch):
+    import threading
+    calls, gate = [], threading.Event()
+    monkeypatch.setenv("BAKOM_REPORTS_SCREENSHOTS", "1")
+    monkeypatch.setattr(screenshots, "capture_headline", _fake_capture(calls, gate))
+    try:
+        assert screenshots.headline_shots([("https://a.id/lambat", "t"), ("https://a.id/ok", "t")], budget_s=0.3) == \
+            [None, "data:image/jpeg;base64,anBn"]
+    finally:
+        gate.set()
+
+
+def test_headline_shots_switch_off_without_chrome_or_by_env(monkeypatch):
+    calls = []
+    monkeypatch.setattr(screenshots, "capture_headline", _fake_capture(calls))
+    monkeypatch.setenv("BAKOM_REPORTS_SCREENSHOTS", "0")
+    assert screenshots.headline_shots([("https://a.id/ok", "t")]) == [None]
+    monkeypatch.delenv("BAKOM_REPORTS_SCREENSHOTS")
+    monkeypatch.setattr(screenshots, "CHROME", ("/tidak/ada/chrome",))
+    assert not screenshots.enabled() and screenshots.headline_shots([("https://a.id/ok", "t")]) == [None]
+    assert calls == []
+
+
 def test_reference_text_fits_the_writer_limits():
     f = writer.fields(DATA)
     assert len(f) > 80
@@ -69,6 +115,10 @@ def test_speaker_must_speak_not_just_be_named():
     assert build_pejabat.speaks(_a("Api meluas", "Lahan terbakar bertambah, kata Kepala BNPB."), bnpb) is not None
     assert build_pejabat.speaks(_a("Mendagri: Bantuan Presiden Rp1,24 Triliun disalurkan"), pres) is None
     assert build_pejabat.speaks(_a("BNPB Pelajari Laporan Gugurnya Petugas"), bnpb) is None
+    tito = b._words(["Muhammad Tito Karnavian"], ["Menteri Dalam Negeri", "Mendagri"])
+    assert build_pejabat.speaks(_a("Mendagri: Bantuan Presiden Rp1,24 Triliun disalurkan"), tito) == 0
+    assert build_pejabat.speaks(_a("Bantuan Rp1,24 Triliun, Mendagri Minta Keselamatan Jadi Prioritas"), tito) is not None
+    assert build_pejabat.speaks(_a("Mendagri Tinjau Lokasi Karhutla"), tito) is None  # named by title, not speaking
 
 
 def test_vm_estimate_uses_the_score_formula():

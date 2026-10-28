@@ -562,8 +562,8 @@ def _medsos(ctx: dict) -> dict:
                                  for p in posts[:4]] or ["Belum ada unggahan terpetakan."]},
             "themes": {"title": "UNGGAHAN DENGAN SUKA TERBANYAK", "items": themes},
             "notes": {"title": "CATATAN UNTUK BAKOM" + (" DAN BGN" if ctx["kind"] == "mbg" else ""),
-                      "bullets": ([f"Unggahan dengan suka terbanyak: {meta.get(posts[0]['issue_key'], {}).get('short') or posts[0]['platform']}"
-                                   f" ({b.fmt(posts[0]['likes'], 0)} suka, {b.fmt(posts[0]['views'], 0)} tayangan)."] if posts else [])
+                      "bullets": ([(f"Unggahan dengan suka terbanyak: {meta.get(posts[0]['issue_key'], {}).get('short') or posts[0]['platform']}"
+                                    f" ({b.fmt(posts[0]['likes'], 0)} suka, {b.fmt(posts[0]['views'], 0)} tayangan).")] if posts else [])
                                  + [f"Sentimen dan pro/kontra unggahan: {b.PENDING.lower()}; angka di halaman ini hanya volume dan interaksi."]},
             "footnote": "Sumber: unggahan publik (Apify: TikTok, Instagram, X, Threads, YouTube) yang terpetakan ke isu.",
             "intro": None}

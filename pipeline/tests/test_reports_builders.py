@@ -12,7 +12,6 @@ from bakom_pipeline.config import WIB, env
 from bakom_pipeline.reports import build_common as b
 from bakom_pipeline.reports import build_daily, build_media, build_media_v2, clusters, screenshots, writer
 
-
 # ---------------------------------------------------------------------------- clusters
 
 def test_media_cluster_maps_issues_and_splits_bbm_by_keyword():
@@ -63,6 +62,47 @@ def test_officials_match_unique_first_or_last_name_only():
                        {"title": "Wamen Angga Raka Prabowo bicara", "snippet": ""}], off)
     assert len(hits["p"]) == 1 and len(hits["a"]) == 1  # "Prabowo" alone = the President, the full name = the Wamen
     assert "k" in b.mentions([{"title": "Subiyanto memeriksa", "snippet": ""}], off)
+
+
+
+def test_aliases_from_position_current_holders_only():
+    assert b.aliases("Menteri Dalam Negeri") == ["Menteri Dalam Negeri", "Mendagri"]
+    assert b.aliases("Menteri LH / Kepala BPLH")[:2] == ["Menteri LH", "Menteri Lingkungan Hidup"]
+    assert "Gubernur Kalteng" in b.aliases("Gubernur Kalimantan Tengah")
+    assert "Wagub DKI" in b.aliases("Wakil Gubernur DKI Jakarta")
+    for former_or_vague in ("eks Kepala BNPB", "Kepala Bakom (27 Apr–2 Okt 2026)", "Presiden ke-7 RI", "Presiden RI",
+                            "Menteri Keuangan (sebagaimana diberitakan)", "Anggota Komisi IV DPR (PKB)",
+                            "Wakil Ketua Komisi IX DPR RI", "Wamen", None):
+        assert b.aliases(former_or_vague) == []
+    assert b.aliases("Menteri Luar Negeri Malaysia", "negara_lain") == []
+
+
+ALIAS_ROWS = [
+    {"slug": "tito", "name": "Muhammad Tito Karnavian", "position": "Menteri Dalam Negeri", "institution_abbr": "Kemendagri"},
+    {"slug": "kris", "name": "Kristomei Sianturi", "position": "Kepala BNPB", "institution_abbr": "BNPB"},
+    {"slug": "suh", "name": "Suharyanto", "position": "eks Kepala BNPB", "institution_abbr": "BNPB"},
+    {"slug": "zul", "name": "Zulkifli Hasan", "position": "Menko Pangan", "institution_abbr": "Kemenko Pangan"},
+    {"slug": "han", "name": "Hanif Faisol Nurofiq", "position": "Wakil Menko Pangan", "institution_abbr": "Kemenko Pangan"},
+    {"slug": "lu", "name": "Arrmanatha Nasir", "position": "Menteri Luar Negeri", "institution_abbr": "Kemlu"},
+    {"slug": "rudy", "name": "Rudy Mas’ud", "position": "Gubernur Kalimantan Timur", "institution_abbr": "Pemda"},
+    {"slug": "x1", "name": "Satu Orang", "position": "Kepala Biro Humas", "institution_abbr": "Kemenkes"},
+    {"slug": "x2", "name": "Dua Orang", "position": "Kepala Biro Humas", "institution_abbr": "Kemlu"}]
+
+
+def test_officials_match_titles_without_false_positives():
+    off = b.officials(FakeCon(ALIAS_ROWS))
+    hit = lambda title: sorted(k for k, rs in b.mentions([{"title": title, "snippet": ""}], off).items() if rs)
+    assert hit("Mendagri: Bantuan Rp1,24 Triliun disalurkan") == ["tito"]
+    assert hit("Menko Pangan Siapkan 4 Langkah MBG") == ["zul"]
+    assert hit("Wakil Menko Pangan Sebut Manusia Biang Karhutla") == ["han"]  # not the Menko
+    assert hit("Kepala BNPB Tinjau Karhutla") == ["kris"]
+    assert hit("Mantan Kepala BNPB diperiksa") == []  # a former head, unnamed
+    assert hit("Kepala BNPB Suharyanto: Titik api turun") == ["suh"]  # the named former head, not the current one
+    assert hit("Menlu Malaysia bertemu Menlu RI di Jakarta") == ["lu"]  # only the RI one
+    assert hit("Menlu Malaysia minta maaf") == []
+    assert hit("Ajudan Gubernur Kaltim Minta Maaf") == [] and hit("Gubernur Kaltim Pecat Ajudan") == ["rudy"]
+    assert hit("Kepala Biro Humas menjelaskan") == []  # a title two officials share names neither
+    assert hit("mendagri dan kapolri") == []  # case-sensitive, like names
 
 
 def test_provinces_and_keywords():

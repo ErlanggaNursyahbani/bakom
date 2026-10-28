@@ -7,7 +7,7 @@ and retries that notice.
 import fcntl
 import os
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
@@ -95,7 +95,7 @@ def span(timespan: str | None, window: tuple[datetime, datetime] | None) -> dict
     """Either a relative `timespan` or an absolute (start, end) window as GDELT's UTC YYYYMMDDHHMMSS."""
     if window is None:
         return {"timespan": timespan}
-    start, end = (t.astimezone(timezone.utc).strftime("%Y%m%d%H%M%S") for t in window)
+    start, end = (t.astimezone(UTC).strftime("%Y%m%d%H%M%S") for t in window)
     return {"startdatetime": start, "enddatetime": end}
 
 
@@ -109,7 +109,7 @@ def parse_seendate(value: str | None) -> datetime | None:
     if not value:
         return None
     try:
-        return datetime.strptime(value, "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc)
+        return datetime.strptime(value, "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC)
     except ValueError:
         return None
 

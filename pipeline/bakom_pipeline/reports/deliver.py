@@ -24,7 +24,7 @@ def lark_send(args: list[str], key: str, cwd: Path | None = None) -> None:
     absolute paths)."""
     done = subprocess.run(
         ["lark-cli", "im", "+messages-send", "--as", "bot", "--user-id", RECIPIENT, *args, "--idempotency-key", key, "--profile", PROFILE],
-        cwd=cwd, capture_output=True, text=True, timeout=SEND_TIMEOUT_S,
+        cwd=cwd, capture_output=True, text=True, timeout=SEND_TIMEOUT_S, check=False,
     )
     if done.returncode != 0:
         raise RuntimeError(f"lark-cli gagal mengirim {args[-1][:80]}: {(done.stderr or done.stdout).strip()[:500]}")

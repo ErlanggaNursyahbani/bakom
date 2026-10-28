@@ -13,7 +13,8 @@ export function encryptSecret(plain: string, keyB64: string = env().TOTP_ENC_KEY
 export function decryptSecret(payload: string, keyB64: string = env().TOTP_ENC_KEY): string {
   const [v, iv, tag, ct] = payload.split(":");
   if (v !== "v1" || !iv || !tag || !ct) throw new Error("Format secret terenkripsi tidak dikenal");
-  const decipher = createDecipheriv("aes-256-gcm", Buffer.from(keyB64, "base64"), Buffer.from(iv, "base64"));
+  // authTagLength pins the full 16-byte tag encryptSecret writes, so a truncated tag is rejected.
+  const decipher = createDecipheriv("aes-256-gcm", Buffer.from(keyB64, "base64"), Buffer.from(iv, "base64"), { authTagLength: 16 });
   decipher.setAuthTag(Buffer.from(tag, "base64"));
   return Buffer.concat([decipher.update(Buffer.from(ct, "base64")), decipher.final()]).toString("utf8");
 }

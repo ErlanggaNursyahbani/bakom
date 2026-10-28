@@ -16,15 +16,18 @@ from ..config import WIB
 from ..score import DEFAULT_CFG, level_of, tier_of
 
 PENDING = "Sumber belum terhubung"
-DAYS = "Senin Selasa Rabu Kamis Jumat Sabtu Minggu".split()
-MONTHS = "Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember".split()
-MON = "Jan Feb Mar Apr Mei Jun Jul Agu Sep Okt Nov Des".split()
+DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+MONTHS = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
+MON = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
 SENT = {"positif": "pos", "netral": "neu", "negatif": "neg"}
 TIER = {"red": "tinggi", "gold": "sedang", "grey": "rendah"}
 PUBLIC_MEDIA = {"antara", "antara english", "rri", "tvri", "infopublik"}
-STOPWORDS = set("""yang dan di ke dari untuk dengan pada ini itu dalam akan tidak oleh juga sebagai ada karena atau
-bisa jadi telah sudah lebih soal usai saat hingga para kata bagi agar masih baru bakal buat jelang the of to in a
-and for on is at as by with from be an are its after over says said new he it that this was will rp hari jam""".split())
+STOPWORDS = {"yang", "dan", "di", "ke", "dari", "untuk", "dengan", "pada", "ini", "itu", "dalam", "akan", "tidak",
+             "oleh", "juga", "sebagai", "ada", "karena", "atau", "bisa", "jadi", "telah", "sudah", "lebih", "soal",
+             "usai", "saat", "hingga", "para", "kata", "bagi", "agar", "masih", "baru", "bakal", "buat", "jelang",
+             "the", "of", "to", "in", "a", "and", "for", "on", "is", "at", "as", "by", "with", "from", "be", "an",
+             "are", "its", "after", "over", "says", "said", "new", "he", "it", "that", "this", "was", "will", "rp",
+             "hari", "jam"}
 # Province = its own names and capital (web/src/lib/geo/gazetteer.ts has the full city list for the map).
 PROVINCES = {
     "Aceh": ["Aceh", "Banda Aceh"], "Sumatera Utara": ["Sumatera Utara", "Sumut", "Medan"],
@@ -54,12 +57,81 @@ PROVINCES = {
 }
 
 
-def _words(names: list[str]) -> re.Pattern:
-    alts = sorted((r"\s+".join(map(re.escape, n.split())) for n in names), key=len, reverse=True)
-    return re.compile(r"(?<!\w)(?:" + "|".join(alts) + r")(?!\w)")
+def _words(names: list[str], titles: list[str] = ()) -> re.Pattern:
+    """Whole-word, case-sensitive match of names; titles (aliases()) also must not follow "Wakil", "mantan", "Plt"…
+    nor precede a foreign country ("Menlu Malaysia"), see ALIAS_PRE / ALIAS_POST."""
+    esc = lambda n: r"\s+".join(map(re.escape, n.split()))
+    alts = sorted([(esc(n), esc(n)) for n in names] + [(esc(a), ALIAS_PRE + esc(a) + ALIAS_POST) for a in titles],
+                  key=lambda x: len(x[0]), reverse=True)
+    return re.compile(r"(?<!\w)(?:" + "|".join(dict.fromkeys(x for _, x in alts)) + r")(?!\w)")
 
 
 _PROV = {p: _words(names) for p, names in PROVINCES.items()}
+
+# Titles officials are named by in headlines ("Mendagri: ...", "Menkes minta ..."): officials.position (each " / "
+# part) plus these standard abbreviations / long forms of it. Gubernur, Wakil Gubernur, Bupati, Wakil Bupati get the
+# province's short names from REGION. A title is an alias only for the current holder, see aliases().
+TITLES = {
+    "Menteri Dalam Negeri": ["Mendagri"], "Menteri Kesehatan": ["Menkes"], "Wakil Menteri Kesehatan": ["Wamenkes"],
+    "Menteri Keuangan": ["Menkeu"], "Menteri Kehutanan": ["Menhut"], "Menteri Pertanian": ["Mentan"],
+    "Menteri Luar Negeri": ["Menlu"], "Menteri Sekretaris Negara": ["Mensesneg"], "Sekretaris Kabinet": ["Seskab"],
+    "Menteri ATR/BPN": ["Menteri ATR"], "Menteri LH": ["Menteri Lingkungan Hidup", "Men LH", "MenLH"],
+    "Wakil Menteri LH": ["Wamen LH", "Wakil Menteri Lingkungan Hidup"],
+    "Kepala BPLH": ["Kepala Badan Pengendalian Lingkungan Hidup"],
+    "Menteri PPPA": ["Men PPPA", "MenPPPA", "Menteri Pemberdayaan Perempuan dan Perlindungan Anak"],
+    "Mendikdasmen": ["Menteri Pendidikan Dasar dan Menengah"], "Menpora": ["Menteri Pemuda dan Olahraga"],
+    "Menteri Investasi & Hilirisasi": ["Menteri Investasi dan Hilirisasi"],
+    "Wakil Menteri Komunikasi dan Digital": ["Wamenkomdigi", "Wamen Komdigi"],
+    "Menko Pangan": ["Menteri Koordinator Bidang Pangan"], "Wakil Menko Pangan": ["Wamenko Pangan"],
+    "Menko Polkam": ["Menkopolkam"], "Menko Kumham Imipas": ["Menko Kumham"],
+    "Kapolri": ["Kepala Polri"], "Kadiv Humas Polri": ["Kepala Divisi Humas Polri"],
+    "Kepala Badan Gizi Nasional": ["Kepala BGN"], "Kepala BNPB": ["Kepala Badan Nasional Penanggulangan Bencana"],
+    "Kepala Bakom": ["Kepala Badan Komunikasi Pemerintah"], "Ketua DPR RI": ["Ketua DPR"],
+    "Juru Bicara KPK": ["Jubir KPK"], "Juru Bicara Kemenkes": ["Jubir Kemenkes"], "Juru Bicara Kemlu": ["Jubir Kemlu"],
+}
+REGION = {"Sumatera Utara": ["Sumut"], "Sumatera Barat": ["Sumbar"], "Sumatera Selatan": ["Sumsel"],
+          "Kepulauan Riau": ["Kepri"], "Bangka Belitung": ["Babel"], "DKI Jakarta": ["DKI", "Jakarta"],
+          "Jawa Barat": ["Jabar"], "Jawa Tengah": ["Jateng"], "Jawa Timur": ["Jatim"], "DI Yogyakarta": ["DIY"],
+          "Nusa Tenggara Barat": ["NTB"], "Nusa Tenggara Timur": ["NTT"], "Kalimantan Barat": ["Kalbar"],
+          "Kalimantan Tengah": ["Kalteng"], "Kalimantan Selatan": ["Kalsel"], "Kalimantan Timur": ["Kaltim"],
+          "Kalimantan Utara": ["Kaltara"], "Sulawesi Utara": ["Sulut"], "Sulawesi Tengah": ["Sulteng"],
+          "Sulawesi Barat": ["Sulbar"], "Sulawesi Selatan": ["Sulsel"], "Sulawesi Tenggara": ["Sultra"],
+          "Maluku Utara": ["Malut"]}
+REGIONAL = {"Gubernur": ["Gubernur"], "Wakil Gubernur": ["Wakil Gubernur", "Wagub"], "Bupati": ["Bupati"],
+            "Wakil Bupati": ["Wakil Bupati", "Wabup"]}
+# a title names someone else after these ("Wakil Menko Pangan", "mantan Kapolri", "Plt Kepala BNPB", "Ajudan Gubernur
+# Kaltim", "Stafsus Wapres") or before a foreign country or an ordinal ("Menlu Malaysia", "Presiden RI ke-7"); fixed
+# strings, so build_media_v2.variants() can strip them again
+ALIAS_PREFIXES = [w for x in ("Wakil", "Mantan", "Eks", "Plt", "Plh", "Calon", "Ajudan", "Staf", "Stafsus", "Khusus",
+                              "Jubir", "Bicara", "Istri") for w in (x, x.lower())]
+ALIAS_PRE = "".join(rf"(?<!{w}\s)" for w in ALIAS_PREFIXES)
+ALIAS_POST = (r"(?!\s+(?:(?:Malaysia|Singapura|Singapore|AS|Amerika|China|Tiongkok|Jepang|Korea|Australia|Rusia|"
+              r"Inggris|India|Arab|Thailand|Vietnam|Filipina|Brunei|Timor|Iran|Israel|Ukraina|Prancis|Jerman|"
+              r"Belanda|Turki|Mesir|Palestina)(?!\w)|ke-?\s?\d))")
+_FORMER = re.compile(r"^(?:eks|mantan)\s|\d{4}|ke-\d", re.IGNORECASE)
+# roles several people hold at once ("Wakil Ketua Komisi IX DPR RI" is also Charles Honoris), and the heads of state,
+# who are always named and whose title is used generically ("belum pernah jadi Presiden RI")
+_PLURAL = ("Anggota", "Wakil Ketua", "Deputi", "Prakirawan")
+_NAMED = {"Presiden RI", "Wakil Presiden RI"}
+
+
+def aliases(position: str | None, group: str | None = None) -> list[str]:
+    """The titles an official is named by: each " / " part of the position and its TITLES / REGION forms. None for
+    a former holder ("eks", "mantan", a year, "ke-7"), a qualified position ("(sebagaimana diberitakan)", "(PKS)"),
+    _PLURAL roles, _NAMED heads of state, foreign and non-government people. Titles two officials share are dropped
+    by officials()."""
+    pos = (position or "").strip()
+    if not pos or "(" in pos or _FORMER.search(pos) or group in ("negara_lain", "non_pemerintah"):
+        return []
+    out = []
+    for part in (p.strip() for p in pos.split(" / ")):
+        if part.startswith(_PLURAL) or part in _NAMED or len(part.split()) < 2 and part not in TITLES:
+            continue
+        out += [part, *TITLES.get(part, [])]
+        m = re.fullmatch(r"(Wakil Gubernur|Gubernur|Wakil Bupati|Bupati) (.+)", part)
+        if m:
+            out += [f"{t} {r}" for t in REGIONAL[m[1]] for r in [m[2], *REGION.get(m[2], [])]]
+    return list(dict.fromkeys(out))
 
 
 # ---------------------------------------------------------------------------- dates and labels
@@ -154,12 +226,18 @@ def snapshots(con: psycopg.Connection, day: date) -> list[dict]:
 def officials(con: psycopg.Connection) -> list[dict]:
     """Officials with the names they are matched by: the full name, plus the first name when no other
     official starts with it and the last name when no other official uses it at all (so "Prabowo" finds
-    Prabowo Subianto, not Angga Raka Prabowo; "Sudaryono" the Kepala BGN)."""
-    rows = con.execute('select slug, name, position, institution_abbr from officials').fetchall()
+    Prabowo Subianto, not Angga Raka Prabowo; "Sudaryono" the Kepala BGN), plus the titles of aliases() that no other
+    official has ("Mendagri", "Kepala BNPB"; also listed as "titles"). "blank" = a full name with any title before it, which mentions() blanks
+    so "Kepala BNPB Suharyanto" (the former head) does not count for the current one."""
+    rows = con.execute('select slug, name, position, institution_abbr, "group" from officials').fetchall()
     clean = {r["slug"]: re.sub(r"^((Kombes|Irjen|Brigjen|AKBP|Pol\.?|TNI|K\.)\s+)+", "", r["name"]).split()
              for r in rows}
     firsts = Counter(p[0] for p in clean.values())
     lasts = Counter(p[-1] for p in clean.values() if len(p) > 1)
+    titles = {r["slug"]: aliases(r["position"], r.get("group")) for r in rows}
+    shared = Counter(t for ts in titles.values() for t in ts)
+    every = "|".join(r"\s+".join(map(re.escape, t.split()))
+                     for t in sorted({t for ts in titles.values() for t in ts}, key=len, reverse=True))
     out = []
     for r in rows:
         parts = clean[r["slug"]]
@@ -167,7 +245,10 @@ def officials(con: psycopg.Connection) -> list[dict]:
         if len(parts) > 1 and lasts[parts[-1]] == 1 and parts[-1] not in firsts:
             short.append(parts[-1])
         names = {r["name"], " ".join(parts)} | {p for p in short if len(p) >= 5}
-        out.append({**r, "full": _words([r["name"], " ".join(parts)]), "pattern": _words(sorted(names))})
+        full = _words([r["name"], " ".join(parts)])
+        blank = re.compile(rf"(?<!\w)(?:(?:{every})\s+)?{full.pattern}") if every else full
+        own = [t for t in titles[r["slug"]] if shared[t] == 1]
+        out.append({**r, "full": full, "blank": blank, "titles": own, "pattern": _words(sorted(names), own)})
     return out
 
 
@@ -244,7 +325,7 @@ def pct(part: float, whole: float) -> float:
 
 def host(url: str | None) -> str:
     h = urlparse(url or "").netloc.lower()
-    return h[4:] if h.startswith("www.") else h
+    return h.removeprefix("www.")
 
 
 def direct_url(a: dict) -> str | None:
@@ -284,7 +365,7 @@ def mentions(rows: list[dict], entities: list[dict]) -> dict[str, list[dict]]:
         for e in entities:
             if "full" in e and e["full"].search(t):
                 hit.add(e["slug"])
-                t = e["full"].sub(" ", t)
+                t = e.get("blank", e["full"]).sub(" ", t)
         for e in entities:
             key = e.get("slug") or e["abbr"]
             if key in hit or e["pattern"].search(t):

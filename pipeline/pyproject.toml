@@ -28,5 +28,9 @@ packages = ["bakom_pipeline", "bakom_pipeline.sources", "bakom_pipeline.reports"
 [tool.setuptools.package-data]
 "bakom_pipeline.reports" = ["templates/**/*", "assets/**/*"]
 
+[tool.ruff]
+# The code is written to ~120 columns; at the default 88 the import sorter (I001) rewraps imports against that style.
+line-length = 120
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

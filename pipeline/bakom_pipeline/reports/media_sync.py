@@ -82,16 +82,17 @@ def owned(con: psycopg.Connection, day: date) -> bool:
 
 def _replace(con, table: str, day: date, scope: str, items: list[dict]) -> int | str:
     """Replace the pipeline's rows of (day, scope) in clusters / outlet_stats; skip when a curated row is there."""
+    # table and column names are code constants (callers pass "clusters"/"outlet_stats"); values are bound.
     where = "edition_date = %s and scope = %s"
-    if con.execute(f"select 1 from {table} where {where} and not coalesce(provenance ? 'pipeline', false) limit 1",
+    if con.execute(f"select 1 from {table} where {where} and not coalesce(provenance ? 'pipeline', false) limit 1",  # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
                    (day, scope)).fetchone():
         return "dilewati: ada baris kurasi"
-    con.execute(f"delete from {table} where {where}", (day, scope))
+    con.execute(f"delete from {table} where {where}", (day, scope))  # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
     for r in items:
         if table == "outlet_stats":
             con.execute("insert into media_outlets (name) values (%s) on conflict do nothing", (r["outlet"],))
         cols = ", ".join(f'"{c}"' for c in r)
-        con.execute(f"insert into {table} (edition_date, {cols}) values (%s{', %s' * len(r)})", (day, *r.values()))
+        con.execute(f"insert into {table} (edition_date, {cols}) values (%s{', %s' * len(r)})", (day, *r.values()))  # nosemgrep: python.sqlalchemy.security.sqlalchemy-execute-raw-query.sqlalchemy-execute-raw-query
     return len(items)
 
 

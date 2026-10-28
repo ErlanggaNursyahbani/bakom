@@ -4,12 +4,14 @@ _last = [0.0]
 def get(url, params=None, raw=False):
     if params:
         url = url + "?" + urllib.parse.urlencode(params)
+    if not url.startswith("https://"):  # thumburl comes from the Commons API response: never file:// or http://
+        raise ValueError(f"bukan URL https: {url[:80]}")
     wait = 1.05 - (time.time() - _last[0])
     if wait > 0: time.sleep(wait)
     for attempt in range(4):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=60) as r:  # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected -- https-only, checked above
                 data = r.read()
             _last[0] = time.time()
             return data if raw else json.loads(data)

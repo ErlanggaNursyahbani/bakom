@@ -5,7 +5,8 @@ import xml.etree.ElementTree as ET
 
 import pytest
 
-from bakom_pipeline.reports import assets, charts as c
+from bakom_pipeline.reports import assets
+from bakom_pipeline.reports import charts as c
 
 SVG = "{http://www.w3.org/2000/svg}"
 

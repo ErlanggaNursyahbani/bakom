@@ -28,6 +28,8 @@ function open(value: RangeState) {
   );
   return onChange;
 }
+// Test-only: n is a day number.
+// nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp
 const day = (n: number) => screen.getByRole("gridcell", { name: new RegExp(`^\\S+, ${n} Oktober 2026`) });
 
 describe("DatePicker presets and ranges", () => {

@@ -130,6 +130,8 @@ function nameTest(name: string): (d: Doc) => boolean {
 
 /** Case-sensitive whole-word abbreviation match ("BNPB", "Kemenhut", "ATR/BPN"). */
 function abbrTest(abbr: string): (d: Doc) => boolean {
+  // abbr comes from the curated actor list and is regex-escaped here.
+  // nosemgrep: javascript.lang.security.audit.detect-non-literal-regexp.detect-non-literal-regexp
   const re = new RegExp(`(?<![\\p{L}\\p{N}])${abbr.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "u");
   const ws = wordsOf(abbr);
   return (d) => ws.every((w) => d.words.has(w)) && re.test(d.raw);

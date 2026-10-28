@@ -1,6 +1,6 @@
 """Runs the label and score flows against bakom_test inside one transaction that is always rolled
 back, so nothing persists and parallel test suites are not disturbed. Skipped without TEST_DATABASE_URL."""
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import psycopg
 import pytest
@@ -48,7 +48,7 @@ def test_flows_end_to_end_and_seed_edition_untouched(con, monkeypatch):
                    on conflict (url) do nothing""")
     seed_before = con.execute("select count(*) as n from issue_snapshots where edition_date = '2026-10-20'").fetchone()
 
-    as_of = datetime(2026, 10, 21, 23, tzinfo=timezone.utc)  # 22 Oct 06:00 WIB: still edition 22 Oct
+    as_of = datetime(2026, 10, 21, 23, tzinfo=UTC)  # 22 Oct 06:00 WIB: still edition 22 Oct
     inserted = ingest.upsert_articles(con, _articles(as_of))
     assert inserted == 159  # /0 already exists as a seed article and is left alone
     assert con.execute("select source from articles where url = 'https://test.example/0'").fetchone()["source"] == "seed"
@@ -60,7 +60,7 @@ def test_flows_end_to_end_and_seed_edition_untouched(con, monkeypatch):
     assert stub == 159
 
     # The seeded edition date is never written, even with plenty of data.
-    seeded = score.run(con, as_of=datetime(2026, 10, 19, 23, tzinfo=timezone.utc))  # 20 Oct 06:00 WIB
+    seeded = score.run(con, as_of=datetime(2026, 10, 19, 23, tzinfo=UTC))  # 20 Oct 06:00 WIB
     assert seeded["rows_out"] == 0
     after = con.execute("select count(*) as n from issue_snapshots where edition_date = '2026-10-20'").fetchone()
     assert after == seed_before
@@ -88,14 +88,14 @@ def test_track_records_failure(con):
 
 
 def test_score_keeps_gdelt_volume_for_reference(con):
-    as_of = datetime(2026, 10, 23, 3, tzinfo=timezone.utc)
+    as_of = datetime(2026, 10, 23, 3, tzinfo=UTC)
     points = [("issue:karhutla:gdelt_articles", as_of - timedelta(hours=h), 10.0) for h in (2, 5, 9, 30)]
     ingest.upsert_series(con, points)
     assert score.load_inputs(con, as_of)["gdelt"]["karhutla"] == 30.0  # the 24 h window only
 
 
 def test_load_inputs_counts_unique_title_outlet_and_reads_calibration(con):
-    as_of = datetime(2026, 10, 23, 3, tzinfo=timezone.utc)
+    as_of = datetime(2026, 10, 23, 3, tzinfo=UTC)
     con.execute("insert into issues (key, name) values ('karhutla', 'Karhutla') on conflict (key) do nothing")
     rows = [{"url": f"https://dup.example/{i}", "title": "Kabut asap Riau" if i < 3 else f"Karhutla {i}",
              "outlet": "Antara", "published_at": as_of - timedelta(hours=1 + i), "snippet": None, "lang": "id",
@@ -173,7 +173,7 @@ def test_run_is_skipped_while_another_holds_the_lock(con, monkeypatch):
 
 def test_search_skips_rows_known_by_url_or_title_outlet(con):
     con.execute("select 1")  # open the rolled-back transaction first, so con.transaction() below is a savepoint
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     rss_row = {"url": "https://test.example/rss-1", "title": "Harga BBM naik lagi", "outlet": "Detik",
                "published_at": now, "snippet": None, "lang": "id", "source": "pipeline:rss",
                "raw_id": "https://test.example/rss-1", "provenance": {"feed": "t"}}
@@ -200,7 +200,7 @@ def test_search_skips_rows_known_by_url_or_title_outlet(con):
 def test_oneshot_labels_never_overwrite_jev_and_feed_kontra(con):
     for key in ISSUES:
         con.execute("insert into issues (key, name) values (%s, %s) on conflict (key) do nothing", (key, TITLES[key]))
-    as_of = datetime(2026, 10, 21, 23, tzinfo=timezone.utc)
+    as_of = datetime(2026, 10, 21, 23, tzinfo=UTC)
     ingest.upsert_articles(con, _articles(as_of))
     label.run(con, ask=None)  # stub labels first, as on bakom_dev
     ids = {r["url"]: r["id"] for r in con.execute(

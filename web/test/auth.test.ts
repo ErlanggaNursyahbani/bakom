@@ -45,6 +45,12 @@ describe("secrets at rest", () => {
     flipped[0] ^= 1;
     expect(() => decryptSecret([v, iv, tag, flipped.toString("base64")].join(":"))).toThrow();
   });
+
+  it("rejects a truncated auth tag", () => {
+    const [v, iv, tag, ct] = encryptSecret("secret").split(":");
+    const short = Buffer.from(tag, "base64").subarray(0, 4).toString("base64");
+    expect(() => decryptSecret([v, iv, short, ct].join(":"))).toThrow();
+  });
 });
 
 describe("session tokens", () => {

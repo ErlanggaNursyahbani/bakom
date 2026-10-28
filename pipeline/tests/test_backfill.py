@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 import httpx
 import pytest
@@ -22,8 +22,8 @@ def test_edition_windows_are_07_to_07_wib():
     wins = backfill.edition_windows(TODAY, 7)
     assert [d for d, _, _ in wins] == [f"2026-10-{n}" for n in range(15, 22)]
     d, start, end = wins[0]
-    assert start == datetime(2026, 10, 14, 0, tzinfo=timezone.utc)  # 14 Oct 07:00 WIB
-    assert end == datetime(2026, 10, 15, 0, tzinfo=timezone.utc)
+    assert start == datetime(2026, 10, 14, 0, tzinfo=UTC)  # 14 Oct 07:00 WIB
+    assert end == datetime(2026, 10, 15, 0, tzinfo=UTC)
     assert end.astimezone(WIB).hour == 7 and score.edition_date(end) == d
     assert backfill.pull_days(TODAY, 7) == [date(2026, 10, n) for n in range(14, 22)]
     s, e = backfill.day_window(date(2026, 10, 14))
@@ -38,7 +38,7 @@ def test_gnews_rows_keep_redirect_and_publisher(fixture_bytes):
     assert detik["url"] == "https://news.google.com/rss/articles/CBMiugFBVV95cUxOTXF1a18y"
     assert detik["title"] == "Sudah 789 Anak Keracunan MBG, BGN Diminta Evaluasi"
     assert detik["outlet"] == "Detik" and detik["source"] == "pipeline:gnews" and detik["snippet"] is None
-    assert detik["published_at"] == datetime(2026, 10, 15, 8, 54, 42, tzinfo=timezone.utc)
+    assert detik["published_at"] == datetime(2026, 10, 15, 8, 54, 42, tzinfo=UTC)
     assert detik["provenance"]["gnews_link"].endswith("?oc=5")
     assert detik["provenance"]["source_domain"] == "detik.com" and detik["provenance"]["gnews_issues"] == ["mbg"]
     assert ombudsman["outlet"] == "Ombudsman Republik Indonesia"
@@ -117,8 +117,8 @@ def test_thin_window_is_skipped_with_reason(monkeypatch):
 def test_timeline_chunks_are_7_days_back_to_the_baseline():
     chunks = backfill.timeline_chunks(backfill.pull_days(TODAY, 7))
     assert all(e - s == backfill.TIMELINE_CHUNK for s, e in chunks)
-    assert chunks[0][1] == datetime(2026, 10, 21, 17, tzinfo=timezone.utc)  # end of 21 Oct WIB
-    assert chunks[-1][0] <= datetime(2026, 10, 6, 17, tzinfo=timezone.utc)  # 7 days before 14 Oct WIB
+    assert chunks[0][1] == datetime(2026, 10, 21, 17, tzinfo=UTC)  # end of 21 Oct WIB
+    assert chunks[-1][0] <= datetime(2026, 10, 6, 17, tzinfo=UTC)  # 7 days before 14 Oct WIB
 
 
 def test_is_hourly_rejects_daily_buckets():
