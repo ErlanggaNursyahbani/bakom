@@ -94,6 +94,8 @@ def edition(monkeypatch):
     monkeypatch.setattr(build_common, "snapshots", lambda con, day: [
         {"key": "mbg", "vm": 77.7, "vm_prev": 70.0, "tier": "tinggi", "level": "Waspada", "kontra": 31.0, "pro": 40.0}])
     monkeypatch.setattr(scores, "outlet_weights", lambda con, end: {"kompas": 0.4, "detik": 0.3, "antara": 0.2, "rri": 0.1})
+    monkeypatch.setattr(scores, "load_comments", lambda con, a, b: None)  # no labelled comments: PRS stays out
+    monkeypatch.setattr(scores, "prs_settings", lambda con: dict(scores.PRS_DEFAULTS))
 
 
 def _blocks(items):
@@ -128,6 +130,28 @@ def test_build_chooses_blocks_from_data_and_numbers_every_source(edition):
     assert f and all(len(v["asli"]) <= v["maks"] for v in f.values())  # drafts fit the writer's caps
     html = render.render_html("topik", data)
     assert html.count('<section class="page') == len(pages) and "STRAT4POLICY" not in html
+    assert "PRS (Public Reaction Score) belum terhubung" in text
+
+
+def test_labelled_comments_add_prs_with_its_source(edition, monkeypatch):
+    posts = [{"platform": "tiktok", "url": f"https://tt/{i}", "text": f"Makan Bergizi Gratis hari ke-{i}", "author_handle": None,
+              "published_at": END - timedelta(hours=i + 1), "likes": 10 * i, "comments": 5, "shares": 0, "views": 100,
+              "issue_key": "mbg", "hashtags": []} for i in range(3)]
+    comments = [{"id": i, "post_id": i % 3, "text": f"menu hari ini basi {i}", "likes": i, "issue_key": "mbg",
+                 "stance": -0.7 if i % 4 else 0.7, "provenance": {"label": {"class": "K" if i % 4 else "P"}},
+                 "post_text": f"Makan Bergizi Gratis hari ke-{i % 3}"} for i in range(12)]
+    comments.append({**comments[0], "id": 99, "post_text": "Harga cabai naik"})  # not the topic
+    monkeypatch.setattr(build_common, "social", lambda con, a, b: posts)
+    monkeypatch.setattr(scores, "load_comments", lambda con, a, b: comments)
+    data = t.build(None, "2026-10-26", {"request": "Makan Bergizi Gratis"})
+    text = json.dumps(data["pages"], ensure_ascii=False)
+    assert "komentar C −50,0 (n=12)" in text and "PRS (Public Reaction Score) belum terhubung" not in text
+    assert "menu hari ini basi 11" in text and "Komentar warga dengan suka terbanyak" in text
+    sources = data["pages"][-1]["blocks"][-1]["items"]
+    assert any("komentar valid" in x["text"] for x in sources)
+    f = writer.fields(data)
+    assert all(len(v["asli"]) <= v["maks"] for v in f.values())
+    assert render.render_html("topik", data).count('<section class="page') == len(data["pages"])
 
 
 def test_build_refuses_thin_or_empty_topics(edition):
