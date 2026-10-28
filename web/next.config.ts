@@ -4,7 +4,17 @@ import type { NextConfig } from "next";
  * cacheComponents is deliberately OFF: every page is per-user (session cookie) and uses a
  * per-request CSP nonce, so everything renders dynamically. See docs/CONTRACT.md.
  */
+/**
+ * OLR-pattern speed test (branch imac/olr-test only): this Vercel build serves the /olr-test UI itself and proxies
+ * only its JSON calls (/api/olr/*) to the iMac test server, instead of redirecting everything to the iMac.
+ * Off everywhere else (main, the iMac builds), so their config is unchanged.
+ */
+const OLR_TEST = !!process.env.VERCEL && (process.env.BAKOM_OLR_TEST === "1" || process.env.VERCEL_GIT_COMMIT_REF === "imac/olr-test");
+const OLR_API = "https://imac-social-media.tailb14351.ts.net:10000/olrtest/api/olr/:path*";
+
 const nextConfig: NextConfig = {
+  // Inlined into every bundle (proxy.ts reads it) only on the test build.
+  ...(OLR_TEST ? { env: { BAKOM_OLR_TEST: "1" } } : {}),
   output: "standalone",
   poweredByHeader: false,
   serverExternalPackages: ["@node-rs/argon2"],
@@ -27,13 +37,14 @@ const nextConfig: NextConfig = {
     return [
       // Server and database live on the iMac (Oct 2026). On Vercel this app only sends the browser there, through the
       // iMac's Tailscale Funnel. A redirect, not a rewrite: proxying every request through Vercel made pages hang.
-      ...(process.env.VERCEL
+      ...(process.env.VERCEL && !OLR_TEST
         ? [{ source: "/:path*", destination: "https://imac-social-media.tailb14351.ts.net:10000/:path*", permanent: false }]
         : []),
       { source: "/tokoh", destination: "/kl", permanent: true },
       { source: "/tokoh/:path*", destination: "/kl/:path*", permanent: true },
     ];
   },
+  ...(OLR_TEST ? { rewrites: async () => ({ beforeFiles: [{ source: "/api/olr/:path*", destination: OLR_API }], afterFiles: [], fallback: [] }) } : {}),
   async headers() {
     return [
       // Only the Generate laporan preview may be framed, and only by our own pages (src/proxy.ts PREVIEW_PATH).
