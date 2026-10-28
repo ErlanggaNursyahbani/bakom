@@ -493,5 +493,32 @@
       "pdf": "Daily_Brief.pdf",
       "page": 8
     }
+  },
+  {
+    "abbr": "Kemenko IPK",
+    "name": "Kementerian Koordinator Bidang Infrastruktur dan Pembangunan Kewilayahan",
+    "type": "kemenko",
+    "source": {
+      "pdf": "Peta_Pernyataan_Pejabat_Karhutla_26Okt2026_v2.pdf",
+      "page": 4
+    }
+  },
+  {
+    "abbr": "Kemenko PM",
+    "name": "Kementerian Koordinator Bidang Pemberdayaan Masyarakat",
+    "type": "kemenko",
+    "source": {
+      "pdf": "Peta_Pernyataan_Pejabat_Karhutla_26Okt2026_v2.pdf",
+      "page": 4
+    }
+  },
+  {
+    "abbr": "Kemenkum",
+    "name": "Kementerian Hukum",
+    "type": "kementerian",
+    "source": {
+      "pdf": "Peta_Pernyataan_Pejabat_Karhutla_26Okt2026_v2.pdf",
+      "page": 4
+    }
   }
 ]

@@ -200,6 +200,70 @@ def test_write_batches_fields_and_keeps_failed_batch_deterministic(monkeypatch):
     assert out["pages"][1]["header"]["title"] == "Bukti" and out["narrative_source"] == "llm"
 
 
+ARTS = [{"judul": "Pertamina Tambah Pasokan BBM di 3.679 SPBU", "media": "Kontan", "tanggal": "25 Okt",
+         "cuplikan": "Dirut Pertamina Simon Mantiri: “Kami memastikan pasokan BBM tersedia untuk masyarakat.”"}]
+GROUNDED = {"kind": "media_v2", "date": "2026-10-26", "cover": {"lede": "Ringkasan."}, "pages": [
+    {"type": "berita_kunci", "header": {"title": "Berita kunci"},
+     "sections": [{"articles": [{"title": "Pertamina tambah pasokan", "bullets": [], "_ctx": ARTS}]}]},
+    {"type": "lite_tabel_isu", "title": "Tabel",
+     "rows": [{"isu": "BBM", "ringkasan": "92 berita.", "narasumber": [], "_ctx": ARTS}]},
+    {"type": "lite_isu_kritis", "headline": "BBM: Indonesia launches oversight", "analisis": ["Waspada (82,7)."],
+     "rekomendasi": ["ESDM: sampaikan data resmi."], "_ctx": ARTS}]}
+
+
+def test_fields_carry_item_grounding_kind_and_whole_lists():
+    f = writer.fields(json.loads(json.dumps(GROUNDED)))
+    assert f["pages.0.sections.0.articles.0.bullets"] == {
+        "asli": [], "tentang": "Pertamina tambah pasokan", "maks": 300, "jenis": "butir berita", "bentuk": "daftar",
+        "butir": 2, "konteks": ARTS}
+    assert f["pages.1.rows.0.narasumber"]["bentuk"] == "narasumber"
+    kritis = f["pages.2.analisis.0"]
+    assert kritis["tentang"] == "BBM: Indonesia launches oversight" and kritis["jenis"] == "analisis" and kritis["konteks"] == ARTS
+    assert f["pages.2.rekomendasi.0"]["jenis"] == "arahan" and f["pages.0.header.title"]["jenis"] == "judul"
+
+
+def test_narasumber_needs_a_verbatim_quote_and_the_name_in_the_same_article():
+    ok = writer.narasumber({"name": "Simon Mantiri (Dirut Pertamina)",
+                            "quote": "Kami memastikan pasokan BBM tersedia untuk masyarakat."}, ARTS)
+    assert ok == {"name": "Simon Mantiri (Dirut Pertamina)", "quote": "Kami memastikan pasokan BBM tersedia untuk masyarakat."}
+    assert writer.narasumber({"name": "Simon Mantiri", "quote": "Pasokan BBM dijamin aman sampai akhir tahun."}, ARTS) is None
+    assert writer.narasumber({"name": "Bahlil Lahadalia", "quote": "Kami memastikan pasokan BBM tersedia"}, ARTS) is None
+    assert writer.narasumber(None, ARTS) is None
+
+
+def test_schedule_numbers_only_in_arahan():
+    allowed = writer.allowed_numbers({"n": 92})
+    assert writer.numbers_ok("Senin 26 Okt, sebelum 10.00 WIB", allowed | writer.schedule_numbers("2026-10-26"),
+                             schedule=True)
+    assert not writer.numbers_ok("puncaknya pukul 23.00 WIB", allowed)
+    assert not writer.numbers_ok("tenggat 30 Okt", allowed | writer.schedule_numbers("2026-10-26"), schedule=True)
+
+
+def test_write_applies_lists_and_narasumber_and_pops_item_grounding(monkeypatch):
+    answer = {"pages.0.sections.0.articles.0.bullets": ["Pertamina menambah pasokan di 3.679 SPBU (Kontan).",
+                                                        "Pasokan naik 50% (Kontan).", "butir ketiga dibuang"],
+              "pages.1.rows.0.narasumber": {"name": "Simon Mantiri (Dirut Pertamina)",
+                                            "quote": "Kami memastikan pasokan BBM tersedia untuk masyarakat."},
+              "pages.2.rekomendasi.0": "ESDM dan Pertamina, Senin 26 Okt sebelum 10.00 WIB: umumkan stok di 3.679 SPBU.",
+              "pages.2.analisis.0": "Pertamina menambah pasokan pukul 08.00 WIB."}  # a time is not a fact source
+    prompts = []
+    monkeypatch.setattr(writer.shutil, "which", lambda _: "/usr/bin/claude")
+    monkeypatch.setattr(writer.subprocess, "run", lambda cmd, input, **k: prompts.append(input) or _run(
+        json.dumps({"result": json.dumps(answer)}))())
+    out = writer.write(json.loads(json.dumps(GROUNDED)))
+    pages = out["pages"]
+    assert pages[0]["sections"][0]["articles"][0]["bullets"] == ["Pertamina menambah pasokan di 3.679 SPBU (Kontan)."]
+    assert pages[1]["rows"][0]["narasumber"][0]["name"] == "Simon Mantiri (Dirut Pertamina)"
+    assert pages[2]["rekomendasi"][0].startswith("ESDM dan Pertamina") and pages[2]["analisis"][0] == "Waspada (82,7)."
+    assert "_ctx" not in json.dumps(out) and '"konteks": {"k1": [' in prompts[0]
+
+
+def test_write_pops_item_grounding_without_claude(monkeypatch):
+    monkeypatch.setattr(writer.shutil, "which", lambda _: None)
+    out = writer.write(json.loads(json.dumps(GROUNDED)))
+    assert out["narrative_source"] == "template" and "_ctx" not in json.dumps(out)
+
+
 # ---------------------------------------------------------------------------- builders on bakom_test
 
 URL = env("TEST_DATABASE_URL")

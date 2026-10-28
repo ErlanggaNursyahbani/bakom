@@ -9,6 +9,7 @@ import {
   escalationLevels,
   formulaText,
   levelExample,
+  momentumText,
   parseVmExample,
   sourceDoc,
   tierBands,
@@ -145,12 +146,13 @@ export default async function PanduanPage() {
         <div id="vm" className="scroll-mt-28">
         <SectionPanel
           title="Cara menghitung Viral Meter"
-          description="Viral Meter (0–100) mengukur seberapa ramai sebuah isu diberitakan dibanding isu lain dan dibanding hari-hari sebelumnya. Bukan ukuran setuju atau tidak setuju."
+          description="Viral Meter (0–100) ibarat speedometer isu: makin besar, makin banyak orang membicarakannya dan makin cepat bertambah. Dihitung dari berita, unggahan, interaksi video, dan laju 6 jam terakhir. Bukan ukuran setuju atau tidak setuju."
           meta={versionLine("Kalibrasi", calibration)}
         >
           <div className="space-y-1.5 rounded-[var(--radius-md)] bg-sunken px-4 py-3 font-mono text-sm text-fg">
             <p>{formulaText(cal)}</p>
-            <p className="text-fg-muted">{viralIndexText(cal)}</p>
+            <p className="text-fg-muted">{viralIndexText()}</p>
+            <p className="text-fg-muted">{momentumText()}</p>
           </div>
           <p className="mt-2 text-sm text-fg-muted">Hasil dibatasi 0–100 dan dibulatkan satu desimal.</p>
 
@@ -160,28 +162,27 @@ export default async function PanduanPage() {
             <span className="label-caps">Skala dan nilai yang berlaku</span>
           </div>
           <dl className="mt-4 divide-y divide-line text-sm md:mt-0">
-                <Row name="Porsi berita" what="Artikel isu ini dibagi semua artikel bertag isu di jendela edisi (24 jam).">
-                  Skala log dari persentil {n(cal.lowPct)} (= 0) ke persentil {n(cal.highPct)} (= 100) nilai {n(cal.historyDays)} hari
-                  terakhir; batas atas minimal {n(cal.share.floorHigh, 2)}. Riwayat kurang dari {n(cal.minHistoryDays)} hari atau{" "}
-                  {n(cal.minHistoryPoints)} nilai: rentang tetap {n(cal.share.fallback[0], 3)}–{n(cal.share.fallback[1], 2)}.
+                <Row name="Berita" what={`Artikel isu ini dalam ${n(PIPELINE_RULES.newsHours)} jam terakhir, unik per judul dan media.`}>
+                  Skala log terhadap isu dengan artikel terbanyak di edisi yang sama: 100 × ln(1 + n) ÷ ln(1 + n teratas).
                 </Row>
-                <Row name="Jangkauan media" what="Media berbeda yang memuat isu ini dibagi semua media yang memuat isu bertag.">
-                  Skala yang sama; batas atas minimal {n(cal.reach.floorHigh, 2)}, rentang tetap {n(cal.reach.fallback[0], 2)}–
-                  {n(cal.reach.fallback[1], 2)}.
+                <Row name="Unggahan" what={`Unggahan media sosial tentang isu ini dalam ${n(PIPELINE_RULES.postsHours)} jam (X, TikTok, Instagram, YouTube, Facebook, Threads).`}>
+                  Skala log yang sama terhadap isu dengan unggahan terbanyak.
                 </Row>
-                <Row name="Momentum" what="Artikel hari ini dibanding baseline isu yang sama.">
-                  50 + 25 × log₂((artikel + 1) / (baseline + 1)), dibatasi 0–100. Baseline = rata-rata porsi isu di{" "}
-                  {n(PIPELINE_RULES.momentumDays)} jendela sebelumnya × total artikel hari ini. Bernilai 50 bila riwayat kurang dari{" "}
-                  {n(PIPELINE_RULES.minBaselineDays)} hari atau baseline di bawah {n(PIPELINE_RULES.minBaseDaily)} artikel.
+                <Row name="Interaksi video" what={`Suka + komentar + bagikan pada video isu ini dalam ${n(PIPELINE_RULES.videoHours)} jam (TikTok, YouTube, Reels).`}>
+                  Skala log yang sama. Isu tanpa video bernilai 0 di komponen ini, sehingga Viral Meter-nya cenderung lebih rendah.
+                  Komponen yang belum punya data di isu mana pun tidak dihitung.
                 </Row>
-                <Row name="Bonus pemicu" what="Lonjakan mendadak dalam satu jendela.">
-                  +{n(PIPELINE_RULES.triggerBonus)} bila artikel minimal {n(PIPELINE_RULES.triggerRatio)}× baseline dan minimal{" "}
-                  {n(PIPELINE_RULES.triggerMinArticles)} artikel.
+                <Row name="Momentum" what={`Unggahan ${n(PIPELINE_RULES.momentumHours)} jam terakhir dibanding ${n(PIPELINE_RULES.momentumHours)} jam yang sama kemarin.`}>
+                  50 + 25 × log₂((sekarang + 1) ÷ (kemarin + 1)), dibatasi 0–100: 4× kemarin = 100, seperempatnya = 0. Bila unggahan di
+                  kedua jendela kurang dari {n(cal.momentumMinVolume)}, dipakai jumlah artikel; bila itu pun kurang, bernilai 50.
+                </Row>
+                <Row name="Bonus pemicu" what="Peristiwa terjadwal: sidang, aksi, tenggat.">
+                  +{n(cal.triggerBonus)} pada tanggal pemicu yang dicatat analis di kalibrasi. Lonjakan ({n(PIPELINE_RULES.surgeRatio)}× kemarin,
+                  minimal {n(PIPELINE_RULES.surgeMin)}) ditulis sebagai pemicu tanpa bonus.
                 </Row>
           </dl>
           <p className="meta mt-3">
-            Artikel dihitung unik per judul dan media · isu perlu minimal {n(PIPELINE_RULES.minIssueArticles)} artikel untuk diberi skor ·
-            edisi D mencakup D−1 07.00 s.d. D 07.00 WIB
+            Isu perlu minimal {n(PIPELINE_RULES.minIssueArticles)} artikel untuk diberi skor · edisi D mencakup D−1 07.00 s.d. D 07.00 WIB
           </p>
 
           {record && example && (
@@ -192,25 +193,34 @@ export default async function PanduanPage() {
                 dihitung.
               </p>
               <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-                <Step term="Porsi berita">
-                  {n(example.share, 3)} ({n(example.articles)} artikel) → skala {n(example.shareScore, 1)}
-                  <span className="text-fg-subtle"> · rentang {n(example.shareRefs[0], 3)}–{n(example.shareRefs[1], 3)}</span>
+                <Step term="Berita 24 jam">
+                  {n(example.values.articles)} artikel ({n(example.outlets)} media) → skala {n(example.scores.articles, 1)}
+                  <span className="text-fg-subtle"> · teratas {n(example.boardMax.articles)}</span>
                 </Step>
-                <Step term="Jangkauan media">
-                  {n(example.reach, 3)} ({n(example.outlets)} media) → skala {n(example.reachScore, 1)}
-                  <span className="text-fg-subtle"> · rentang {n(example.reachRefs[0], 3)}–{n(example.reachRefs[1], 3)}</span>
+                <Step term="Unggahan 24 jam">
+                  {n(example.values.posts)} unggahan → skala {n(example.scores.posts, 1)}
+                  <span className="text-fg-subtle"> · teratas {n(example.boardMax.posts)}</span>
+                </Step>
+                <Step term="Interaksi video 48 jam">
+                  {n(example.values.video)} ({n(example.videoPosts)} video) → skala {n(example.scores.video, 1)}
+                  <span className="text-fg-subtle"> · teratas {n(example.boardMax.video)}</span>
                 </Step>
                 <Step term="Indeks viral">{n(example.viralIndex, 1)}</Step>
                 <Step term="Momentum">
                   {n(example.momentum, 1)}
                   <span className="text-fg-subtle">
-                    {example.momentumBasis === "none" ? " · belum ada baseline" : ` · baseline ${n(example.baseline, 1)} artikel`}
+                    {example.momentumBasis === "none"
+                      ? " · volume 6 jam terlalu kecil"
+                      : ` · ${n(example.momentumNow)} ${example.momentumBasis === "posts" ? "unggahan" : "artikel"} 6 jam (kemarin ${n(example.momentumPrev)})`}
                   </span>
                 </Step>
-                <Step term="Bonus pemicu">+{n(example.triggerBonus)}</Step>
+                <Step term="Bonus pemicu">
+                  +{n(example.triggerBonus)}
+                  {example.triggerLabel && <span className="text-fg-subtle"> · {example.triggerLabel}</span>}
+                </Step>
                 <Step term="Viral Meter tersimpan">
                   <span className="font-bold text-fg">{n(record.vm, 1)}</span>
-                  {example.calibrationVersion !== calibration.version && (
+                  {example.calibrationVersion !== null && example.calibrationVersion !== calibration.version && (
                     <span className="text-fg-subtle"> · dihitung dengan kalibrasi versi {example.calibrationVersion}</span>
                   )}
                 </Step>
@@ -351,13 +361,13 @@ function glossary(gold: number, red: number): [string, string][] {
     ["Edisi kurasi", "Edisi yang dimuat dari dokumen brief Bakom (Daily Brief, Media Summary, Peta Pernyataan); sumbernya ditulis sebagai nama PDF dan halaman."],
     ["Edisi pipeline", "Edisi yang dibuat otomatis dari berita yang dikumpulkan sistem; berisi Viral Meter, sentimen, dan berita, tanpa arahan analis."],
     ["Edisi berjalan", "Edisi esok hari yang terus diperbarui setelah pembekuan pukul 07.00, berisi 24 jam terakhir."],
-    ["Viral Meter (VM)", "Skor 0–100 seberapa ramai isu diberitakan. Lihat cara menghitung di atas."],
+    ["Viral Meter (VM)", "Skor 0–100 seberapa ramai isu dibicarakan (berita, unggahan, interaksi video) dan seberapa cepat bertambah. Lihat cara menghitung di atas."],
     ["Tier", `Rendah (VM ≤ ${n(gold)}), Sedang (≤ ${n(red)}), Tinggi (> ${n(red)}). Dipakai sebagai risiko isu.`],
     ["Level", "Waspada (L1), Siaga (L2), Krisis (L3): status eskalasi isu."],
     ["% kontra / % pro", "Porsi artikel tentang pemerintah yang bersikap menentang / mendukung, dari label sikap per artikel."],
     ["Label sentimen sementara", "Label sikap satu kali dari judul berita sambil menunggu label Jev (TypeSafe); angka yang memakainya diberi tanda."],
-    ["Momentum", "Perbandingan jumlah artikel hari ini dengan baseline isu yang sama; 50 = setara baseline."],
-    ["Pemicu", "Peristiwa atau lonjakan yang menjelaskan perubahan VM; di edisi pipeline ditulis otomatis saat bonus pemicu berlaku."],
+    ["Momentum", "Unggahan 6 jam terakhir dibanding 6 jam yang sama kemarin; 50 = sama dengan kemarin."],
+    ["Pemicu", "Peristiwa terjadwal (bonus +5) atau lonjakan 6 jam yang menjelaskan perubahan VM."],
     ["Porsi daring / medsos", "Bagian isu dari seluruh pemberitaan daring / percakapan media sosial di edisi itu."],
     ["Register pernyataan", "Daftar pernyataan pejabat per edisi dari Peta Pernyataan, dengan sikap tiap pernyataan."],
     ["Sejalan", "Pernyataan sejalan dengan garis pemerintah pusat. Di Issue & Actor Discovery dihitung PRO pemerintah."],

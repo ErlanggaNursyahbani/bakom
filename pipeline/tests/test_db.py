@@ -105,11 +105,11 @@ def test_load_inputs_counts_unique_title_outlet_and_reads_calibration(con):
     ingest.upsert_articles(con, rows)
     con.execute("update articles set issue_key = 'karhutla' where url like 'https://dup.example/%%'")
     inp = score.load_inputs(con, as_of)
-    assert inp["windows"][0]["issues"]["karhutla"]["articles"] == 2  # 3 copies of one story count once; /3 is older
-    assert inp["windows"][2]["issues"]["karhutla"]["articles"] == 1
-    assert inp["windows"][0]["issues"]["karhutla"]["outlets"] == 1
+    s = inp["issues"]["karhutla"]
+    assert s["articles"] == 2  # 3 copies of one story count once; the copy two windows back is outside
+    assert s["outlets"] == 1 and s["articles_6h"] == 2 and s["articles_6h_prev"] == 0
     setting = con.execute("select value, version from settings where key = 'viral_calibration'").fetchone()
-    assert setting["value"] == score.DEFAULT_CAL  # migration 015 ships the same numbers as the code
+    assert setting["value"] == score.DEFAULT_CAL  # migration 025 ships the same numbers as the code
     assert inp["cal"] == score.DEFAULT_CAL and inp["cal_version"] == setting["version"]
 
 

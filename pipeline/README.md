@@ -7,7 +7,7 @@ Postgres the web app reads (`bakom_dev`). Three steps, each recorded in `pipelin
 ingest  RSS (28 outlet feeds) + GDELT DOC 2.0  ->  data/raw/<source>/<WIB date>.jsonl  ->  articles, series
         + Google News search (15-minute job)
 label   Jev (TypeSafe System One) or keyword stub ->  articles.stance / sentiment / issue_key
-score   Viral Meter per issue over the last 24 h  ->  editions + issue_snapshots (pipeline edition)
+score   Viral Meter per issue (news 24 h, posts 24 h, video 48 h, 6 h momentum) ->  editions + issue_snapshots (pipeline edition)
 ```
 
 ## Setup
@@ -34,13 +34,14 @@ Environment:
 .venv/bin/python -m bakom_pipeline realtime                  # RSS (conditional GET) -> label + score if new
 .venv/bin/python -m bakom_pipeline search                    # Google News + GDELT, last hour -> label + score if new
 .venv/bin/python -m bakom_pipeline freeze                    # close today's edition (07.00 -> 07.00 WIB)
-.venv/bin/python -m bakom_pipeline run                       # ingest -> label -> score, last 24 h (manual, slow)
+.venv/bin/python -m bakom_pipeline run                       # ingest -> discover (max. every 6 h) -> label -> score, last 24 h
 .venv/bin/python -m bakom_pipeline run --since 3d            # wider pull window (score stays 24 h)
 .venv/bin/python -m bakom_pipeline run --dry-run             # pulls + raw files, no DB writes
 .venv/bin/python -m bakom_pipeline run --steps label,score   # subset of steps
 .venv/bin/python -m bakom_pipeline status                    # last runs, sources, article counts
 .venv/bin/python -m bakom_pipeline backfill --days 7         # rebuild the last 7 days (see Backfill)
 .venv/bin/python -m bakom_pipeline rescore [--dry-run]       # re-tag issues, re-score every pipeline edition (see Calibration)
+.venv/bin/python -m bakom_pipeline discover [--dry-run] [--as-of 2026-10-26T07:00+07:00]  # new issues from the last 48 h (discover.py)
 .venv/bin/python -m bakom_pipeline media-sync --days 7      # /media rows of the last 7 editions, no PDF (or --date D, --kind media|mbg)
 ```
 
@@ -202,7 +203,7 @@ to `https://api.typesafe.ai/v1/systemone` per article, model pinned to `jev-1.13
 - `stance` (score, 5 levels against … with the government) -> expected level mapped to -1..+1;
   `sentiment` = positif ≥ 0,25, negatif ≤ −0,25, else netral (Jev only)
 - `about_government` (noul)
-- `issue` (choice over the active `issues`, descriptions from `issues.py`, plus "none of these");
+- `issue` (choice over the active `issues`, descriptions from `issues.about` / `issues.py`, plus "none of these");
   below 0,5 confidence it falls back to a search hint, only when that issue's keywords occur in the text (see Issue tagging)
 
 Six calls run at once; 429/5xx are retried with backoff. Error messages carry the API's response
@@ -210,60 +211,50 @@ body, never the request, so the key cannot leak.
 
 ## Score (Viral Meter)
 
-Same formula as `web/src/lib/viral.ts` (`computeVm`, `componentRefs`, `logRange`, `momentumOf`); both read
-the versioned setting `viral_calibration`, and `tests/fixtures/vm_vectors.json` is checked by pytest and
-vitest so the two cannot drift:
+The client's reference method (Daily Brief Lite 26 Okt 2026, "Cara membaca Viral Meter"; STRAT4POLICY
+Metodologi). Same formula as `web/src/lib/viral.ts` (`computeVm`, `logScale`, `viralIndex`, `momentumOf`);
+both read the versioned setting `viral_calibration`, and `tests/fixtures/vm_vectors.json` is checked by pytest
+and vitest so the two cannot drift:
 
-**VM = base + span × (wViral × indeks viral + (1 − wViral) × momentum) / 100 + bonus pemicu**, clamped 0–100
-(v1: base 17,7 · span 82,4 · wViral 0,5).
+**VM = 0,6 × indeks viral + 0,4 × momentum + 5 bila ada pemicu terjadwal**, clamped 0–100
 
-- counts are **unique (lower(title), lower(outlet))** pipeline articles: a story Google News re-dated and
-  stored twice counts once (the 26 duplicate rows in bakom_dev stay, they just don't count)
-- indeks viral = 0,5 × n(share) + 0,5 × n(reach). share = the issue's articles / all issue-tagged articles
-  in the window; reach = its distinct outlets / all outlets that carried a tagged article. Shares, so a new
-  source (RSS beside Google News doubled the volume on 22 Oct) does not lift every issue at once
-- n(x) = log scale from lo (0) to hi (100), clamped: lo = p10 and hi = p95 of that component over every
-  issue-day (≥ 3 articles) of the previous 30 windows with data; hi ≥ 0,06 (share) / 0,08 (reach). Under
-  3 days or 30 values of history the fixed fallback (share 0,005–0,15, reach 0,01–0,2) is used
-- momentum = `50 + 25·log2((articles + 1)/(baseline + 1))`, clamped; baseline = the issue's mean share over
-  the previous 6 windows with data × today's tagged total. 50 (`momentum_basis: none`) under 3 days of
-  history or a baseline under 3 articles. From our own feeds now: GDELT barely answers for Indonesian
-  (one issue has a timeline), its 24 h volume stays in the snapshot as `gdelt_24h` only
-- bonus pemicu = 5 when the window has ≥ 3× the baseline and ≥ 10 articles; `trigger` then reads
-  "Porsi pemberitaan 4,7x rata-rata 6 hari sebelumnya"
+- indeks viral = mean of three log components, each against the **board** (the issues scored in the edition,
+  "dinormalisasi terhadap papan"): `n(x) = 100 · ln(1 + x) / ln(1 + board max)`
+  - berita 24 jam: **unique (lower(title), lower(outlet))** pipeline articles tagged to the issue
+  - unggahan 24 jam: `social_posts` of the issue, every platform
+  - interaksi video 48 jam: likes + comments + shares of the issue's TikTok and YouTube posts and Instagram
+    posts with a view count (Reels), as recorded when fetched
+  An issue without videos gets 0 for that component (the reference: "belum punya video segar, sehingga Viral
+  Meter-nya cenderung lebih rendah"); a component no issue has (social not pulled) is left out of the mean
+- momentum = `50 + 25·log2((n 6 jam + 1)/(n 6 jam kemarin + 1))`, clamped: posts in the last 6 h vs the
+  same 6 h yesterday (`momentum_basis: posts`). Under 10 posts in the two windows together it uses the
+  issue's articles in the same windows (`articles`), under 10 of those too it is 50 (`none`). While the
+  Apify pull is capped (100 posts per platform per day) most issues fall back to articles
+- bonus pemicu = 5 for a **scheduled** trigger: `viral_calibration.triggers` = `[{issue, from, to, label}]`
+  (an analyst adds a sidang, an aksi, a deadline; `to` defaults to `from`). A surge (≥ 3× yesterday's 6 h
+  volume and ≥ 10) is written to `trigger` as text ("Unggahan 6 jam terakhir 196 (kemarin 28)"), no bonus
+- posts keep the `issue_key` the Apify connector gave them; one without is matched on its text and hashtags
+  with `issues.match_issues` over the active issues
 - tier and level from the `viral_meter` setting (same rules as viral.ts, 55/72 unchanged). `% kontra`/`% pro`
   only from ≥ 10 Jev-labelled government articles; otherwise null, and so is the level
-- `online_share` = the issue's share in percent; `vm_prev` = the previous **pipeline** edition only (the
-  seeded editions were scored by analysts with another method)
-- each snapshot's `provenance` holds every component, the refs used, `formula` and `calibration_version`
+- `online_share` = the issue's share of tagged articles in percent; `vm_prev` = the previous **pipeline**
+  edition only (the seeded editions were scored by analysts with another method)
+- each snapshot's `provenance` holds the counts (`articles`, `outlets`, `posts`, `video_interactions`,
+  `video_posts`), the 0–100 `scores` per component, `board_max`, `viral_index`, `momentum`,
+  `momentum_basis`, `momentum_6h`/`momentum_6h_prev`, `trigger_bonus`, `formula` and `calibration_version`.
+  GDELT's 24 h volume stays as `gdelt_24h` for reference only
+- officials, K/L and outlets (Peta Pernyataan) get an estimate (*), `score.estimate_vm`: the reference's
+  "separuh dari jumlah berita, separuh dari unggahan percakapan (skala log)" against the board's top issue
+
+Where the reference is silent (assumptions): the +1 in the momentum ratio, `ln(1 + x)` over the board max as
+the "log-normal" scale, interactions without views, the article fallback for momentum and its minimum of 10.
 
 ### Calibration
 
-Ground truth: the curated edition 2026-10-20 (the client's own VM for 16 issues). The pipeline window for
-it (19 Okt 07.00 → 20 Okt 07.00 WIB, 1.260 unique tagged Google News articles) was scored read-only in a
-rolled-back transaction; no edition was written for 20 Okt.
-
-| 20 Okt, 16 issues | Spearman ρ | MAE | same tier | tiers (Tinggi/Sedang/Rendah) |
-|---|---|---|---|---|
-| curated (client) | — | — | — | 4 / 7 / 5 |
-| before (refs 150/20, loose tags) | 0,48 | 12,5 | 5/16 | 13 / 2 / 1 |
-| after (v1) | 0,61 | 8,2 | 11/16 | 6 / 7 / 3 |
-
-Why this shape, with only three fitted numbers on a 16-point sample:
-- the normalisation is not fitted: shares against the trailing p10/p95 are a rule ("how big is this issue
-  compared with what issues usually get"), with floors so a quiet month cannot make 3 articles look viral
-- wViral (0,5) was picked by leave-one-out MAE over 0,3–0,6 (10,2 / 9,4 / 10,0 at 0,4 / 0,5 / 0,6); a
-  lower weight ranks better (ρ 0,68 at 0,2) only because two event issues (Demo 20 Okt, Survei Kepuasan)
-  spiked that day, so it was not taken
-- base/span map the raw 0–100 onto the analysts' scale by matching the sorted values (quantile
-  regression), so the spread and the tier mix follow the curated edition instead of shrinking toward the
-  mean, which an MAE fit does (that gives 2 Tinggi and a 50–78 range). Leave-one-out MAE 9,4
-- 5 of 16 still differ by a tier: the client scores IHSG/MSCI and 2 Tahun higher and Ijazah/Korupsi lower
-  than their news volume says; the PDF method also weighs social media, which the pipeline does not see
-
-Re-scored editions (v1; Tinggi / Sedang / Rendah): 15 Okt 6/7/2 · 16 Okt 7/6/2 · 17 Okt 8/5/2 · 18 Okt 8/2/5 ·
-19 Okt 7/5/3 · 21 Okt 3/11/1 · 22 Okt 5/6/4 · 23 Okt (rolling) 6/5/4. 15–17 Okt use the fallback refs (less
-than 3 days of history before them).
+The v1 fit (base 17,7 · span 82,4 · wViral 0,5 over shares against trailing percentiles, fitted to the curated
+2026-10-20 edition; migration 015) was replaced by the reference method in migration 025. A stored
+`viral_calibration` without `"method": "reference-2026-10"` is ignored by both pipeline and web (defaults used),
+so the code works before and after 025 runs.
 
 To change the calibration: a migration that writes a new `viral_calibration` version (and the same numbers
 in `DEFAULT_CAL`, `DEFAULT_VIRAL_CALIBRATION` and `tests/fixtures/vm_vectors.json`), then
@@ -390,6 +381,32 @@ To schedule it later: add a flow in `flows.py` that calls
 `_cli("apify", "--platform", "<platform>", "--max-items", "<n>")`, give it a cron in `schedules()`, and set
 `BAKOM_APIFY_ENABLED=1` and `APIFY_TOKEN` on the pipeline service (compose). The runbook plans 04.30 and
 16.30 WIB (`docs/ops/runbook-harian.md`). Decide the daily budget first.
+
+## Komentar PRS (nonaktif)
+
+`comments` (`bakom_pipeline/comments.py`) pulls comments on the top posts per issue into `social_comments`
+(migration 026) for PRS. **Off by default**: while settings `prs_comments.enabled` is false it logs "PRS komentar
+nonaktif" and exits 0 with no HTTP; `run-daily.sh` calls it after the Apify post pulls and never stops on it.
+
+- Plan: posts of the last 48 h with an active issue, ranked per issue by comment count; `per_issue` (200) comments
+  spread over them, at most `per_post` (20) each and never more than the post has. Posts pulled < 20 h ago are skipped.
+- Actors (Bronze prices, 2026-10-28): TikTok `clockworks/tiktok-comments-scraper` $0.001/comment, Instagram
+  `apify/instagram-comment-scraper` $0.0023, YouTube `streamers/youtube-comments-scraper` $0.0015 (min charge
+  $0.50 per run), Threads `futurizerush/threads-replies-scraper` $0.0025/item + $0.005/run, X
+  `apidojo/twitter-scraper-lite` one `conversation_id:` query per post ($0.016) + per tweet by tier, Facebook
+  `apify/facebook-comments-scraper` $0.002 (not in the default platforms: no citizen Facebook posts).
+- Cost: every run carries `maxTotalChargeUsd` = its estimate; the collector stops before a run that would take the
+  day's committed spend (pipeline_runs flow `comments`) past `max_usd_day` (8).
+- Comments are stored raw and pseudonymised (author_hash, no handle, mentions/e-mails/phones removed); the cleaning
+  rules (3 per account, 20 per post, template "B" / irrelevant "I") apply when they are labelled and scored.
+
+```bash
+pipeline/run-with-keys.sh comments --dry-run --as-of 2026-10-27T07:10+07:00   # plan + USD, no HTTP, no token
+```
+
+Switch on (after budget approval): apply migration 026, then
+`UPDATE settings SET value = jsonb_set(value, '{enabled}', 'true'), version = version + 1 WHERE key = 'prs_comments';`
+The daily LaunchAgent (`com.bakom.daily-report`) already runs the step; nothing else changes.
 
 ## Tests
 

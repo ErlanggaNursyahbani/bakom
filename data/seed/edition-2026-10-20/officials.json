@@ -234,7 +234,7 @@
     "slug": "hashim-djojohadikusumo",
     "name": "Hashim Djojohadikusumo",
     "position": "Utusan Khusus Presiden (Iklim & Energi)",
-    "institution_abbr": null,
+    "institution_abbr": "Presiden",
     "group": "eksekutif_pusat",
     "source": {
       "pdf": "Media_Summary_MBG.pdf",
@@ -954,6 +954,83 @@
     "source": {
       "pdf": "Peta_Pernyataan.pdf",
       "page": 46
+    }
+  },
+  {
+    "slug": "agus-harimurti-yudhoyono",
+    "name": "Agus Harimurti Yudhoyono",
+    "position": "Menko IPK",
+    "institution_abbr": "Kemenko IPK",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan_Pejabat_Karhutla_26Okt2026_v2.pdf",
+      "page": 4
+    }
+  },
+  {
+    "slug": "muhaimin-iskandar",
+    "name": "Muhaimin Iskandar",
+    "position": "Menko PM",
+    "institution_abbr": "Kemenko PM",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan_Pejabat_Karhutla_26Okt2026_v2.pdf",
+      "page": 4
+    }
+  },
+  {
+    "slug": "meutya-hafid",
+    "name": "Meutya Hafid",
+    "position": "Menteri Komdigi",
+    "institution_abbr": "Komdigi",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan_Pejabat_Karhutla_26Okt2026_v2.pdf",
+      "page": 4
+    }
+  },
+  {
+    "slug": "supratman-andi-agtas",
+    "name": "Supratman Andi Agtas",
+    "position": "Menteri Hukum",
+    "institution_abbr": "Kemenkum",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan_Pejabat_Karhutla_26Okt2026_v2.pdf",
+      "page": 4
+    }
+  },
+  {
+    "slug": "saifullah-yusuf",
+    "name": "Saifullah Yusuf",
+    "position": "Menteri Sosial",
+    "institution_abbr": "Kemensos",
+    "group": "eksekutif_pusat",
+    "source": {
+      "pdf": "Peta_Pernyataan_Pejabat_Karhutla_26Okt2026_v2.pdf",
+      "page": 4
+    }
+  },
+  {
+    "slug": "dedi-mulyadi",
+    "name": "Dedi Mulyadi",
+    "position": "Gubernur Jawa Barat",
+    "institution_abbr": "Pemda",
+    "group": "daerah",
+    "source": {
+      "pdf": "Peta_Pernyataan_Pejabat_Karhutla_26Okt2026_v2.pdf",
+      "page": 4
+    }
+  },
+  {
+    "slug": "ria-norsan",
+    "name": "Ria Norsan",
+    "position": "Gubernur Kalimantan Barat",
+    "institution_abbr": "Pemda",
+    "group": "daerah",
+    "source": {
+      "pdf": "Peta_Pernyataan_Pejabat_Karhutla_26Okt2026_v2.pdf",
+      "page": 4
     }
   }
 ]

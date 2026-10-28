@@ -51,7 +51,7 @@ def test_queued_job_runs_to_a_private_sample_report(con, monkeypatch):
     assert j["filename"] == "Daily_Brief_Bakom_26Okt2026_Lite.pdf" and bytes(j["pdf"]) == b"%PDF-1.4 uji"
     assert j["html"].count('<section class="page') == 18 and j["sample"] is True
     assert j["narrative_source"] == "template" and j["publication"] == "private"
-    assert j["summary"].startswith("Daily Brief Lite – Senin, 26 Oktober 2026")
+    assert j["summary"].startswith("Daily Brief Lite v2 untuk Senin, 26 Oktober")  # the fixture's own WhatsApp text
 
 
 def test_oldest_job_is_claimed_first(con):

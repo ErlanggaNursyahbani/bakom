@@ -88,7 +88,13 @@ TITLES = {
     "Kepala Badan Gizi Nasional": ["Kepala BGN"], "Kepala BNPB": ["Kepala Badan Nasional Penanggulangan Bencana"],
     "Kepala Bakom": ["Kepala Badan Komunikasi Pemerintah"], "Ketua DPR RI": ["Ketua DPR"],
     "Juru Bicara KPK": ["Jubir KPK"], "Juru Bicara Kemenkes": ["Jubir Kemenkes"], "Juru Bicara Kemlu": ["Jubir Kemlu"],
+    "Menteri Komdigi": ["Menkomdigi", "Menteri Komunikasi dan Digital"], "Menteri Hukum": ["Menkum"],
+    "Menteri Sosial": ["Mensos"], "Menko PM": ["Menteri Koordinator Bidang Pemberdayaan Masyarakat"],
+    "Menko IPK": ["Menteri Koordinator Bidang Infrastruktur dan Pembangunan Kewilayahan"],
 }
+# Names headlines use for an official instead of the full name (officials.slug -> names); matched like the full name
+NICKNAMES = {"agus-harimurti-yudhoyono": ["AHY"], "muhaimin-iskandar": ["Cak Imin"], "saifullah-yusuf": ["Gus Ipul"],
+             "dedi-mulyadi": ["KDM"]}
 REGION = {"Sumatera Utara": ["Sumut"], "Sumatera Barat": ["Sumbar"], "Sumatera Selatan": ["Sumsel"],
           "Kepulauan Riau": ["Kepri"], "Bangka Belitung": ["Babel"], "DKI Jakarta": ["DKI", "Jakarta"],
           "Jawa Barat": ["Jabar"], "Jawa Tengah": ["Jateng"], "Jawa Timur": ["Jatim"], "DI Yogyakarta": ["DIY"],
@@ -173,7 +179,10 @@ def fmt(x: float, d: int = 1) -> str:
     return f"{x:,.{d}f}".replace(",", "_").replace(".", ",").replace("_", ".")
 
 
-def signed(v: int) -> str:
+def signed(v: float) -> str:
+    """+14 / −3 / 0; a float keeps one decimal (+7,8 / −0,5 / ±0,0: MAS and PRS of the Laporan v2)."""
+    if isinstance(v, float):
+        return "±0,0" if round(v, 1) == 0 else ("+" if v > 0 else "−") + fmt(abs(v))
     return f"+{v}" if v > 0 else f"−{-v}" if v < 0 else "0"
 
 
@@ -244,7 +253,7 @@ def officials(con: psycopg.Connection) -> list[dict]:
         short = [parts[0]] if firsts[parts[0]] == 1 else []
         if len(parts) > 1 and lasts[parts[-1]] == 1 and parts[-1] not in firsts:
             short.append(parts[-1])
-        names = {r["name"], " ".join(parts)} | {p for p in short if len(p) >= 5}
+        names = {r["name"], " ".join(parts), *NICKNAMES.get(r["slug"], [])} | {p for p in short if len(p) >= 5}
         full = _words([r["name"], " ".join(parts)])
         blank = re.compile(rf"(?<!\w)(?:(?:{every})\s+)?{full.pattern}") if every else full
         own = [t for t in titles[r["slug"]] if shared[t] == 1]
@@ -287,6 +296,27 @@ def sources(groups: list[tuple[str, list[dict], list[dict]]], n: int = 8, n_post
              "unggahan": [{"teks": clip(p["text"], 220), "platform": p["platform"], "suka": p["likes"],
                            "tayangan": p["views"]} for p in sorted(posts, key=lambda p: -p["likes"])[:n_posts]]}
             for label, rows, posts in groups if rows or posts]
+
+
+def grounding(rows: list[dict], n: int = 6, near: str | None = None) -> list[dict]:
+    """Item-level grounding for writer.py, stored as "_ctx" on a card/row/event dict: the articles behind that one item
+    (title, outlet, WIB date, snippet), so its text can be written from several articles. writer.py pops every "_ctx"
+    before the report is rendered or stored. near = a title: articles sharing most of its words come first (the same
+    story told by other outlets)."""
+    ranked = top_articles(rows, len(rows))
+    if near:
+        words = set(re.findall(r"\w{4,}", near.lower()))
+        ranked.sort(key=lambda a: -len(words & set(re.findall(r"\w{4,}", a["title"].lower()))))
+    seen, out = set(), []
+    for a in ranked:
+        if a["title"] in seen:
+            continue
+        seen.add(a["title"])
+        out.append({"judul": a["title"], "media": a["outlet"], "tanggal": short(a["published_at"].astimezone(WIB).date()),
+                    "cuplikan": clip(a["snippet"], 240)})
+        if len(out) == n:
+            break
+    return out
 
 
 # ---------------------------------------------------------------------------- arithmetic

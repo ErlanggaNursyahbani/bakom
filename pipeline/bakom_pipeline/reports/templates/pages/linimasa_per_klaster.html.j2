@@ -5,6 +5,8 @@
 {% set three = page.columns == 3 %}
 {#- column width (pt) and panel size (px) per grid: 4 columns = Media v2 (19 isu) -#}
 {% set col_w, panel_w, panel_h = {4: (124, 150, 142), 3: (163, 197, 173)}.get(page.columns, (232, 280, 142)) %}
+{#- Media v2: the builder sizes the panel height to the number of isu so the grid fills the page -#}
+{% if page.panel_h is defined and page.panel_h %}{% set panel_h = page.panel_h %}{% endif %}
 <style>
 .lk-grid { display: grid; margin: 30pt 0 0 17pt; }
 .lk-grid svg { display: block; width: 100%; height: auto; }

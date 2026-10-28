@@ -9,6 +9,7 @@ import { canOpenSystemArea } from "@/lib/auth/capabilities";
 import { fmtDateTime, fmtNumber, fmtRelative } from "@/lib/format";
 import { getSessionSetting, settingsHistory } from "@/lib/queries/admin";
 import { getSettingRecord } from "@/lib/settings";
+import { formulaText, momentumText, viralIndexText } from "@/components/panduan/model";
 
 export const metadata: Metadata = { title: "Pengaturan" };
 
@@ -79,16 +80,19 @@ export default async function AdminPengaturanPage() {
 
           <Card
             title="Kalibrasi Viral Meter"
-            description="Dipasang terhadap edisi kurasi 20 Okt 2026; diubah lewat migrasi, lalu semua edisi pipeline diskor ulang."
+            description="Metode rujukan klien (Daily Brief Lite); diubah lewat migrasi, lalu semua edisi pipeline diskor ulang."
             actions={<Version version={calibration.version} at={calibration.updatedAt} />}
           >
-            <p className="num text-sm text-fg">
-              VM = {fmtNumber(c.base, { digits: 1 })} + {fmtNumber(c.span, { digits: 1 })} × ({fmtNumber(c.wViral, { digits: 2 })} × indeks viral +{" "}
-              {fmtNumber(1 - c.wViral, { digits: 2 })} × momentum) / 100 + bonus pemicu
+            <p className="num text-sm text-fg">{formulaText(c)}</p>
+            <p className="mt-2 text-sm text-fg-muted">
+              {viralIndexText()}. {momentumText()}; di bawah {fmtNumber(c.momentumMinVolume)} unggahan dipakai jumlah artikel.
             </p>
             <p className="mt-2 text-sm text-fg-muted">
-              Indeks viral: porsi artikel dan jangkauan media, skala log antara persentil {fmtNumber(c.lowPct)} dan{" "}
-              {fmtNumber(c.highPct)} dari {fmtNumber(c.historyDays)} hari sebelumnya.
+              Pemicu terjadwal:{" "}
+              {c.triggers.length
+                ? c.triggers.map((t) => `${t.issue} ${t.from}${t.to && t.to !== t.from ? `–${t.to}` : ""}${t.label ? ` (${t.label})` : ""}`).join("; ")
+                : "belum ada"}
+              .
             </p>
           </Card>
         </div>

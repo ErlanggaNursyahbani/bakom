@@ -29,7 +29,7 @@
     <div class="chart">{{ chart.scatter_labels(zoom, (-11, 9), (3, 27), width=314, height=334,
         quadrants={"bl": ("Pantau", "#F5EEDF", "#9A6F12"), "br": ("Peluang", "#EEF1F5", "#5B6676")}, x_label="PRS")|safe }}</div></div>
 </div>
-<div class="kq-legend"><span><i style="background:#C8231A;transform:rotate(45deg);border-radius:0"></i>PRS isu karhutla (skor bersama)</span>
+<div class="kq-legend"><span><i style="background:#C8231A;transform:rotate(45deg);border-radius:0"></i>PRS {{ page.issue.label|lower }}</span>
   <span><i style="background:#C8231A"></i>Pejabat, komentar warga ≥10 (terukur)</span>
   <span><i style="border:1.2pt dashed #7F8A9A"></i>Pejabat, komentar &lt;10 (indikatif*)</span>
   <span>merah ≤ −10 · abu-abu netral · hijau ≥ +10</span></div>

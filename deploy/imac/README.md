@@ -10,7 +10,7 @@ Lima tugas launchd (LaunchAgent, jalan di sesi pengguna yang login):
 |---|---|---|---|
 | `com.bakom.feed` | tiap 30 menit (+ saat dimuat) | `run-with-keys.sh run` | ingest (RSS, Google News, GDELT) → label → skor edisi berjalan |
 | `com.bakom.search` | tiap 15 menit (+ saat dimuat) | `run-with-keys.sh search` | Google News + GDELT 1 jam terakhir → label + skor bila ada artikel baru |
-| `com.bakom.daily-report` | 07.10 WIB | `pipeline/run-daily.sh` | tarik Apify (berbayar, dibatasi) → tutup edisi (`freeze`) → label sisa → `rescore` → bangun 3 PDF (narasi lewat Claude Code) → simpan **langsung terbit** di `generated_reports` |
+| `com.bakom.daily-report` | 07.10 WIB | `pipeline/run-daily.sh` | tarik Apify (berbayar, dibatasi) → tutup edisi (`freeze`) → temukan isu baru (`discover`, satu panggilan Claude) → label sisa → `rescore` → bangun 3 PDF (narasi lewat Claude Code) → simpan **langsung terbit** di `generated_reports` |
 | `com.bakom.deliver` | tiap 10 menit | `run-with-keys.sh deliver` | kirim PDF yang baru **terbit** sebagai **DM Lark ke Erlangga** (penerima tetap di kode, tidak bisa diubah lewat pengaturan) |
 | `com.bakom.report-worker` | selalu jalan (`KeepAlive`, + saat dimuat) | `run-with-keys.sh worker` | kerjakan antrean **Generate** di /laporan (`report_jobs`, Laporan v2): data → narasi (Claude Code) → HTML → PDF, cek antrean tiap 6 menit (koneksi ditutup di antaranya supaya Neon bisa tidur; job baru mulai paling lambat 6 menit setelah Generate). **Butuh migrasi `023_report_jobs.sql` di Neon dulu**; tanpa tabel itu worker keluar dengan pesan jelas di log dan launchd mencobanya lagi tiap 5 menit (`ThrottleInterval`) |
 
