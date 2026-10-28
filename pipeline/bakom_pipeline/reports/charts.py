@@ -782,7 +782,8 @@ def snum(v, d=1):
 
 def vm_bars(rows, prev_label="", width=520):
     """Viral Meter per issue on tier bands (Lite p4). rows = [{label, vm, prev?}]; a navy tick marks the
-    previous edition and the delta follows the value in brackets; no prev = new issue (no tick, no delta)."""
+    previous edition and the delta follows the value in brackets; no prev = new issue (no tick, no delta). The value
+    sits past the bar or the tick, whichever ends later, so the tick never covers it."""
     if not rows:
         return _empty(width, 160, "Viral Meter per isu")
     size, pitch, bh, top = 7.5, 17, 11, 4
@@ -797,7 +798,7 @@ def vm_bars(rows, prev_label="", width=520):
         end = num(v) + (f"  ({snum(v - prev)})" if prev is not None else "")
         body += [_t(x0 - 6, cy, row["label"], size, INK, "end"),
                  _r(x0, cy - bh / 2, sx(v) - x0, bh, TIER_COLOR[tier_of(v)]),
-                 _t(sx(v) + 5, cy, end, size, INK, weight=800)]
+                 _t(max(sx(v), sx(prev) + 1.2 if prev is not None else 0) + 5, cy, end, size, INK, weight=800)]
         if prev is not None:
             body.append(_l(sx(prev), cy - bh / 2 - 3, sx(prev), cy + bh / 2 + 3, NAVY, 2.4))
     body.append(_l(x0, bottom + 4, width - 4, bottom + 4, AXIS, 0.8))
@@ -819,7 +820,7 @@ def quadrant_of(x, vm, median):
     return ("krisis" if x < 0 else "amplifikasi") if vm >= median else ("pantau" if x < 0 else "peluang")
 
 
-def quadrant(points, median_vm, axis="PRS (Public Reaction Score)", width=700, height=520):
+def quadrant(points, median_vm, axis="PRS (Public Reaction Score)", width=700, height=520, short=None):
     """Topic quadrant (Lite p5): x = stance score −100..+100 (PRS, or MAS as the fallback), y = Viral Meter,
     bubble area = 24 h volume. points = [{label, vm, x, volume, indicative?}]. Labels sit in white boxes
     placed greedily around their bubble and joined by a leader line when moved off it."""
@@ -850,7 +851,7 @@ def quadrant(points, median_vm, axis="PRS (Public Reaction Score)", width=700, h
     vmax = max(p.get("volume") or 0 for p in points) or 1
     bub = []
     for p in sorted(points, key=lambda p: -(p.get("volume") or 0)):  # big first, small on top
-        r = 7 + 17 * math.sqrt((p.get("volume") or 0) / vmax)
+        r = 6 + 13 * math.sqrt((p.get("volume") or 0) / vmax)
         cx, cy = sx(p["x"]), sy(p["vm"])
         bub.append((cx, cy, r))
         body.append(f'<circle cx="{_f(cx)}" cy="{_f(cy)}" r="{_f(r)}" fill="{QUAD[quadrant_of(p["x"], p["vm"], median_vm)][1]}" '
@@ -861,7 +862,7 @@ def quadrant(points, median_vm, axis="PRS (Public Reaction Score)", width=700, h
     items = []
     for p in points:
         name = p["label"] + ("*" if p.get("indicative") else "")
-        sub = f"VM {num(p['vm'])} · {axis.split(' ')[0]} {snum(p['x'])}"
+        sub = f"VM {num(p['vm'])} · {short or axis.split(' ')[0]} {snum(p['x'])}"
         items.append({"name": name, "sub": sub, "w": max(tw(name, 7.5, True), tw(sub, 7)) * 1.08 + 8, "h": 24,
                       "c": bubble[id(p)]})
     # Most crowded bubbles choose first: they have the fewest good spots.
@@ -869,11 +870,11 @@ def quadrant(points, median_vm, axis="PRS (Public Reaction Score)", width=700, h
     for it in items:
         cx, cy, r = it["c"]
         it["cands"] = [(cx + d * math.cos(math.radians(a)) - it["w"] / 2, cy + d * math.sin(math.radians(a)) - it["h"] / 2)
-                       for d in range(int(r) + 6, int(r) + 190, 8) for a in range(0, 360, 20)]
+                       for d in range(int(r) + 2, int(r) + 160, 5) for a in range(0, 360, 15)]
     for it in items:
         it["box"] = None
     side = lambda x, y: (x < mx, y < my)
-    away = lambda b, c: 300 * (side(b[0] + b[2] / 2, b[1] + b[3] / 2) != side(c[0], c[1]))  # label in another quadrant
+    away = lambda b, c: 250 * (side(b[0] + b[2] / 2, b[1] + b[3] / 2) != side(c[0], c[1]))  # label in another quadrant
     for _ in range(3):  # greedy pass, then re-place each label against all the others
         for it in items:
             others = [(o["box"], _leader(o["box"], o["c"])) for o in items if o is not it and o["box"]]
@@ -883,7 +884,7 @@ def quadrant(points, median_vm, axis="PRS (Public Reaction Score)", width=700, h
     for it in items:
         seg = _leader(it["box"], it["c"])
         if seg:
-            body.append(_l(*seg, "#5B6676", 0.7))
+            body.append(_l(*seg, "#5B6676", 0.9))
     for it in items:  # no box: a halo in the quadrant's own tint keeps text legible
         bx, by, w, h = it["box"]
         tint = QUAD[quadrant_of((bx + w / 2 - mx) or 1, sy_inv(by + h / 2), median_vm)][0]
@@ -908,11 +909,15 @@ def topic_bars(rows, width=250):
                                 legend=toned)
 
 
-def sentiment_donut(pos, neg, neu, size=130):
-    """Lite p6: the larger of positif/negatif is printed in the centre in its colour."""
+def sentiment_donut(pos, neg, neu, size=130, small_n=None):
+    """Lite p6: the larger of positif/negatif is printed in the centre in its colour. small_n = a sample too small to
+    read as a share (one article would print 100%): a plain grey ring, the centre names the count."""
     lead_neg = neg >= pos
-    return donut([{"value": pos, "color": POS}, {"value": neg, "color": NEG}, {"value": neu, "color": "#E3E6EB"}],
-                 pct(neg if lead_neg else pos), "negatif" if lead_neg else "positif", size=size, ring=0.34,
+    segments = [{"value": pos, "color": POS}, {"value": neg, "color": NEG}, {"value": neu, "color": "#E3E6EB"}]
+    if small_n is not None:
+        return donut([{"value": 1, "color": "#E3E6EB", "label_color": "#E3E6EB"}], f"{small_n} berita", "sampel kecil",
+                     size=size, ring=0.34, center_color=MUTED, center_size=15)
+    return donut(segments, pct(neg if lead_neg else pos), "negatif" if lead_neg else "positif", size=size, ring=0.34,
                  center_color=NEG if lead_neg else POS, center_size=17)
 
 
@@ -970,11 +975,16 @@ def _label_cost(box, c, others, bubbles, fixed):
     for b in bubbles:
         hit = _circle_hits_box(b, box)
         if hit > 0:
-            cost += (600 if b == c else 60) * hit
+            cost += (600 if b == c else 45) * hit
+            if b != c and box[0] - 2 <= b[0] <= box[0] + box[2] + 2 and box[1] - 2 <= b[1] <= box[1] + box[3] + 2:
+                cost += 400  # covering another bubble's centre reads as that bubble's label
+    gap = lambda b: -_circle_hits_box(b, box)  # label edge to bubble edge, < 0 when they overlap
+    own = gap(c)
+    cost += 700 * sum(b != c and gap(b) < own - 2 for b in bubbles)  # nearer another bubble: reads as its label
     seg = _leader(box, c)
     if seg:
         d = math.hypot(seg[2] - seg[0], seg[3] - seg[1])
-        cost += d + 40 * (d / 60) ** 2  # long leaders get expensive fast
+        cost += 3 * d + 60 * (d / 40) ** 2  # long leaders get expensive fast: a label stays by its bubble
         for obox, oseg in others:
             if _seg_box(seg, obox):
                 cost += 400

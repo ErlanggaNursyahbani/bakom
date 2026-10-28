@@ -3,13 +3,13 @@
   <div class="sn-col">
     <h3>{{ s.title }}</h3>
     <div class="sn-top">
-      {{ chart.sentiment_donut(s.pos, s.neg, s.neu)|safe }}
+      {{ chart.sentiment_donut(s.pos, s.neg, s.neu, small_n=s.n if s.small else none)|safe }}
       <div class="sn-legend">
         <p><i style="background: var(--green)"></i>Positif <span class="pos">{{ chart.pct(s.pos) }}</span></p>
         <p><i style="background: var(--red)"></i>Negatif <span class="neg">{{ chart.pct(s.neg) }}</span></p>
         <p class="n"><i style="background: #E3E6EB"></i>Netral {{ chart.pct(s.neu) }}</p>
         <div class="sn-split">Media Online: positif {{ chart.pct(s.online.pos) }}, negatif {{ chart.pct(s.online.neg) }}<br>
-          Media Sosial: {% if s.social %}positif {{ chart.pct(s.social.pos) }}, negatif {{ chart.pct(s.social.neg) }}{% else %}belum terhubung{% endif %}</div>
+          Media Sosial: {% if s.social %}positif {{ chart.pct(s.social.pos) }}, negatif {{ chart.pct(s.social.neg) }}{% else %}belum terhubung{% endif %}{% if s.small %}<br><b class="neg">Sampel kecil: {{ s.n }} berita, indikatif</b>{% endif %}</div>
       </div>
     </div>
     <div class="sn-list">

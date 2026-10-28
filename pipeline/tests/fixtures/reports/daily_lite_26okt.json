@@ -671,7 +671,13 @@
       "Hoaks \"BPJS dihapus\" memicu kemarahan langsung kepada Presiden (Media Sosial)",
       "Komentar keras pada video pernyataan Presiden soal kemiskinan (Media Sosial)",
       "Survei Poltracking: kepuasan turun dari 78,1% ke 55,3% dalam setahun (Media Online)"
-     ]
+     ],
+     "n": 243,
+     "small": false,
+     "evidence": {
+      "positif": [],
+      "negatif": []
+     }
     },
     {
      "title": "SENTIMEN TERHADAP BAKOM RI",
@@ -693,7 +699,13 @@
      "negatives": [
       "Bakom disebut \"penjilat rezim\" dalam komentar isu RI–Singapura (Media Sosial)",
       "Penunjukan Kepala Bakom disindir sebagai \"bagi-bagi posisi\" (Media Sosial)"
-     ]
+     ],
+     "n": 12,
+     "small": false,
+     "evidence": {
+      "positif": [],
+      "negatif": []
+     }
     }
    ],
    "footnote": "Sikap judul berita daring 25 Okt 06.00 – 26 Okt 06.15 WIB yang menyebut Presiden (243 berita) atau Bakom (12 berita), dan sikap unggahan serta komentar media sosial 24–26 Okt (122 soal Presiden, 13 soal Bakom; Bakom sampel kecil, indikatif). Lingkaran = rata-rata Media Online dan Media Sosial, bobot sama."
@@ -1307,5 +1319,6 @@
    ],
    "footnote": "Data 26 Okt 2026, 06.15 WIB. Sumber: tautan di Tabel Isu; komentar dan tayangan dari unggahan dan video publik 24–26 Okt. Gauge = Viral Meter isu; *indikatif = sampel komentar di bawah 60% target. Cara membaca: PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita; MAS (Media Agenda Score) = intensi redaksi pada judul berita, berbobot jenis media. Keduanya −100 kontra s.d. +100 pro pemerintah."
   }
- ]
+ ],
+ "summary": "Daily Brief Lite v2 untuk Senin, 26 Oktober sudah selesai. PDF-nya 18 halaman, mencakup 19 isu pemerintah (pagi tadi 8 isu / 13 halaman).\n\nIsu baru yang masuk: BPJS & CKG (Viral Meter tertinggi 79,8), RI–Singapura (71,7), kekeringan/banjir, Sekolah Rakyat, korupsi, guru honorer, stimulus, narkoba/judol, harga pangan, 3 juta rumah, dan reshuffle. Level: Siaga 1, Waspada 13, Pantau 5 (Pantau = VM di bawah 55; bilang saja kalau cut-off-nya mau diganti).\n\nCatatan penting: label “hoaks” untuk kabar “BPJS dihapus” belum punya artikel klarifikasi resmi di jendela data ini; yang ada baru balasan warga yang mengutip cek fakta. Sebelum disebar, sebaiknya dikonfirmasi. Semua PRS isu baru masih indikatif. Apify tidak dipakai lagi (sisa ±US$3,94); tambahan video dari kuota gratis Bright Data.\n\nRingkasan WA di bawah. Belum saya kirim ke siapa pun.\n\nDaily Brief Lite Bakom – Senin, 26 Oktober 2026 (v2, 19 isu pemerintah)\nData per 26 Okt 2026, 06.15 WIB\n\nSiaga\n\nKarhutla & kabut asap: Viral Meter 68,3 (kemarin 79,4), PRS (Public Reaction Score) −30,0*. Titik panas turun ke 317, tetapi ISPU Palangka Raya 1.284 (Berbahaya) dan sekolah daring diperpanjang.\n\nWaspada (isu baru teratas)\n\nBPJS & CKG: VM 79,8 (tertinggi, zona merah), PRS +6,8*. Kabar \"BPJS dihapus\" melonjak dari 1 ke 246 unggahan dalam sehari (puncak Minggu 23.00 WIB). Warga marah, dan klarifikasi resmi belum muncul di berita.\n\nRI–Singapura: VM 71,7, PRS +5,2*. Kedubes Singapura menyebut kabar pertemuan Dino Patti Djalal–Saiful Mujani dengan Dubes \"disinformasi\". Ekspor gas dipangkas 31 BBTUD; video Bahlil ditonton 1,6 juta kali.\n\nIsu pagi: Sidang Kabinet & 2 tahun 68,2 (PRS −6,4), IHSG 66,8 (−19,9*), ijazah Wapres 66,5 (−13,6*), BBM 65,9, Kopdes 61,2, MBG 57,9 (−38,9*), aksi 28 Okt 56,7.\n\nIsu baru lain: kekeringan/banjir 62,2 (−13,7*), Sekolah Rakyat 60,8 (+7,2*), korupsi 57,8 (−27,7*), guru honorer 57,7 (−23,6*).\n\nPantau\nHarga pangan 48,3 (PRS −33,1*; cabai rawit Rp102.950/kg), stimulus 51,3, narkoba 48,7 (sitaan 1,16 ton ketamin), 3 juta rumah 47,7, reshuffle & kinerja menteri 46,7.\n\nPersepsi\n\nPresiden: 35,7% negatif gabungan.\n\nBakom: 45,9% positif; berita positif, media sosial kritis (ada sebutan \"penjilat rezim\" di isu RI–Singapura).\n\nArahan utama\n\nSebelum 10.00 WIB: kartu fakta \"BPJS tidak dihapus\" dari BPJS Kesehatan dan Kemenkes; Komdigi memberi label hoaks.\n\nKarhutla: update harian satu pintu sebelum 12.00 WIB.\n\nRI–Singapura: satu pintu Kemlu; ekspor gas dijelaskan sebagai kebutuhan domestik.\n\nVideo kemiskinan: unggah pidato utuh + data BPS. MBG Kuningan: temui massa.\n\nAksi 28 Oktober: dialog dengan BEM UI, pengamanan humanis."
 }
