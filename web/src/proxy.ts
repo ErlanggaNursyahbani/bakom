@@ -14,7 +14,8 @@ const PUBLIC_PATHS = [
   "/setup-mfa",
   "/api/health",
   "/api/olr/login",
-  // OLR speed-test Vercel build only (next.config OLR_TEST): the iMac checks the session on /api/olr/*; /olr-test shows its own login.
+  // /olr-test and /api/olr/* skip this proxy entirely (matcher below): the OLR speed-test Vercel build crashed in it
+  // (500 MIDDLEWARE_INVOCATION_FAILED), and the iMac checks the session on /api/olr/* itself.
   ...(process.env.BAKOM_OLR_TEST === "1" ? ["/olr-test", "/api/olr"] : []),
 ];
 // Same rule as lib/auth/session.ts: only the name for the current cookie mode counts.
@@ -101,7 +102,7 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      source: "/((?!_next/static|_next/image|favicon.ico|robots.txt|.*\\.(?:png|jpg|jpeg|svg|webp|ico|woff2?)$).*)",
+      source: "/((?!_next/static|_next/image|olr-test|api/olr|favicon.ico|robots.txt|.*\\.(?:png|jpg|jpeg|svg|webp|ico|woff2?)$).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },
