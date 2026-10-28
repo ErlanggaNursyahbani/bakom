@@ -2,9 +2,8 @@
 report in four stages and writes progress and the result back to the same row, so the page can show a progress bar
 and then the preview. Claims use FOR UPDATE SKIP LOCKED, so several workers may run; a job left 'running' by a worker
 that died fails after STALE_MIN minutes. The idle queue is polled every POLL_S seconds with the connection closed in
-between: each poll is a query that keeps the Neon compute awake (billed by the hour it runs), and Neon only suspends
-after its idle delay (default 5 min), so the poll is longer than that. A queued job therefore waits up to 6 minutes
-before it starts.
+between. The database now runs on the same iMac (no per-hour compute bill), so a short poll costs nothing and a queued
+job starts within seconds.
 
 Data: a kind with a builder in BUILDERS is built from the DB. In development only (BAKOM_REPORTS_SAMPLE=1), a kind
 without one renders its fixture (the reference report), marked sample=true and labelled "Data contoh" in the preview;
@@ -26,7 +25,7 @@ from . import build_daily_lite, build_media_v2, build_pejabat, build_topik, rend
 
 log = logging.getLogger(__name__)
 STALE_MIN = 20
-POLL_S = 360.0
+POLL_S = 5.0
 # stage -> (start %, end %): the bar moves inside a stage as its work reports progress
 STAGES = {"data": (0, 20), "narasi": (20, 70), "html": (70, 85), "pdf": (85, 100)}
 FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "reports"
