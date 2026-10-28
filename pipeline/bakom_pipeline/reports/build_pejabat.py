@@ -760,7 +760,7 @@ def _komentar(ctx: dict, s: dict | None, i: int) -> dict:
     cs = (s["who"].get("comments") or []) if s and ctx.get("prs") else []
     if cs:
         r = scores.prs(cs)
-        top = scores.top_comments(cs, 8)
+        top = scores.top_comments(cs, 8, per_post=8)  # one trigger post usually carries them all
         pro = next((c for c in sorted(cs, key=lambda c: -(c.get("likes") or 0)) if scores.comment_class(c) == "P"), None)
         sp = r["split"]
         when = lambda c: f"{c['published_at'].astimezone(WIB):%d} {b.MON[c['published_at'].astimezone(WIB).month - 1]} " \
