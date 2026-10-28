@@ -531,6 +531,13 @@
   }
 }
 
+/* The active stage chip in Pratinjau (opacity only; reduced motion stops it). */
+@keyframes soft-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
 /* OLR build: indeterminate top progress bar while a page payload loads. */
 @keyframes olr-progress {
   from {

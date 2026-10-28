@@ -1,22 +1,29 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { BadgeCheck, Check, ClipboardCopy, Download, FileText, Send, X } from "lucide-react";
+import { BadgeCheck, Check, CheckCircle2, ClipboardCopy, Download, FileText, RotateCcw, Send, X } from "lucide-react";
 import { Button, Chip, Dialog, EmptyState, Spinner, buttonClass, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { fmtNumber } from "@/lib/format";
 import type { JobState } from "@/lib/reports/job-ops";
-import { isActive, PUBLICATION, STAGES, type GenerateKind, type Publication } from "@/lib/reports/generate";
+import { generateReportAction } from "@/lib/reports/generate-actions";
+import { isActive, PUBLICATION, type GenerateKind, type Publication } from "@/lib/reports/generate";
+import { failureText, fmtElapsed, jobView } from "@/lib/reports/job-view";
 import { fmtSize } from "@/lib/reports/daily";
+import { markQueued } from "./GenerateReports";
 import { useReportActions } from "./ReportActions";
 
-const POLL_MS = 1500;
+const POLL_MS = 2000;
 /** Width of one report page in CSS px (A4 297mm / 210mm at 96 dpi); the preview scales that to the panel. */
 const PAGE_W: Record<GenerateKind, number> = { daily_lite: 1123, media_v2: 794, pejabat: 1280, topik: 794 };
 
 export interface PreviewJob extends JobState {
   id: number;
   kind: GenerateKind;
+  editionDate: string;
+  params: { issue?: string; request?: string };
+  /** ISO; the elapsed clock counts from it. */
+  createdAt: string;
   title: string;
   filename: string | null;
   sizeBytes: number | null;
@@ -28,8 +35,8 @@ export interface PreviewJob extends JobState {
   canReview: boolean;
 }
 
-/** Progress while the worker builds (polled), then the report itself with its actions. */
-export function GeneratePreview({ job }: { job: PreviewJob | null }) {
+/** Progress while the worker builds (polled every 2 s), then the report itself with its actions. */
+export function GeneratePreview({ job, action = generateReportAction }: { job: PreviewJob | null; action?: (form: FormData) => void | Promise<void> }) {
   if (!job) {
     return (
       <EmptyState
@@ -39,85 +46,136 @@ export function GeneratePreview({ job }: { job: PreviewJob | null }) {
       />
     );
   }
-  return <Live key={job.id} job={job} />;
+  return <Live key={job.id} job={job} action={action} />;
 }
 
-function Live({ job }: { job: PreviewJob }) {
+function Live({ job, action }: { job: PreviewJob; action: (form: FormData) => void | Promise<void> }) {
   const { jobState, refresh } = useReportActions();
-  // Only the polled fields: the rest (publication, actions) must come fresh from the page after router.refresh().
+  const { toast } = useToast();
+  // Only the polled fields: the rest (publication, actions) must come fresh from the page after refresh().
   const [state, setState] = useState<JobState>({ status: job.status, stage: job.stage, progress: job.progress, error: job.error });
+  const [retrying, startRetry] = useTransition();
 
   useEffect(() => {
     if (!isActive(state.status)) return;
     const t = setTimeout(async () => {
-      const next = await jobState(job.id);
-      if (!next) return;
+      const next = await jobState(job.id).catch(() => undefined);
+      if (next === undefined) return setState((s) => ({ ...s })); // a dropped request: keep polling
+      if (next === null) return; // gone or no longer ours
       setState(next);
-      if (!isActive(next.status)) refresh(); // the finished row brings its file name, size and summary
+      if (isActive(next.status)) return;
+      if (next.status === "done") toast("Laporan siap", "success");
+      else toast("Laporan gagal dibuat", "error");
+      refresh(); // the finished row brings its file name, size and summary
     }, POLL_MS);
     return () => clearTimeout(t);
-  }, [state, job.id, jobState, refresh]);
+  }, [state, job.id, jobState, refresh, toast]);
 
-  if (isActive(state.status)) return <Progress title={job.title} state={state} />;
-  if (state.status === "failed")
+  if (isActive(state.status)) return <Progress title={job.title} state={state} createdAt={job.createdAt} />;
+  if (state.status === "failed") {
+    const retry = () => {
+      const form = new FormData();
+      form.set("jenis", job.kind);
+      form.set("d", job.editionDate);
+      if (job.params.issue) form.set("isu", job.params.issue);
+      if (job.params.request) form.set("topik", job.params.request);
+      markQueued(job.kind, job.editionDate);
+      startRetry(async () => {
+        await action(form);
+      });
+    };
     return (
       <EmptyState
         tone="error"
-        title="Laporan gagal disusun"
-        description={state.error ?? "Coba Generate sekali lagi. Bila gagal lagi, hubungi admin."}
+        title="Laporan gagal dibuat"
+        description={failureText(state.error)}
+        action={
+          <Button size="sm" variant="secondary" loading={retrying} icon={<RotateCcw aria-hidden />} onClick={retry}>
+            {retrying ? "Mengirim…" : "Coba lagi"}
+          </Button>
+        }
       />
     );
+  }
   return <Done job={{ ...job, ...state }} />;
 }
 
-function Progress({ title, state }: { title: string; state: JobState }) {
-  const current = STAGES.findIndex((s) => s.stage === (state.stage ?? "data"));
+/** Seconds since `from`, ticking once a second. */
+function useElapsed(from: string): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return (now - new Date(from).getTime()) / 1000;
+}
+
+function Progress({ title, state, createdAt }: { title: string; state: JobState; createdAt: string }) {
+  const v = jobView(state);
+  const elapsed = fmtElapsed(useElapsed(createdAt));
+  const queued = state.status === "queued";
   return (
-    <div className="space-y-5 py-2" aria-live="polite">
-      <div>
-        <p className="eyebrow">{state.status === "queued" ? "Menunggu antrean" : "Sedang disusun"}</p>
-        <h3 className="mt-1 font-display text-md font-extrabold text-fg">{title}</h3>
+    <div className="space-y-5 py-2">
+      <div className="flex items-start gap-4">
+        <Spinner className="mt-0.5 size-9 shrink-0 text-accent-fg" />
+        <div className="min-w-0 flex-1">
+          <h3 className="font-display text-md font-extrabold text-fg">{title}</h3>
+          {/* Announce stage changes only, not the ticking clock. */}
+          <p className="mt-0.5 text-sm font-semibold text-fg" aria-live="polite">
+            {v.headline}
+          </p>
+          <p className="meta mt-1">
+            <span className="num" suppressHydrationWarning>
+              {elapsed}
+            </span>{" "}
+            berjalan · {queued ? "Biasanya mulai dalam beberapa detik" : "estimasi ±2–3 menit"}
+          </p>
+        </div>
+        {!queued && <span className="num text-lg font-bold text-fg">{fmtNumber(v.progress)}%</span>}
       </div>
-      <div>
-        <div className="flex items-baseline justify-between text-sm">
-          <span className="text-fg-muted">{state.status === "queued" ? "Menunggu worker laporan…" : STAGES[current].label}</span>
-          <span className="num text-fg">{fmtNumber(state.progress)}%</span>
-        </div>
+      <div
+        role="progressbar"
+        aria-label={`Membuat ${title}`}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={v.progress}
+        aria-valuetext={v.headline}
+        className="h-2 overflow-hidden rounded-full bg-sunken"
+      >
         <div
-          role="progressbar"
-          aria-label={`Menyusun ${title}`}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={state.progress}
-          className="mt-2 h-2 overflow-hidden rounded-full bg-sunken"
-        >
-          <div
-            className="h-full origin-left rounded-full bg-accent transition-transform duration-[var(--dur-slow)] ease-out motion-reduce:transition-none"
-            style={{ transform: `scaleX(${state.progress / 100})` }}
-          />
-        </div>
+          className="h-full origin-left rounded-full bg-accent transition-transform duration-[var(--dur-slow)] ease-out motion-reduce:transition-none"
+          style={{ transform: `scaleX(${v.progress / 100})` }}
+        />
       </div>
       <ol className="grid gap-2 sm:grid-cols-4">
-        {STAGES.map((s, i) => {
-          const done = state.status === "running" && i < current;
-          const now = state.status === "running" && i === current;
-          return (
-            <li
-              key={s.stage}
-              aria-current={now ? "step" : undefined}
-              className={cn(
-                "flex items-center gap-2 rounded-[var(--radius-md)] border px-2.5 py-2 text-sm",
-                now ? "border-accent-line bg-accent-soft text-fg" : "border-line text-fg-subtle",
-                done && "text-fg-muted",
-              )}
-            >
-              {done ? <Check aria-hidden className="size-4 text-positive-fg" /> : now ? <Spinner className="text-accent-fg" /> : <span aria-hidden className="num w-4 text-center">{i + 1}</span>}
-              {s.label}
-            </li>
-          );
-        })}
+        {v.steps.map((s, i) => (
+          <li
+            key={s.label}
+            aria-current={s.state === "active" ? "step" : undefined}
+            className={cn(
+              "relative isolate flex items-center gap-2 overflow-hidden rounded-[var(--radius-md)] border px-2.5 py-2 text-sm",
+              s.state === "active" ? "border-accent-line font-semibold text-fg" : "border-line",
+              s.state === "done" ? "text-fg-muted" : s.state === "todo" && "text-fg-subtle",
+            )}
+          >
+            {s.state === "active" && (
+              <span aria-hidden className="absolute inset-0 -z-10 animate-[soft-pulse_1.6s_var(--ease-in-out)_infinite] bg-accent-soft" />
+            )}
+            {s.state === "done" ? (
+              <Check aria-hidden className="size-4 shrink-0 text-positive-fg" />
+            ) : s.state === "active" ? (
+              <Spinner className="shrink-0 text-accent-fg" />
+            ) : (
+              <span aria-hidden className="num w-4 shrink-0 text-center">
+                {i + 1}
+              </span>
+            )}
+            {s.label}
+            <span className="sr-only">{s.state === "done" ? " (selesai)" : s.state === "active" ? " (sedang berjalan)" : ""}</span>
+          </li>
+        ))}
       </ol>
-      <p className="text-sm text-fg-subtle">Narasi ditulis ulang oleh AI dari data edisi; biasanya selesai dalam 1–3 menit. Halaman ini boleh ditinggal.</p>
+      <p className="text-sm text-fg-subtle">Narasi ditulis ulang oleh AI dari data edisi. Halaman ini boleh ditinggal; laporan tetap dibuat.</p>
     </div>
   );
 }
@@ -186,7 +244,11 @@ function Done({ job }: { job: PreviewJob }) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="font-display text-md font-extrabold text-fg">{job.title}</h3>
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-positive-fg">
+            <CheckCircle2 aria-hidden className="size-4" />
+            Laporan siap
+          </p>
+          <h3 className="mt-0.5 font-display text-md font-extrabold text-fg">{job.title}</h3>
           <p className="meta mt-0.5">
             {job.filename} · {job.sizeBytes ? fmtSize(job.sizeBytes) : "—"} · narasi {job.narrativeSource === "llm" ? "AI" : "templat"}
           </p>

@@ -87,7 +87,7 @@ function Laporan({ data, sp }: { data: OlrLaporan; sp: URLSearchParams }) {
           action={generate}
         />
         <SectionPanel title="Pratinjau" description="Laporan tampil di sini setelah selesai disusun.">
-          <GeneratePreview job={data.preview} />
+          <GeneratePreview job={data.preview} action={generate} />
         </SectionPanel>
       </section>
 
