@@ -10,7 +10,8 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@node-rs/argon2"],
   // appInfo() reads ../.git, so the tracer copied the whole repo history (~200 MB) into every admin function;
   // on Vercel that pushed the bundles past the size cap and split them beyond the Hobby 12-function limit.
-  outputFileTracingExcludes: { "*": ["../.git/**"] },
+  // Vercel only: elsewhere (iMac, Docker) Turbopack rejects a glob that leaves the project root.
+  ...(process.env.VERCEL ? { outputFileTracingExcludes: { "*": ["../.git/**"] } } : {}),
   turbopack: {
     rules: {
       "*.css": {
