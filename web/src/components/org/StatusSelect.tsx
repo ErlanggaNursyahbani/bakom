@@ -4,13 +4,13 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Chip, useToast, type ChipTone } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import { setOrgStatusAction } from "@/lib/org/actions";
 import {
   STATUSES,
   STATUS_LABEL,
   type OrgSource,
   type OrgStatus,
 } from "@/lib/org/rules";
+import { useOrgActions } from "./OrgActions";
 
 const STATUS_TONE: Record<OrgStatus, ChipTone> = {
   baru: "neutral",
@@ -43,6 +43,7 @@ export function StatusSelect({
   const [pending, startTransition] = useTransition();
   const { toast } = useToast();
   const router = useRouter();
+  const actions = useOrgActions();
   if (!canEdit)
     return (
       <Chip tone={STATUS_TONE[status]} dot>
@@ -54,7 +55,7 @@ export function StatusSelect({
     const prev = value;
     setValue(next);
     startTransition(async () => {
-      const res = await setOrgStatusAction({
+      const res = await actions.setStatus({
         editionDate,
         source,
         sourceRef,
@@ -66,7 +67,8 @@ export function StatusSelect({
         return;
       }
       toast(`Status diperbarui: ${STATUS_LABEL[next]}`, "success");
-      router.refresh();
+      if (actions.refresh) actions.refresh();
+      else router.refresh();
     });
   }
 

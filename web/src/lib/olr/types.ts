@@ -140,3 +140,163 @@ export interface OlrPresidenPage {
   /** Both persons; the view (?p=presiden|wapres|bandingkan) is chosen client-side. */
   data: PresidenWatch;
 }
+
+// ---- K/L Watch (/kl, /kl/[slug]) ----
+
+/** GET /api/olr/kl?d=|r=|from&to. Tabs, filters and drawers (?tab= ?item= ?ki= …) are client-side. */
+export interface OlrKl {
+  /** null = no editions yet. */
+  page: Json<OlrKlPage> | null;
+}
+
+export interface OlrKlPage {
+  range: import("@/lib/queries/range").PageRange;
+  /** Date params every link keeps (`{ d }` in day mode, the range params otherwise). */
+  keep: Record<string, string>;
+  /** The day, or the range's last day. */
+  date: string;
+  /** Register edition (fallback) and Pejabat/Instansi sentiment edition. */
+  stDate: string | null;
+  sentDate: string | null;
+  /** News window of the mentions panel. */
+  window: LiveWindow;
+  /** Top 8 mentioned officials, top 6 governors, articles scanned. */
+  mentions: import("@/lib/queries/live").OfficialMention[];
+  governors: import("@/lib/queries/live").OfficialMention[];
+  scanned: number;
+  /** editionLabel(date, running, true): header meta of the empty day state. */
+  dayMeta: string;
+  /** Empty day state: the latest edition with a register. */
+  latestStatement: string | null;
+  /** BLUF meta (empty when there are no statements). */
+  curatedLine: string;
+  /** Register rows (range mode: RangeStatementRow with editionDate) without url/urls/provenance/image credits
+   *  (the drawer loads the full row). Empty = the empty states. */
+  statements: (import("@/components/people/model").StatementRow & { editionDate?: string })[];
+  officials: import("@/lib/queries/people").OfficialListRow[];
+  institutions: import("@/lib/queries/people").InstitutionListRow[];
+  /** null when there are no statements. */
+  cfg: ViralConfig | null;
+}
+
+/**
+ * GET /api/olr/kl/detail?<range>&item=|ki= : a drawer. Validates it (404 like the page) and audits the view.
+ * `statement`: the full ?item= row (OlrKlPage's rows leave out sources/provenance/credits); `institution`: the ?ki= detail.
+ */
+export interface OlrKlDetail {
+  statement: import("@/components/people/model").StatementRow | null;
+  institution: import("@/lib/queries/people").InstitutionDetail | null;
+}
+
+/** GET /api/olr/kl/profile?slug=…&<range>. 404 for an unknown official. */
+export interface OlrKlProfile {
+  /** null = no editions yet. */
+  page: Json<OlrKlProfilePage> | null;
+}
+
+export interface OlrKlProfilePage {
+  date: string;
+  stDate: string | null;
+  /** "Profil <name> · <edition label>". */
+  meta: string;
+  official: import("@/lib/queries/people").OfficialDetail;
+  /** Curated sentiment, or the interim-labelled pipeline fallback row. */
+  sentiment: import("@/components/people/model").SentimentRow[];
+  interim: boolean;
+}
+
+// ---- Media & Bukti (/media) ----
+
+/**
+ * GET /api/olr/media?<range>&cakupan=&kronologi=&bukti=&analisis= (the params that change the queries).
+ * Client-only params (?lihat= ?urut= ?sent= …) and the cluster drawer (?klaster=) are not part of the request.
+ */
+export interface OlrMedia {
+  /** null = no editions yet. */
+  page: Json<OlrMediaPage> | null;
+}
+
+export interface OlrMediaTopic {
+  query: import("@/components/media/topic").TopicQuery | null;
+  result: import("@/lib/queries/media-topic").TopicResult | null;
+  keywords: string[];
+  cfg: ViralConfig;
+}
+
+export interface OlrMediaCurated {
+  scopes: string[];
+  scope: string;
+  clusters: import("@/components/media/model").ClusterRow[];
+  outlets: import("@/components/media/model").OutletRow[];
+  /** Key articles of the cluster edition in `scope`. */
+  articles: ArticleRow[];
+}
+
+interface OlrMediaShared {
+  range: import("@/lib/queries/range").PageRange;
+  clusterDate: string | null;
+  outletDate: string | null;
+  sentiment: import("@/components/media/model").IssueSentimentRow[];
+  chronology: import("@/components/media/model").ChronologyCell[];
+  social: import("@/components/media/model").SocialWatch;
+  evidence: import("@/lib/queries/media-topic").Evidence;
+  topic: OlrMediaTopic;
+  curated: OlrMediaCurated | null;
+}
+
+export type OlrMediaPage =
+  | (OlrMediaShared & {
+      mode: "day";
+      date: string;
+      window: LiveWindow;
+      /** editionLabel(date, running, true) / editionLabel(date, running). */
+      dayMeta: string;
+      eyebrow: string;
+      /** The running edition's day (partial chronology bar), else null. */
+      partialDay: string | null;
+      volume: OutletVolume;
+      /** Label of the busiest issue in the window. */
+      topIssue: string | null;
+      /** No curated sections: the latest edition that has them. */
+      latestMedia: string | null;
+      /** 7-day Score Narasi + volume series of `curated.scope` (null without curated sections). */
+      series: {
+        score: import("@/components/media/model").DayValue[];
+        volume: import("@/components/media/model").DayValue[];
+        scoreLabel: string | null;
+        volumeLabel: string | null;
+        volumeUnit: string | null;
+      } | null;
+    })
+  | (OlrMediaShared & {
+      mode: "range";
+      keep: Record<string, string>;
+      /** articleStats without the per-issue groups (not rendered in range mode). */
+      art: Omit<import("@/lib/queries/range").ArticleStats, "issues">;
+    });
+
+/** GET /api/olr/media/cluster?<range>&cakupan=&klaster= : validates the drawer's cluster (404) and audits the view. */
+export interface OlrMediaCluster {
+  ok: true;
+}
+
+// ---- Organisasi Deputi I (/org) ----
+
+/** GET /api/olr/org?d=|r=|from&to. Filters (?unit= ?asal= ?status= ?q=) are applied client-side. */
+export interface OlrOrg {
+  /** null = no editions yet. */
+  page: Json<OlrOrgPage> | null;
+}
+
+export interface OlrOrgPage {
+  matrix: import("@/lib/queries/org").OrgMatrix;
+  canStatus: boolean;
+  canAssign: boolean;
+}
+
+/**
+ * POST /api/olr/actions/org-assign (AssignInput, tugaskan_aksi) and /api/olr/actions/org-status (StatusInput,
+ * ubah_status_aksi): the same validation, write and audit as assignOrgAction / setOrgStatusAction. 200 OrgActionResult
+ * (`ok: false` carries the action's message); 401/403 without the session/capability.
+ */
+export type OlrOrgActionResult = import("@/lib/org/mutations").OrgActionResult;
