@@ -238,3 +238,63 @@ def test_summary_has_inti_isu_baru_and_arahan():
     assert "MAS (Media Agenda Score) +20,0, naik dari ±0,0 di edisi sebelumnya." in text
     assert "Paling kontra: Karhutla −100,0" in text and "• Karhutla: 20 judul" in text  # no karhutla before: new
     assert text.endswith("• ≤ 24 jam: Karhutla: siapkan data.")
+
+
+def _lit(comments):
+    """_ctx plus what attach() reads, then attach(): the PRS of the edition from these comments (None = no data)."""
+    import re
+
+    rows = _art("mbg", 0.5, 30) + _art("karhutla", -0.5, 20)
+    ctx = _ctx(rows)
+    end = datetime(2026, 10, 26, 7, tzinfo=WIB)
+    cell = lambda mas, npos, nneg, ns: {"mas": mas, "ind": False, "n": ns, "ns": ns, "npos": npos, "nneg": nneg}
+    tokoh = {"jabatan": "Menkes", "holders": [{"slug": "bgs", "pattern": re.compile(r"\bMenkes\b")}],
+             "all": cell(10.0, 6, 4, 20), "months": [cell(None, 0, 0, 0), cell(20.0, 3, 1, 8), cell(0.0, 3, 3, 12)]}
+    ctx.update(start=end - timedelta(hours=48), end=end, posts=[], posts_7d=[], snapshots=[],
+               t3={"tokoh": [tokoh], "span": "28 Jul – 26 Okt 2026", "month_spans": ["Bulan 1", "Bulan 2", "Bulan 3"],
+                   "first_label": "1 Okt 2026"})
+    v2.attach(ctx, comments)
+    return ctx
+
+
+def _cm(i, cls, issue, text="komentar warga", likes=0, post_text="unggahan", hours=5):
+    return {"id": i, "post_id": i % 3 if post_text == "unggahan" else 100 + i, "text": text, "likes": likes, "issue_key": issue,
+            "stance": {"P": 0.7, "K": -0.7, "N": 0.0}[cls], "provenance": {"label": {"class": cls}},
+            "post_text": post_text, "published_at": datetime(2026, 10, 26, 7, tzinfo=WIB) - timedelta(hours=hours)}
+
+
+def test_without_comments_prs_cells_stay_pending():
+    ctx = _lit(None)
+    assert ctx["prs"] is None and all(c["reaction"] is None for c in ctx["clusters"])
+    page = v2._peta_sentimen(ctx)
+    assert all(r["prs"] is None for r in page["chart"]["rows"]) and "PRS belum terhubung" in page["header"]["title"]
+    assert v2._medsos_lanjutan(ctx)["comments"] == []
+    assert v2._pts(ctx["t3"], ctx["t3"]["tokoh"])["rows"][0]["values"][1] == [None, False]
+
+
+def test_labelled_comments_light_up_issue_prs_top_comments_and_tokoh_pts():
+    comments = ([_cm(i, "K", "karhutla", f"gubernur nya mana {i}", likes=i) for i in range(10)]
+                + [_cm(20 + i, "P", "mbg", "anak saya senang", likes=1) for i in range(4)]
+                + [_cm(40 + i, "K", "mbg", "Menkes harus tanggung jawab", post_text="Menkes soal MBG", hours=24 * 40)
+                   for i in range(3)])  # a month back: Peta Tokoh only
+    ctx = _lit(comments)
+    assert ctx["prs"]["n_comments"] == 14  # the focus window
+    sc = {r["label"]: r for r in v2._peta_sentimen(ctx)["chart"]["rows"]}
+    exp = scores.prs(comments[:10], [], [a for a in ctx["rows"] if a["issue_key"] == "karhutla"], have={"C", "H"})
+    assert sc["Karhutla"]["prs"] == exp["value"] == -100.0 and sc["Karhutla"]["prs_indicative"]
+    assert sc["MBG"]["prs"] == 100.0
+    skor = v2._medsos_skor(ctx)
+    assert "negatif di 1 dari 2 isu" in skor["header"]["title"] and skor["rows"][0]["prs"] is not None
+    lanj = v2._medsos_lanjutan(ctx)
+    assert lanj["comments"][0] == {"tag": "Karhutla", "text": "gubernur nya mana 9", "likes": "9 suka"}
+    assert "belum terhubung" not in lanj["header"]["title"]
+    pts = v2._pts(ctx["t3"], ctx["t3"]["tokoh"])
+    mas, prs, pts3, m1, m2, m3 = pts["rows"][0]["values"]
+    assert mas == [10.0, False] and m3[0] is not None
+    r = ctx["t3"]["tokoh"][0]["reaction"]
+    assert prs == [r["all"]["value"], True] and r["all"]["n_comments"] == 3 and pts3[0] is not None
+    assert m1 == [None, False] and m2[0] is not None  # no MAS in month 1: PTS —
+    assert "½ MAS + ½ PRS" in pts["reading_note"] and "belum" not in pts["header"]["title"]
+    data = {"date_label": "Senin, 26 Oktober 2026", "data_as_of": "26 Okt 2026, 07.00 WIB",
+            "pages": [{"arahan": {"items": []}}]}
+    assert "PRS (Public Reaction Score) " in v2._summary(ctx, data) and "belum dihimpun" not in v2._summary(ctx, data)

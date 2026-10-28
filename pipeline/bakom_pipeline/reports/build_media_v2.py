@@ -7,9 +7,12 @@ grouped by the active issues of the `issues` table (the issue set of Daily Brief
 by themselves); government news outside them is "Isu lain". The 8-day timeline and every multi-week series end at that
 close. The previous edition (the same window one day earlier) gives the deltas ("turun dari +10,6"). Scores: MAS =
 scores.mas (pro minus kontra headlines, weighted by media type, one decimal); the pro/netral/kontra bars count the same
-per-headline label (scores.label). PRS = scores.prs() = None until comment data exists, so PRS cells show "—" and PTS
-(½ MAS + ½ PRS) is None. Social posts carry no stance label and no per-post Viral Meter: those cells are pending,
-never estimated.
+per-headline label (scores.label). PRS per issue = scores.by_issue over the cleaned, labelled comments of the focus
+window (scores.load_comments, one query from the 3-month start), the issue's posts and headlines; the social pages
+quote the most liked comments per issue (text and likes only). Without labelled comments PRS is None: PRS cells
+show "—" and PTS (½ MAS + ½ PRS, scores.pts) is None. Social posts carry no per-post Viral Meter: those cells are
+pending, never estimated. Peta Tokoh PTS: PRS of a jabatan = the comments on posts naming a holder (per 30-day
+month and over the quarter) with the jabatan's headline stance.
 
 Peta Tokoh 3 bulan (pages 14-21): 13 weeks and three 30-day months back from the close, per jabatan (officials.position
 without its parenthetical, so successive holders share a row). Mentions match build_common.officials (full names are
@@ -40,6 +43,9 @@ CFG = {"title": "Media Summary", "class": "DOKUMEN INTERNAL", "accent": "gold", 
 READ = ("Cara membaca: MAS (Media Agenda Score) = intensi redaksi pada judul berita (selisih judul pro dan kontra), "
         "berbobot jenis media (nasional/asing 1,0, daerah 0,75, pemerintah 0,5); −100 kontra s.d. +100 pro pemerintah. "
         f"PRS (Public Reaction Score) = reaksi publik dari komentar warga: {b.PENDING.lower()}.")
+READ_PRS = READ.replace(f"reaksi publik dari komentar warga: {b.PENDING.lower()}.",
+                        "reaksi publik dari komentar warga (60%), judul unggahan (20%), dan judul berita (20%); * = "
+                        "indikatif (sampel komentar di bawah 60% target).")
 LEGEND = {"pos": "Judul pro", "neu": "Netral", "neg": "Judul kontra"}
 WEEKS, MONTHS, MONTH_D = 13, 3, 30
 TOKOH_3B = 16  # jabatan on the 3-month pages, most mentioned first
@@ -132,7 +138,48 @@ def context(con: psycopg.Connection, day: str | date, focus_h: int = FOCUS_H) ->
         t["mas"] = scores.mas(t["rows"])
     ctx["tokoh"] = [t for t in ctx["tokoh"] if t["mas"] is not None]
     ctx["t3"] = tokoh_3bulan(con, end, ctx["officials"], meta)
+    reaction(con, ctx, end - timedelta(days=7 * WEEKS))
     return ctx
+
+
+def reaction(con: psycopg.Connection, ctx: dict, since: datetime) -> None:
+    """PRS of the edition (ctx["prs"]), per issue (c["reaction"]) and per Peta Tokoh jabatan (t["reaction"]: quarter
+    and months), from one load of the comments since the 3-month start. None / {} without labelled comments."""
+    every = scores.load_comments(con, since, ctx["end"])
+    ctx["target"] = scores.prs_settings(con)["per_issue"] if every else scores.PRS_DEFAULTS["per_issue"]
+    attach(ctx, every)
+
+
+def attach(ctx: dict, every: list[dict] | None) -> None:
+    """reaction() without the DB (tests): every = the labelled comments since the 3-month start, or None."""
+    target = ctx.get("target") or scores.PRS_DEFAULTS["per_issue"]
+    now = [c for c in every if c["published_at"] > ctx["start"]] if every else None
+    key = lambda r: _issue(ctx["meta"], r["issue_key"])["key"]
+    ctx["comments"] = now or None
+    ctx["prs"] = scores.prs(ctx["comments"], ctx["posts"], ctx["rows"], target)
+    per = scores.by_issue(ctx["comments"], ctx["posts"], ctx["rows"], target, key=lambda r: r["cluster"]["key"]
+                          if "cluster" in r else key(r))
+    by = b.by(ctx["comments"] or [], key)
+    for c in ctx["clusters"]:
+        c["reaction"], c["comments"] = per.get(c["key"]), by.get(c["key"], [])
+    t3 = ctx["t3"]
+    if not every:
+        for t in t3["tokoh"]:
+            t["reaction"] = None
+        return
+    holders = [h for t in t3["tokoh"] for h in t["holders"] if "pattern" in h]
+    named, _ = scores.on_posts_naming(every, holders)
+    lo = ctx["end"] - timedelta(days=MONTH_D * MONTHS)
+    for t in t3["tokoh"]:
+        cs = list({c["id"]: c for h in t["holders"] for c in named.get(h.get("slug"), [])}.values())
+        cs = [c for c in cs if c["published_at"] > lo]
+        month = lambda c: min(MONTHS - 1, int((c["published_at"] - lo).total_seconds() // (MONTH_D * 86400)))
+        bym = b.by(cs, month)
+        heads = lambda cell: ([{"stance": 1}] * cell["npos"] + [{"stance": -1}] * cell["nneg"]
+                              + [{"stance": 0}] * max(0, cell["ns"] - cell["npos"] - cell["nneg"]))
+        t["reaction"] = {"all": scores.prs(cs, [], heads(t["all"]), target, {"C", "H"}),
+                         "months": [scores.prs(bym.get(i, []), [], heads(t["months"][i]), target, {"C", "H"})
+                                    for i in range(MONTHS)]}
 
 
 def _new_issues(con: psycopg.Connection, meta: dict, end: datetime) -> set[str]:
@@ -143,6 +190,20 @@ def _new_issues(con: psycopg.Connection, meta: dict, end: datetime) -> set[str]:
 
 
 # ---------------------------------------------------------------------------- helpers
+
+def _read(ctx: dict) -> str:
+    return READ_PRS if ctx.get("prs") else READ
+
+
+def _r(c: dict) -> dict | None:
+    """An issue's scores.prs() result, None without comment data."""
+    return c.get("reaction")
+
+
+def _ps(r: dict | None) -> str:
+    """PRS text with its *: −30,0* / +6,8 / —."""
+    return "—" if not r else _s(r["value"]) + ("*" if r["indicative"] else "")
+
 
 def _mas(_ctx: dict, rows: list[dict]) -> float | None:
     return scores.mas(rows)
@@ -181,7 +242,7 @@ def _outlets(ctx: dict) -> list[dict]:
 
 def _src(ctx: dict, extra: str = "") -> str:
     return (f"Sumber: berita daring tentang program atau isu pemerintah, {ctx['window']} ({ctx['hours']} jam, edisi "
-            f"tertutup){extra}. " + READ)
+            f"tertutup){extra}. " + _read(ctx))
 
 
 def _abbr(n: float) -> str:
@@ -208,8 +269,9 @@ def _cover_lede(ctx: dict) -> str:
     s, m = bm._stat(ctx["rows"]), ctx["mas"]
     sc = sorted(_arahan_pool(ctx), key=lambda c: c["mas"])
     d = _delta(m, ctx["prev_mas"])
+    prs = _ps(ctx["prs"]) if ctx.get("prs") else b.PENDING.lower()
     out = (f"Redaksi {_mood(m)}, MAS (Media Agenda Score) {_s(m)}{', ' + d if d else ''}; reaksi publik, PRS (Public "
-           f"Reaction Score): {b.PENDING.lower()}. {b.fmt(len(ctx['rows']), 0)} judul berita dalam {ctx['hours']} jam sampai "
+           f"Reaction Score): {prs}. {b.fmt(len(ctx['rows']), 0)} judul berita dalam {ctx['hours']} jam sampai "
            f"{b.short(ctx['day'])} 07.00 WIB, {b.fmt(s['shares']['pos'])}% pro dan {b.fmt(s['shares']['neg'])}% kontra.")
     if sc:
         out += f" Paling pro: {sc[-1]['label']} ({_s(sc[-1]['mas'])}); paling kontra: {sc[0]['label']} ({_s(sc[0]['mas'])})."
@@ -259,10 +321,19 @@ def _ringkasan(ctx: dict) -> dict:
         c = mv[0]
         lede += (f" Pergeseran terbesar dari edisi sebelumnya: {c['label']} ({_s(c['prev_mas'])} menjadi "
                  f"{_s(c['mas'])}).")
-    lede += f" Public Reaction Score (PRS) dari komentar warga: {b.PENDING.lower()}."
-    temuan = [{"label": "Reaksi publik", "text": f"PRS (Public Reaction Score): {b.PENDING}; komentar warga belum "
-                                                 "dihimpun, sehingga reaksi publik per isu belum terukur. Sementara itu "
-                                                 "arah judul berita (MAS) menjadi acuan prioritas."}]
+    reacted = sorted([c for c in _scored(ctx) if _r(c)], key=lambda c: _r(c)["value"])
+    if ctx.get("prs"):
+        neg = sum(_r(c)["value"] < 0 for c in reacted)
+        worst = ", ".join(f"{c['label']} ({_ps(_r(c))})" for c in reacted[:3])
+        lede += (f" Public Reaction Score (PRS) dari {b.fmt(ctx['prs']['n_comments'], 0)} komentar warga: {_ps(ctx['prs'])}; "
+                 f"negatif di {neg} dari {len(reacted)} isu.")
+        temuan = [{"label": "Reaksi publik", "text": f"PRS (Public Reaction Score) negatif di {neg} dari {len(reacted)} isu"
+                   + (f"; paling kontra {worst}" if reacted else "") + "."}]
+    else:
+        lede += f" Public Reaction Score (PRS) dari komentar warga: {b.PENDING.lower()}."
+        temuan = [{"label": "Reaksi publik", "text": f"PRS (Public Reaction Score): {b.PENDING}; komentar warga belum "
+                                                     "dihimpun, sehingga reaksi publik per isu belum terukur. Sementara itu "
+                                                     "arah judul berita (MAS) menjadi acuan prioritas."}]
     named = bm._named(ctx)
     if named:
         text = ", ".join(f"{c['label']} ({b.fmt(c['porsi'])}%)" for c in named[:5]) + " paling banyak diberitakan."
@@ -299,7 +370,9 @@ def _ringkasan(ctx: dict) -> dict:
                       "tail": " · ".join(c["kl"]), "_ctx": b.grounding(c["rows"], 4)})
     return {"type": "ringkasan_eksekutif",
             "header": bm._header("RINGKASAN EKSEKUTIF", f"Judul berita {_mood(m)}: MAS (Media Agenda Score) {_s(m)}"
-                                 + (f" ({d.split(' di ')[0]})" if d else "") + "; PRS (Public Reaction Score) belum terhubung",
+                                 + (f" ({d.split(' di ')[0]})" if d else "")
+                                 + (f"; PRS (Public Reaction Score) {_ps(ctx['prs'])}" if ctx.get("prs")
+                                    else "; PRS (Public Reaction Score) belum terhubung"),
                                  "lightbulb"),
             "intro": None, "lede": lede, "temuan_kunci": temuan[:5],
             "arahan": {"title": "ARAHAN / REKOMENDASI BAKOM · 24–72 JAM", "note": "rincian per isu di halaman Rekomendasi",
@@ -324,10 +397,12 @@ def _peta_sentimen(ctx: dict) -> dict:
                            f"{b.fmt(sh['pos'])}% judul pro pemerintah, terbanyak di " + ", ".join(pro) + ".",
                            f"{b.fmt(sh['neg'])}% judul kontra, terbanyak di " + ", ".join(kontra) + "."]}
     rows = [{"label": c["label"], "neg": round(c["shares"]["neg"]), "neu": round(c["shares"]["neu"]),
-             "pos": round(c["shares"]["pos"]), "prs": scores.prs(), "prs_indicative": False, "mas": c["mas"],
+             "pos": round(c["shares"]["pos"]), "prs": scores.value(_r(c)), "prs_indicative": scores.indicative(_r(c)),
+             "mas": c["mas"],
              "porsi": c["porsi"]} for c in sc]
     title = (f"{pool[-1]['label']} paling pro (MAS {_s(pool[-1]['mas'])}), {pool[0]['label']} paling kontra "
-             f"(MAS {_s(pool[0]['mas'])}); PRS belum terhubung") if pool else "Peta skor isu"
+             f"(MAS {_s(pool[0]['mas'])}); " + (f"PRS negatif di {sum((scores.value(_r(c)) or 0) < 0 for c in sc)} dari "
+                                                 f"{len(sc)} isu" if ctx.get("prs") else "PRS belum terhubung")) if pool else "Peta skor isu"
     return {"type": "peta_sentimen", "header": bm._header("PETA SKOR ISU", title, "pie"), "intro": None,
             "overall": overall,
             "chart": {"title": "PRS (PUBLIC REACTION SCORE) DAN MAS (MEDIA AGENDA SCORE) PER ISU · urut dari MAS paling kontra",
@@ -335,7 +410,10 @@ def _peta_sentimen(ctx: dict) -> dict:
                       "legend": ["Judul kontra", "Netral", "Judul pro"], "rows": rows},
             "bullets": [],
             "reading_note": "Cara membaca: batang = porsi judul berita kontra (merah), netral (abu-abu), dan pro (hijau). "
-                            "Kolom PRS = reaksi publik isu tersebut (— = sumber belum terhubung); kolom MAS = intensi "
+                            + ("Kolom PRS = reaksi publik isu tersebut (komentar warga 60%, judul unggahan 20%, judul berita "
+                               "20%; * = indikatif); kolom MAS = intensi " if ctx.get("prs") else
+                               "Kolom PRS = reaksi publik isu tersebut (— = sumber belum terhubung); kolom MAS = intensi ")
+                            + 
                             f"redaksi judul isu ini ({ctx['hours']} jam), dari judul yang sama dengan batang.",
             "footnote": _src(ctx, "; \"Isu lain\" tidak ditampilkan")}
 
@@ -350,7 +428,8 @@ def _analisis_klaster(ctx: dict) -> dict:
                      f"\"Isu lain\". Urutan menurut porsi pemberitaan {ctx['hours']} jam ({ctx['window']}); angka kecil di "
                      "bawah MAS = MAS edisi sebelumnya.",
             "columns": ["Isu", "Porsi", "PRS (reaksi publik)", "MAS (judul berita)", "Narasi pro utama", "Narasi kritis utama"],
-            "clusters": [{"label": c["label"], "porsi": c["porsi"], "prs": scores.prs(), "prs_indicative": False,
+            "clusters": [{"label": c["label"], "porsi": c["porsi"], "prs": scores.value(_r(c)),
+                          "prs_indicative": scores.indicative(_r(c)),
                           "mas": c["mas"], "mas_prev": c["prev_mas"],
                           "narasi_positif": b.clip(bm._headline(c["rows"], "positif"), clip),
                           "narasi_kritis": b.clip(bm._headline(c["rows"], "negatif"), clip),
@@ -424,7 +503,7 @@ def _linimasa(ctx: dict) -> dict:
                                 "score": x["mas"]} for x, c in zip(days, counts)]},
             "triggers_title": "PERISTIWA PEMICU", "triggers": triggers[-8:], "note": note,
             "footnote": f"Sumber: berita daring {b.span(ctx['days'][0], ctx['day'])} {ctx['day'].year}, hari dalam WIB. "
-                        "MAS harian = intensi redaksi judul berita hari itu, berbobot jenis media. " + READ}
+                        "MAS harian = intensi redaksi judul berita hari itu, berbobot jenis media. " + _read(ctx)}
 
 
 def _grid(n: int) -> tuple[int, int]:
@@ -460,7 +539,7 @@ def _per_klaster(ctx: dict) -> dict:
             "score_label": "MAS 7 hari", "panels": panels,
             "footnote": f"Sumber: berita daring {b.span(days[0], ctx['day'])} {ctx['day'].year} (\"{days[-1].day}p\" = "
                         f"{b.short(days[-1])} sampai 07.00 WIB). Skala sumbu tiap panel berbeda; \"MAS 7 hari\" = MAS isu "
-                        "selama periode itu. " + READ}
+                        "selama periode itu. " + _read(ctx)}
 
 
 def _peta_tokoh(ctx: dict) -> dict:
@@ -512,7 +591,7 @@ def _tokoh_rincian(ctx: dict) -> dict:
             "intro": None, "score_label": "MAS", "cards": cards,
             "footnote": f"Angka MAS = Media Agenda Score judul berita yang menyebut tokoh ({ctx['hours']} jam); catatan = judul "
                         "teratas. "
-                        "Jabatan sesuai daftar pejabat. Inisial = foto tidak tersedia. " + READ}
+                        "Jabatan sesuai daftar pejabat. Inisial = foto tidak tersedia. " + _read(ctx)}
 
 
 def _peta_kanal(ctx: dict) -> dict:
@@ -549,7 +628,7 @@ def _peta_kanal(ctx: dict) -> dict:
                                   "media bervolume median ke atas." if neg else "-"}],
             "footnote": f"Sumber: berita daring {ctx['hours']} jam (edisi tertutup); {len(pts)} media dengan berita terbanyak. Situs "
                         "pemerintah (.go.id) tidak dimasukkan. Logo: "
-                        "favicon situs resmi media dan Wikimedia Commons (kredit di halaman Sumber). " + READ}
+                        "favicon situs resmi media dan Wikimedia Commons (kredit di halaman Sumber). " + _read(ctx)}
 
 
 def _kanal_rincian(ctx: dict) -> dict:
@@ -594,7 +673,7 @@ def _kanal_rincian(ctx: dict) -> dict:
                       "columns": ["Media", "MAS", "Isu terbanyak (porsi berita media tsb.)", "Isu dengan judul kontra terbanyak"],
                       "rows": table},
             "footnote": f"Sumber: berita daring {ctx['hours']} jam (edisi tertutup). Angka di ujung batang = MAS media tersebut "
-                        "(bobot sama dalam satu media); MAS jenis media berbobot jenis media. " + READ}
+                        "(bobot sama dalam satu media); MAS jenis media berbobot jenis media. " + _read(ctx)}
 
 
 def _post_when(p: dict) -> str:
@@ -618,8 +697,11 @@ def _medsos_skor(ctx: dict) -> dict:
     platforms = Counter(p["platform"] for p in ctx["posts"])
     lede = (f"{b.fmt(len(ctx['posts']), 0)} unggahan publik terpetakan dalam {ctx['hours']} jam ("
             + ", ".join(f"{k} {v}" for k, v in platforms.most_common()) + "). "
-            f"Public Reaction Score (PRS) per isu: {b.PENDING.lower()} (komentar warga belum dihimpun); grafik menampilkan "
-            "MAS (Media Agenda Score) judul berita tiap isu sebagai pembanding.")
+            + (f"Public Reaction Score (PRS) gabungan komentar warga, judul unggahan, dan judul berita: {_ps(ctx['prs'])} "
+               f"dari {b.fmt(ctx['prs']['n_comments'], 0)} komentar berlabel; grafik membandingkannya dengan MAS (Media "
+               "Agenda Score) judul berita tiap isu." if ctx.get("prs") else
+               f"Public Reaction Score (PRS) per isu: {b.PENDING.lower()} (komentar warga belum dihimpun); grafik menampilkan "
+               "MAS (Media Agenda Score) judul berita tiap isu sebagai pembanding."))
     if posts:
         acct = _account(posts[0])
         lede += (f" Interaksi tertinggi: unggahan {acct}" + ("" if acct.startswith("akun ") else f" di {posts[0]['platform']}")
@@ -627,10 +709,12 @@ def _medsos_skor(ctx: dict) -> dict:
     return {"type": "medsos_skor",
             "header": bm._header("PERCAKAPAN MEDIA SOSIAL", f"{b.fmt(len(ctx['posts']), 0)} unggahan publik dalam "
                                  f"{ctx['hours']} jam; "
-                                 "PRS (Public Reaction Score) per isu belum terhubung", "globe-chat"),
+                                 + (f"PRS (Public Reaction Score) negatif di {sum((scores.value(_r(c)) or 0) < 0 for c in sc)} "
+                                    f"dari {len(sc)} isu" if ctx.get("prs") else "PRS (Public Reaction Score) per isu belum terhubung"),
+                                 "globe-chat"),
             "lede": lede,
-            "rows": [{"label": c["label"], "prs": scores.prs(),
-                      "prs_indicative": False, "mas": c["mas"]} for c in sc],
+            "rows": [{"label": c["label"], "prs": scores.value(_r(c)),
+                      "prs_indicative": scores.indicative(_r(c)), "mas": c["mas"]} for c in sc],
             "viral": {"title": "VIRAL METER HARI INI", "value": round(snap["vm"]) if snap else None,
                       "lead": f"{snap['tier'].capitalize()} ({round(snap['vm'])}/100)." if snap else b.PENDING + ".",
                       "text": f"Viral Meter isu tertinggi edisi ini: {issue}. Viral Meter per unggahan: {b.PENDING.lower()}."
@@ -642,8 +726,10 @@ def _medsos_skor(ctx: dict) -> dict:
                                   f"Komentar {_abbr(p['comments'])} · Bagikan {_abbr(p['shares'])}",
                        "vm": None, "narasi": "Belum terukur"} for p in posts[:5]],
             "footnote": f"Sumber: unggahan publik {ctx['window']} yang terpetakan ke isu pemerintah, dihimpun lewat Apify. "
-                        "Angka interaksi sesuai yang tercatat saat pengambilan data. Viral Meter dan narasi per unggahan "
-                        f"serta komentar warga: {b.PENDING.lower()}."}
+                        "Angka interaksi sesuai yang tercatat saat pengambilan data. "
+                        + ("Viral Meter dan narasi per unggahan: " + b.PENDING.lower() + "; PRS dari komentar warga berlabel "
+                           "(komentar seragam/terindikasi bot dikeluarkan)." if ctx.get("prs") else
+                           f"Viral Meter dan narasi per unggahan serta komentar warga: {b.PENDING.lower()}.")}
 
 
 def _medsos_lanjutan(ctx: dict) -> dict:
@@ -656,26 +742,47 @@ def _medsos_lanjutan(ctx: dict) -> dict:
                      "interaksi": _abbr(_interaksi(p)), "vm": None, "narasi": "Belum terukur"})
     week = b.by(ctx["posts_7d"], lambda p: p["published_at"].astimezone(WIB).date())
     peak = max(week.items(), key=lambda x: len(x[1]), default=None)
+    lit = bool(ctx.get("prs"))
+    comments = _top_comments(ctx) if lit else []
     notes = [f"{b.fmt(len(ctx['posts']), 0)} unggahan publik dalam {ctx['hours']} jam terpetakan ke {len(by_issue)} isu; "
              f"sepekan terakhir {b.fmt(len(ctx['posts_7d']), 0)} unggahan"
              + (f", terbanyak pada {b.short(peak[0])} ({b.fmt(len(peak[1]), 0)} unggahan)." if peak else "."),
-             (f"Komentar warga, PRS (Public Reaction Score), dan narasi unggahan: {b.PENDING.lower()}; angka di halaman ini "
+             (f"{b.fmt(ctx['prs']['n_comments'], 0)} komentar warga berlabel dari {len(ctx['comments'])} komentar bersih; "
+              f"narasi unggahan: {b.PENDING.lower()}." if lit else
+              f"Komentar warga, PRS (Public Reaction Score), dan narasi unggahan: {b.PENDING.lower()}; angka di halaman ini "
               "hanya volume dan interaksi.")]
     if rows:
         notes.insert(1, f"Interaksi tertinggi ada di isu {rows[0]['isu']} ({rows[0]['interaksi']} interaksi pada satu unggahan).")
     return {"type": "medsos_lanjutan",
             "header": bm._header("PERCAKAPAN MEDIA SOSIAL (LANJUTAN)", "Unggahan dengan interaksi tertinggi per isu; "
-                                 "komentar warga belum terhubung", "globe-chat"),
-            "comments_title": f"KOMENTAR TERATAS · komentar warga per isu: {b.PENDING.lower()} (komentar belum dihimpun)",
-            "comments": [],
+                                 + ("komentar warga teratas per isu" if lit else "komentar warga belum terhubung"), "globe-chat"),
+            "comments_title": ("KOMENTAR TERATAS · komentar warga dengan suka terbanyak per isu (dihimpun untuk perhitungan PRS)"
+                               if lit else f"KOMENTAR TERATAS · komentar warga per isu: {b.PENDING.lower()} (komentar belum dihimpun)"),
+            "comments": comments,
             "table_title": "UNGGAHAN TERATAS PER ISU · interaksi terbanyak per isu (suka + komentar + bagikan)",
             "rows": rows,
             "after": f"Viral Meter dan narasi per unggahan: {b.PENDING.lower()}; kolom ditandai — dan \"Belum terukur\".",
             "notes_title": "CATATAN UNTUK BAKOM", "notes": notes,
             "reading_note": "Cara membaca: interaksi = suka + komentar + bagikan yang tercatat saat pengambilan data. "
-                            f"PRS (Public Reaction Score) dari komentar warga: {b.PENDING.lower()}. MAS (Media Agenda Score) = "
+                            + ("PRS (Public Reaction Score) = komentar warga 60%, judul unggahan 20%, judul berita 20%. "
+                               if lit else f"PRS (Public Reaction Score) dari komentar warga: {b.PENDING.lower()}. ")
+                            + "MAS (Media Agenda Score) = "
                             "intensi redaksi judul berita; −100 kontra s.d. +100 pro pemerintah.",
-            "footnote": "Kutipan unggahan ditulis apa adanya (tanpa emoji). Sumber: unggahan publik yang dihimpun lewat Apify."}
+            "footnote": ("Kutipan ditulis apa adanya (tanpa emoji); akun warga tidak ditampilkan. Komentar seragam/terindikasi "
+                         "bot dikeluarkan. Sumber: unggahan dan komentar publik yang dihimpun lewat Apify." if lit else
+                         "Kutipan unggahan ditulis apa adanya (tanpa emoji). Sumber: unggahan publik yang dihimpun lewat Apify.")}
+
+
+def _top_comments(ctx: dict, n: int = 8) -> list[dict]:
+    """The most liked comment of each issue (busiest issues first), text and likes only."""
+    out = []
+    for c in sorted((c for c in ctx["clusters"] if c.get("comments")), key=lambda c: -len(c["comments"])):
+        top = scores.top_comments(c["comments"], 1)
+        if top:
+            out.append({"tag": c["label"], "text": b.clip(b.clean(top[0]["text"]), 140), "likes": f"{_abbr(top[0]['likes'])} suka",
+                        "_likes": top[0]["likes"]})
+    out = sorted(out, key=lambda x: -x.pop("_likes"))[:n]
+    return out
 
 
 def _pangsa(ctx: dict) -> dict:
@@ -795,10 +902,11 @@ def _rekomendasi(ctx: dict) -> list[dict]:
              "header": bm._header("REKOMENDASI KOMUNIKASI BAKOM" + (" (LANJUTAN)" if k else ""),
                                   "Rekomendasi per isu" + (" (lanjutan)" if k else "") + ": prioritas dari MAS dan porsi berita", "flag"),
              "intro": "Versi lengkap dari kotak Arahan di halaman Ringkasan Eksekutif. Prioritas berdasarkan MAS (judul "
-                      "berita) dan porsi pemberitaan; PRS belum terhubung." if k == 0 else None,
+                      "berita) dan porsi pemberitaan; " + (f"PRS edisi {_ps(ctx['prs'])}." if ctx.get("prs") else "PRS belum terhubung.")
+                      if k == 0 else None,
              "cards": cards[k:k + 5],
              "footnote": "Rekomendasi ini bahan pertimbangan pimpinan, bukan keputusan; dasar data: MAS dan porsi berita "
-                         "edisi ini. " + READ}
+                         "edisi ini. " + _read(ctx)}
             for k in range(0, max(len(cards), 1), 5)]
 
 
@@ -824,7 +932,13 @@ def _summary(ctx: dict, data: dict) -> str:
         inti.append("Paling kontra: " + "; ".join(f"{c['label']} {_s(c['mas'])}" for c in kontra) + ".")
     if pro:
         inti.append("Paling positif: " + "; ".join(f"{c['label']} {_s(c['mas'])}" for c in pro) + ".")
-    inti.append(f"PRS (Public Reaction Score): {b.PENDING.lower()} (komentar warga belum dihimpun).")
+    if ctx.get("prs"):
+        reacted = sorted([c for c in _scored(ctx) if _r(c)], key=lambda c: _r(c)["value"])
+        inti.append(f"PRS (Public Reaction Score) {_ps(ctx['prs'])} dari {b.fmt(ctx['prs']['n_comments'], 0)} komentar warga"
+                    + ("; paling kontra: " + "; ".join(f"{c['label']} {_ps(_r(c))}" for c in reacted[:3]) if reacted else "")
+                    + ".")
+    else:
+        inti.append(f"PRS (Public Reaction Score): {b.PENDING.lower()} (komentar warga belum dihimpun).")
     new = _new_named(ctx)
     if new:
         baru = [f"{c['label']}: {len(c['rows'])} judul, MAS {_s(c['mas'])}; {b.clip(b.top_articles(c['rows'], 1)[0]['title'], 110)}"
@@ -848,7 +962,10 @@ def _sumber_kredit(ctx: dict, pages: list[dict]) -> dict:
                             "intensi redaksi (MAS) dari label stance Jev per judul dan cuplikan, selisih judul pro dan kontra "
                             "berbobot jenis media (nasional/asing 1,0, daerah 0,75, pemerintah 0,5); pembanding = edisi "
                             "sebelumnya (jendela yang sama sehari lebih awal); unggahan media sosial "
-                            f"lewat Apify. PRS dan komentar warga: {b.PENDING.lower()}. Peta Tokoh 3 bulan ({t3['span']}): "
+                            + ("lewat Apify; PRS dari komentar warga berlabel (dibersihkan: maks per akun dan per unggahan, "
+                               "duplikat dan bot dikeluarkan), judul unggahan, dan judul berita. " if ctx.get("prs") else
+                               f"lewat Apify. PRS dan komentar warga: {b.PENDING.lower()}. ")
+                            + f"Peta Tokoh 3 bulan ({t3['span']}): "
                             f"{WEEKS} pekan dan {MONTHS} bulan @ {MONTH_D} hari ke belakang dari penutupan edisi; data pipeline "
                             f"tersedia sejak {t3['first_label']}, pekan dan bulan sebelumnya ditandai —. Ikon seksi: ikon garis "
                             "Bakom COMINT."}
@@ -1042,7 +1159,14 @@ def _fn3(t3: dict) -> str:
             f"penutupan edisi. Data tersedia sejak {t3['first_label']}; pekan dan bulan sebelumnya — (belum ada data). MAS "
             "(Media Agenda Score) tokoh = intensi redaksi judul berita yang menyebut nama pemegang jabatan, berbobot porsi "
             f"berita tiap media; −100 kontra s.d. +100 pro pemerintah. * = indikatif (kurang dari {IND_MONTH} judul berlabel "
-            f"per bulan). PRS (Public Reaction Score) dan PTS (Perception Total Score): {b.PENDING.lower()}.")
+            f"per bulan). " + ("PRS (Public Reaction Score) tokoh = komentar publik pada unggahan yang menyebut pemegang jabatan "
+                               "(60%) dan sikap judul beritanya (40%); PTS (Perception Total Score) = ½ MAS + ½ PRS."
+                               if _lit3(t3) else
+                               f"PRS (Public Reaction Score) dan PTS (Perception Total Score): {b.PENDING.lower()}."))
+
+
+def _lit3(t3: dict) -> bool:
+    return any(t.get("reaction") for t in t3["tokoh"])
 
 
 def _eyebrow3(t3: dict, extra: str = "") -> str:
@@ -1260,10 +1384,13 @@ def _arahan3(t3: dict, tk: list[dict]) -> dict:
                                  else "Arahan per jabatan", "users"),
             "columns": ["Tokoh", "Kondisi narasi 3 bulan", "Arahan"], "rows": rows,
             "footnote": "Krem = prioritas utama (tiga MAS terendah di bawah +20). Arahan disusun dari pola pemberitaan 3 bulan; "
-                        f"uji ulang dengan pemantauan harian. PRS dan PTS: {b.PENDING.lower()}."}
+                        "uji ulang dengan pemantauan harian. "
+                        + ("PRS dan PTS: halaman berikutnya." if _lit3(t3) else f"PRS dan PTS: {b.PENDING.lower()}.")}
 
 
 def _pts(t3: dict, tk: list[dict]) -> dict:
+    if _lit3(t3):
+        return _pts_lit(t3, tk)
     prs = scores.prs()
     rows = [{"tokoh": t["jabatan"], "values": [[t["all"]["mas"], t["all"]["ind"]], [prs, False]] + [[None, False]] * 4}
             for t in sorted(tk, key=lambda t: t["all"]["mas"])]
@@ -1280,4 +1407,31 @@ def _pts(t3: dict, tk: list[dict]) -> dict:
             "rows": rows,
             "reading_note": "Cara membaca: PTS = ½ MAS + ½ PRS. Hijau = pro (≥ +20 tua, ≥ +10 muda), merah = kontra (≤ −20 tua, "
                             "≤ −10 muda), abu-abu = berimbang; — = belum dapat dihitung.",
+            "footnote": _fn3(t3)}
+
+
+def _pts_lit(t3: dict, tk: list[dict]) -> dict:
+    """PTS per jabatan: quarter MAS, PRS and PTS, then PTS per month (scores.pts, the PRS weight scaled by the comments)."""
+    target = scores.PRS_DEFAULTS["per_issue"]
+    cell = lambda v: [None, False] if v is None else [v["value"], v["indicative"]]
+    rows = []
+    for t in tk:
+        r = t.get("reaction") or {"all": None, "months": [None] * MONTHS}
+        months = [cell(scores.pts(m["mas"], p, target)) for m, p in zip(t["months"], r["months"])]
+        rows.append({"tokoh": t["jabatan"], "values": [[t["all"]["mas"], t["all"]["ind"]], cell(r["all"]),
+                                                      cell(scores.pts(t["all"]["mas"], r["all"], target))] + months})
+    rows.sort(key=lambda x: x["values"][2][0] if x["values"][2][0] is not None else x["values"][0][0])
+    low = [x["tokoh"] for x in rows[:3] if x["values"][2][0] is not None]
+    high = [x["tokoh"] for x in rows[::-1][:2] if x["values"][2][0] is not None and x["values"][2][0] > 0]
+    title = ("Gabungan media dan warganet: " + (f"{', '.join(low)} paling rendah" if low else "PTS per jabatan")
+             + (f"; {' dan '.join(high)} paling positif" if high else ""))
+    return {"type": "tokoh_pts", "header": bm._header("PETA TOKOH 3 BULAN · PTS (PERCEPTION TOTAL SCORE)", b.clip(title, 130), "users"),
+            "lede": f"PTS (Perception Total Score) menggabungkan arah pemberitaan media, MAS (Media Agenda Score), dan reaksi "
+                    f"warganet di media sosial, PRS (Public Reaction Score), dengan bobot setara, untuk {len(rows)} jabatan "
+                    f"{t3['span']}.",
+            "columns": ["Tokoh (jabatan)", "MAS media", "PRS warganet", "PTS 3 bulan"] + [f"PTS {s}" for s in t3["month_spans"]],
+            "rows": rows,
+            "reading_note": "Cara membaca: PTS = ½ MAS + ½ PRS; bila komentar warganet tipis, bobot PRS diturunkan sebanding "
+                            "kecukupan data dan nilai ditandai * (indikatif). Hijau = pro (≥ +20 tua, ≥ +10 muda), merah = "
+                            "kontra (≤ −20 tua, ≤ −10 muda), abu-abu = berimbang; — = belum dapat dihitung.",
             "footnote": _fn3(t3)}
