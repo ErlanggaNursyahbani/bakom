@@ -257,9 +257,8 @@ def has_columns(con: psycopg.Connection) -> bool:
 def known_issues(con: psycopg.Connection, migrated: bool = True) -> dict[str, dict]:
     """Every issue with keywords: {key: {name, short_name, active, origin, about, keywords}}."""
     load_issues(con)
-    origin = "origin" if migrated else "'seed' as origin"
-    # Only the constant column expression above is interpolated.
-    rows = con.execute(f"select key, name, short_name, active, {origin} from issues").fetchall()
+    rows = con.execute("select key, name, short_name, active, origin from issues" if migrated else
+                       "select key, name, short_name, active, 'seed' as origin from issues").fetchall()
     return {r["key"]: {**dict(r), "about": ISSUES[r["key"]]["about"], "keywords": list(ISSUES[r["key"]]["keywords"])}
             for r in rows if r["key"] in ISSUES}
 
