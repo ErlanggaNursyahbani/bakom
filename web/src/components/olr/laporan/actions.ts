@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { useRouter } from "next/navigation";
 import type { ReportActions } from "@/components/reports/ReportActions";
 import { olrPost, useOlrPost } from "@/lib/olr/client/olrPost";
-import { invalidateOlr } from "@/lib/olr/client/useOlr";
+import { invalidateAfter } from "@/lib/olr/client/invalidate";
 import type { OlrLaporanHref } from "@/lib/olr/types";
 import type { JobState } from "@/lib/reports/job-ops";
 
@@ -38,7 +38,7 @@ export const OLR_REPORT_ACTIONS: ReportActions = {
     olrPost<{ next?: string; error?: string }>("/api/olr/actions/laporan-step-up", { next: String(form.get("next") ?? ""), code: String(form.get("code") ?? "") }).catch(
       (e: unknown) => ({ error: e instanceof Error ? e.message : String(e) }),
     ),
-  refresh: () => invalidateOlr(LAPORAN_API),
+  refresh: () => invalidateAfter("laporan"),
 };
 
 /**
@@ -52,8 +52,11 @@ export function useHrefAction(path: string, kind?: "quick" | "topic" | "period")
   return useCallback(
     async (form: FormData) => {
       const fields = Object.fromEntries([...form.entries()].map(([k, v]) => [k, String(v)]));
-      const res = await send<OlrLaporanHref>(path, kind ? { kind, form: fields } : fields, { invalidate: LAPORAN_API });
-      if (res) router.push(res.href);
+      const res = await send<OlrLaporanHref>(path, kind ? { kind, form: fields } : fields);
+      if (res) {
+        invalidateAfter("laporan");
+        router.push(res.href);
+      }
     },
     [kind, path, router, send],
   );

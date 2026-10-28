@@ -1,12 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getApiUser } from "@/lib/auth";
-import { olrJson, rangeParams } from "@/lib/olr/data";
-import { orgPage } from "@/lib/olr/org";
-import type { OlrOrg } from "@/lib/olr/types";
+import { OLR_BUNDLE } from "@/lib/olr/bundle";
+import { olrJson } from "@/lib/olr/http";
 
-/** OLR: the Organisasi Deputi I matrix of the selected edition, in one OlrOrg. ?d= / ?r= / ?from&to. */
+/** OLR: the /org page payload (OLR_BUNDLE.org.payload, the same function the bundle warms with). */
 export async function GET(req: NextRequest) {
   const user = await getApiUser();
   if (!user) return NextResponse.json({ error: "Tidak terautentikasi" }, { status: 401 });
-  return olrJson(req, { page: await orgPage(user, rangeParams(req)) } as OlrOrg);
+  return olrJson(req, await OLR_BUNDLE.org.payload(user, req.nextUrl.searchParams));
 }

@@ -5,13 +5,13 @@ import { useSearchParams } from "next/navigation";
 import { BlufCard, EmptyState, Reveal, SourcePending, StatusChip } from "@/components/ui";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { Matrix, type MatrixFilters } from "@/components/org/Matrix";
-import { OrgActionsContext, type OrgActions } from "@/components/org/OrgActions";
+import { OLR_ORG_ACTIONS } from "@/components/olr/org/actions";
+import { OrgActionsContext } from "@/components/org/OrgActions";
 import { OrgTree, UnitsSection, WorkFlow } from "@/components/org/OrgStructure";
 import { fmtDate, fmtDateLong, fmtNumber } from "@/lib/format";
-import { olrPost } from "@/lib/olr/client/olrPost";
-import { invalidateOlr, useOlr } from "@/lib/olr/client/useOlr";
+import { useOlr } from "@/lib/olr/client/useOlr";
 import { olrApi } from "@/lib/olr/paths";
-import type { OlrOrg, OlrOrgActionResult, OlrOrgPage } from "@/lib/olr/types";
+import type { OlrOrg, OlrOrgPage } from "@/lib/olr/types";
 import { isSource, isStatus, type OrgItem } from "@/lib/org/rules";
 import { DEPUTI, UNITS, UNIT_KEYS, isUnitKey, type UnitKey } from "@/lib/org/units";
 import type { OrgMatrix } from "@/lib/queries/org";
@@ -21,21 +21,6 @@ import type { OrgMatrix } from "@/lib/queries/org";
 // /api/olr/actions/org-assign and org-status (OrgActionsContext), then the payload is refetched.
 
 const RANGE_PARAMS = ["d", "r", "from", "to"];
-
-/** Network failures and 403s come back as the action's `{ ok: false, error }` shape, which the components toast. */
-async function post(path: string, body: unknown): Promise<OlrOrgActionResult> {
-  try {
-    return await olrPost<OlrOrgActionResult>(path, body);
-  } catch (e) {
-    return { ok: false, error: e instanceof Error ? e.message : String(e) };
-  }
-}
-
-const ACTIONS: OrgActions = {
-  assign: (input) => post("/api/olr/actions/org-assign", input),
-  setStatus: (input) => post("/api/olr/actions/org-status", input),
-  refresh: () => invalidateOlr("/api/olr/org"),
-};
 
 function parseFilters(sp: URLSearchParams): MatrixFilters {
   const unit = sp.get("unit") ?? undefined;
@@ -149,7 +134,7 @@ export default function OrgPage() {
   if (q.data === undefined) return q.error ? <EmptyState title="Gagal memuat data" description={q.error} /> : <PageSkeleton />;
   const page = q.data.page as OlrOrgPage | null;
   return (
-    <OrgActionsContext.Provider value={ACTIONS}>
+    <OrgActionsContext.Provider value={OLR_ORG_ACTIONS}>
       <div>
         {page ? <Org page={page} sp={sp} /> : <EmptyState title="Belum ada edisi" description="Matriks penugasan tampil setelah edisi pertama masuk." />}
       </div>

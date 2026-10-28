@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getApiUser } from "@/lib/auth";
-import { olrJson, presidenPage, rangeParams } from "@/lib/olr/data";
-import type { OlrPresiden } from "@/lib/olr/types";
+import { OLR_BUNDLE } from "@/lib/olr/bundle";
+import { olrJson } from "@/lib/olr/http";
 
-/** OLR: everything President Watch renders (both persons), in one OlrPresiden. ?d= / ?r= / ?from&to. */
+/** OLR: the /presiden page payload (OLR_BUNDLE.presiden.payload, the same function the bundle warms with). */
 export async function GET(req: NextRequest) {
   const user = await getApiUser();
   if (!user) return NextResponse.json({ error: "Tidak terautentikasi" }, { status: 401 });
-  return olrJson(req, { page: await presidenPage(rangeParams(req)) } as OlrPresiden);
+  return olrJson(req, await OLR_BUNDLE.presiden.payload(user, req.nextUrl.searchParams));
 }

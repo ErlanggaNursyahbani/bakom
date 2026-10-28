@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("./data", () => ({
-  overviewDay: vi.fn(async (d?: string) => ({ date: d ?? "latest" })),
+  overviewPage: vi.fn(async (_u: unknown, p: { d?: string }) => ({ day: { date: p.d ?? "latest" }, range: null })),
   presidenPage: vi.fn(async () => {
     throw new Error("db down");
   }),

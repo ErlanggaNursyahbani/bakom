@@ -1,6 +1,10 @@
 import "server-only";
 import type { NextRequest } from "next/server";
-import { highestLevel } from "@/components/issues/model";
+import { highestLevel, isIssueKey } from "@/components/issues/model";
+import { hariIniPeriodData } from "@/components/overview/period-data";
+import { KEY_ARTICLES, LIVE_ISSUES, MAP_LAYERS, RECS, TOP_ISSUES, heatSpan, topByVm } from "@/components/overview/limits";
+import { getIssueDetail } from "@/lib/queries/issues";
+import { assignedUnits } from "@/lib/queries/org";
 import type { SessionUser } from "@/lib/auth";
 import { can, canOpenSystemArea } from "@/lib/auth/capabilities";
 import { getRunning } from "@/lib/edition";
@@ -9,33 +13,27 @@ import { fmtWindow } from "@/lib/live";
 import { publishedOn } from "@/lib/queries/daily-reports";
 import { listCompleteDays, listEditionDays } from "@/lib/queries/editions";
 import { ALL_LAYER, type GeoHeadline } from "@/lib/geo/mentions";
-import { getProvinceMap } from "@/lib/queries/geo";
+import { getProvinceMap, type ProvinceMapData } from "@/lib/queries/geo";
 import { getIssueDrivers, getLiveWindow, getOutletVolume, listLiveByIssue } from "@/lib/queries/live";
 import { listKeyArticles } from "@/lib/queries/media";
 import { unreadCount } from "@/lib/queries/notifications";
 import { articleSentiment, getCriticalIssueNotes, getOverview, listDailyRecommendations } from "@/lib/queries/overview";
 import { getPresidenWatch } from "@/lib/queries/presiden";
-import { issueSeries, resolvePageRange } from "@/lib/queries/range";
+import { issueSeries, resolvePageRange, type PageRange } from "@/lib/queries/range";
 import { shellSnapshot } from "@/lib/queries/shell";
-import { addDays, fmtSpan, rangeLabel, selectedEdition } from "@/lib/range";
+import { fmtSpan, rangeLabel, selectedEdition } from "@/lib/range";
 import { editionDayLong } from "@/lib/running";
 import { getViralConfig } from "@/lib/settings";
 export { olrJson } from "./http";
-import type { OlrMe, OlrOverviewDay, OlrPresidenPage, OlrShell } from "./types";
+import type { OlrMe, OlrOverview, OlrOverviewDay, OlrOverviewIsu, OlrOverviewRange, OlrPresidenPage, OlrShell } from "./types";
 
 /**
  * Builds the /api/olr/* payloads with the same queries and constants as the server pages
  * (app/(app)/page.tsx, presiden/page.tsx, components/overview/*, AppShell). Callers ran getApiUser().
  */
 
-// Same numbers as components/overview (Sections TOP_ISSUES/MAP_LAYERS/RECS, DetailPanels OUTLETS/LIVE_ISSUES/HEAT_DAYS/KEY_ARTICLES).
-const TOP_ISSUES = 5;
-const MAP_LAYERS = 4;
-const RECS = 3;
+// Same numbers as (app)/page.tsx (OUTLETS) and components/overview/views.
 const OUTLETS = 8;
-const LIVE_ISSUES = 5;
-const HEAT_DAYS = 7;
-const KEY_ARTICLES = 8;
 
 type Params = Record<string, string | undefined>;
 
@@ -70,11 +68,29 @@ export async function shell(user: SessionUser, params: Params): Promise<OlrShell
   return { me: me(user), editions, running, unread, snapshot } as OlrShell;
 }
 
-/** Command Overview, day mode (`?d=`; latest edition without it). Null when there are no editions. */
-export async function overviewDay(d: string | undefined): Promise<OlrOverviewDay | null> {
-  const page = await resolvePageRange(d ? { d } : {});
-  if (page?.state.mode !== "day") return null;
-  const date = page.state.date;
+/** Command Overview for the URL's day or range (`params` as resolvePageRange takes them). */
+export async function overviewPage(user: SessionUser, params: Params): Promise<OlrOverview> {
+  const page = await resolvePageRange(params);
+  if (!page) return { day: null, range: null };
+  if (page.state.mode === "range") return { day: null, range: (await overviewRange(page)) as unknown as OlrOverview["range"] };
+  return { day: (await overviewDay(user, page, page.state.date)) as unknown as OlrOverview["day"], range: null };
+}
+
+/** HariIniPeriod's data + its GeoSection map (page.window, the hottest issues of the period). */
+async function overviewRange(page: PageRange): Promise<OlrOverviewRange> {
+  const data = await hariIniPeriodData(page);
+  const map = await getProvinceMap(page.window, data.vm.issues.slice(0, MAP_LAYERS));
+  return { ...data, map: stripHeadlines(map) };
+}
+
+/** Numbers only: shapes ship in the client bundle, headlines come from /api/olr/overview/headlines on a click. */
+const stripHeadlines = (map: ProvinceMapData): ProvinceMapData => ({
+  ...map,
+  layers: map.layers.map((l) => ({ ...l, provinces: l.provinces.map((p) => ({ ...p, headlines: [] })) })),
+});
+
+/** Command Overview, day mode: everything (app)/page.tsx renders for `date`. Null when the edition has no overview. */
+async function overviewDay(user: SessionUser, page: PageRange, date: string): Promise<OlrOverviewDay | null> {
   const [raw, cfg, running, win, reports] = await Promise.all([
     getOverview(date),
     getViralConfig(),
@@ -86,11 +102,7 @@ export async function overviewDay(d: string | undefined): Promise<OlrOverviewDay
   // No Δ from the previous edition's VM when it was made by the other method (a printed vm_prev still counts).
   const issues = raw.prevComparable ? raw.issues : raw.issues.map((r) => (r.vmPrev !== null ? r : { ...r, vmBefore: null, delta: null }));
   const overview = { ...raw, issues };
-  const top = issues
-    .filter((r) => r.vm !== null)
-    .sort((a, b) => b.vm! - a.vm!)
-    .slice(0, TOP_ISSUES);
-  const heatSpan = { from: addDays(date, -(HEAT_DAYS - 1)), to: date };
+  const top = topByVm(issues, TOP_ISSUES);
 
   const [volume, map, notes, drivers, vmSeries, sentiment, recommendations, keyArticles] = await Promise.all([
     getOutletVolume(win, OUTLETS),
@@ -101,12 +113,15 @@ export async function overviewDay(d: string | undefined): Promise<OlrOverviewDay
       RECS,
     ),
     Promise.all(top.map(async (r) => [r.key, await getIssueDrivers(r.key, win)] as const)),
-    issueSeries(heatSpan),
+    issueSeries(heatSpan(date)),
     articleSentiment(win),
     listDailyRecommendations(date),
     listKeyArticles(date),
   ]);
   const liveByIssue = volume.total ? (await listLiveByIssue(win, 2)).slice(0, LIVE_ISSUES) : [];
+  // AssignButton reads assignedUnits(editionDate) per card: the arahan date and each recommendation's edition.
+  const assignDates = new Set([overview.arahanDate, ...Object.values(notes.recs).flatMap((rs) => rs.map((r) => r.editionDate))].filter((x): x is string => !!x));
+  const assigned = Object.fromEntries(await Promise.all([...assignDates].map(async (d) => [d, await assignedUnits(d)] as const)));
   const isRunning = running?.date === date;
   return {
     date,
@@ -119,14 +134,15 @@ export async function overviewDay(d: string | undefined): Promise<OlrOverviewDay
     topKeys: top.map((r) => r.key),
     cfg,
     window: win,
+    assigned,
+    canAssign: can(user, "tugaskan_aksi"),
     reports,
-    // Numbers only: shapes ship in the client bundle, headlines come from /api/olr/overview/headlines on a click.
-    map: { ...map, layers: map.layers.map((l) => ({ ...l, provinces: l.provinces.map((p) => ({ ...p, headlines: [] })) })) },
+    map: stripHeadlines(map),
     critical: { notes, drivers: Object.fromEntries(drivers) },
     detail: {
       volume,
       liveByIssue,
-      heatSpan,
+      heatSpan: heatSpan(date),
       vmSeries,
       sentiment,
       recommendations,
@@ -135,12 +151,20 @@ export async function overviewDay(d: string | undefined): Promise<OlrOverviewDay
   };
 }
 
-/** The province drawer's "Berita terbaru" for one map layer (ALL_LAYER or an issue key) of the overview's day. */
-export async function mapHeadlines(d: string | undefined, layer: string, province: string): Promise<GeoHeadline[] | null> {
+/** The ?isu= drawer of Command Overview: getIssueDetail for the edition (null for an unknown key). No audit (the page audits). */
+export async function overviewIsu(d: string | undefined, key: string): Promise<OlrOverviewIsu | null> {
   const page = await resolvePageRange(d ? { d } : {});
   if (page?.state.mode !== "day") return null;
+  return { detail: (isIssueKey(key) ? await getIssueDetail(page.state.date, key) : null) as OlrOverviewIsu["detail"] };
+}
+
+/** The province drawer's "Berita terbaru" for one map layer (ALL_LAYER or an issue key) of the overview's day or range. */
+export async function mapHeadlines(params: Params, layer: string, province: string): Promise<GeoHeadline[] | null> {
+  const page = await resolvePageRange(params);
+  if (!page) return null;
+  const win = page.state.mode === "day" ? await getLiveWindow(page.state.date) : page.window;
   // geoLayers() builds an issue layer from that issue's articles alone, so the label passed here does not matter.
-  const map = await getProvinceMap(await getLiveWindow(page.state.date), layer === ALL_LAYER ? [] : [{ key: layer, label: layer }]);
+  const map = await getProvinceMap(win, layer === ALL_LAYER ? [] : [{ key: layer, label: layer }]);
   return map.layers.find((l) => l.key === layer)?.provinces.find((p) => p.key === province)?.headlines ?? null;
 }
 

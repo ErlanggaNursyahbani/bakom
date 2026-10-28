@@ -5,6 +5,7 @@
  * load in the same tab paints from cache at once. Browser-only at runtime; safe to import on the server (no-ops).
  */
 import { olrFetch } from "./core";
+import { revive } from "./revive";
 
 export interface Entry {
   data?: unknown;
@@ -55,7 +56,7 @@ function load(key: string): Promise<void> {
         put(key, { status: 401, error: r.error, at: Date.now() });
       } else {
         put(key, {
-          data: r.data ?? cur?.data,
+          data: r.data != null ? revive(r.data) : cur?.data,
           status: r.status,
           error: r.error,
           etag: r.data !== null ? (r.etag ?? null) : cur?.etag,
@@ -95,7 +96,7 @@ export function seedOlr(key: string, data: unknown, etag: string | null, gen = g
   if (gen !== generation || pending.has(key)) return;
   const cur = cache.get(key);
   const same = cur?.data !== undefined && !!etag && cur.etag === etag;
-  put(key, { data: same ? cur!.data : data, etag, status: 200, error: null, at: Date.now() });
+  put(key, { data: same ? cur!.data : revive(data), etag, status: 200, error: null, at: Date.now() });
 }
 
 /** Current cache generation (changes on clearOlrCache); pass it back to seedOlr for a response that started now. */
@@ -234,7 +235,7 @@ export function hydrateFrom(storage: Storage | undefined): void {
   if (!Array.isArray(rows)) return;
   rows.forEach(([k, e], i) => {
     if (typeof k !== "string" || !e || cache.has(k) || !persistable(k, { ...e, at: e.at })) return;
-    cache.set(k, { data: e.data, etag: e.etag ?? null, at: Number(e.at) || 0, status: e.status });
+    cache.set(k, { data: revive(e.data), etag: e.etag ?? null, at: Number(e.at) || 0, status: e.status });
     used.set(k, rows.length - i); // keep the stored order (newest first) for the next write
   });
 }

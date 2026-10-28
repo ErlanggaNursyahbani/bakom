@@ -33,8 +33,10 @@ const pick = (sp: Sp, keys: readonly string[]) => Object.fromEntries(keys.map((k
 export const MEDIA_SERVER_PARAMS = ["cakupan", "kronologi", "bukti", "analisis"] as const;
 
 export const olrApi = {
-  /** Command Overview: day mode only (?d=). */
-  overview: (sp: Sp) => `/api/olr/overview${sp.get("d") ? `?d=${encodeURIComponent(sp.get("d")!)}` : ""}`,
+  /** Command Overview: day (?d=) or range (?r= / ?from&to); ?isu= (drawer) and ?peta= stay client-side. */
+  overview: (sp: Sp) => `/api/olr/overview${rangeQuery(sp)}`,
+  /** Command Overview's ?isu= drawer for edition `date` (the payload's resolved day). */
+  overviewIsu: (date: string, key: string) => `/api/olr/overview/isu?d=${encodeURIComponent(date)}&key=${encodeURIComponent(key)}`,
   presiden: (sp: Sp) => `/api/olr/presiden${rangeQuery(sp)}`,
   /** /isu: range + ?step= ?q= (profiling) ?item= (drawer); ?isu= ?sikap= ?urut= filter the loaded actors. */
   isu: (sp: Sp) => withRange("/api/olr/isu", sp, { step: sp.get("step") || null, q: sp.get("q") || null, item: sp.get("item") || null }),

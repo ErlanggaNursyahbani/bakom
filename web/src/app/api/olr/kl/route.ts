@@ -1,12 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getApiUser } from "@/lib/auth";
-import { olrJson, rangeParams } from "@/lib/olr/data";
-import { klPage } from "@/lib/olr/kl";
-import type { OlrKl } from "@/lib/olr/types";
+import { OLR_BUNDLE } from "@/lib/olr/bundle";
+import { olrJson } from "@/lib/olr/http";
 
-/** OLR: everything K/L Watch renders (all tabs), in one OlrKl. ?d= / ?r= / ?from&to. Drawers: /api/olr/kl/detail. */
+/** OLR: the /kl page payload (OLR_BUNDLE.kl.payload, the same function the bundle warms with). */
 export async function GET(req: NextRequest) {
   const user = await getApiUser();
   if (!user) return NextResponse.json({ error: "Tidak terautentikasi" }, { status: 401 });
-  return olrJson(req, { page: await klPage(rangeParams(req)) } as OlrKl);
+  return olrJson(req, await OLR_BUNDLE.kl.payload(user, req.nextUrl.searchParams));
 }

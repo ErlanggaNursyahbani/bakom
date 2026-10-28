@@ -5,6 +5,8 @@
  * One section per page: append yours at the end, do not rewrite others' (see README.md).
  */
 import type { IssueDrivers } from "@/components/issues/model";
+import type { HariIniPeriodData } from "@/components/overview/HariIniPeriodView";
+import type { UnitKey } from "@/lib/org/units";
 import type { ArticleRow } from "@/components/media/model";
 import type { Role } from "@/lib/auth/capabilities";
 import type { LiveWindow } from "@/lib/live";
@@ -82,8 +84,20 @@ export interface OlrShell {
 
 /** GET /api/olr/overview?d=YYYY-MM-DD (no d = latest edition). Command Overview, day mode. */
 export interface OlrOverview {
-  /** null = no editions yet (render the empty state). */
+  /** Day mode (?d=). Both null = no editions yet (render the empty state). */
   day: Json<OlrOverviewDay> | null;
+  /** Range mode (?r= / ?from&to): HariIniPeriod. */
+  range: Json<OlrOverviewRange> | null;
+}
+
+/** Hari Ini in range mode: HariIniPeriod's data + its province map (numbers only; headlines load on a click). */
+export interface OlrOverviewRange extends HariIniPeriodData {
+  map: ProvinceMapData;
+}
+
+/** GET /api/olr/overview/isu?d=&key= : the ?isu= issue drawer of Command Overview (null = not in that edition). */
+export interface OlrOverviewIsu {
+  detail: Json<IssueDetail> | null;
 }
 
 export interface OlrOverviewDay {
@@ -103,6 +117,10 @@ export interface OlrOverviewDay {
   topKeys: string[];
   cfg: ViralConfig;
   window: LiveWindow;
+  /** Tugaskan state per edition date (assignedUnits(date)) for the arahan and Isu kritis recommendations. */
+  assigned: Record<string, Record<string, UnitKey>>;
+  /** The viewer's tugaskan_aksi capability (AssignButton's canAssign). */
+  canAssign: boolean;
   /** Published daily PDFs of the day (DailyBriefBar). */
   reports: Partial<Record<DailyKind, DailyItem>>;
   /** Sebaran isu & sentimen per provinsi. */
