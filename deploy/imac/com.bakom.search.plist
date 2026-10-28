@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Three times a day (06:45, 13:45, 20:15 WIB): Google News + GDELT for the last hour -> label + score when new articles arrived. Install: see deploy/imac/README.md (placeholders __REPO__ and __HOME__ are filled by sed). -->
+<!-- Once a day (06:45 WIB): Google News + GDELT for the last hour -> label + score when new articles arrived. Install: see deploy/imac/README.md (placeholders __REPO__ and __HOME__ are filled by sed). -->
 <plist version="1.0">
 <dict>
   <key>Label</key>
@@ -14,8 +14,6 @@
   <key>StartCalendarInterval</key>
   <array>
     <dict><key>Hour</key><integer>6</integer><key>Minute</key><integer>45</integer></dict>
-    <dict><key>Hour</key><integer>13</integer><key>Minute</key><integer>45</integer></dict>
-    <dict><key>Hour</key><integer>20</integer><key>Minute</key><integer>15</integer></dict>
   </array>
   <key>RunAtLoad</key>
   <false/>
