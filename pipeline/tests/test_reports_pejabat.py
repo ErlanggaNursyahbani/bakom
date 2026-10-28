@@ -9,7 +9,6 @@ import pytest
 from bakom_pipeline.config import WIB
 from bakom_pipeline.reports import build_common as b
 from bakom_pipeline.reports import build_pejabat, render, screenshots, writer
-from bakom_pipeline.score import DEFAULT_CAL, compute_vm, log_range
 
 DATA = json.loads((Path(__file__).parent / "fixtures" / "reports" / "pejabat_karhutla_26okt.json").read_text(encoding="utf-8"))
 REFERENCE_ORDER = (["pj_ringkasan", "pj_perubahan", "pj_vm", "pj_kuadran", "pj_posisi", "pj_daftar"] + ["pj_pernyataan"] * 6
@@ -122,11 +121,11 @@ def test_speaker_must_speak_not_just_be_named():
 
 
 def test_vm_estimate_uses_the_score_formula():
-    v = {"cal": DEFAULT_CAL, "refs": {"share": [0.0138, 0.1204], "reach": [0.031, 0.1769]}, "total": 100, "outlets": 50}
+    v = {"top": 100}
     rows = [_a("x", id=i, outlet=f"o{i % 10}") for i in range(12)]
-    vi = 0.5 * log_range(12 / 100, 0.0138, 0.1204) + 0.5 * log_range(10 / 50, 0.031, 0.1769)
-    assert build_pejabat.vm_estimate(rows, v) == compute_vm(vi, 50.0, 0.0, DEFAULT_CAL)
+    assert build_pejabat.vm_estimate(rows, v) == 55.6  # 100 x ln 13 / ln 101: articles only, against the top issue
     assert build_pejabat.vm_estimate([], v) is None
+    assert build_pejabat.vm_estimate(rows, {"top": 0}) is None
 
 
 def test_figures_quote_numbers_and_list_other_values():

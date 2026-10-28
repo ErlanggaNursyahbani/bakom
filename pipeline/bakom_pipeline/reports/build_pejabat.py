@@ -20,7 +20,7 @@ from statistics import median
 import psycopg
 
 from ..config import WIB
-from ..score import DEFAULT_CAL, STANCE_CUT, compute_vm, log_range
+from ..score import STANCE_CUT, estimate_vm
 from . import build_common as b
 from . import charts, scores, screenshots
 
@@ -121,28 +121,18 @@ def context(con: psycopg.Connection, day: str, params: dict) -> dict:
 
 
 def vm_context(con: psycopg.Connection, day, now: list[dict]) -> dict:
-    """What vm_estimate needs: the calibration, this edition's reference ranges (issue snapshot provenance) and the
-    window's issue-tagged pipeline articles and outlets (score.py's denominators)."""
-    cal_row = con.execute("select value from settings where key = 'viral_calibration'").fetchone()
-    cal = {**DEFAULT_CAL, **(cal_row["value"] if cal_row else {})}
-    ref = con.execute("""select provenance->'refs' as refs from issue_snapshots
-                         where edition_date = %s and provenance ? 'refs' limit 1""", (day,)).fetchone()
-    refs = (ref or {}).get("refs") or {k: cal[k]["fallback"] for k in ("share", "reach")}
-    tagged = [a for a in now if a["issue_key"] and (a["source"] or "").startswith("pipeline:")]
-    return {"cal": cal, "refs": refs, "total": len(tagged), "outlets": len({a["outlet"].lower() for a in tagged if a["outlet"]})}
+    """What vm_estimate needs: the board's largest issue by articles (this edition's snapshot
+    provenance, else the window's most-tagged issue), the reference the issues' article component is scaled to."""
+    top = con.execute("""select max((provenance->'board_max'->>'articles')::float) as top from issue_snapshots
+                         where edition_date = %s""", (day,)).fetchone()
+    counts = Counter(a["issue_key"] for a in now if a["issue_key"] and (a["source"] or "").startswith("pipeline:"))
+    return {"top": (top or {}).get("top") or max(counts.values(), default=0)}
 
 
 def vm_estimate(rows: list[dict], v: dict) -> float | None:
-    """Viral Meter of a set of articles (an official's, a K/L's, an outlet's) with score.py's formula and this
-    edition's calibration: share of the window's issue-tagged articles and reach over their outlets, momentum
-    neutral (50, as score.py scores an issue without a baseline), no trigger bonus. Always an estimate (*)."""
-    if not rows or not v["total"] or not v["outlets"]:
-        return None
-    cal, refs = v["cal"], v["refs"]
-    share = len(rows) / v["total"]
-    reach = len({a["outlet"].lower() for a in rows if a["outlet"]}) / v["outlets"]
-    vi = cal["wArticles"] * log_range(share, *refs["share"]) + (1 - cal["wArticles"]) * log_range(reach, *refs["reach"])
-    return compute_vm(vi, 50.0, 0.0, cal)
+    """Viral Meter of a set of articles (an official's, a K/L's, an outlet's) with score.estimate_vm: the article
+    component against the board's largest issue (no posts are attributed to them yet). Always an estimate (*)."""
+    return estimate_vm(len(rows), v["top"])
 
 
 def entities(ctx: dict, now: list[dict], officials: list[dict], insts: list[dict]) -> tuple[list[dict], list[dict]]:

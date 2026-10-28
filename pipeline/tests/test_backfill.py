@@ -76,8 +76,8 @@ class FakeCon:
 
 
 def _inputs(n=40):
-    stats = {f"i{k}": {"articles": n, "outlets": 5, "n_lab": 0, "n_kontra": 0, "n_pro": 0} for k in range(6)}
-    return {"windows": [{"issues": stats, "articles": 6 * n, "outlets": 30}], "gdelt": {}, "prev": {},
+    stats = {f"i{k}": {**score._issue_stats(), "articles": n, "outlets": 5} for k in range(6)}
+    return {"issues": stats, "gdelt": {}, "prev": {},
             "cfg": score.DEFAULT_CFG, "cal": score.DEFAULT_CAL, "cal_version": 1, "window_articles": 6 * n}
 
 
