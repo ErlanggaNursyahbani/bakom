@@ -4,9 +4,17 @@
   "installCommand": "",
   "buildCommand": "mkdir -p vercel-proxy && echo bakom > vercel-proxy/_proxy.txt",
   "outputDirectory": "vercel-proxy",
-  "regions": ["sin1"],
+  "regions": [
+    "sin1"
+  ],
   "rewrites": [
-    { "source": "/t443/:path*", "destination": "https://example.com/:path*" },
-    { "source": "/:path*", "destination": "https://imac-social-media.tailb14351.ts.net:10000/:path*" }
+    {
+      "source": "/",
+      "destination": "https://imac-social-media.tailb14351.ts.net:10000/"
+    },
+    {
+      "source": "/:path*",
+      "destination": "https://imac-social-media.tailb14351.ts.net:10000/:path*"
+    }
   ]
 }
