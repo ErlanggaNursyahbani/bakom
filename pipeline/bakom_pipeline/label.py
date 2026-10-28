@@ -40,7 +40,7 @@ from psycopg.types.json import Jsonb
 
 from . import db
 from .config import now_utc
-from .issues import ISSUES, match_issues
+from .issues import ISSUES, load_issues, match_issues
 
 log = logging.getLogger(__name__)
 
@@ -316,6 +316,9 @@ def pending(con: psycopg.Connection, real: bool, limit: int) -> list[dict]:
 
 
 def active_issues(con: psycopg.Connection) -> list[dict]:
+    """Active issues (key, name); also refreshes the keyword matcher from the DB, so issues discover.py added
+    are tagged too."""
+    load_issues(con)
     return con.execute("select key, name from issues where active order by key").fetchall()
 
 
@@ -388,7 +391,7 @@ def run(con: psycopg.Connection, dry_run: bool = False, limit: int = 2000,
 
 def retag(con: psycopg.Connection, dry_run: bool = False) -> dict:
     """Re-derive issue_key of already-labelled pipeline articles with the current matcher, without calling
-    any API: stub labels take the keyword match, a search-hint tag stays only when the hint's keywords
+    any API: stub labels and keyword tags take the keyword match, a search-hint tag stays only when the hint's keywords
     occur in the title/snippet, a Jev choice is kept. Run after changing keywords or the tagging rule."""
     keys = {r["key"] for r in active_issues(con)}
     rows = con.execute(
@@ -402,7 +405,8 @@ def retag(con: psycopg.Connection, dry_run: bool = False) -> dict:
             continue
         st = state_of(r)
         text = f"{st['title']} {st['snippet']}"
-        hits = match_issues(text, keys) if r["model"] in REPLACEABLE else []
+        # A keyword tag on a Jev row comes from discover.py (an issue Jev could not pick yet): kept on keywords too.
+        hits = match_issues(text, keys) if r["model"] in REPLACEABLE or r["issue_from"] == "keyword" else []
         issue = hits[0] if hits else search_hint(list(r["gdelt"]), text, keys)
         source = "keyword" if hits else "gdelt" if issue else None
         if issue != r["issue_key"] or source != r["issue_from"]:
