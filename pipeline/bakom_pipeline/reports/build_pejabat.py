@@ -1,10 +1,13 @@
 """Peta Pernyataan Pejabat (kind 'pejabat', 24 slides 16:9) from the DB, in the shape of
 tests/fixtures/reports/pejabat_karhutla_26okt.json. params.issue = an active issue key.
 
-Data = the closed edition: articles and posts of D-1 07:00 -> D 07:00 WIB (build_common.edition_end), the edition
-before it for the "perubahan" columns. A statement = an article of the issue whose title + snippet names a
-government official (build_common.officials, by name) or, failing that, a government K/L (build_common.institutions)
-and reads as speech (a colon in the title, quote marks or a speech verb). MAS = scores.mas (headline stance x
+Data = everything since the previous edition of this report: from the data end of the last Peta Pejabat built for
+the issue (its data["_edition"], see previous()) to D 07:00 WIB (build_common.edition_end); without one, 24 hours,
+or 48 on a Monday (no Sunday edition). The window before it feeds the "perubahan" columns, and statement numbers run
+on from that edition (#101.. then #201..). A statement = a story (the same event in several outlets, see stories())
+whose headline + snippet has a government official (build_common.officials) or K/L (build_common.institutions)
+speaking (a colon, quote marks or a speech verb), or a release on the K/L's own site; it is credited to the official
+whenever one of the K/L's officials is named in it. MAS = scores.mas (headline stance x
 outlet weight). PRS needs stance-labelled comments, which do not exist yet (no Apify comment pull): scores.prs() is
 None, so PRS, the PRS x Viral Meter quadrant and the comment clusters show "belum terhubung", and PTS = MAS with a
 PRS weight of 0% (the fixture's own rule: the PRS weight shrinks with the comment count). Officials, K/L and outlets
@@ -33,18 +36,32 @@ SPEECH = re.compile(
     r"imbau|mengimbau|klaim|mengklaim|akui|mengakui|bantah|membantah|pastikan|memastikan|jelaskan|menjelaskan|"
     r"nyatakan|menyatakan|mengatakan|umumkan|mengumumkan|janji|berjanji|desak|mendesak|dorong|mendorong|tanggapi|"
     r"menanggapi|ingatkan|mengingatkan|soroti|menyoroti|lapor|melaporkan|tetapkan|menetapkan|perintahkan|"
-    r"memerintahkan|instruksikan|menginstruksikan|sampaikan|menyampaikan|beberkan|membeberkan|"
+    r"memerintahkan|instruksikan|menginstruksikan|sampaikan|menyampaikan|beberkan|membeberkan|catat|mencatat|buka suara|ajak|mengajak|"
     r"says|said|urges|calls|warns|vows)(?!\w)", re.IGNORECASE)
+# verbs that put the speaker after them ("..., kata Kepala BNPB"); "Dorong Pemda ..." makes Pemda the object instead
+REPORTING = re.compile(r"(?<!\w)(?:kata|ujar|tutur|ungkap|sebut|tegas|jelas|menurut|said|says)(?:nya)?(?!\w)", re.IGNORECASE)
+# story words that say nothing about which event it is (the issue itself, filler)
+STORY_STOP = b.STOPWORDS | {"karhutla", "kebakaran", "hutan", "lahan", "penanganan", "tangani", "menangani", "terkait",
+                            "pemerintah", "warga", "tengah", "begini", "kini", "video", "titik", "api", "panas", "hotspot",
+                            "asap", "kabut", "padam", "pemadaman"}
 NUM = r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?"
 FIGURES = [  # (label, pattern): a number with its unit in a statement, for the official-figures table
-    ("Anggaran / bantuan", re.compile(rf"Rp\s?(?:{NUM})\s*(?:ribu|juta|miliar|triliun)?", re.IGNORECASE)),
+    ("Anggaran / bantuan", re.compile(rf"Rp\s?(?:{NUM})\s*(?:ribu|juta|miliar|triliun|M(?!\w)|T(?!\w))?", re.IGNORECASE)),
     ("Luas", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:ribu\s+|juta\s+)?(?:ha|hektare|hektar)(?!\w)", re.IGNORECASE)),
     ("Titik panas / titik api", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:titik(?:\s+(?:api|panas))?|hotspot)(?!\w)", re.IGNORECASE)),
-    ("Orang", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:ribu\s+|juta\s+)?(?:orang|jiwa|korban|warga|petugas|tersangka|individu|siswa|pekerja)(?!\w)", re.IGNORECASE)),
+    ("Orang", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:ribu\s+|juta\s+)?(?:orang|jiwa|korban|warga|petugas|relawan|personel|tersangka|individu|siswa|pekerja)(?!\w)", re.IGNORECASE)),
     ("Perusahaan / korporasi", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:perusahaan|korporasi)(?!\w)", re.IGNORECASE)),
     ("Persentase", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:%|persen)", re.IGNORECASE)),
     ("Wilayah", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:provinsi|kabupaten(?:/kota)?|kab/kota|kota|desa|kecamatan)(?!\w)", re.IGNORECASE)),
     ("Tonase", re.compile(rf"(?<![\w.,])(?:{NUM})\s*(?:ribu\s+|juta\s+)?ton(?!\w)", re.IGNORECASE)),
+]
+SUBJECTS = [  # (units, words in the same sentence, subject): what a number counts, so 6 dead officers and 243 suspects
+    # are separate rows of the figures table; a unit without one of these words is its own subject
+    (("Orang", "Perusahaan / korporasi"), re.compile(r"tersangka", re.IGNORECASE), "Tersangka"),
+    (("Orang",), re.compile(r"gugur|meninggal|tewas|wafat|korban jiwa", re.IGNORECASE), "Korban jiwa"),
+    (("Orang",), re.compile(r"personel|kerahkan|terjunkan|pasukan", re.IGNORECASE), "Personel dikerahkan"),
+    (("Orang",), re.compile(r"ISPA|terdampak|mengungsi|sakit|pasien", re.IGNORECASE), "Warga terdampak"),
+    (("Luas",), re.compile(r"belum padam", re.IGNORECASE), "Luas belum padam"),
 ]
 
 
@@ -67,7 +84,7 @@ def build(con: psycopg.Connection, day: str, params: dict) -> dict:
     pages += [_klaster(ctx), _angka(ctx), _divider(ctx), _mas(ctx), _pts(ctx), _arahan(ctx), _sumber(ctx)]
     iss, day = ctx["issue"], ctx["day"]
     top = risky[0]["who"]["label"] if risky else None
-    lede = (f"{len(st)} pernyataan pejabat soal {iss['short']} tercatat dalam 24 jam terakhir"
+    lede = (f"{len(st)} pernyataan pejabat soal {iss['short']} tercatat sejak edisi {ctx['prev_label']}"
             + (f"; {top} paling disorot." if top else ".")
             + (f" Viral Meter isu {charts.num(ctx['snap']['vm'])}" if ctx["snap"] else " Isu ini belum punya Viral Meter di edisi ini")
             + f", MAS isu {_s(ctx['mas'])}. PRS belum dihitung karena komentar warga belum terhubung.")
@@ -78,9 +95,15 @@ def build(con: psycopg.Connection, day: str, params: dict) -> dict:
         "cover": {"title": f"Peta Pernyataan Pejabat {iss['short']}", "subtitle": "Rinci per Pernyataan · dengan Analisis Situasi",
                   "lede": b.clip(lede, 350),
                   "data_line": f"Data per {b.date_label(day)}, pukul {ctx['end'].astimezone(WIB):%H.%M} WIB · berita {ctx['window']} · "
-                               f"{len(ctx['officials'])} pejabat dipetakan",
+                               f"{len(ctx['officials']) + len(ctx['carried'])} pejabat dipetakan",
                   "audience": "Untuk Kepala Bakom dan pimpinan K/L"},
-        "pages": pages,
+        "pages": pages, "summary": whatsapp(ctx, pages),
+        # what the next edition of this issue's map starts from (previous()): window, numbering, speakers
+        "_edition": {"issue": iss["key"], "date": day.isoformat(), "start": ctx["start"].isoformat(),
+                     "end": ctx["end"].isoformat(), "series": ctx["series"],
+                     "statements": [{"no": s["no"], "key": s["who"]["key"], "kind": s["who"]["kind"], "label": s["who"]["label"],
+                                     "name": s["who"]["name"], "abbr": s["who"]["abbr"], "tag": s["who"]["tag"],
+                                     "title": s["a"]["title"], "date": _when(s["a"])} for s in st]},
         "_sumber": b.sources([(iss["name"], ctx["rows"], ctx["posts"])]
                              + [(w["label"], w["issue_rows"], []) for w in ctx["speakers"][:6]]),
     }
@@ -97,7 +120,9 @@ def context(con: psycopg.Connection, day: str, params: dict) -> dict:
         raise ValueError(f"Isu {key!r} tidak dikenal atau tidak aktif; pilih isu aktif dari daftar isu.")
     day = b.as_day(day)
     end = b.edition_end(day)
-    start, prev_start = end - timedelta(hours=24), end - timedelta(hours=48)
+    prev = previous(con, key, day)
+    start = window_start(day, end, prev, (params or {}).get("since"))
+    prev_start = min(_dt(prev["start"]), start) if prev else start - timedelta(hours=24)
     every = b.articles(con, prev_start, end)
     now = [a for a in every if a["published_at"] > start]
     rows = [a for a in now if a["issue_key"] == key]
@@ -107,17 +132,49 @@ def context(con: psycopg.Connection, day: str, params: dict) -> dict:
     insts = [i for i in b.institutions(con) if types.get(i["abbr"]) in GOV]
     snaps = b.snapshots(con, day)
     ctx = {"day": day, "end": end, "start": start, "issue": {**meta[key], "key": key}, "now": now, "rows": rows, "prev_rows": prev_rows,
+           "prev": prev, "series": (prev["series"] + 1) if prev else 1,
            "posts": [p for p in b.social(con, start, end) if p["issue_key"] == key],
            "snaps": snaps, "snap": next((s for s in snaps if s["key"] == key), None),
            "median_vm": round(median(s["vm"] for s in snaps), 1) if snaps else None,
            "weights": scores.outlet_weights(con, end), "vm": vm_context(con, day, now),
-           "window": window_label(start, end), "prev_label": b.short(day - timedelta(days=1))}
+           "window": window_label(start, end), "prev_window": window_label(prev_start, start),
+           "prev_label": b.short(b.as_day(prev["date"]) if prev else start.astimezone(WIB).date())}
     ctx["mas"] = scores.mas(rows, ctx["weights"])
     ctx["prev_mas"] = scores.mas(prev_rows, ctx["weights"])
     ctx["officials"], ctx["insts"] = entities(ctx, now, officials, insts)
     ctx["statements"] = statements(ctx, officials, insts)
     ctx["speakers"] = list({s["who"]["key"]: s["who"] for s in ctx["statements"]}.values())
+    # officials with a statement in the previous edition who are not named in this one stay on the map (posisi)
+    named = {o["key"] for o in ctx["officials"]}
+    ctx["carried"] = list({x["key"]: x for x in (prev or {}).get("statements", [])
+                           if x.get("kind") == "pejabat" and x["key"] not in named}.values())
     return ctx
+
+
+def previous(con: psycopg.Connection, key: str, day) -> dict | None:
+    """The data["_edition"] of the latest Peta Pejabat of this issue for an earlier date (an on-demand job of
+    /laporan or a stored report), None when there is none."""
+    row = con.execute(
+        """select ed from (select edition_date, created_at, data->'_edition' as ed from report_jobs
+                            where kind = 'pejabat' and status = 'done' and edition_date < %(d)s
+                           union all
+                           select edition_date, created_at, data->'_edition' from generated_reports
+                            where kind = 'pejabat' and edition_date < %(d)s) r
+           where ed->>'issue' = %(k)s order by edition_date desc, created_at desc limit 1""",
+        {"d": day, "k": key}).fetchone()
+    return row["ed"] if row and row["ed"] else None
+
+
+def _dt(v) -> datetime:
+    t = v if isinstance(v, datetime) else datetime.fromisoformat(v)
+    return t if t.tzinfo else t.replace(tzinfo=WIB)
+
+
+def window_start(day, end: datetime, prev: dict | None, since=None) -> datetime:
+    """Where this edition's news starts: params.since (ISO time, WIB when naive), else the previous edition's data end,
+    else 24 hours back, 48 on a Monday (the weekend has no Sunday edition). Always at least an hour before `end`."""
+    t = _dt(since) if since else _dt(prev["end"]) if prev else end - timedelta(hours=48 if day.weekday() == 0 else 24)
+    return min(t, end - timedelta(hours=1))
 
 
 def vm_context(con: psycopg.Connection, day, now: list[dict]) -> dict:
@@ -155,7 +212,7 @@ def entities(ctx: dict, now: list[dict], officials: list[dict], insts: list[dict
     for o in officials:
         rs = m_issue.get(o["slug"])
         if rs:
-            offs.append({"key": o["slug"], "kind": "pejabat", "name": o["name"], "label": o["position"] or o["name"],
+            offs.append({"key": o["slug"], "kind": "pejabat", "name": o["name"], "label": short_position(o["position"]) or o["name"],
                          "abbr": o["institution_abbr"], "tag": charts.initials(o["name"]), "issue_rows": rs,
                          "prev_rows": m_prev.get(o["slug"], []), "mas": scores.mas(rs, w),
                          "prev_mas": scores.mas(m_prev.get(o["slug"], []), w), "vm": vm_estimate(m_now.get(o["slug"], rs), v)})
@@ -164,14 +221,28 @@ def entities(ctx: dict, now: list[dict], officials: list[dict], insts: list[dict
     for i in insts:
         # a K/L's articles: the ones naming it plus the ones naming its officials
         own = {a["id"]: a for a in i_now.get(i["abbr"], []) + [a for o in by_inst.get(i["abbr"], []) for a in m_now.get(o["key"], [])]}
-        rs = {a["id"]: a for a in i_issue.get(i["abbr"], []) + [a for o in by_inst.get(i["abbr"], []) for a in o["issue_rows"]]}
+        rs = {a["id"]: a for a in i_issue.get(i["abbr"], []) + [a for o in by_inst.get(i["abbr"], []) for a in o["issue_rows"]]
+              + [a for a in ctx["rows"] if own_site(a, i["pattern"])]}
+        prev = {a["id"]: a for a in i_prev.get(i["abbr"], []) + [a for o in by_inst.get(i["abbr"], []) for a in o["prev_rows"]]
+                + [a for a in ctx["prev_rows"] if own_site(a, i["pattern"])]}
         if rs:
             kls.append({"key": i["abbr"], "kind": "lembaga", "name": i["name"], "label": i["abbr"], "abbr": i["abbr"],
                         "tag": i["abbr"] if len(i["abbr"]) <= 4 else charts.initials(i["name"]), "issue_rows": list(rs.values()),
-                        "prev_rows": i_prev.get(i["abbr"], []), "mas": scores.mas(list(rs.values()), w),
+                        "prev_rows": list(prev.values()), "mas": scores.mas(list(rs.values()), w),
                         "vm": vm_estimate(list(own.values()) or list(rs.values()), v)})
     vm_desc = lambda e: (-(e["vm"] or 0), -len(e["issue_rows"]), e["label"])
     return sorted(offs, key=vm_desc)[:MAX_OFFICIALS], sorted(kls, key=vm_desc)
+
+
+def short_position(pos: str | None) -> str | None:
+    """"Gubernur Kalimantan Tengah" -> "Gubernur Kalteng" (build_common.REGION), as the reference labels them."""
+    m = re.fullmatch(r"((?:Wakil )?(?:Gubernur|Bupati)) (.+)", pos or "")
+    return f"{m[1]} {b.REGION[m[2]][0]}" if m and m[2] in b.REGION else pos
+
+
+def own_site(a: dict, pattern: re.Pattern) -> bool:
+    """The article is on the K/L's own site (outlet = its name or abbreviation): a release of that K/L."""
+    return bool(a.get("outlet") and pattern.fullmatch(a["outlet"].strip()))
 
 
 def speaks(a: dict, pattern: re.Pattern) -> int | None:
@@ -181,7 +252,7 @@ def speaks(a: dict, pattern: re.Pattern) -> int | None:
     for off, t in ((0, a["title"]), (1000, a["snippet"] or "")):
         for m in pattern.finditer(t):
             if (re.match(rf"[^,;.]{{0,60}}?(?::|[\"“”]|{SPEECH.pattern})", t[m.end():], re.IGNORECASE)
-                    or re.search(rf"{SPEECH.pattern}\s+(?:\w+\s+){{0,2}}$", t[:m.start()], re.IGNORECASE)):
+                    or re.search(rf"{REPORTING.pattern}\s+(?:\w+\s+){{0,2}}$", t[:m.start()], re.IGNORECASE)):
                 return off + m.start()
     return None
 
@@ -197,58 +268,138 @@ def direction(a: dict) -> str:
     return {"positif": SEJALAN, "negatif": MENEKAN, "netral": SELARAS}.get(a.get("sentiment") or "", NOLABEL)
 
 
+def speaker(a: dict, ctx: dict, pat: dict) -> tuple[dict, bool] | None:
+    """(speaker, release?) of an article: the official that speaks first in it (speaks()); else the K/L that does,
+    credited to its official when one is named in the article (the person, not "BNPB · pernyataan lembaga"); else
+    the K/L whose own site published it (a release). None when no government entity speaks."""
+    named = lambda e: any(x["id"] == a["id"] for x in e["issue_rows"])
+    def first(group):
+        cands = [(p, e) for e in group if named(e) and (p := speaks(a, pat[e["key"]])) is not None]
+        return min(cands, key=lambda c: c[0])[1] if cands else None
+    if o := first(ctx["officials"]):
+        return o, False
+    if k := first(ctx["insts"]):
+        t = b.text(a)
+        persons = [(m.start(), o) for o in ctx["officials"] if o["abbr"] == k["abbr"] and named(o)
+                   and (m := pat[o["key"]].search(t))]
+        return (min(persons, key=lambda c: c[0])[1], False) if persons else (k, False)
+    k = next((k for k in ctx["insts"] if own_site(a, pat[k["key"]])), None)
+    return (k, True) if k else None
+
+
+def _stem(w: str) -> str:
+    """Crude Indonesian stem for story matching: menyoroti/disoroti/soroti -> sorot, gugurnya -> gugur."""
+    w = re.sub(r"(?:nya|kan|an|i)$", "", w) if len(w) > 5 else w
+    return re.sub(r"^(?:mem|men|meng|meny|me|di|ber|be|pem|pen|peng|peny|pe|ter)(?=\w{4})", "", w)
+
+
+def story_words(a: dict, pats: list[re.Pattern]) -> set[str]:
+    """The words of a headline that say which event it is: entity names, issue words and stopwords removed."""
+    t = a["title"]
+    for p in pats:
+        t = p.sub(" ", t)
+    return {_stem(w) for w in re.findall(r"\d+(?:[.,]\d+)*|[^\W\d_]{3,}", t.lower()) if w not in STORY_STOP}
+
+
+def same_story(x: set[str], y: set[str]) -> bool:
+    """Two headlines tell the same event: at least 2 shared words, and ≥ 34% of the shorter one's words."""
+    common = len(x & y)
+    return common >= 2 and common / max(1, min(len(x), len(y))) >= 0.34
+
+
+def stories(items: list[dict], pats: list[re.Pattern]) -> list[list[dict]]:
+    """Items (one per article, with "a") grouped into stories, oldest first: an item joins the first story whose
+    first article tells the same event (same_story); no chaining, so "Way Kambas" and "Riau" stay apart."""
+    out: list[tuple[set[str], list[dict]]] = []
+    for it in sorted(items, key=lambda it: it["a"]["published_at"]):
+        w = story_words(it["a"], pats)
+        story = next((g for seed, g in out if same_story(seed, w)), None)
+        if story is None:
+            out.append((w, [it]))
+        else:
+            story.append(it)
+    return [g for _, g in out]
+
+
 def statements(ctx: dict, officials: list[dict], insts: list[dict]) -> list[dict]:
-    """Up to 12 statements, at most 2 per speaker, speakers by their riskiest statement. Speaker of an article = the
-    official that speaks first in it (speaks()), else the K/L that does (one speaker per article)."""
+    """Up to 12 statements, at most 2 per speaker, speakers by their riskiest statement. A statement = one story
+    (stories(), within one K/L and its officials) of articles with a speaker (speaker()): the same event from several
+    outlets is one statement that lists them. Its speaker = the official most of its articles credit, else the K/L;
+    its article = the one with a snippet and a direct link first. Numbered on from the previous edition (#101..)."""
     who = {e["key"]: e for e in ctx["officials"] + ctx["insts"]}
     pat = {o["slug"]: o["pattern"] for o in officials} | {i["abbr"]: i["pattern"] for i in insts}
-    groups: dict[str, list[dict]] = {}
+    found = []
     for a in ctx["rows"]:
-        for group in (ctx["officials"], ctx["insts"]):
-            cands = [(p, e) for e in group if any(x["id"] == a["id"] for x in e["issue_rows"])
-                     and (p := speaks(a, pat[e["key"]])) is not None]
-            if cands:
-                e = min(cands, key=lambda c: c[0])[1]
-                arah = direction(a)
-                vm = (who.get(e["abbr"]) or e)["vm"]  # VM K/L = the speaker's institution, else the official's own
-                groups.setdefault(e["key"], []).append({"who": e, "a": a, "arah": arah, "vm": vm, "risk": (vm or 0) * RISK[arah]})
-                break
-    order = sorted(groups.values(), key=lambda g: (-max(s["risk"] for s in g), -len(g)))
-    out = []
-    for g in order:
-        picked = {id(a) for a in b.top_articles([s["a"] for s in g], PER_SPEAKER)}
-        out += [s for s in sorted(g, key=lambda s: -s["risk"]) if id(s["a"]) in picked]
-    out = out[:MAX_STATEMENTS]
+        if hit := speaker(a, ctx, pat):
+            found.append({"who": hit[0], "a": a, "release": hit[1]})
+    groups: dict[str, list[dict]] = {}
+    for _, items in sorted(b.by(found, lambda f: f["who"]["abbr"] or f["who"]["key"]).items()):
+        for story in stories(items, list(pat.values())):
+            persons = Counter(f["who"]["key"] for f in story if f["who"]["kind"] == "pejabat")
+            e = who[persons.most_common(1)[0][0]] if persons else story[0]["who"]
+            mine = [f for f in story if f["who"] is e] or story
+            arts = sorted({f["a"]["id"]: f["a"] for f in story}.values(), key=lambda a: a["published_at"])
+            a = min(b.top_articles([f["a"] for f in mine], len(mine)), key=lambda a: b.direct_url(a) is None)
+            arah = direction(a)
+            vm = (who.get(e["abbr"]) or e)["vm"]  # VM K/L = the speaker's institution, else the official's own
+            groups.setdefault(e["key"], []).append({
+                "who": e, "a": a, "arts": arts, "release": all(f["release"] for f in mine), "arah": arah, "vm": vm,
+                "risk": (vm or 0) * RISK[arah],
+                "outlets": list(dict.fromkeys(x["outlet"] or "berita" for x in [a] + arts))})
+    # officials before K/L-only speakers, then by risk; every speaker's first statement before anyone's second
+    order = sorted(groups.values(), key=lambda g: (g[0]["who"]["kind"] != "pejabat", -max(s["risk"] for s in g), -len(g)))
+    order = [sorted(g, key=lambda s: (-s["risk"], -len(s["arts"])))[:PER_SPEAKER] for g in order]
+    picked = [g[k] for k in range(PER_SPEAKER) for g in order if k < len(g)][:MAX_STATEMENTS]
+    keep = {id(s) for s in picked}
+    out = [s for g in order for s in g if id(s) in keep]  # a speaker's statements stay side by side
     for i, s in enumerate(out, 1):
-        s["no"] = i
+        s["no"] = ctx["series"] * 100 + i
+    return out
+
+
+def subject(label: str, part: str) -> str:
+    """What a number of unit `label` counts in this sentence (SUBJECTS), else the unit label itself."""
+    return next((subj for units, rx, subj in SUBJECTS if label in units and rx.search(part)), label)
+
+
+def _parts(a: dict) -> list[str]:
+    return [a["title"]] + [p for p in re.split(r"(?<=[.!?])\s+", a["snippet"] or "") if p]
+
+
+def _values(a: dict) -> dict[str, tuple[str, list[str]]]:
+    """subject -> (the first sentence of the article that gives it, its numbers there), in FIGURES order."""
+    out: dict[str, tuple[str, list[str]]] = {}
+    for part in _parts(a):
+        for label, rx in FIGURES:
+            for m in rx.finditer(part):
+                subj = subject(label, part)
+                if subj not in out:
+                    out[subj] = (part, [])
+                if out[subj][0] == part and m.group(0).strip() not in out[subj][1]:
+                    out[subj][1].append(m.group(0).strip())
     return out
 
 
 def figures(st: list[dict], rows: list[dict]) -> list[dict]:
-    """Numbers with a unit that the statements give (first statement per unit wins), with the other values of the
-    same unit in the issue's other headlines and snippets. Quoted from the text, never computed."""
+    """One row per subject (SUBJECTS: suspects, dead, area not yet out…) that the statements give a number for: the
+    newest statement's numbers ("Terbaru", short), its speaker and outlet, and the other values of that subject in
+    the issue's other headlines and snippets. Quoted from the text, never computed."""
     out, seen = [], set()
-    for s in st:
-        a = s["a"]
-        for label, rx in FIGURES:
-            if label in seen:
+    for s in sorted(st, key=lambda s: -s["a"]["published_at"].timestamp()):
+        a, own = s["a"], {x["id"] for x in s.get("arts", [s["a"]])}
+        for subj, (_part, vals) in _values(a).items():
+            if subj in seen:
                 continue
-            for part in [a["title"]] + re.split(r"(?<=[.!?])\s+", a["snippet"] or ""):
-                if m := rx.search(part):
-                    break
-            else:
-                continue
-            seen.add(label)
-            value = m.group(0).strip()
+            seen.add(subj)
             other = Counter()
             for o in rows:
-                if o["id"] != a["id"]:
-                    for x in rx.findall(b.text(o)):
-                        if x.strip().lower() != value.lower():
-                            other[(x.strip(), o["outlet"] or "berita")] += 1
+                if o["id"] not in own:
+                    for v in _values(o).get(subj, ("", []))[1]:
+                        if v.lower() not in {x.lower() for x in vals}:
+                            other[(v, o["outlet"] or "berita")] += 1
             selisih = ("Angka lain di berita isu ini: " + "; ".join(f"{v} ({o})" for (v, o), _ in other.most_common(3)) + "."
-                       if other else "Tidak ada angka lain dengan satuan ini di berita isu ini.")
-            out.append({"angka": label, "terbaru": b.clip(part, 150),
+                       if other else "Tidak ada angka lain untuk hal ini di berita isu ini.")
+            out.append({"angka": subj, "terbaru": b.clip(" · ".join(vals), 80),
                         "sumber": b.clip(f"{s['who']['label']} · {a['outlet'] or 'berita'}, {_when(a)}", 60),
                         "selisih": b.clip(selisih, 150)})
     return out[:6]
@@ -290,6 +441,11 @@ def _count_arah(st: list[dict]) -> Counter:
     return Counter(s["arah"] for s in st)
 
 
+def _kl(e: dict) -> str:
+    """The K/L an entity speaks for (an official's institution), the key that dedupes arahan and changes."""
+    return e["abbr"] or e["key"]
+
+
 def _guidance(arah: str, abbr: str) -> str:
     return {SEJALAN: f"Perkuat lewat kanal resmi {abbr}: kutip ulang dengan data dan jam data.",
             SELARAS: f"{abbr} melengkapi dengan angka resmi dan jam data; selaraskan dengan pesan Presiden.",
@@ -321,9 +477,9 @@ def _ringkasan(ctx: dict) -> dict:
     points.append({"lead": "Reaksi publik belum terukur.",
                    "text": f"{len(ctx['posts'])} unggahan media sosial terkait isu; komentar warga belum ditarik, jadi PRS belum dihitung."})
     seen, arahan = set(), []
-    for s in risky:
-        if s["who"]["key"] not in seen and len(arahan) < 4:
-            seen.add(s["who"]["key"])
+    for s in risky:  # one line per K/L: "Kemenkes" and "Menteri Kesehatan" get one arahan
+        if _kl(s["who"]) not in seen and len(arahan) < 4:
+            seen.add(_kl(s["who"]))
             arahan.append({"lead": f"{b.clip(s['who']['label'], 30)}:", "text": b.clip(_guidance(s["arah"], s["who"]["abbr"] or s["who"]["label"]), 100)})
     title = (f"{risky[0]['who']['label']} paling disorot; {len(st)} pernyataan pejabat soal {iss['short']}" if risky
              else f"Belum ada pernyataan pejabat soal {iss['short']} di edisi ini")
@@ -335,17 +491,25 @@ def _ringkasan(ctx: dict) -> dict:
 
 
 def _perubahan(ctx: dict) -> dict:
-    ents = ctx["officials"] + ctx["insts"]
-    said = {s["who"]["key"] for s in ctx["statements"]}
-    baru = [e for e in ents if e["key"] in said and not e["prev_rows"]]
+    """BARU = speakers of this edition that had no statement in the previous one (without a stored previous edition:
+    not named in the window before). MENGUAT / MEREDA = headline counts against the window before, one entry per
+    K/L (the K/L's count includes its officials'), so "Presiden" and "Presiden RI" never pull both ways."""
+    st, prev = ctx["statements"], ctx["prev"]
+    kls = {k["key"] for k in ctx["insts"]}
+    ents = ctx["insts"] + [o for o in ctx["officials"] if o["abbr"] not in kls]
+    before = {x["key"] for x in prev["statements"]} if prev else None
+    first: dict[str, dict] = {}
+    for s in st:
+        first.setdefault(s["who"]["key"], s)
+    baru = [s for k, s in first.items() if (k not in before if before is not None else not s["who"]["prev_rows"])]
     delta = lambda e: len(e["issue_rows"]) - len(e["prev_rows"])
     menguat = sorted((e for e in ents if e["prev_rows"] and delta(e) > 0), key=lambda e: -delta(e))
     mereda = sorted((e for e in ents if delta(e) < 0), key=delta)
     item = lambda e: {"title": b.clip(e["label"], 50), "text": b.clip(f"{len(e['prev_rows'])} → {len(e['issue_rows'])} judul berita; MAS {_s(e['mas'])}.", 100)}
     none = [{"title": "Tidak ada", "text": f"Tidak ada perubahan dibanding {ctx['prev_label']}."}]
     cols = [{"label": "BARU", "tone": "teal",
-             "items": [{"title": b.clip(e["label"], 50), "text": b.clip(next(s["a"]["title"] for s in ctx["statements"] if s["who"] is e), 100)}
-                       for e in baru[:4]] or none},
+             "items": [{"title": b.clip(s["who"]["label"], 50), "text": b.clip(f"#{s['no']} {s['a']['title']}", 100)}
+                       for s in baru[:4]] or none},
             {"label": "MENGUAT", "tone": "red", "items": [item(e) for e in menguat[:3]] or none},
             {"label": "MEREDA", "tone": "gold", "items": [item(e) for e in mereda[:3]] or none}]
     short = ctx["issue"]["short"]
@@ -357,7 +521,8 @@ def _perubahan(ctx: dict) -> dict:
                                  {"label": f"MAS isu {short}", "value": _s(ctx["mas"]), "note": f"{ctx['prev_label']}: {_s(ctx['prev_mas'])}"}],
                        "cards": [{"who": f"{b.clip(o['label'], 28)} · MAS", "value": f"{_s(o['mas'])} (dari {_s(o['prev_mas'])})",
                                   "note": f"{len(o['issue_rows'])} judul berita; PRS belum terhubung"} for o in ctx["officials"][:3]]},
-            "footnote": _foot(ctx, f"{_news(ctx)} dibanding 24 jam sebelumnya (edisi {ctx['prev_label']}); jumlah judul yang menyebut pejabat/K-L")}
+            "footnote": _foot(ctx, f"{_news(ctx)} dibanding {ctx['prev_window']} (edisi {ctx['prev_label']}); jumlah judul yang "
+                                   "menyebut pejabat/K-L, dihitung per K/L")}
 
 
 def _vm(ctx: dict) -> dict:
@@ -402,19 +567,23 @@ def _posisi(ctx: dict) -> dict:
              "prs": "—", "vm": _vm_s(o["vm"]), "kuadran": "—", "data": "judul berita saja",
              "catatan": b.clip(b.top_articles(o["issue_rows"], 1)[0]["title"], 80), "new_point": not o["prev_rows"]}
             for o in ctx["officials"]]
+    rows += [{"pejabat": b.clip(f"{x['label']} ({x['tag']})", 40), "pernyataan": f"#{x['no']} ({x['date']})", "prs": "—", "vm": "–",
+              "kuadran": "—", "data": "tanpa berita baru", "catatan": b.clip(f"Edisi {ctx['prev_label']}: {x['title']}", 80),
+              "new_point": False} for x in ctx["carried"]]
     return {"type": "pj_posisi", "eyebrow": "Posisi semua pejabat",
             "title": b.clip(f"{len(rows)} pejabat disebut; posisi kuadran menunggu PRS dari komentar warga", 90),
             "columns": ["Pejabat", "Pernyataan", "PRS", "Viral Meter", "Kuadran", "Data warga", "Catatan"], "rows": rows,
             "note": "Bacaan: ● = baru disebut dibanding edisi sebelumnya. \"judul berita saja\" = belum ada komentar warga; "
-                    "PRS dan kuadran tampil setelah komentar ditarik. Catatan = judul berita teratas yang menyebut pejabat.",
-            "footnote": _foot(ctx, f"{_news(ctx)}; nomor pernyataan merujuk edisi ini")}
+                    "PRS dan kuadran tampil setelah komentar ditarik. Catatan = judul berita teratas yang menyebut pejabat; "
+                    "bertanggal = pernyataan edisi sebelumnya yang masih dalam lingkup.",
+            "footnote": _foot(ctx, f"{_news(ctx)}; nomor pernyataan merujuk edisi ini"
+                                   + (f" dan edisi {ctx['prev_label']}" if ctx["prev"] else ""))}
 
 
 def _daftar(ctx: dict) -> dict:
     st, k = ctx["statements"], _count_arah(ctx["statements"])
-    rows = [{"no": s["no"], "penutur": b.clip(f"{s['who']['name']} · {s['who']['label']}" if s["who"]["kind"] == "pejabat"
-                                              else f"{s['who']['label']} · pernyataan lembaga", 48),
-             "inti": b.clip(s["a"]["title"], 100), "arah": s["arah"], "vm": _vm_s(s["vm"]), "page": s["slide"]} for s in st]
+    rows = [{"no": s["no"], "penutur": b.clip(_penutur(s), 48),
+             "inti": b.clip(s["a"]["title"] + (f" (+{len(s['outlets']) - 1} media)" if len(s["outlets"]) > 1 else ""), 100), "arah": s["arah"], "vm": _vm_s(s["vm"]), "page": s["slide"]} for s in st]
     return {"type": "pj_daftar", "eyebrow": f"Pernyataan {ctx['window']}",
             "title": b.clip(f"{len(st)} pernyataan kunci: {k[SEJALAN]} sejalan, {k[SELARAS]} perlu diselaraskan, {k[MENEKAN]} menekan", 90),
             "columns": ["#", "Penutur", "Inti", "Arah", "VM K/L", "Hlm"], "rows": rows,
@@ -422,13 +591,31 @@ def _daftar(ctx: dict) -> dict:
                                    "VM K/L = Viral Meter lembaga penutur (estimasi)")}
 
 
+def _penutur(s: dict) -> str:
+    w = s["who"]
+    if w["kind"] == "pejabat":
+        return f"{w['name']} · {w['label']}"
+    return f"{w['name']} · {'rilis resmi' if s.get('release') else 'pernyataan lembaga'}"
+
+
+def _dates(s: dict) -> str:
+    """'25 Okt' or '24–25 Okt': the days the story's articles were published."""
+    days = sorted({a["published_at"].astimezone(WIB).date() for a in s.get("arts", [s["a"]])})
+    return b.short(days[0]) if len(days) == 1 else b.span(days[0], days[-1])
+
+
 def _card(ctx: dict, s: dict) -> dict:
     who, a = s["who"], s["a"]
     c = b.counts(who["issue_rows"])
-    role = f"{who['label']} · {_when(a)}" if who["kind"] == "pejabat" else f"Pernyataan lembaga · {_when(a)}"
-    return {"no": s["no"], "label": who["label"], "tag": who["tag"], "name": b.clip(who["name"], 46), "role": b.clip(role, 60), "arah": s["arah"],
+    kind = "rilis resmi" if s.get("release") else "pernyataan lembaga"
+    role = f"{who['label']} · {_dates(s)}" if who["kind"] == "pejabat" else f"{kind} · {_dates(s)}"
+    domain = _domain(a)
+    more = [o for o in s.get("outlets", []) if o != (a["outlet"] or "berita")]
+    return {"also": b.clip("juga " + ", ".join(more[:4]) + (f" +{len(more) - 4}" if len(more) > 4 else ""), 70) if more else "",
+            "no": s["no"], "label": who["label"], "tag": who["tag"], "name": b.clip(who["name"], 46), "role": b.clip(role, 60), "arah": s["arah"],
             "vm": _vm_s(s["vm"]), "text": b.clip(a["snippet"] or a["title"], 300), "headline": b.clip(a["title"], 140),
-            "outlet": a["outlet"] or "berita", "domain": _domain(a),
+            "outlet": a["outlet"] or "berita",
+            "domain": "" if domain.lower() == (a["outlet"] or "").lower() else domain,  # never "Antara · Antara"
             "positif": b.clip(f"{c['pos']} dari {c['n']} judul isu ini yang menyebut {b.clip(who['label'], 28)} bernada positif.", 90),
             "negatif": b.clip(f"{c['neg']} dari {c['n']} judul bernada negatif. Reaksi komentar warga belum terhubung.", 130),
             "arahan": b.clip(_guidance(s["arah"], who["abbr"] or who["label"]), 130)}
@@ -547,9 +734,9 @@ def _pts(ctx: dict) -> dict:
 def _arahan(ctx: dict) -> dict:
     rows, seen = [], set()
     for s in sorted(ctx["statements"], key=lambda s: -s["risk"]):
-        if s["who"]["key"] in seen:
+        if _kl(s["who"]) in seen:
             continue
-        seen.add(s["who"]["key"])
+        seen.add(_kl(s["who"]))
         kapan = "Hari ini" if s["arah"] == MENEKAN or (s["vm"] or 0) > 72 else "≤ 24 jam" if s["arah"] == SELARAS else "Pekan ini"
         rows.append({"pejabat": b.clip(s["who"]["label"], 34), "arahan": b.clip(_guidance(s["arah"], s["who"]["abbr"] or s["who"]["label"]), 130),
                      "kapan": kapan})
@@ -565,9 +752,48 @@ def _sumber(ctx: dict) -> dict:
     outlets = len({a["outlet"].lower() for a in ctx["rows"] if a["outlet"]})
     return {"type": "pj_sumber", "eyebrow": "Sumber",
             "title": f"Artikel berita yang dikutip di edisi ini ({ctx['window']})",
-            "items": [{"no": s["no"], "outlet": s["a"]["outlet"] or "berita", "text": b.clip(s["a"]["title"], 100),
+            "items": [{"no": s["no"], "outlet": b.clip(" · ".join(s.get("outlets") or [s["a"]["outlet"] or "berita"]), 60),
+                       "text": b.clip(s["a"]["title"], 100),
                        "url": s["a"]["url"] or ""} for s in st],
             "data": f"Data: {_news(ctx)}: {len(ctx['rows'])} judul isu {ctx['issue']['short']} dari {outlets} media; "
                     f"{len(ctx['posts'])} unggahan media sosial pada jendela yang sama. Arah pernyataan dari label sikap judul "
                     "(Jev). Viral Meter pejabat, K/L, dan kanal = estimasi dengan rumus Viral Meter edisi ini (momentum netral), "
                     "bertanda *. PRS dan komentar warga belum terhubung. Semua waktu WIB."}
+
+
+# ---------------------------------------------------------------------------- WhatsApp text
+
+def whatsapp(ctx: dict, pages: list[dict]) -> str:
+    """The WhatsApp text sent with the PDF (worker.summary), after the Peta Pejabat part of the reference messages:
+    what changed since the previous edition, the officials who spoke grouped by direction, and the arahan. The
+    reference also groups officials by PRS x Viral Meter quadrant; that needs PRS (comments are not pulled yet), so
+    it is one "belum terhubung" line until scores.prs() has a value."""
+    iss, st, snap = ctx["issue"], ctx["statements"], ctx["snap"]
+    page = {p["type"]: p for p in pages}
+    end = ctx["end"].astimezone(WIB)
+    nos = sorted(s["no"] for s in st)
+    out = [f"PETA PERNYATAAN PEJABAT {iss['short'].upper()}",
+           f"{b.date_label(ctx['day'])} · data per {end:%H.%M} WIB (berita {ctx['window']})", "",
+           f"Yang berubah dari edisi {ctx['prev_label']}",
+           f"•⁠  ⁠{len(st)} pernyataan kunci" + (f" (#{nos[0]}–#{nos[-1]})" if nos else "")
+           + f" dari {len(ctx['speakers'])} penutur; {len(ctx['officials']) + len(ctx['carried'])} pejabat dipetakan."]
+    cols = {c["label"]: [i for i in c["items"] if i["title"] != "Tidak ada"] for c in page["pj_perubahan"]["columns"]}
+    if cols["BARU"]:
+        out.append("•⁠  ⁠Penutur baru: " + ", ".join(i["title"] for i in cols["BARU"]) + ".")
+    for label, name in (("MENGUAT", "Makin banyak diberitakan"), ("MEREDA", "Mereda")):
+        if cols[label]:
+            out.append(f"•⁠  ⁠{name}: " + "; ".join(f"{i['title']} ({i['text'].split(';')[0]})" for i in cols[label]) + ".")
+    out.append(f"•⁠  ⁠MAS (Media Agenda Score) isu {_s(ctx['mas'])} ({ctx['prev_label']}: {_s(ctx['prev_mas'])})"
+               + (f"; Viral Meter isu {charts.num(snap['vm'])}." if snap else "."))
+    for arah in (MENEKAN, SELARAS, SEJALAN, NOLABEL):
+        by_who = b.by([s for s in st if s["arah"] == arah], lambda s: s["who"]["key"])
+        if by_who:
+            out += ["", arah]
+            out += [f"•⁠  ⁠{g[0]['who']['label']} ({', '.join('#' + str(s['no']) for s in g)}): {b.clip(g[0]['a']['title'], 110)}"
+                    for g in by_who.values()]
+    if scores.prs() is None:
+        out += ["", "Peta kuadran PRS (Public Reaction Score) × Viral Meter: belum terhubung (komentar warga belum ditarik)."]
+    rows = page["pj_arahan"]["rows"][:4]
+    if rows:
+        out += ["", "Arahan"] + [f"{r['pejabat']}: {r['arahan'].rstrip('.')} ({r['kapan'].lower()})." for r in rows]
+    return "\n".join(out)

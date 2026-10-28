@@ -18,8 +18,8 @@ Semua nilai berasal dari teks PDF atau label angka yang tercetak pada grafik. Ni
 | `edition.json` | 1 objek | headline, ringkasan, 5 temuan, `status_level` = Siaga, daftar 4 produk |
 | `issues.json` | 16 | semua isu di grafik Viral Meter DB hlm. 5, `rank` 1–16 |
 | `recommendations.json` | 60 | DB 21 (5 ringkas, 8 usulan agenda, 8 arahan per isu) · MS 14 · MBG 15 · PP 10 |
-| `institutions.json` | 55 | K/L, aparat, pemda, DPR, negara lain, LSM/riset |
-| `officials.json` | 87 | 62 penutur di Peta Pernyataan + tokoh di MS/MBG |
+| `institutions.json` | 58 | K/L, aparat, pemda, DPR, negara lain, LSM/riset (+3 kemenko/kementerian dari Peta Pernyataan 26 Okt v2) |
+| `officials.json` | 94 | 62 penutur di Peta Pernyataan + tokoh di MS/MBG + 7 pejabat dari Peta Pernyataan 26 Okt v2 (hlm. 4) |
 | `statements.json` | 153 | **semua** pernyataan karhutla no. 1–153 (K1 34 · K2 54 · K3 32 · K4 33) |
 | `official_sentiment.json` | 55 | `scope`: `umum` 18 (MS hlm. 12) · `mbg` 19 (MBG hlm. 15) · `karhutla` 18 (PP hlm. 3/12/54/58–60) |
 | `outlets.json` | 36 | `scope`: `umum` 19 (MS hlm. 13–14) · `mbg` 17 (MBG hlm. 16–17) |

@@ -25,7 +25,9 @@
 </section>
 {% for page in data.pages %}
 {% if page.type == "pj_divider" %}
-<section class="page divider">{% include "pejabat/pages/pj_divider.html.j2" %}</section>
+<section class="page divider">{% include "pejabat/pages/pj_divider.html.j2" %}
+  <footer class="foot"><span>Bakom RI - Kedeputian I - Monitoring dan Narasi / {{ data.classification|capitalize }}</span>
+    <span>{{ footer.format(n=loop.index + 1, total=total) }}</span></footer></section>
 {% else %}
 <section class="page page-{{ page.type }}">
   <div class="eyebrow">{{ page.eyebrow }}</div>

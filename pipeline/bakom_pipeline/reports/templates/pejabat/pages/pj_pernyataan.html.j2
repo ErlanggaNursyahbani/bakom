@@ -36,7 +36,7 @@
       <div class="st-right">{{ m.arah(c.arah) }}<div>Viral Meter K/L {{ c.vm }}</div></div></div>
     <p class="st-quote">{{ c.text }}</p>
     <div class="st-shot">{% if c.screenshot is defined and c.screenshot %}<img src="{{ c.screenshot }}" alt="">{% else %}<div class="crop"><small>{{ c.outlet }}</small><p>{{ c.headline }}</p></div>{% endif %}</div>
-    <p class="st-src">Tangkapan layar berita · <b>{{ c.outlet }}</b> · <u>{{ c.domain }}</u> ↗</p>
+    <p class="st-src">Tangkapan layar berita · <b>{{ c.outlet }}</b>{% if c.domain %} · <u>{{ c.domain }}</u>{% endif %} ↗{% if c.also is defined and c.also %} · {{ c.also }}{% endif %}</p>
     <div class="st-dampak"><div class="p"><h5>DAMPAK POSITIF</h5>{{ c.positif }}</div><div class="n"><h5>DAMPAK NEGATIF</h5>{{ c.negatif }}</div></div>
     <div class="st-ar"><b>Arahan Bakom:</b> {{ c.arahan }}</div>
   </div>
