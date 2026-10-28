@@ -289,6 +289,27 @@ def sources(groups: list[tuple[str, list[dict], list[dict]]], n: int = 8, n_post
             for label, rows, posts in groups if rows or posts]
 
 
+def grounding(rows: list[dict], n: int = 6, near: str | None = None) -> list[dict]:
+    """Item-level grounding for writer.py, stored as "_ctx" on a card/row/event dict: the articles behind that one item
+    (title, outlet, WIB date, snippet), so its text can be written from several articles. writer.py pops every "_ctx"
+    before the report is rendered or stored. near = a title: articles sharing most of its words come first (the same
+    story told by other outlets)."""
+    ranked = top_articles(rows, len(rows))
+    if near:
+        words = set(re.findall(r"\w{4,}", near.lower()))
+        ranked.sort(key=lambda a: -len(words & set(re.findall(r"\w{4,}", a["title"].lower()))))
+    seen, out = set(), []
+    for a in ranked:
+        if a["title"] in seen:
+            continue
+        seen.add(a["title"])
+        out.append({"judul": a["title"], "media": a["outlet"], "tanggal": short(a["published_at"].astimezone(WIB).date()),
+                    "cuplikan": clip(a["snippet"], 240)})
+        if len(out) == n:
+            break
+    return out
+
+
 # ---------------------------------------------------------------------------- arithmetic
 
 def text(a: dict) -> str:

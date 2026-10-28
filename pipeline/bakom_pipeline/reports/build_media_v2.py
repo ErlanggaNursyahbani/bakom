@@ -178,7 +178,7 @@ def _ringkasan(ctx: dict) -> dict:
         items.append({"lead": "≤ 24 jam" if c["mas"] < -10 else "≤ 72 jam",
                       "text": f"{c['label']}: {b.fmt(c['shares']['neg'])}% judul kontra dari {b.fmt(len(c['rows']), 0)} "
                               f"berita (MAS {_s(c['mas'])}); siapkan data resmi dan juru bicara.",
-                      "tail": " · ".join(c["kl"])})
+                      "tail": " · ".join(c["kl"]), "_ctx": b.grounding(c["rows"], 4)})
     return {"type": "ringkasan_eksekutif",
             "header": bm._header("RINGKASAN EKSEKUTIF", f"Judul berita {_mood(m)}: MAS (Media Agenda Score) {_s(m)}; "
                                  "PRS (Public Reaction Score) belum terhubung", "lightbulb"),
@@ -232,13 +232,16 @@ def _analisis_klaster(ctx: dict) -> dict:
             "columns": ["Isu", "Porsi", "PRS (reaksi publik)", "MAS (judul berita)", "Narasi pro utama", "Narasi kritis utama"],
             "clusters": [{"label": c["label"], "porsi": c["porsi"], "prs": scores.prs(), "prs_indicative": False,
                           "mas": c["mas"], "narasi_positif": _narasi(c["rows"], "positif"),
-                          "narasi_kritis": _narasi(c["rows"], "negatif")} for c in sc],
+                          "narasi_kritis": _narasi(c["rows"], "negatif"), "_ctx": b.grounding(c["rows"], 8)} for c in sc],
             "footnote": _src(ctx, "; narasi = judul teratas tiap isu, tautan di halaman Sumber")}
 
 
 def _berita_kunci(ctx: dict) -> list[dict]:
     pages = bm._berita_kunci(ctx)[:5]
+    rows = {c["label"]: c["rows"] for c in ctx["clusters"]}
     for p in pages:
+        for a in (a for s in p["sections"] for a in s["articles"]):  # writer.py writes the bullets from these
+            a["_ctx"] = b.grounding(rows.get(a["category"], []), 6, near=a["title"])
         p["sentiment_label"] = "Narasi"
         p["footnote"] = "Ringkasan disusun dari judul dan cuplikan berita; Narasi = label judul (pro, netral, kontra); tautan lengkap di halaman Sumber."
     return pages
@@ -259,8 +262,11 @@ def _linimasa(ctx: dict) -> dict:
             named = [a for a in rs if a["cluster"]["key"] != cl.ISU_LAIN["key"]] or rs
             big = Counter(a["cluster"]["key"] for a in named).most_common(1)[0][0]
             a = b.top_articles([x for x in rs if x["cluster"]["key"] == big], 1)[0]
+            biggest = [k for k, _ in Counter(x["cluster"]["key"] for x in named).most_common(4)]
             triggers.append({"date": b.short(d), "text": b.clip(a["title"], 150),
-                             "tag": a["cluster"].get("short") or re.split(r" [&(,]", a["cluster"]["name"])[0]})
+                             "tag": a["cluster"].get("short") or re.split(r" [&(,]", a["cluster"]["name"])[0],
+                             "_ctx": b.grounding([x for k in biggest for x in b.top_articles(
+                                 [y for y in named if y["cluster"]["key"] == k], 2)], 8)})
     mas = [(d, _mas(ctx, rs)) for d, rs in per]
     pts = [x for x in mas if x[1] is not None]
     lo = min(pts, key=lambda x: x[1]) if pts else None
@@ -290,7 +296,8 @@ def _per_klaster(ctx: dict) -> dict:
         top = b.top_articles([a for a in rs if a["published_at"].astimezone(WIB).date() == days[peak]], 1)
         panels.append({"label": c["label"], "score_7d": _mas(ctx, rs), "y_max": bm._nice(max(s["n"] for s in series), 4)[0],
                        "series": [{"pos": s["pos"], "neu": s["neu"], "neg": s["neg"]} for s in series],
-                       "annotations": [{"index": peak, "text": b.clip(top[0]["title"], 34)}] if top else []})
+                       "annotations": [{"index": peak, "text": b.clip(top[0]["title"], 34), "_ctx": b.grounding(
+                           [a for a in rs if a["published_at"].astimezone(WIB).date() == days[peak]], 3)}] if top else []})
     big = max(panels, key=lambda p: max(s["pos"] + s["neu"] + s["neg"] for s in p["series"]), default=None)
     return {"type": "linimasa_per_klaster",
             "header": bm._header("LINIMASA PER ISU", f"Pemicu tiap isu per hari; volume harian tertinggi di {big['label']}"
@@ -339,7 +346,8 @@ def _peta_tokoh(ctx: dict) -> dict:
 
 def _tokoh_rincian(ctx: dict) -> dict:
     cards = [{"name": t["name"], "role": t["role"], "score": t["mas"], "count": len(t["rows"]),
-              "note": b.clip(b.top_articles(t["rows"], 1)[0]["title"], 120), "kind": "tokoh", "initials": None}
+              "note": b.clip(b.top_articles(t["rows"], 1)[0]["title"], 120), "kind": "tokoh", "initials": None,
+              "_ctx": b.grounding(t["rows"], 6)}
              for t in ctx["tokoh"][:18]]
     pro = [t["name"] for t in ctx["tokoh"][:18] if t["mas"] > 20][:2]
     kontra = [t["name"] for t in ctx["tokoh"][:18] if t["mas"] < -10][:2]
@@ -564,7 +572,8 @@ def _rekomendasi(ctx: dict) -> list[dict]:
               "pesan_kunci": f"Sampaikan data resmi {', '.join(c['kl'])} tentang {c['label']}.",
               "kanal": ", ".join(c["outlets"]) or "-", "juru_bicara": "; ".join(c["kl"]),
               "waktu": "≤ 24 jam" if _priority(c) == "Prioritas Tinggi" else "≤ 72 jam",
-              "kpi": f"MAS {c['label']} naik dari {_s(c['mas'])} pada edisi berikutnya."} for c in named]
+              "kpi": f"MAS {c['label']} naik dari {_s(c['mas'])} pada edisi berikutnya.",
+              "_ctx": b.grounding(c["rows"], 6)} for c in named]
     return [{"type": "rekomendasi",
              "header": bm._header("REKOMENDASI KOMUNIKASI BAKOM" + (" (LANJUTAN)" if k else ""),
                                   "Rekomendasi per isu" + (" (lanjutan)" if k else "") + ": prioritas dari MAS dan porsi berita", "flag"),

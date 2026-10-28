@@ -314,7 +314,8 @@ def _ringkasan(ctx: dict) -> dict:
     for s in risky:
         if s["who"]["key"] not in seen and len(arahan) < 4:
             seen.add(s["who"]["key"])
-            arahan.append({"lead": f"{b.clip(s['who']['label'], 30)}:", "text": b.clip(_guidance(s["arah"], s["who"]["abbr"] or s["who"]["label"]), 100)})
+            arahan.append({"lead": f"{b.clip(s['who']['label'], 30)}:", "text": b.clip(_guidance(s["arah"], s["who"]["abbr"] or s["who"]["label"]), 100),
+                           "_ctx": b.grounding(s["who"]["issue_rows"], 4, near=s["a"]["title"])})
     title = (f"{risky[0]['who']['label']} paling disorot; {len(st)} pernyataan pejabat soal {iss['short']}" if risky
              else f"Belum ada pernyataan pejabat soal {iss['short']} di edisi ini")
     return {"type": "pj_ringkasan", "eyebrow": f"Ringkasan pimpinan · {b.short(ctx['day'])}", "title": b.clip(title, 90),
@@ -421,7 +422,8 @@ def _card(ctx: dict, s: dict) -> dict:
             "outlet": a["outlet"] or "berita", "domain": _domain(a),
             "positif": b.clip(f"{c['pos']} dari {c['n']} judul isu ini yang menyebut {b.clip(who['label'], 28)} bernada positif.", 90),
             "negatif": b.clip(f"{c['neg']} dari {c['n']} judul bernada negatif. Reaksi komentar warga belum terhubung.", 130),
-            "arahan": b.clip(_guidance(s["arah"], who["abbr"] or who["label"]), 130)}
+            "arahan": b.clip(_guidance(s["arah"], who["abbr"] or who["label"]), 130),
+            "_ctx": b.grounding(who["issue_rows"], 5, near=a["title"])}
 
 
 def _pernyataan(ctx: dict, cards: list[dict], i: int, n: int) -> dict:
@@ -542,7 +544,7 @@ def _arahan(ctx: dict) -> dict:
         seen.add(s["who"]["key"])
         kapan = "Hari ini" if s["arah"] == MENEKAN or (s["vm"] or 0) > 72 else "≤ 24 jam" if s["arah"] == SELARAS else "Pekan ini"
         rows.append({"pejabat": b.clip(s["who"]["label"], 34), "arahan": b.clip(_guidance(s["arah"], s["who"]["abbr"] or s["who"]["label"]), 130),
-                     "kapan": kapan})
+                     "kapan": kapan, "_ctx": b.grounding(s["who"]["issue_rows"], 4, near=s["a"]["title"])})
     return {"type": "pj_arahan", "eyebrow": "Arahan per pejabat",
             "title": b.clip(f"Arahan untuk {len(rows)} penutur; " + (f"{today} perlu bertindak hari ini" if (today := sum(r["kapan"] == "Hari ini" for r in rows))
                             else "tidak ada yang mendesak hari ini"), 90),
