@@ -124,7 +124,7 @@ def test_builder_without_prs_runs_the_quadrant_on_headline_stance_and_keeps_prs_
     html = render.render_html("daily_lite", data)
     assert html.count('<section class="page') == 18
     assert "Sikap judul berita (% pro − % kontra): −100 kontra" in html and "Media Sosial: belum terhubung" in html
-    assert "Selama PRS belum terhubung, Siaga memakai porsi judul berita kontra" in html
+    assert "Selama PRS belum terhubung, Siaga = VM" in html
 
 
 def test_stance_words_follow_mas():
@@ -263,3 +263,14 @@ def test_vm_bars_put_the_value_past_the_previous_tick():
     tick = float(re.search(r'<line x1="([\d.]+)"', svg).group(1))
     value = float(re.search(r'<tspan x="([\d.]+)"[^>]*>68,3', svg).group(1))
     assert value > tick
+
+
+def test_viral_meter_footnote_does_not_repeat_the_name():
+    from bakom_pipeline.reports import build_daily_lite
+
+    for formula, start in (("Viral Meter = 60% indeks viralitas + 40% momentum.", "Viral Meter = 60% indeks"),
+                           ("VM = 17,7 + 82,4 × (indeks)", "Viral Meter edisi 26 Okt 2026, 07.00 WIB: VM = 17,7")):
+        ed = _edition()
+        ed["formula"] = formula
+        note = next(p for p in build_daily_lite.compose(ed)["pages"] if p["type"] == "lite_viral_meter")["footnote"]
+        assert note.startswith(start) and note.count("Viral Meter") == 1

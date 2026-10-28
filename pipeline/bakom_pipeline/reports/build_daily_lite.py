@@ -37,10 +37,8 @@ MAS_NOTE = ("Cara membaca: MAS (Media Agenda Score) = arah judul berita, berbobo
             "−100 kontra s.d. +100 pro pemerintah.")
 PRS_NOTE = ("PRS (Public Reaction Score) = reaksi publik dari komentar warga, judul unggahan, dan judul berita, −100 "
             "kontra s.d. +100 pro pemerintah; * = indikatif.")
-LEVEL_RULE = ("Siaga = Viral Meter ≥60 dan PRS ≤ −20 (atau Viral Meter >72 dan PRS negatif); Waspada = Viral Meter "
-              "≥55; Pantau = di bawah 55.")
-LEVEL_FALLBACK = ("Selama PRS belum terhubung, Siaga memakai porsi judul berita kontra: Viral Meter >72 dan kontra "
-                  "≥60%, atau Viral Meter ≥60 dan kontra ≥50%.")
+LEVEL_RULE = "Siaga = VM ≥60 dan PRS ≤ −20 (atau VM >72 dan PRS negatif); Waspada = VM ≥55; Pantau = di bawah 55."
+LEVEL_FALLBACK = "Selama PRS belum terhubung, Siaga = VM >72 dan judul kontra ≥60%, atau VM ≥60 dan kontra ≥50%."
 
 
 def build(con: psycopg.Connection, day: str | date, params: dict | None = None) -> dict:
@@ -241,6 +239,12 @@ def _score_note(ctx: dict) -> str:
     return f"{MAS_NOTE} {PRS_NOTE if not ctx['fallback'] else pending}"
 
 
+def _table_note(ctx: dict) -> str:
+    """The tables' footnote: one line shorter than _score_note (the 4-row page has no room to spare)."""
+    mas = "MAS = arah judul berita berbobot media, PRS = reaksi publik; −100 kontra s.d. +100 pro pemerintah."
+    return mas + (f" PRS {b.PENDING.lower()} (—)." if ctx["fallback"] else " * = indikatif.")
+
+
 # ---------------------------------------------------------------------------- pages
 
 def _lede(ctx: dict) -> str:
@@ -302,9 +306,9 @@ def _ringkasan(ctx: dict) -> dict:
     return {"type": "lite_ringkasan", "eyebrow": "RINGKASAN EKSEKUTIF", "title": b.clip(title, 110),
             "intinya": b.clip(intinya, 480), "temuan": temuan[:5],
             "arahan": {"title": "ARAHAN TINDAKAN BAKOM · 24–72 JAM", "items": items},
-            "footnote": f"{_src(ctx)} {len(iss)} isu dipantau. Viral Meter dijelaskan di halaman Peta Isu · Viral Meter. "
-                        + ("PRS (Public Reaction Score, dari komentar warga): " + b.PENDING.lower() + "; level Siaga "
-                           "sementara dari porsi judul berita kontra." if ctx["fallback"] else "").rstrip()}
+            "footnote": f"Sumber: berita daring {ctx['period']}; media sosial {ctx['social_span']}. {len(iss)} isu. "
+                        "Viral Meter: halaman Peta Isu."
+                        + (" PRS belum terhubung; Siaga sementara dari porsi judul berita kontra." if ctx["fallback"] else "")}
 
 
 def _donut(items: list[tuple[str, int]], total: int) -> list[dict]:
@@ -409,7 +413,10 @@ def _viral_meter(ctx: dict) -> dict:
     title = ((f"{iss[0]['short']} memimpin Viral Meter ({_vm(iss[0])})"
               + (f"; {up['short']} naik paling tajam" if up else "") + (f", {down['short']} turun" if down else ""))
              if iss else "Viral Meter per isu")
-    formula = f": {ctx['formula']}" if ctx.get("formula") else ""
+    f = (ctx.get("formula") or "").strip().rstrip(".")
+    # score.formula() may already be a full sentence ("Viral Meter = …"): do not name the meter twice
+    head = (f"{f} (edisi {ctx['as_of']})" if f.lower().startswith("viral meter") else
+            f"Viral Meter edisi {ctx['as_of']}" + (f": {f}" if f else ""))
     return {"type": "lite_viral_meter", "eyebrow": "PETA ISU · VIRAL METER", "title": b.clip(title, 110),
             "prev_label": ctx["prev"],
             "issues": [{"label": i["label"], "vm": i["vm"], "prev": i["vm_prev"]} for i in iss],
@@ -418,7 +425,7 @@ def _viral_meter(ctx: dict) -> dict:
                                 "diberitakan dan makin cepat bertambah. Dihitung dari porsi dan jangkauan berita daring "
                                 "serta lonjakannya dibanding hari-hari sebelumnya."},
             "changes": changes[:4],
-            "footnote": f"Viral Meter edisi {ctx['as_of']}{formula}. Penanda garis = posisi edisi {ctx['prev']}. "
+            "footnote": f"{head}. Penanda garis = posisi edisi {ctx['prev']}. "
                         f"{len(iss)} isu dipantau."}
 
 
@@ -533,9 +540,9 @@ def _tabel(ctx: dict) -> list[dict]:
                       "isu": _isu(i, 75),
                       "ringkasan": _ringkasan_isu(i), "narasumber": [], "sumber": _links(i, 2)}
                      for j, i in enumerate(chunk)],
-            "footnote": f"Viral Meter 0–100 ({ctx['as_of']}). {_level_note(ctx)} Sikap = "
-                        + ("reaksi publik menurut PRS. " if not ctx["fallback"] else "arah judul berita menurut MAS. ")
-                        + f"Narasumber: {b.PENDING.lower()}. {_score_note(ctx)}"})
+            "footnote": f"Viral Meter (VM) 0–100, {ctx['as_of']}. {_level_note(ctx)} Sikap = "
+                        + ("PRS. " if not ctx["fallback"] else "MAS. ") + f"Narasumber: {b.PENDING.lower()}. "
+                        + _table_note(ctx)})
     rest = iss[sum(TABLE_PAGES):]
     if rest:
         lv = _levels(rest)
@@ -549,7 +556,7 @@ def _tabel(ctx: dict) -> list[dict]:
             "rows": [{**_row(i, sum(TABLE_PAGES) + j + 1), "isu": i["label"], "ringkasan": _issue_line(i, 190),
                       "sumber": _home(i)}
                      for j, i in enumerate(rest)],
-            "footnote": f"Level: {_level_note(ctx)} Urutan menurut Viral Meter. {_score_note(ctx)}"})
+            "footnote": f"Level: {_level_note(ctx)} Urutan menurut Viral Meter (VM). {_table_note(ctx)}"})
     return pages
 
 
