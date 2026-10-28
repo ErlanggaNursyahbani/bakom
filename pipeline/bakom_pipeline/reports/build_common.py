@@ -88,7 +88,13 @@ TITLES = {
     "Kepala Badan Gizi Nasional": ["Kepala BGN"], "Kepala BNPB": ["Kepala Badan Nasional Penanggulangan Bencana"],
     "Kepala Bakom": ["Kepala Badan Komunikasi Pemerintah"], "Ketua DPR RI": ["Ketua DPR"],
     "Juru Bicara KPK": ["Jubir KPK"], "Juru Bicara Kemenkes": ["Jubir Kemenkes"], "Juru Bicara Kemlu": ["Jubir Kemlu"],
+    "Menteri Komdigi": ["Menkomdigi", "Menteri Komunikasi dan Digital"], "Menteri Hukum": ["Menkum"],
+    "Menteri Sosial": ["Mensos"], "Menko PM": ["Menteri Koordinator Bidang Pemberdayaan Masyarakat"],
+    "Menko IPK": ["Menteri Koordinator Bidang Infrastruktur dan Pembangunan Kewilayahan"],
 }
+# Names headlines use for an official instead of the full name (officials.slug -> names); matched like the full name
+NICKNAMES = {"agus-harimurti-yudhoyono": ["AHY"], "muhaimin-iskandar": ["Cak Imin"], "saifullah-yusuf": ["Gus Ipul"],
+             "dedi-mulyadi": ["KDM"]}
 REGION = {"Sumatera Utara": ["Sumut"], "Sumatera Barat": ["Sumbar"], "Sumatera Selatan": ["Sumsel"],
           "Kepulauan Riau": ["Kepri"], "Bangka Belitung": ["Babel"], "DKI Jakarta": ["DKI", "Jakarta"],
           "Jawa Barat": ["Jabar"], "Jawa Tengah": ["Jateng"], "Jawa Timur": ["Jatim"], "DI Yogyakarta": ["DIY"],
@@ -247,7 +253,7 @@ def officials(con: psycopg.Connection) -> list[dict]:
         short = [parts[0]] if firsts[parts[0]] == 1 else []
         if len(parts) > 1 and lasts[parts[-1]] == 1 and parts[-1] not in firsts:
             short.append(parts[-1])
-        names = {r["name"], " ".join(parts)} | {p for p in short if len(p) >= 5}
+        names = {r["name"], " ".join(parts), *NICKNAMES.get(r["slug"], [])} | {p for p in short if len(p) >= 5}
         full = _words([r["name"], " ".join(parts)])
         blank = re.compile(rf"(?<!\w)(?:(?:{every})\s+)?{full.pattern}") if every else full
         own = [t for t in titles[r["slug"]] if shared[t] == 1]
