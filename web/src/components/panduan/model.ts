@@ -28,9 +28,14 @@ export function tierBands(cfg: Pick<ViralConfig, "tierGoldMin" | "tierRedMin">):
   ];
 }
 
-/** "VM = 0,6 × indeks viral + 0,4 × momentum + 5 bila ada pemicu terjadwal" (the reference's own words) */
+/** The reference's own sentence, identical to score.py formula() (stored in each snapshot and printed in the PDF). */
 export function formulaText(cal: Pick<ViralCalibration, "wViral" | "triggerBonus">): string {
-  return `VM = ${n(cal.wViral, 1)} × indeks viral + ${n(1 - cal.wViral, 1)} × momentum + ${n(cal.triggerBonus)} bila ada pemicu terjadwal`;
+  const r = PIPELINE_RULES;
+  return (
+    `Viral Meter = ${n(cal.wViral * 100, 0)}% indeks viralitas (berita ${r.newsHours} jam, unggahan ${r.postsHours} jam, ` +
+    `interaksi video ${r.videoHours} jam; skala log) + ${n((1 - cal.wViral) * 100, 0)}% momentum (unggahan ` +
+    `${r.momentumHours} jam terakhir vs periode sama kemarin) + ${n(cal.triggerBonus, 0)} poin bila ada pemicu terjadwal`
+  );
 }
 
 export function viralIndexText(): string {

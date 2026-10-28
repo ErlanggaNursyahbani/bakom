@@ -22,8 +22,11 @@ describe("tierBands", () => {
 });
 
 describe("formulaText", () => {
-  it("prints the reference formula in id-ID numbers", () => {
-    expect(formulaText(DEFAULT_VIRAL_CALIBRATION)).toBe("VM = 0,6 × indeks viral + 0,4 × momentum + 5 bila ada pemicu terjadwal");
+  it("prints the reference sentence, as score.py formula() does", () => {
+    expect(formulaText(DEFAULT_VIRAL_CALIBRATION)).toBe(
+      "Viral Meter = 60% indeks viralitas (berita 24 jam, unggahan 24 jam, interaksi video 48 jam; skala log) + " +
+        "40% momentum (unggahan 6 jam terakhir vs periode sama kemarin) + 5 poin bila ada pemicu terjadwal",
+    );
   });
 });
 

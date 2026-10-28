@@ -143,11 +143,12 @@ def fmt_id(x: float, digits: int = 1) -> str:
 
 
 def formula(cal: dict) -> str:
+    """The reference's own sentence (Daily Brief Lite, Peta Isu · Viral Meter), with the live weights."""
     w = cal["wViral"]
-    return (f"VM = {fmt_id(w, 1)} × indeks viral + {fmt_id(1 - w, 1)} × momentum + {fmt_id(cal['triggerBonus'], 0)} "
-            f"bila ada pemicu terjadwal; indeks viral = rata-rata skala log (terhadap isu teratas) berita 24 jam, "
-            f"unggahan 24 jam, dan interaksi video 48 jam; momentum = 50 + 25 × log2 unggahan 6 jam terakhir "
-            f"dibanding 6 jam yang sama kemarin")
+    return (f"Viral Meter = {fmt_id(w * 100, 0)}% indeks viralitas (berita {NEWS_HOURS} jam, unggahan {POSTS_HOURS} jam, "
+            f"interaksi video {VIDEO_HOURS} jam; skala log) + {fmt_id((1 - w) * 100, 0)}% momentum (unggahan "
+            f"{MOMENTUM_HOURS} jam terakhir vs periode sama kemarin) + {fmt_id(cal['triggerBonus'], 0)} poin bila ada "
+            f"pemicu terjadwal")
 
 
 def estimate_vm(articles: int, top_articles: float, posts: int = 0, top_posts: float = 0) -> float | None:

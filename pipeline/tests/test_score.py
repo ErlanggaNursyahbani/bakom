@@ -37,6 +37,12 @@ def test_reference_formula():
     assert score.momentum(0, 3) == 0  # a quarter
 
 
+def test_formula_is_the_reference_sentence():
+    assert score.formula(CAL) == (
+        "Viral Meter = 60% indeks viralitas (berita 24 jam, unggahan 24 jam, interaksi video 48 jam; skala log) + "
+        "40% momentum (unggahan 6 jam terakhir vs periode sama kemarin) + 5 poin bila ada pemicu terjadwal")
+
+
 def test_log_scale_against_the_board():
     assert score.log_scale(0, 100) == 0 and score.log_scale(5, 0) == 0
     assert score.log_scale(100, 100) == pytest.approx(100)
