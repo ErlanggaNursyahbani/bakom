@@ -260,7 +260,7 @@ def _aggregates(ctx: dict) -> None:
                          f"topik dari {_n(len(ctx['every']))} berita terpantau, {ctx['period']} "
                          f"(s.d. {b.as_of_label(ctx['end'])})")
     ctx["r_lbl"] = refs.n("lbl", "Bakom COMINT, label sentimen dan sikap judul (stance) per berita dari pelabel Jev; "
-                          f"MAS dibobot pangsa berita tiap media {scores.WEIGHT_DAYS} hari terakhir")
+                          "MAS = selisih judul pro dan kontra, berbobot jenis media")
     if ctx["posts"]:
         ctx["r_sos"] = refs.n("sos", f"Bakom COMINT, unggahan publik media sosial: {_n(len(ctx['posts']))} "
                               f"unggahan cocok topik, {ctx['period']} (akun disamarkan)")
@@ -708,8 +708,9 @@ def _metodologi(ctx: dict) -> list[dict]:
                 f"kata kunci di bawah{rule} (kata kunci {how})."),
                (f"**Jendela:** {LOOKBACK_DAYS} hari s.d. penutupan edisi {b.short(ctx['day'])} {ctx['day'].year} "
                 f"07.00 WIB, sejak hari pertama data terkumpul; satu berita per judul dan media."),
-               (f"**Ukuran:** sentimen dan sikap judul dari pelabel Jev; Score Narasi Positif = % positif − % negatif; "
-                f"MAS = rata-rata sikap judul dibobot pangsa berita tiap media {scores.WEIGHT_DAYS} hari."),
+               ("**Ukuran:** sentimen dan sikap judul dari pelabel Jev; Score Narasi Positif = % positif − % negatif; "
+                "MAS = selisih judul pro dan kontra, berbobot jenis media (nasional/asing 1,0, daerah 0,75, "
+                "pemerintah 0,5)."),
                ("**Keterbatasan:** PRS (Public Reaction Score) belum terhubung; unggahan belum dilabel sentimen; data "
                 "pasar dan survei tidak ada di basis data pemantauan sehingga tidak dimuat.")]
     pages = [_section("METODOLOGI & SUMBER", "Metodologi, Keterbatasan, dan Sumber", [

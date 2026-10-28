@@ -21,7 +21,9 @@
 .pt-lembaga .pt-label { margin-top: 3.4pt; font-size: 5.6pt; font-weight: 400; color: var(--muted); }
 .pt-klaster { border-radius: 50%; background: var(--tone); color: #fff; font-size: 9.5pt; font-weight: 700; }
 .pt-klaster.score { font-size: 8.1pt; }
-.pt-klaster .pt-label { width: 84pt; margin-top: 3pt; line-height: 1.28; text-wrap: balance; }
+.pt-klabel { position: absolute; transform: translateX(-50%); width: 76pt; text-align: center; font-size: 7.4pt;
+  font-weight: 600; line-height: 1.22; color: var(--navy); text-wrap: balance; -webkit-text-stroke: 2.4pt #fff;
+  paint-order: stroke fill; }
 /* Media v2 p14 (3 bulan): beige lede box above the caption, ▸ bullets in two columns at the foot of the page */
 .page-peta_tokoh .callout { margin-bottom: 11pt; font-size: 8.6pt; line-height: 1.32; }
 .pt-bullets { position: absolute; left: 0; right: 0; bottom: var(--pt-foot, 0pt); display: grid; grid-template-columns: 1fr 1fr; column-gap: 22pt;
@@ -35,7 +37,7 @@
 .pt-net.compact .pt-label small { font-size: 6pt; }
 .pt-net.compact .pt-tokoh .pt-label { margin-top: 3pt; }
 .pt-net.compact .pt-klaster { font-size: 6.8pt; }
-.pt-net.compact .pt-klaster .pt-label { width: 60pt; font-size: 5.4pt; margin-top: 1.5pt; line-height: 1.2; }
+.pt-net.compact .pt-klabel { width: 60pt; font-size: 5.4pt; line-height: 1.2; -webkit-text-stroke: 1.8pt #fff; }
 </style>
 {{ c.section_header(page.header.eyebrow, page.header.title, page.header.icon) }}
 {% if page.lede is defined and page.lede %}{{ c.callout(page.lede) }}{% endif %}
@@ -61,7 +63,7 @@
   {% if n.kind == "klaster" %}
     {% set r = 12 + 12 * ((n.value|abs) / max_v) ** 0.5 if net.cluster_value == "count" else (15.5 if compact else 20.6) %}
     <div class="pt-node pt-klaster {{ net.cluster_value }}" style="{{ pos }}; width: {{ 2 * r }}pt; height: {{ 2 * r }}pt">
-      {{ n.value if net.cluster_value == "count" else chart.signed(n.value) }}<div class="pt-label">{{ n.label }}</div></div>
+      {{ n.value if net.cluster_value == "count" else chart.signed(n.value) }}</div>
   {% elif n.kind == "lembaga" %}
     <div class="pt-node pt-lembaga" style="{{ pos }}">{{ n.label }}{% if n.sublabel %}<div class="pt-label">{{ n.sublabel }}</div>{% endif %}</div>
   {% else %}
@@ -70,6 +72,11 @@
       {% if photo %}<img src="{{ photo }}" alt="">{% else %}{{ n.initials or chart.initials(n.name) }}{% endif %}
       <div class="pt-label">{{ n.label }}{% if n.count is not none %}<small>{{ n.count }} berita</small>{% elif n.sublabel %}<small style="color: {{ TONE[chart.tone(n.score)] if n.score|abs >= 20 else '' }}">{{ n.sublabel }}</small>{% endif %}</div></div>
   {% endif %}
+  {% endfor %}
+  {#- isu labels after every node, so no circle drawn later covers them -#}
+  {% for n in clusters %}
+    {% set r = 12 + 12 * ((n.value|abs) / max_v) ** 0.5 if net.cluster_value == "count" else (15.5 if compact else 20.6) %}
+    <div class="pt-klabel" style="left: {{ '%.2f'|format(n.x * W - 39.53) }}pt; top: {{ '%.2f'|format(n.y * H - 76.9 + r + (1.5 if compact else 3)) }}pt">{{ n.label }}</div>
   {% endfor %}
 </div>
 {% if page.bullets is defined and page.bullets %}

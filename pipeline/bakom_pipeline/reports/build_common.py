@@ -173,7 +173,10 @@ def fmt(x: float, d: int = 1) -> str:
     return f"{x:,.{d}f}".replace(",", "_").replace(".", ",").replace("_", ".")
 
 
-def signed(v: int) -> str:
+def signed(v: float) -> str:
+    """+14 / −3 / 0; a float keeps one decimal (+7,8 / −0,5 / ±0,0: MAS and PRS of the Laporan v2)."""
+    if isinstance(v, float):
+        return "±0,0" if round(v, 1) == 0 else ("+" if v > 0 else "−") + fmt(abs(v))
     return f"+{v}" if v > 0 else f"−{-v}" if v < 0 else "0"
 
 

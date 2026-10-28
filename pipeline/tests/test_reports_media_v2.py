@@ -107,7 +107,7 @@ def test_series_buckets_weeks_months_and_mas_from_sql_sums():
     (k,) = out["tokoh"]
     assert k["holder"] == "Muhammad Qodari → Syahganda Nainggolan" and k["photo"] == "Syahganda Nainggolan"
     assert [w["mas"] for w in k["weeks"]] == [None] * 11 + [-100, 50]  # oldest first; no data = None, never 0
-    assert [m["mas"] for m in k["months"]] == [None, None, round(100 * 0.3 / 0.9)]
+    assert [m["mas"] for m in k["months"]] == [None, None, round(100 * 0.3 / 0.9, 1)]
     assert k["weeks"][11]["ind"] and not k["weeks"][12]["ind"] and not k["months"][2]["ind"]  # 2 < 3 a week; 10 a month is enough
     assert [x["name"] for x in k["klaster_all"]] == ["Karhutla & Bencana", "Isu lain"]
     assert k["picks"][("wk", 12)]["title"] == "Judul" and ("all_lo", None) in k["picks"]
@@ -129,3 +129,112 @@ def test_templates_show_pending_for_missing_prs_pts_and_months():
     pages["medsos_lanjutan"]["rows"][0]["vm"] = None
     html = render.render_html("media_v2", data)
     assert html.count('<section class="page') == 31 and "None" not in html
+
+
+# ---------------------------------------------------------------------------- 26 Okt alignment: issues, deltas, guards
+
+from collections import Counter
+from datetime import date, timedelta
+
+from bakom_pipeline.reports import build_media as bm
+from bakom_pipeline.reports import clusters as cl
+from bakom_pipeline.reports import scores
+
+META = {"mbg": {"key": "mbg", "name": "MBG", "short": "MBG", "responsible_kl": ["BGN"]},
+        "karhutla": {"key": "karhutla", "name": "Karhutla", "short": "Karhutla", "responsible_kl": []},
+        "korupsi-hukum": {"key": "korupsi-hukum", "name": "Korupsi & Penegakan Hukum", "short": "Korupsi",
+                          "responsible_kl": []}}
+
+
+def _art(issue, stance, n=1, outlet="Kompas", day=date(2026, 10, 25)):
+    t = datetime.combine(day, datetime.min.time(), WIB) + timedelta(hours=9)
+    return [{"title": f"Judul {issue} {stance} {i}", "outlet": outlet, "url": None, "lang": "id", "stance": stance,
+             "sentiment": None, "issue_key": issue, "snippet": "", "published_at": t} for i in range(n)]
+
+
+def _ctx(rows, prev=()):
+    for a in [*rows, *prev]:
+        a["cluster"] = v2._issue(META, a["issue_key"])
+        a["sentiment"] = v2.LABEL_SENT.get(scores.label(a))
+    ctx = {"rows": rows, "prev": list(prev), "clusters": bm._clusters(rows, "media", META), "new_issues": set(),
+           "hours": 48, "window": "24 Okt 07.00 – 26 Okt 07.00 WIB", "day": date(2026, 10, 26), "meta": META}
+    prev_by = b.by(list(prev), lambda a: a["cluster"]["key"])
+    for c in ctx["clusters"]:
+        c["mas"], c["prev_mas"] = scores.mas(c["rows"]), scores.mas(prev_by.get(c["key"], []))
+        c["prev_n"] = len(prev_by.get(c["key"], []))
+    ctx["mas"], ctx["prev_mas"] = scores.mas(rows), scores.mas(list(prev))
+    return ctx
+
+
+def test_issues_come_from_the_issues_table_and_the_rest_is_isu_lain():
+    assert v2._issue(META, "mbg")["name"] == "MBG"
+    assert v2._issue(META, "inactive-or-unknown") is cl.ISU_LAIN and v2._issue(META, None) is cl.ISU_LAIN
+    p = {}
+    assert "issue_key = any(%(iss)s::text[])" in v2._cluster_case(p, META) and p["iss"] == sorted(META)
+
+
+def test_issue_mas_follows_its_own_bars():
+    """Korupsi with 36% kontra and 13% pro headlines must not score a positive MAS (the 26 Okt contradiction)."""
+    rows = (_art("korupsi-hukum", -0.5, 36) + _art("korupsi-hukum", 0, 51) + _art("korupsi-hukum", 0.5, 13, "Antara"))
+    (c,) = _ctx(rows)["clusters"]
+    assert c["shares"]["neg"] == 36.0 and c["shares"]["pos"] == 13.0 and c["mas"] < 0
+
+
+def test_delta_against_the_previous_edition():
+    assert v2._delta(7.8, 10.6) == "turun dari +10,6 di edisi sebelumnya"
+    assert v2._delta(-3.0, -12.5) == "naik dari −12,5 di edisi sebelumnya"
+    assert v2._delta(5.0, None) == "" and v2._delta(None, 5.0) == ""
+
+
+def test_rekomendasi_carries_every_arahan_issue():
+    rows = (_art("mbg", 0.5, 300) + _art("karhutla", 0.5, 200)
+            + _art("korupsi-hukum", -1, 9) + _art("korupsi-hukum", 0, 3))  # small but the most kontra
+    ctx = _ctx(rows)
+    arahan = {c["label"] for c in v2._arahan(ctx)}
+    cards = {c["cluster"] for p in v2._rekomendasi(ctx) for c in p["cards"]}
+    assert "Korupsi & Penegakan Hukum" in arahan and arahan <= cards
+
+
+def test_few_headline_day_is_not_called_lowest():
+    day = date(2026, 10, 26)
+    rows = [a for k in range(7) for a in _art("mbg", 0.5, 100, day=day - timedelta(days=7 - k))]
+    rows += _art("mbg", -1, 5, day=day)  # the closing morning: 5 kontra headlines
+    for a in rows:
+        a["cluster"], a["sentiment"] = v2._issue(META, "mbg"), "positif" if a["stance"] > 0 else "negatif"
+    ctx = {"every": rows, "days": b.day_range(day, 8), "day": day}
+    days = v2._days(ctx)
+    assert days[-1]["few"] and days[-1]["mas"] == -100.0 and not any(x["few"] for x in days[:-1])
+    page = v2._linimasa({**ctx, "rows": rows})
+    assert "terendah pada 26 Okt" not in page["header"]["title"] and "26 Okt: kurang dari" in page["note"]
+
+
+def test_panel_grid_fills_the_page_by_count():
+    assert v2._grid(6)[0] == 3 and v2._grid(16)[0] == 4
+    h12, h20 = v2._grid(12)[1], v2._grid(20)[1]
+    assert h12 > h20 and 4 * h20 * 124 / 150 < v2.GRID_H  # 5 rows of 4 still fit
+
+
+def test_distinct_words_drop_what_every_day_carries():
+    base = Counter({"tahun": 900, "prabowo": 800, "rumah": 5})
+    mine = ["Program 3 Juta Rumah tahun ini Prabowo"] * 4 + ["Rumah MBR tahun depan Prabowo"] * 3
+    words = [r["word"] for r in v2.distinct_words(mine, ["Kritik MBG"], base, 1000)]
+    assert words[0] == "rumah" and "tahun" not in words and "prabowo" not in words
+
+
+def test_social_accounts_and_big_numbers():
+    assert v2._abbr(1_600_000) == "1.600,0 rb" and v2._abbr(96_800) == "96,8 rb" and v2._abbr(6075) == "6.075"
+    assert v2._account({"author_handle": "Spotlight Wave", "platform": "tiktok"}) == "Spotlight Wave"
+    assert v2._account({"url": "https://www.tiktok.com/@mudabersuara/video/1", "platform": "tiktok"}) == "@mudabersuara"
+    assert v2._account({"url": "https://www.threads.net/t/De5", "platform": "threads"}) == "akun Threads"
+
+
+def test_summary_has_inti_isu_baru_and_arahan():
+    rows = _art("mbg", 0.5, 30) + _art("karhutla", -0.5, 20)
+    ctx = _ctx(rows, prev=_art("mbg", 0.5, 10) + _art("mbg", -1, 10))
+    data = {"date_label": "Senin, 26 Oktober 2026", "data_as_of": "26 Okt 2026, 07.00 WIB",
+            "pages": [{"arahan": {"items": [{"lead": "≤ 24 jam", "text": "Karhutla: siapkan data."}]}}]}
+    text = v2._summary(ctx, data)
+    assert text.startswith("MEDIA SUMMARY BAKOM RI — Senin, 26 Oktober 2026")
+    assert "MAS (Media Agenda Score) +20,0, naik dari ±0,0 di edisi sebelumnya." in text
+    assert "Paling kontra: Karhutla −100,0" in text and "• Karhutla: 20 judul" in text  # no karhutla before: new
+    assert text.endswith("• ≤ 24 jam: Karhutla: siapkan data.")
