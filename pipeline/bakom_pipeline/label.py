@@ -421,8 +421,8 @@ def run_articles(con: psycopg.Connection, dry_run: bool = False, limit: int = 20
 # batch Claude cannot answer stays unlabelled for the next run (no stub: a keyword stance on a comment means
 # nothing). I and B keep stance null; provenance.label = {model, class, about_government, at[, rule]}.
 
-COMMENT_LIMIT = 1000        # comments per run
-COMMENT_CLAUDE_CAP = 300    # comments per run on the Claude fallback
+COMMENT_LIMIT = 4000        # comments per run: a whole day of PRS comments (19 isu x 200) in the daily run
+COMMENT_CLAUDE_CAP = 4000   # the same on the Claude fallback (Jev without credits), so paid comments get labelled
 RULE_MODEL = "rule"
 POST_CHARS = 600
 COMMENT_CHARS = 800
