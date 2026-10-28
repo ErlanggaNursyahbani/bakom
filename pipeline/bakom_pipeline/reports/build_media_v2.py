@@ -832,8 +832,11 @@ def _sumber_kredit(ctx: dict, pages: list[dict]) -> dict:
     page = bm._sumber_kredit(ctx, pages)
     t3 = ctx["t3"]
     page["data"] = {"title": "DATA DAN IKON",
-                    "text": f"Berita daring {ctx['window']} (edisi tertutup) dihimpun pipeline Bakom COMINT (RSS, Google News, "
-                            "GDELT); intensi redaksi (MAS) dari label stance Jev per judul dan cuplikan; unggahan media sosial "
+                    "text": f"Berita daring {ctx['window']} ({ctx['hours']} jam, edisi tertutup) dihimpun pipeline Bakom "
+                            "COMINT (RSS, Google News, GDELT); isu = isu pemerintah aktif yang sama dengan Daily Brief Lite; "
+                            "intensi redaksi (MAS) dari label stance Jev per judul dan cuplikan, selisih judul pro dan kontra "
+                            "berbobot jenis media (nasional/asing 1,0, daerah 0,75, pemerintah 0,5); pembanding = edisi "
+                            "sebelumnya (jendela yang sama sehari lebih awal); unggahan media sosial "
                             f"lewat Apify. PRS dan komentar warga: {b.PENDING.lower()}. Peta Tokoh 3 bulan ({t3['span']}): "
                             f"{WEEKS} pekan dan {MONTHS} bulan @ {MONTH_D} hari ke belakang dari penutupan edisi; data pipeline "
                             f"tersedia sejak {t3['first_label']}, pekan dan bulan sebelumnya ditandai —. Ikon seksi: ikon garis "
@@ -1085,7 +1088,7 @@ def _peta3(ctx: dict, tk: list[dict]) -> dict:
     bullets = []
     if hub:
         top = next((k for k in hub["klaster_all"] if k["key"] in ks), None)
-        bullets.append({"lead": hub["jabatan"], "text": f"terhubung ke {sum(e['source'] == hub_id for e in edges)} klaster, "
+        bullets.append({"lead": hub["jabatan"], "text": f"terhubung ke {sum(e['source'] == hub_id for e in edges)} isu, "
                         f"{hub['all']['n']} berita" + (f"; terbanyak di {top['name']} ({round(100 * top['n'] / hub['all']['n'])}%)."
                                                        if top else ".")})
     for t in sorted(tk, key=lambda t: t["all"]["mas"])[:1]:
@@ -1094,7 +1097,7 @@ def _peta3(ctx: dict, tk: list[dict]) -> dict:
                         f"{round(100 * k['n'] / t['all']['n'])}% judul di {k['name']}."})
     for k in ks[:2]:
         who = [t["jabatan"] for t in tk if any(x["key"] == k for x in t["klaster_all"][:3])][:3]
-        bullets.append({"lead": t3["names"][k], "text": f"mengikat {', '.join(who)}; MAS klaster {_s(t3['klaster'][k])}."})
+        bullets.append({"lead": t3["names"][k], "text": f"mengikat {', '.join(who)}; MAS isu {_s(t3['klaster'][k])}."})
     lo = min(tk, key=lambda t: t["all"]["mas"]) if tk else None
     hi = max(tk, key=lambda t: t["all"]["mas"]) if tk else None
     lede = (f"Selama {t3['span']}, judul berita yang menyebut {len(tk)} jabatan pemerintah dihimpun per pekan dan per bulan. "
@@ -1106,14 +1109,14 @@ def _peta3(ctx: dict, tk: list[dict]) -> dict:
                                                                       f"tentang {lo['jabatan']} paling kontra") if hub and lo
                                                        else "Peta tokoh tiga bulan", "users"),
             "lede": lede,
-            "intro": "Lingkaran dalam = klaster isu (angka = MAS klaster). Lingkaran luar = jabatan; warna bingkai = MAS "
-                     "selama 3 bulan. Garis makin tebal bila jabatan makin sering disebut di klaster itu; warna garis = MAS "
-                     "judul jabatan di klaster tersebut: hijau = cenderung pro (di atas +20), abu-abu = berimbang, merah = "
+            "intro": "Lingkaran dalam = isu (angka = MAS isu). Lingkaran luar = jabatan; warna bingkai = MAS "
+                     "selama 3 bulan. Garis makin tebal bila jabatan makin sering disebut di isu itu; warna garis = MAS "
+                     "judul jabatan di isu tersebut: hijau = cenderung pro (di atas +20), abu-abu = berimbang, merah = "
                      "cenderung kontra (di bawah −10).",
             "bullets_bottom": 54,
             "network": {"cluster_value": "score", "compact": True, "nodes": nodes, "edges": edges},
             "bullets": bullets,
-            "footnote": "Klaster = klaster Media Summary. Foto: Wikimedia Commons (kredit di halaman Sumber); inisial = foto "
+            "footnote": "Isu = isu pemerintah yang dipantau (sama dengan Daily Brief Lite). Foto: Wikimedia Commons (kredit di halaman Sumber); inisial = foto "
                         "tidak tersedia. " + _fn3(t3)}
 
 
@@ -1178,19 +1181,19 @@ def _klaster3(t3: dict, tk: list[dict]) -> dict:
             continue
         ks = t["klaster"][last]
         n = max(t["months"][last]["n"], 1)
-        text = f"bulan {last + 1}: {round(100 * ks[0]['n'] / n)}% judul di klaster {ks[0]['name']} (MAS {_s(ks[0]['mas'])})"
+        text = f"bulan {last + 1}: {round(100 * ks[0]['n'] / n)}% judul di isu {ks[0]['name']} (MAS {_s(ks[0]['mas'])})"
         if len(ks) > 1:
             text += f", disusul {ks[1]['name']} ({round(100 * ks[1]['n'] / n)}%)"
         notes.append({"lead": t["jabatan"], "text": text + "."})
     top = sel[0] if sel else None
     return {"type": "tokoh_klaster",
-            "header": bm._header(_eyebrow3(t3), f"Klaster tempat tiap jabatan disebut; {top['jabatan']} paling banyak di "
+            "header": bm._header(_eyebrow3(t3), f"Isu tempat tiap jabatan disebut; {top['jabatan']} paling banyak di "
                                  f"{top['klaster_all'][0]['name']}" if top else "Klaster per jabatan", "users"),
-            "intro": "Tiga klaster teratas per jabatan per bulan. Persentase = porsi judul jabatan di klaster itu; angka "
-                     "berwarna = MAS (Media Agenda Score) judul jabatan di klaster tersebut. — = belum ada data.",
+            "intro": "Tiga isu teratas per jabatan per bulan. Persentase = porsi judul jabatan di isu itu; angka "
+                     "berwarna = MAS (Media Agenda Score) judul jabatan di isu tersebut. — = belum ada data.",
             "columns": ["Tokoh"] + [f"Bulan {i + 1} · {s}" for i, s in enumerate(t3["month_spans"])],
             "rows": rows, "notes_title": "CARA MEMBACA PERGESERAN", "notes": notes,
-            "footnote": f"* = indikatif (kurang dari {IND_CELL} judul berlabel di klaster itu). " + _fn3(t3)}
+            "footnote": f"* = indikatif (kurang dari {IND_CELL} judul berlabel di isu itu). " + _fn3(t3)}
 
 
 def _profil(t3: dict, tk: list[dict]) -> list[dict]:
@@ -1237,7 +1240,7 @@ def _arahan3(t3: dict, tk: list[dict]) -> dict:
         who = f"Humas {t['institution']}" if t["institution"] else "Juru bicara terkait"
         rows.append({"tokoh": t["jabatan"],
                      "kondisi": f"MAS tiga bulan {_s(a['mas'])}, bulan ketiga {_s(m3)}; {a['nneg']} dari {a['n']} judul kontra.",
-                     "arahan": f"{who} menyiapkan data dan juru bicara untuk judul kontra di klaster {k}; pantau MAS "
+                     "arahan": f"{who} menyiapkan data dan juru bicara untuk judul kontra di isu {k}; pantau MAS "
                                f"mingguan (pekan terakhir {_s(last['mas'] if last else None)}).",
                      "priority": n < 3 and a["mas"] < 20})
     return {"type": "tokoh_arahan",
