@@ -9,6 +9,7 @@ import { fmtTime } from "@/lib/format";
 import { fmtWindow } from "@/lib/live";
 import { publishedOn } from "@/lib/queries/daily-reports";
 import { listCompleteDays, listEditionDays } from "@/lib/queries/editions";
+import { ALL_LAYER, type GeoHeadline } from "@/lib/geo/mentions";
 import { getProvinceMap } from "@/lib/queries/geo";
 import { getIssueDrivers, getLiveWindow, getOutletVolume, listLiveByIssue } from "@/lib/queries/live";
 import { listKeyArticles } from "@/lib/queries/media";
@@ -46,6 +47,12 @@ export function olrJson(req: NextRequest, body: unknown): NextResponse {
   return new NextResponse(gzipSync(json), {
     headers: { "content-type": "application/json", "content-encoding": "gzip", vary: "Accept-Encoding" },
   });
+}
+
+/** The page-range params of a request (?d= / ?r= / ?from&to), as resolvePageRange and selectedEdition take them. */
+export function rangeParams(req: NextRequest): Params {
+  const sp = req.nextUrl.searchParams;
+  return { d: sp.get("d") ?? undefined, r: sp.get("r") ?? undefined, from: sp.get("from") ?? undefined, to: sp.get("to") ?? undefined };
 }
 
 export function me(user: SessionUser): OlrMe {
@@ -123,7 +130,8 @@ export async function overviewDay(d: string | undefined): Promise<OlrOverviewDay
     cfg,
     window: win,
     reports,
-    map,
+    // Numbers only: shapes ship in the client bundle, headlines come from /api/olr/overview/headlines on a click.
+    map: { ...map, layers: map.layers.map((l) => ({ ...l, provinces: l.provinces.map((p) => ({ ...p, headlines: [] })) })) },
     critical: { notes, drivers: Object.fromEntries(drivers) },
     detail: {
       volume,
@@ -135,6 +143,15 @@ export async function overviewDay(d: string | undefined): Promise<OlrOverviewDay
       keyArticles: keyArticles.slice(0, KEY_ARTICLES),
     },
   };
+}
+
+/** The province drawer's "Berita terbaru" for one map layer (ALL_LAYER or an issue key) of the overview's day. */
+export async function mapHeadlines(d: string | undefined, layer: string, province: string): Promise<GeoHeadline[] | null> {
+  const page = await resolvePageRange(d ? { d } : {});
+  if (page?.state.mode !== "day") return null;
+  // geoLayers() builds an issue layer from that issue's articles alone, so the label passed here does not matter.
+  const map = await getProvinceMap(await getLiveWindow(page.state.date), layer === ALL_LAYER ? [] : [{ key: layer, label: layer }]);
+  return map.layers.find((l) => l.key === layer)?.provinces.find((p) => p.key === province)?.headlines ?? null;
 }
 
 /** President Watch for the URL's day or range. Null when there are no editions. */

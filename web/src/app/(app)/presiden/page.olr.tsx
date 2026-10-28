@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Avatar, BlufCard, EmptyState, InterimSentimentInfo, Reveal, SectionPanel, SourcePending, StatusChip, Table, type Column } from "@/components/ui";
 import { countAlignments, notAligned } from "@/components/people/model";
 import { MentionTrend, type TrendRow, type TrendSeries } from "@/components/presiden/MentionTrend";
@@ -9,12 +9,12 @@ import { fmtDate, fmtNumber, fmtSigned } from "@/lib/format";
 import type { OlrPresiden, OlrPresidenPage } from "@/lib/olr/types";
 import type { PersonWatch, PresidenWatch } from "@/lib/queries/presiden";
 import { fmtSpan, rangeQuery } from "@/lib/range";
-import { OlrFrame } from "../_ui/OlrFrame";
-import { IssuesPanel, NewsPanel, PersonKpis, StatementsPanel } from "../_ui/PersonPanels";
-import { PersonSwitch } from "../_ui/PersonSwitch";
-import { useOlr } from "../_ui/useOlr";
+import { IssuesPanel, NewsPanel, PersonKpis, StatementsPanel } from "@/components/olr/presiden/PersonPanels";
+import { PersonSwitch } from "@/components/olr/presiden/PersonSwitch";
+import { PageSkeleton } from "@/components/ui/Skeleton";
+import { useOlr } from "@/lib/olr/client/useOlr";
 
-// OLR speed test: President Watch rendered in the browser from one GET /api/olr/presiden?d= call. Same sections as
+// OLR build: President Watch rendered in the browser from one GET /api/olr/presiden?d= call. Same sections as
 // (app)/presiden/page.tsx (helpers copied from it); the person view (?p=) switches without a data call.
 
 const SERIES: Record<Who, TrendSeries> = {
@@ -101,9 +101,8 @@ function CompareTable({ rows, spanLabel }: { rows: CompareRow[]; spanLabel: stri
   );
 }
 
-function Presiden({ page, view, onPick }: { page: OlrPresidenPage; view: View; onPick: (v: View) => void }) {
+function Presiden({ page, view, query, onPick }: { page: OlrPresidenPage; view: View; query: string; onPick: (v: View) => void }) {
   const { data, dateline, spanLabel } = page;
-  const query = rangeQuery(new URLSearchParams(window.location.search));
   const { presiden, wapres } = data.persons;
   const source = `Sumber: berita pipeline (RSS/GDELT) yang menyebut ${PERSONS.presiden.callName} / ${PERSONS.wapres.callName} atau nama lengkapnya`;
   const pending = <SourcePending what={PENDING} note="Bagian President Watch versi lama ini tampil setelah sumber datanya masuk ke sistem." />;
@@ -184,31 +183,25 @@ function Presiden({ page, view, onPick }: { page: OlrPresidenPage; view: View; o
   );
 }
 
-export default function OlrPresidenPage() {
-  const q = useOlr<OlrPresiden>("presiden");
+export default function PresidenPage() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const sp = useSearchParams();
+  const query = rangeQuery(sp);
+  const q = useOlr<OlrPresiden>(`/api/olr/presiden${query}`);
   const page = q.data?.page as OlrPresidenPage | null | undefined;
-  const [view, setView] = useState<View>(() => (typeof window === "undefined" ? "presiden" : parseView(new URLSearchParams(window.location.search).get("p") ?? undefined)));
+  // Both persons are in the payload: ?p= switches the view without a data call.
+  const view = parseView(sp.get("p") ?? undefined);
   const pick = (v: View) => {
-    const sp = new URLSearchParams(window.location.search);
-    if (v === "presiden") sp.delete("p");
-    else sp.set("p", v);
-    window.history.pushState(null, "", sp.size ? `?${sp}` : window.location.pathname);
-    setView(v);
+    const next = new URLSearchParams(sp);
+    if (v === "presiden") next.delete("p");
+    else next.set("p", v);
+    router.replace(next.size ? `${pathname}?${next}` : pathname, { scroll: false });
   };
+  if (q.data === undefined) return q.error ? <EmptyState title="Gagal memuat data" description={q.error} /> : <PageSkeleton />;
   return (
-    <OlrFrame
-      active="/olr-test/presiden"
-      title="President Watch"
-      status={q.status}
-      busy={q.busy}
-      error={q.error}
-      ms={q.ms}
-      shell={q.data?.shell ?? null}
-      state={page?.range.state ?? null}
-      onGo={q.navigate}
-      reload={q.reload}
-    >
-      {page ? <Presiden page={page} view={view} onPick={pick} /> : <EmptyState description="Belum ada edisi yang dimuat." />}
-    </OlrFrame>
+    <div className={q.loading ? "opacity-60 transition-opacity" : undefined}>
+      {page ? <Presiden page={page} view={view} query={query} onPick={pick} /> : <EmptyState description="Belum ada edisi yang dimuat." />}
+    </div>
   );
 }

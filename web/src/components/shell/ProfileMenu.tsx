@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { LogOut, UserRound } from "lucide-react";
-import { logoutAction } from "@/lib/auth/actions";
 import { ROLE_LABEL, isRole } from "@/lib/auth/capabilities";
+import { useShellActions } from "./ShellActions";
 
 /** Avatar button with the account menu: name, email, role, Profil, Logout. Closes on outside click and Esc. */
 export function ProfileMenu({ name, email, role }: { name: string; email: string; role: string }) {
+  const { logout } = useShellActions();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -62,7 +63,7 @@ export function ProfileMenu({ name, email, role }: { name: string; email: string
           >
             <UserRound aria-hidden className="size-4" /> Profil
           </Link>
-          <form action={logoutAction}>
+          <form action={logout}>
             <button
               type="submit"
               className="flex h-10 w-full items-center gap-2 rounded-[var(--radius-sm)] px-3 text-sm font-semibold text-negative-fg hover:bg-negative-soft"

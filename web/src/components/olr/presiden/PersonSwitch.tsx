@@ -1,6 +1,6 @@
 "use client";
 
-// Copy of components/presiden/PersonSwitch.tsx for the OLR test: the view switches client-side (both persons are
+// Copy of components/presiden/PersonSwitch.tsx for the OLR build: the view switches client-side (both persons are
 // in the payload), so no link/navigation.
 import { ArrowLeftRight } from "lucide-react";
 import { Avatar } from "@/components/ui";

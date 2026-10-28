@@ -5,7 +5,7 @@ import { netTone } from "@/components/people/model";
 import { StatementTimeline } from "@/components/people/StatementTimeline";
 import { cn } from "@/lib/cn";
 import { fmtDate, fmtDateTime, fmtNumber, fmtSigned } from "@/lib/format";
-// Copy of components/presiden/PersonPanels.tsx for the OLR test: the original imports a constant from a
+// Copy of components/presiden/PersonPanels.tsx for the OLR build: the original imports a constant from a
 // server-only module, so it cannot load in a client page.
 const MENTION_SENTIMENT_DAYS = 7; // = lib/queries/live MENTION_SENTIMENT_DAYS
 import type { PersonWatch } from "@/lib/queries/presiden";

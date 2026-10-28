@@ -5,16 +5,17 @@ import type { NextConfig } from "next";
  * per-request CSP nonce, so everything renders dynamically. See docs/CONTRACT.md.
  */
 /**
- * OLR-pattern speed test (branch imac/olr-test only): this Vercel build serves the /olr-test UI itself and proxies
- * only its JSON calls (/api/olr/*) to the iMac test server, instead of redirecting everything to the iMac.
- * Off everywhere else (main, the iMac builds), so their config is unchanged.
+ * OLR pattern (branch imac/olr-test only): this Vercel build serves the client-rendered UI itself — only the
+ * *.olr.tsx / *.olr.ts files are routes (and no proxy.ts / instrumentation.ts) — and rewrites every /api/* call to
+ * the iMac test server, instead of redirecting everything to the iMac. Off everywhere else (main, the iMac builds),
+ * so their config is unchanged. See src/lib/olr/README.md.
  */
 const OLR_TEST = !!process.env.VERCEL && (process.env.BAKOM_OLR_TEST === "1" || process.env.VERCEL_GIT_COMMIT_REF === "imac/olr-test");
-const OLR_API = "https://imac-social-media.tailb14351.ts.net:10000/olrtest/api/olr/:path*";
+const OLR_API = "https://imac-social-media.tailb14351.ts.net:10000/olrtest/api/:path*";
 
 const nextConfig: NextConfig = {
   // Inlined into every bundle (proxy.ts reads it) only on the test build.
-  ...(OLR_TEST ? { env: { BAKOM_OLR_TEST: "1" } } : {}),
+  ...(OLR_TEST ? { env: { BAKOM_OLR_TEST: "1" }, pageExtensions: ["olr.tsx", "olr.ts"] } : {}),
   output: "standalone",
   poweredByHeader: false,
   serverExternalPackages: ["@node-rs/argon2"],
@@ -44,7 +45,7 @@ const nextConfig: NextConfig = {
       { source: "/tokoh/:path*", destination: "/kl/:path*", permanent: true },
     ];
   },
-  ...(OLR_TEST ? { rewrites: async () => ({ beforeFiles: [{ source: "/api/olr/:path*", destination: OLR_API }], afterFiles: [], fallback: [] }) } : {}),
+  ...(OLR_TEST ? { rewrites: async () => ({ beforeFiles: [{ source: "/api/:path*", destination: OLR_API }], afterFiles: [], fallback: [] }) } : {}),
   async headers() {
     return [
       // Only the Generate laporan preview may be framed, and only by our own pages (src/proxy.ts PREVIEW_PATH).

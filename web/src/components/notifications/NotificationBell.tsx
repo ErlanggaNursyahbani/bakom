@@ -16,7 +16,7 @@ import {
   type NotificationItem,
   type NotificationType,
 } from "@/lib/notifications";
-import { markAllReadAction, markReadAction } from "./actions";
+import { useShellActions } from "@/components/shell/ShellActions";
 
 const POLL_MS = 60_000;
 
@@ -32,6 +32,7 @@ const iconBtn =
 
 /** Top-bar bell + notification popover (sheet below 768px). Unread count is server-rendered, then polled. */
 export function NotificationBell({ initialUnread }: { initialUnread: number }) {
+  const { markRead: markReadAction, markAllRead: markAllReadAction } = useShellActions();
   const router = useRouter();
   const panelId = useId();
   const [open, setOpen] = useState(false);
@@ -290,6 +291,7 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
 }
 
 function Item({ n, now, onOpen }: { n: NotificationItem; now: Date; onOpen: (n: NotificationItem) => void }) {
+  const { markRead: markReadAction } = useShellActions();
   const unread = !n.readAt;
   return (
     <a

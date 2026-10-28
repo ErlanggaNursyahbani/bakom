@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import {
   BlufCard,
@@ -33,11 +34,19 @@ import { fmtWindow } from "@/lib/live";
 import type { OlrOverview, OlrOverviewDay } from "@/lib/olr/types";
 import type { EditionNotes, IssueRecommendation } from "@/lib/queries/overview";
 import { LEVEL_CODE, LEVEL_LABEL, type Level, type ViralConfig } from "@/lib/viral";
-import { OlrFrame } from "./_ui/OlrFrame";
-import { useOlr } from "./_ui/useOlr";
+import { PageSkeleton } from "@/components/ui/Skeleton";
+import { olrFetch } from "@/lib/olr/client/core";
+import { useOlr } from "@/lib/olr/client/useOlr";
+import type { GeoHeadline } from "@/lib/geo/mentions";
 
-// OLR speed test: Command Overview rendered in the browser from one GET /api/olr/overview?d= call. The sections
+// OLR build: Command Overview rendered in the browser from one GET /api/olr/overview?d= call. The sections
 // mirror (app)/page.tsx; the ones whose real versions are server components are re-drawn here from the payload.
+
+/** Province drawer headlines are not in the payload (size budget): one small call when a province opens. */
+const headlinesLoader = (date: string) => async (layer: string, prov: string) => {
+  const q = new URLSearchParams({ d: date, layer, prov });
+  return (await olrFetch<GeoHeadline[]>("GET", `/api/olr/overview/headlines?${q}`)).data ?? [];
+};
 
 const LEVEL_TONE: Record<Level, { bluf: BlufTone; chip: ChipTone }> = {
   waspada: { bluf: "gold", chip: "gold" },
@@ -228,6 +237,7 @@ function Overview({ d }: { d: OlrOverviewDay }) {
   const top = d.topKeys.map((k) => byKey.get(k)).filter((r): r is IssueRow => !!r);
   const status = d.status;
   const issueHrefs = Object.fromEntries(issues.map((r) => [r.key, issueHref(r.key, date)]));
+  const loadHeadlines = useMemo(() => headlinesLoader(date), [date]);
   return (
     <div className="space-y-6 md:space-y-8">
       <BlufCard
@@ -263,7 +273,7 @@ function Overview({ d }: { d: OlrOverviewDay }) {
         {d.map.scanned === 0 ? (
           <EmptyState className="py-6 md:py-6" description="Belum ada berita pipeline pada jendela ini." />
         ) : (
-          <ProvinceMap key={date} layers={d.map.layers} issueHrefs={issueHrefs} />
+          <ProvinceMap key={date} layers={d.map.layers} issueHrefs={issueHrefs} loadHeadlines={loadHeadlines} />
         )}
       </SectionPanel>
 
@@ -331,24 +341,14 @@ function Overview({ d }: { d: OlrOverviewDay }) {
   );
 }
 
-export default function OlrOverviewPage() {
-  const q = useOlr<OlrOverview>("overview");
+export default function OverviewPage() {
+  const d = useSearchParams().get("d");
+  const q = useOlr<OlrOverview>(`/api/olr/overview${d ? `?d=${encodeURIComponent(d)}` : ""}`);
   const day = q.data?.day as OlrOverviewDay | null | undefined;
+  if (q.data === undefined) return q.error ? <EmptyState title="Gagal memuat data" description={q.error} /> : <PageSkeleton />;
   return (
-    <OlrFrame
-      active="/olr-test"
-      title="Command Overview"
-      status={q.status}
-      busy={q.busy}
-      error={q.error}
-      ms={q.ms}
-      shell={q.data?.shell ?? null}
-      state={day ? { mode: "day", date: day.date } : null}
-      dayOnly
-      onGo={q.navigate}
-      reload={q.reload}
-    >
+    <div className={q.loading ? "opacity-60 transition-opacity" : undefined}>
       {day ? <Overview d={day} /> : <EmptyState description="Belum ada edisi brief." />}
-    </OlrFrame>
+    </div>
   );
 }

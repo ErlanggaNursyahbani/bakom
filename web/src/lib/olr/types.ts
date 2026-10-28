@@ -1,7 +1,8 @@
 /**
- * OLR speed test (branch imac/olr-test): JSON payloads of /api/olr/*. One call per page view carries everything the
- * server page renders (shell + page), so a client-rendered UI needs no other data call.
+ * OLR pattern (branch imac/olr-test): JSON payloads of /api/olr/*. One GET per page view carries everything the
+ * server page renders; the shell comes from GET /api/olr/shell (fetched once, again on a date change).
  * Type-only imports: safe to use from client code. Dates arrive as ISO strings (`Json<T>`).
+ * One section per page: append yours at the end, do not rewrite others' (see README.md).
  */
 import type { IssueDrivers } from "@/components/issues/model";
 import type { ArticleRow } from "@/components/media/model";
@@ -48,6 +49,14 @@ export interface OlrLoginResponse {
   next: "done" | "mfa" | "setup-mfa";
 }
 
+/** GET /api/olr/auth-mode (public): login page copy and "already signed in" redirect. */
+export interface OlrAuthMode {
+  /** Demo mode: a correct password signs in without MFA. */
+  demo: boolean;
+  /** A full session (password + MFA) exists: /login sends the user on. */
+  signedIn: boolean;
+}
+
 /** GET /api/olr/me 200 (and the `me` block of every page payload). */
 export interface OlrMe {
   id: string;
@@ -60,7 +69,7 @@ export interface OlrMe {
   canDraft: boolean;
 }
 
-/** What AppShell renders: sidebar, top bar (date picker, running edition, unread), alert strip/ticker. */
+/** GET /api/olr/shell?d=|r=|from&to: what AppShell renders (sidebar, top bar, alert strip/ticker). */
 export interface OlrShell {
   me: OlrMe;
   /** Edition days newest first; `complete` = every curated section loaded. */
@@ -73,7 +82,6 @@ export interface OlrShell {
 
 /** GET /api/olr/overview?d=YYYY-MM-DD (no d = latest edition). Command Overview, day mode. */
 export interface OlrOverview {
-  shell: OlrShell;
   /** null = no editions yet (render the empty state). */
   day: Json<OlrOverviewDay> | null;
 }
@@ -119,7 +127,6 @@ export interface OlrOverviewDay {
 
 /** GET /api/olr/presiden?d=YYYY-MM-DD (also accepts r / from / to like the page). President Watch. */
 export interface OlrPresiden {
-  shell: OlrShell;
   /** null = no editions yet. */
   page: Json<OlrPresidenPage> | null;
 }
