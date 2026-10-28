@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import { useToast } from "@/components/ui/Toast";
 import { loginHref, olrFetch, OlrHttpError } from "./core";
-import { invalidateOlr } from "./useOlr";
+import { invalidateOlr } from "./cache";
 
 /**
  * POST JSON to an iMac mutation route (/api/olr/actions/<name>) and return its JSON. 401 → /login?next=…;

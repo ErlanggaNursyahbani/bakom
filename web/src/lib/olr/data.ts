@@ -1,6 +1,5 @@
 import "server-only";
-import { gzipSync } from "node:zlib";
-import { NextResponse, type NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 import { highestLevel } from "@/components/issues/model";
 import type { SessionUser } from "@/lib/auth";
 import { can, canOpenSystemArea } from "@/lib/auth/capabilities";
@@ -21,6 +20,7 @@ import { shellSnapshot } from "@/lib/queries/shell";
 import { addDays, fmtSpan, rangeLabel, selectedEdition } from "@/lib/range";
 import { editionDayLong } from "@/lib/running";
 import { getViralConfig } from "@/lib/settings";
+export { olrJson } from "./http";
 import type { OlrMe, OlrOverviewDay, OlrPresidenPage, OlrShell } from "./types";
 
 /**
@@ -38,16 +38,6 @@ const HEAT_DAYS = 7;
 const KEY_ARTICLES = 8;
 
 type Params = Record<string, string | undefined>;
-
-/** JSON, gzipped when the client accepts it (next start does not compress route handler responses; payloads reach ~300 KB). */
-export function olrJson(req: NextRequest, body: unknown): NextResponse {
-  const json = JSON.stringify(body);
-  if (!/\bgzip\b/.test(req.headers.get("accept-encoding") ?? ""))
-    return new NextResponse(json, { headers: { "content-type": "application/json" } });
-  return new NextResponse(gzipSync(json), {
-    headers: { "content-type": "application/json", "content-encoding": "gzip", vary: "Accept-Encoding" },
-  });
-}
 
 /** The page-range params of a request (?d= / ?r= / ?from&to), as resolvePageRange and selectedEdition take them. */
 export function rangeParams(req: NextRequest): Params {
