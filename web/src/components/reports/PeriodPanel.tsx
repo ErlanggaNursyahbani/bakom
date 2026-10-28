@@ -51,7 +51,18 @@ function CoverageStrip({ days, editions }: { days: string[]; editions: EditionDa
  * "Laporan periode" on /laporan. Range mode (top-bar chooser on 3/7/30 hari or a custom range): coverage of
  * the period and the button that drafts the report. Day mode: links that switch the chooser to a preset.
  */
-export function PeriodPanel({ page, editions, sp }: { page: PageRange; editions: EditionDay[]; sp: Awaited<SearchParams> }) {
+export function PeriodPanel({
+  page,
+  editions,
+  sp,
+  action = createPeriodDraftAction,
+}: {
+  page: PageRange;
+  editions: EditionDay[];
+  sp: Awaited<SearchParams>;
+  /** Form action; the OLR build posts to its JSON route instead of the server action. */
+  action?: (form: FormData) => void | Promise<void>;
+}) {
   const { state, latest } = page;
   if (state.mode === "day") {
     const presetHref = (p: Preset) =>
@@ -84,7 +95,7 @@ export function PeriodPanel({ page, editions, sp }: { page: PageRange; editions:
     >
       <SectionLegend items={LEGEND} className="mb-3" />
       <CoverageStrip days={days} editions={editions} />
-      <form action={createPeriodDraftAction} className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <form action={action} className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
         {Object.entries(rangeParams(state, latest)).map(([k, v]) => (
           <input key={k} type="hidden" name={k} value={v} />
         ))}

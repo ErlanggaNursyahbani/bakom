@@ -1,10 +1,9 @@
 "use client";
 
 import { useState, useTransition, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
 import { BadgeCheck, Undo2, X } from "lucide-react";
 import { Button, Dialog, useToast } from "@/components/ui";
-import { publishDailyAction, rejectDailyAction, withdrawDailyAction, type DailyActionResult } from "@/lib/reports/daily-actions";
+import { useReportActions } from "./ReportActions";
 
 type Action = "publish" | "reject" | "withdraw";
 
@@ -18,7 +17,7 @@ const ACTIONS: Record<
     description: string;
     confirm: string;
     danger: boolean;
-    run: (id: number) => Promise<DailyActionResult>;
+    run: "publishDaily" | "rejectDaily" | "withdrawDaily";
     done: (name: string) => string;
   }
 > = {
@@ -30,7 +29,7 @@ const ACTIONS: Record<
     description: "Semua peran, termasuk Viewer, bisa mengunduhnya.",
     confirm: "Terbitkan",
     danger: false,
-    run: publishDailyAction,
+    run: "publishDaily",
     done: (n) => `${n} terbit.`,
   },
   reject: {
@@ -41,7 +40,7 @@ const ACTIONS: Record<
     description: "Draf tidak tampil untuk Viewer dan tidak dikirim. Pipeline bisa membuat ulang draf untuk tanggal ini.",
     confirm: "Tolak draf",
     danger: true,
-    run: rejectDailyAction,
+    run: "rejectDaily",
     done: (n) => `Draf ${n} ditolak.`,
   },
   withdraw: {
@@ -53,14 +52,14 @@ const ACTIONS: Record<
       "Laporan kembali menjadi draf: Viewer tidak lagi bisa mengunduhnya. Admin bisa menerbitkannya lagi, atau pipeline membuatnya ulang untuk tanggal ini.",
     confirm: "Tarik laporan",
     danger: true,
-    run: withdrawDailyAction,
+    run: "withdrawDaily",
     done: (n) => `${n} ditarik menjadi draf.`,
   },
 };
 
 /** Terbitkan / Tolak (a draft) or Tarik (a published report), each behind a confirmation. */
 export function DailyReview({ id, name, actions }: { id: number; name: string; actions: Action[] }) {
-  const router = useRouter();
+  const ops = useReportActions();
   const { toast } = useToast();
   const [open, setOpen] = useState<Action | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -74,11 +73,11 @@ export function DailyReview({ id, name, actions }: { id: number; name: string; a
   const run = () =>
     a &&
     start(async () => {
-      const res = await a.run(id);
+      const res = await ops[a.run](id);
       if (!res.ok) return setError(res.error);
       close();
       toast(a.done(name), "success");
-      router.refresh();
+      ops.refresh();
     });
 
   return (

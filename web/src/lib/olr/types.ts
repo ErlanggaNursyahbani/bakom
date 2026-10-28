@@ -140,3 +140,66 @@ export interface OlrPresidenPage {
   /** Both persons; the view (?p=presiden|wapres|bandingkan) is chosen client-side. */
   data: PresidenWatch;
 }
+
+// ---- Laporan (/laporan, /laporan/[id], /laporan/verifikasi) ----
+// Type-only imports, kept in this section so merges with other pages' sections stay clean.
+type LaporanBriefRow = import("@/lib/queries/reports").BriefRow;
+type LaporanBriefDetail = import("@/lib/queries/reports").BriefDetail;
+type LaporanStatus = import("@/lib/reports/workflow").BriefStatus;
+type LaporanCheck = import("@/lib/reports/workflow").Check;
+
+/** GET /api/olr/laporan?d=|r=|from&to&tab=&laporan= : everything (app)/laporan/page.tsx renders. */
+export interface OlrLaporan {
+  userId: string;
+  /** ?tab= parsed (draft | in_review | published). */
+  tab: LaporanStatus;
+  /** buat_draf_laporan. */
+  drafter: boolean;
+  counts: Record<LaporanStatus, number>;
+  /** Brief inbox rows of `tab`. */
+  rows: Json<LaporanBriefRow>[];
+  /** The URL's day or range; null = no editions. */
+  page: Json<PageRange> | null;
+  fourEyes: boolean;
+  /** Laporan harian, grouped by date (newest first). */
+  daily: Json<import("@/lib/reports/daily").DailyDay>[];
+  dailyRoles: { reviewer: boolean; withdrawer: boolean; viewer: boolean };
+  /** Generate laporan: the jobs this user may open (Riwayat). */
+  jobs: Json<import("@/lib/queries/report-jobs").ReportJob>[];
+  /** ?laporan= when this user may see it. */
+  selected: number | null;
+  preview: import("@/components/reports/GeneratePreview").PreviewJob | null;
+  /** Day for Generate cepat / Report Topik / Generate laporan: the selected day or the range's last day. */
+  edition: string | null;
+  /** Range mode only: the editions in the range (coverage strip). */
+  editions: EditionDay[];
+  /** Issues of `edition` (drafters only). */
+  issues: { key: string; name: string; vm: number | null }[];
+}
+
+/** GET /api/olr/laporan/<id>?bandingkan=N : (app)/laporan/[id]/page.tsx. 404 = not found / not visible. */
+export interface OlrLaporanBrief {
+  brief: Json<LaporanBriefDetail>;
+  versions: Json<import("@/lib/queries/reports").VersionRow>[];
+  approvals: Json<import("@/lib/queries/reports").ApprovalRow>[];
+  /** Sections of the shown version (published version when published). */
+  sections: import("@/lib/queries/reports").StoredSection[];
+  /** ?bandingkan= when valid, and the diff of version compare-1 → compare. */
+  compare: number | null;
+  diffs: import("@/lib/reports/diff").SectionDiff[] | null;
+  editable: boolean;
+  checks: { approve: LaporanCheck; submit: LaporanCheck; review: LaporanCheck };
+  /** canDownloadBrief: else the disabled "Unduh PDF (setelah terbit)". */
+  downloadable: boolean;
+}
+
+/** GET /api/olr/laporan/verifikasi?next= : the checked download path and the brief to go back to. */
+export interface OlrLaporanVerifikasi {
+  next: string;
+  back: string;
+}
+
+/** POST /api/olr/actions/laporan-* that replace a redirecting server action: where to go next. */
+export interface OlrLaporanHref {
+  href: string;
+}

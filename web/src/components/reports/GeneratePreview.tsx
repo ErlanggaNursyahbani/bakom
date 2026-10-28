@@ -1,21 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { BadgeCheck, Check, ClipboardCopy, Download, FileText, Send, X } from "lucide-react";
 import { Button, Chip, Dialog, EmptyState, Spinner, buttonClass, useToast } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { fmtNumber } from "@/lib/format";
-import {
-  publishReportJobAction,
-  rejectReportJobAction,
-  reportJobStateAction,
-  submitReportJobAction,
-  type JobActionResult,
-  type JobState,
-} from "@/lib/reports/generate-actions";
+import type { JobState } from "@/lib/reports/job-ops";
 import { isActive, PUBLICATION, STAGES, type GenerateKind, type Publication } from "@/lib/reports/generate";
 import { fmtSize } from "@/lib/reports/daily";
+import { useReportActions } from "./ReportActions";
 
 const POLL_MS = 1500;
 /** Width of one report page in CSS px (A4 297mm / 210mm at 96 dpi); the preview scales that to the panel. */
@@ -50,20 +43,20 @@ export function GeneratePreview({ job }: { job: PreviewJob | null }) {
 }
 
 function Live({ job }: { job: PreviewJob }) {
-  const router = useRouter();
+  const { jobState, refresh } = useReportActions();
   // Only the polled fields: the rest (publication, actions) must come fresh from the page after router.refresh().
   const [state, setState] = useState<JobState>({ status: job.status, stage: job.stage, progress: job.progress, error: job.error });
 
   useEffect(() => {
     if (!isActive(state.status)) return;
     const t = setTimeout(async () => {
-      const next = await reportJobStateAction(job.id);
+      const next = await jobState(job.id);
       if (!next) return;
       setState(next);
-      if (!isActive(next.status)) router.refresh(); // the finished row brings its file name, size and summary
+      if (!isActive(next.status)) refresh(); // the finished row brings its file name, size and summary
     }, POLL_MS);
     return () => clearTimeout(t);
-  }, [state, job.id, router]);
+  }, [state, job.id, jobState, refresh]);
 
   if (isActive(state.status)) return <Progress title={job.title} state={state} />;
   if (state.status === "failed")
@@ -137,7 +130,7 @@ const ACTIONS = {
     description: "Laporan dikirim ke Admin untuk disetujui. Setelah disetujui, semua peran termasuk Viewer bisa membuka dan mengunduhnya.",
     confirm: "Ajukan",
     danger: false,
-    run: submitReportJobAction,
+    run: "submitJob",
     done: "Laporan diajukan untuk terbit.",
   },
   publish: {
@@ -147,7 +140,7 @@ const ACTIONS = {
     description: "Semua peran, termasuk Viewer, bisa membuka dan mengunduhnya.",
     confirm: "Terbitkan",
     danger: false,
-    run: publishReportJobAction,
+    run: "publishJob",
     done: "Laporan terbit.",
   },
   reject: {
@@ -157,13 +150,13 @@ const ACTIONS = {
     description: "Laporan kembali ke pembuatnya; ia bisa mengajukannya lagi.",
     confirm: "Tolak",
     danger: true,
-    run: rejectReportJobAction,
+    run: "rejectJob",
     done: "Laporan ditolak.",
   },
-} satisfies Record<string, { run: (id: number) => Promise<JobActionResult> } & Record<string, unknown>>;
+} satisfies Record<string, { run: "submitJob" | "publishJob" | "rejectJob" } & Record<string, unknown>>;
 
 function Done({ job }: { job: PreviewJob }) {
-  const router = useRouter();
+  const ops = useReportActions();
   const { toast } = useToast();
   const [open, setOpen] = useState<keyof typeof ACTIONS | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -182,11 +175,11 @@ function Done({ job }: { job: PreviewJob }) {
   const run = () =>
     a &&
     start(async () => {
-      const res = await a.run(job.id);
+      const res = await ops[a.run](job.id);
       if (!res.ok) return setError(res.error);
       setOpen(null);
       toast(a.done, "success");
-      router.refresh();
+      ops.refresh();
     });
 
   return (
