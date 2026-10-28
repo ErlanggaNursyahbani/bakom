@@ -9,7 +9,7 @@ import { PRINT_TOKEN_HEADER, readPrintToken } from "@/lib/reports/tokens";
  *     Exception: the PDF renderer loads /laporan/<id>/print with a valid print token header instead of a
  *     cookie (it talks plain http, where the __Host- cookie is never sent). The page verifies it again.
  */
-const PUBLIC_PATHS = ["/login", "/setup-mfa", "/api/health"];
+const PUBLIC_PATHS = ["/login", "/setup-mfa", "/api/health", "/api/olr/login"];
 // Same rule as lib/auth/session.ts: only the name for the current cookie mode counts.
 const SESSION_COOKIE =
   (process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === "true" : process.env.NODE_ENV === "production")
