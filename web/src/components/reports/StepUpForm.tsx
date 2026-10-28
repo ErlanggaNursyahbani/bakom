@@ -4,11 +4,13 @@ import { useActionState, useEffect } from "react";
 import Link from "next/link";
 import { CircleCheck, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui";
-import { stepUpAction, type StepUpState } from "@/lib/reports/actions";
+import type { StepUpState } from "@/lib/reports/brief-ops";
+import { useReportActions } from "./ReportActions";
 
 /** Re-enter the authenticator code; on success the download starts and the user can go back. */
 export function StepUpForm({ next, backHref }: { next: string; backHref: string }) {
-  const [state, action, pending] = useActionState<StepUpState, FormData>(stepUpAction, {});
+  const { stepUp } = useReportActions();
+  const [state, action, pending] = useActionState<StepUpState, FormData>(stepUp, {});
 
   useEffect(() => {
     if (state.next) window.location.assign(state.next);

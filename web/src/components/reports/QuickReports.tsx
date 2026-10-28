@@ -20,10 +20,13 @@ export function QuickReports({
   date,
   issues,
   active,
+  action = createQuickDraftAction,
 }: {
   date: string;
   issues: { key: string; name: string; vm: number | null }[];
   active: QuickId | null;
+  /** Form action; the OLR build posts to its JSON route instead of the server action. */
+  action?: (form: FormData) => void | Promise<void>;
 }) {
   return (
     <SectionPanel title="Generate cepat" description={`Satu klik, satu draf dari data edisi ${fmtDate(date)}. Draf terbuka di editor untuk dilengkapi.`}>
@@ -50,7 +53,7 @@ export function QuickReports({
                     <h3 className="font-display text-base font-extrabold text-fg">{q.label}</h3>
                     <p className="text-sm text-fg-muted">{q.description}</p>
                   </div>
-                  <form action={createQuickDraftAction} className={cn("flex flex-wrap items-center gap-2", needsIssue && "basis-full")}>
+                  <form action={action} className={cn("flex flex-wrap items-center gap-2", needsIssue && "basis-full")}>
                     <input type="hidden" name="jenis" value={q.id} />
                     <input type="hidden" name="d" value={date} />
                     {needsIssue && (
