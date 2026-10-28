@@ -6,8 +6,10 @@ import postgres from "postgres";
  */
 export function createSql(url: string, opts: { max?: number } = {}) {
   return postgres(url, {
-    max: opts.max ?? 10,
-    idle_timeout: 30,
+    // On Vercel every serverless instance has its own pool, and the Supabase pooler allows few clients in total,
+    // so keep each instance small and release idle connections fast.
+    max: opts.max ?? (process.env.VERCEL ? 2 : 10),
+    idle_timeout: process.env.VERCEL ? 10 : 30,
     connect_timeout: 10,
     onnotice: () => {},
     // Column names only (snake_case <-> camelCase). JSON values are NOT transformed.
