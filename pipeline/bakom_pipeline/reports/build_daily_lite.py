@@ -106,6 +106,7 @@ def compose(ctx: dict) -> dict:
                       "data_note": f"Berita daring {ctx['period']} · media sosial {ctx['social_span']} · {len(iss)} isu"},
             "pages": pages, "_sumber": b.sources([(i["label"], i["rows"], i["posts"]) for i in iss])}
     data["summary"] = _summary(ctx, data)
+    data["_summary"] = lambda d: _summary(ctx, d)  # writer.write recomposes it from the rewritten arahan
     return data
 
 

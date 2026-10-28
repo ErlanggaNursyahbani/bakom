@@ -98,6 +98,7 @@ def build(con: psycopg.Connection, day: str, params: dict) -> dict:
                                f"{len(ctx['officials']) + len(ctx['carried'])} pejabat dipetakan",
                   "audience": "Untuk Kepala Bakom dan pimpinan K/L"},
         "pages": pages, "summary": whatsapp(ctx, pages),
+        "_summary": lambda d: whatsapp(ctx, d["pages"]),  # writer.write recomposes it from the rewritten arahan
         # what the next edition of this issue's map starts from (previous()): window, numbering, speakers
         "_edition": {"issue": iss["key"], "date": day.isoformat(), "start": ctx["start"].isoformat(),
                      "end": ctx["end"].isoformat(), "series": ctx["series"],

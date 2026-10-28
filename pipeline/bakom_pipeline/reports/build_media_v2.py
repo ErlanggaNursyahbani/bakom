@@ -87,6 +87,7 @@ def build(con: psycopg.Connection, day: str | date, params: dict | None = None) 
             "_sumber": b.sources([(c["label"], c["rows"], []) for c in ctx["clusters"]]
                                  + [("Media sosial", [], ctx["posts"])], n_posts=8)}
     data["summary"] = _summary(ctx, data)
+    data["_summary"] = lambda d: _summary(ctx, d)  # writer.write recomposes it from the rewritten arahan
     return data
 
 

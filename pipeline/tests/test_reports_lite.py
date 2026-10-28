@@ -101,6 +101,7 @@ def test_builder_matches_the_fixture_contract():
 
     data = build_daily_lite.compose(_edition())
     assert data.pop("_sumber")
+    assert data.pop("_summary")(data) == data["summary"]  # writer.write recomposes the WhatsApp text
     todo = writer.fields(data)
     writer._strip_ctx(data)  # item grounding for the writer, popped before render
     assert [p["type"] for p in data["pages"]] == REFERENCE_ORDER
@@ -162,6 +163,7 @@ def test_isu_kritis_by_risk_with_a_strongly_kontra_pantau_issue():
     ed = _edition()
     ed["snaps"][-1].update(kontra=70.0, pro=10.0)  # VM 40: Pantau, but the headlines are strongly kontra
     data = build_daily_lite.compose(ed)
+    data.pop("_summary")
     kritis = [p["headline"].split(":")[0] for p in data["pages"] if p["type"] == "lite_isu_kritis"]
     assert kritis[0] == "Isu nomor 1"  # the Siaga issue first, whatever its VM
     assert kritis[-1] == "Isu nomor 18" and len(kritis) == 8
@@ -176,6 +178,7 @@ def test_prs_lights_up_levels_quadrant_and_notes():
     for k, s in enumerate(ed["snaps"]):
         s.update(prs=-25.0 if k == 4 else 5.0, prs_indicative=True, level="Waspada")
     data = build_daily_lite.compose(ed)
+    data.pop("_summary")
     rows = [r for p in data["pages"] for r in p.get("rows", [])]
     assert [r["level"] for r in rows].count("Siaga") == 1 and rows[4]["level"] == "Siaga"
     assert all(r["prs_indicative"] for r in rows)

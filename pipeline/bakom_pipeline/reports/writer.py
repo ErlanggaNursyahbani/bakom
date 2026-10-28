@@ -544,11 +544,14 @@ def write(data: dict, on_progress=None) -> dict:
     """Rewrite the narrative fields with Claude Code when available; mark data['narrative_source'].
     on_progress(done, total) is called as each batch returns (the report worker's progress bar)."""
     sources = data.pop("_sumber", None) or []
+    compose = data.pop("_summary", None)  # the builder's WhatsApp text, recomposed from the rewritten fields
     data["narrative_source"] = "template"
     todo = fields(data)
     allowed = allowed_numbers(data) | allowed_numbers(sources)  # before _strip_ctx: item grounding counts as source
     if not todo or shutil.which("claude") is None:
         _strip_ctx(data)
+        if compose:
+            data["summary"] = compose(data)
         if on_progress:
             on_progress(1, 1)
         return data
@@ -579,6 +582,8 @@ def write(data: dict, on_progress=None) -> dict:
             dropped += 1
             log.warning("%s tetap deterministik (%s): %r", path, why, str(text)[:120])
     _strip_ctx(data)
+    if compose:
+        data["summary"] = compose(data)
     log.info("narasi Claude Code: %d dari %d field ditulis ulang, %d dibuang penjaga", applied, len(todo), dropped)
     if applied:
         data["narrative_source"] = "llm"
