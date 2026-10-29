@@ -3,18 +3,21 @@ import { cookies } from "next/headers";
 import { sql } from "../db";
 import { SESSION_DEFAULTS, sessionSchema } from "../admin/settings-form";
 import { env } from "../env";
-import { REMEMBER_DAYS, SUPER_ADMIN_IDLE_MINUTES, type Role } from "./capabilities";
+import { DEMO_IDLE_MINUTES, REMEMBER_DAYS, SUPER_ADMIN_IDLE_MINUTES, type Role } from "./capabilities";
 import { hashSessionToken, newSessionToken } from "./crypto";
+import { demoNoLogin } from "./demo";
 
 /**
  * Idle and absolute limits from the "session" setting (/admin/pengaturan; defaults when unset or invalid),
  * tightened per tier: Super Admin idles out after 15 min and never gets "Ingat saya" (30-day absolute limit).
+ * Demo mode (no MFA) keeps every tier signed in for at least DEMO_IDLE_MINUTES idle, as the demo users asked.
  */
 export function sessionLimits(setting: unknown, role?: Role, remember = false): { idleMs: number; absoluteMs: number } {
   const parsed = sessionSchema.safeParse(setting);
   const v = parsed.success ? parsed.data : SESSION_DEFAULTS;
   const superAdmin = role === "super_admin";
-  const idleMinutes = superAdmin ? Math.min(v.idleMinutes, SUPER_ADMIN_IDLE_MINUTES) : v.idleMinutes;
+  const tierIdle = superAdmin ? Math.min(v.idleMinutes, SUPER_ADMIN_IDLE_MINUTES) : v.idleMinutes;
+  const idleMinutes = demoNoLogin() ? Math.max(tierIdle, DEMO_IDLE_MINUTES) : tierIdle;
   const absoluteMs = remember && !superAdmin ? REMEMBER_DAYS * 86_400_000 : v.absoluteHours * 3_600_000;
   return { idleMs: idleMinutes * 60_000, absoluteMs };
 }
