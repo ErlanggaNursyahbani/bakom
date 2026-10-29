@@ -11,7 +11,7 @@ import type { NextConfig } from "next";
  * (no VERCEL) are the classic server-rendered app plus that JSON API. See src/lib/olr/README.md.
  */
 const OLR_TEST = !!process.env.VERCEL;
-const OLR_API = "https://imac-social-media.tailb14351.ts.net:10000/olrnext/api/:path*";
+const OLR_API = "https://imac-social-media.tailb14351.ts.net:10000/olrv3/api/:path*";
 
 const nextConfig: NextConfig = {
   // Inlined into every bundle (proxy.ts reads it) only on the test build.
