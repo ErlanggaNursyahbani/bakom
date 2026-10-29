@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Once a day (06:45 WIB): Google News + GDELT for the last hour -> label + score when new articles arrived. Install: see deploy/imac/README.md (placeholders __REPO__ and __HOME__ are filled by sed). -->
+<!-- Every 15 minutes at low priority (Nice 10): Google News + GDELT for the last hour -> label + score when new articles arrived. Install: see deploy/imac/README.md (placeholders __REPO__ and __HOME__ are filled by sed). -->
 <plist version="1.0">
 <dict>
   <key>Label</key>
@@ -11,10 +11,10 @@
     <string>__REPO__/pipeline/run-with-keys.sh</string>
     <string>search</string>
   </array>
-  <key>StartCalendarInterval</key>
-  <array>
-    <dict><key>Hour</key><integer>6</integer><key>Minute</key><integer>45</integer></dict>
-  </array>
+  <key>StartInterval</key>
+  <integer>900</integer>
+  <key>Nice</key>
+  <integer>10</integer>
   <key>RunAtLoad</key>
   <false/>
   <key>EnvironmentVariables</key>
