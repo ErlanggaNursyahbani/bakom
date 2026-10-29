@@ -4,7 +4,8 @@ import { ALIGNMENT_LABEL, MISALIGNED_ACTION, misalignedFirst, misalignedSeverity
 import { sql as defaultSql, type Sql } from "@/lib/db";
 import { rankMentions, type LiveWindow } from "@/lib/live";
 import type { FlashData, KeywordData, KlData, PresidenDraftData, ProgramData } from "@/lib/reports/quick";
-import type { Tier } from "@/lib/viral";
+import { vmDelta, type Tier } from "@/lib/viral";
+import type { PickIssue } from "@/components/reports/issue-picker";
 import { latestEditionWith } from "./editions";
 import { getLiveWindow, listLiveIssueArticles } from "./live";
 import { listInstitutions, listOfficials, listStatements } from "./people";
@@ -31,13 +32,23 @@ async function officialsNamedIn(texts: string[], db: Sql) {
 
 const inWindow = (db: Sql, w: LiveWindow) => db`a.source like 'pipeline:%' and a.published_at >= ${w.from} and a.published_at < ${w.to}`;
 
-/** Issues with a snapshot on `date`, highest VM first (Flash picker and clarify chips). */
-export function listIssuesOn(date: string, db: Sql = defaultSql) {
-  return db<{ key: string; name: string; shortName: string | null; vm: number | null }[]>`
-    select i.key, i.name, i.short_name, s.vm
+/** Issues with a snapshot on `date`, highest VM first, with what the Generate laporan picker compares (Flash picker and clarify chips use key/name/vm). */
+export async function listIssuesOn(date: string, db: Sql = defaultSql): Promise<PickIssue[]> {
+  const w = await getLiveWindow(date);
+  const rows = await db<(Omit<PickIssue, "delta"> & { vmBefore: number | null })[]>`
+    -- Δ as on /isu: printed vm_prev, else the previous edition's VM when both are curated or both pipeline.
+    with prev as (
+      select p.date as d from editions p, editions c
+      where c.date = ${date} and p.date = (select max(date) from editions where date < ${date})
+        and coalesce(p.provenance ? 'pipeline', false) = coalesce(c.provenance ? 'pipeline', false))
+    select i.key, i.name, i.short_name, i.responsible_kl, s.vm, coalesce(s.vm_prev, p.vm) as vm_before,
+           s.level, s.kontra_pct,
+           (select count(*)::int from articles a where a.issue_key = i.key and ${inWindow(db, w)}) as articles
     from issue_snapshots s join issues i on i.key = s.issue_key
+    left join issue_snapshots p on p.issue_key = s.issue_key and p.edition_date = (select d from prev)
     where s.edition_date = ${date}
     order by s.vm desc nulls last, i.name`;
+  return rows.map(({ vmBefore, ...r }) => ({ ...r, delta: vmDelta(r.vm, vmBefore) }));
 }
 
 /** Every tracked issue (the topic parser's vocabulary). */

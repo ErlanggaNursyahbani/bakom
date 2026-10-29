@@ -499,8 +499,8 @@ export interface OlrLaporan {
   edition: string | null;
   /** Range mode only: the editions in the range (coverage strip). */
   editions: EditionDay[];
-  /** Issues of `edition` (drafters only). */
-  issues: { key: string; name: string; vm: number | null }[];
+  /** Issues of `edition` with what the Generate laporan picker compares (drafters only). */
+  issues: import("@/components/reports/issue-picker").PickIssue[];
 }
 
 /** GET /api/olr/laporan/<id>?bandingkan=N : (app)/laporan/[id]/page.tsx. 404 = not found / not visible. */
