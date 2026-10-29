@@ -88,7 +88,7 @@ export async function laporanPage(user: SessionUser, params: Params): Promise<Ol
     preview,
     edition,
     editions,
-    issues: issues.map((i) => ({ key: i.key, name: i.name, vm: i.vm })),
+    issues,
   } as unknown as OlrLaporan;
 }
 

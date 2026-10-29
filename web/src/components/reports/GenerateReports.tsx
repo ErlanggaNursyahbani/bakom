@@ -2,10 +2,12 @@ import Link from "next/link";
 import { Clock, FileBarChart2, Landmark, Newspaper, Search, Sparkles, type LucideIcon } from "lucide-react";
 import { Button, Chip, SectionPanel } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import { fmtDate, fmtDateTime, fmtNumber } from "@/lib/format";
+import { fmtDate, fmtDateTime } from "@/lib/format";
 import { generateReportAction } from "@/lib/reports/generate-actions";
 import { GENERATE, PUBLICATION, specOf, TOPIC_MAX, TOPIC_MIN, type GenerateKind } from "@/lib/reports/generate";
 import type { ReportJob } from "@/lib/queries/report-jobs";
+import type { PickIssue } from "./issue-picker";
+import { IssuePicker } from "./IssuePicker";
 import { SubmitButton } from "./SubmitButton";
 
 const ICON: Record<GenerateKind, LucideIcon> = { daily_lite: FileBarChart2, media_v2: Newspaper, pejabat: Landmark, topik: Search };
@@ -40,7 +42,7 @@ export function GenerateReports({
   action = generateReportAction,
 }: {
   date: string | null;
-  issues: { key: string; name: string; vm: number | null }[];
+  issues: PickIssue[];
   jobs: ReportJob[];
   selected: number | null;
   userId: string;
@@ -90,19 +92,7 @@ export function GenerateReports({
                   {g.ready && g.input && (
                     <div className="col-start-2 sm:col-span-2">
                       {g.input === "issue" ? (
-                        <>
-                          <label htmlFor={`gen-${g.kind}`} className="sr-only">
-                            Isu untuk {g.label}
-                          </label>
-                          <select id={`gen-${g.kind}`} name="isu" required disabled={issues.length === 0} className={fieldCls}>
-                            {issues.map((i) => (
-                              <option key={i.key} value={i.key}>
-                                {i.name}
-                                {i.vm !== null ? ` · VM ${fmtNumber(i.vm, { digits: 1 })}` : ""}
-                              </option>
-                            ))}
-                          </select>
-                        </>
+                        <IssuePicker id={`gen-${g.kind}`} name="isu" label={`Isu untuk ${g.label}`} date={date} issues={issues} />
                       ) : (
                         <>
                           <label htmlFor={`gen-${g.kind}`} className="sr-only">
