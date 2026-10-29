@@ -114,6 +114,8 @@ export function canOpenSystemArea(user: { role: Role } | null | undefined): bool
 export const MAX_SUPER_ADMINS = 2;
 /** Super Admin sessions end after 15 idle minutes (or the setting, if shorter). */
 export const SUPER_ADMIN_IDLE_MINUTES = 15;
+/** Demo mode (lib/auth/demo.ts): minimum idle timeout for every tier, 8 hours. */
+export const DEMO_IDLE_MINUTES = 8 * 60;
 /** "Ingat saya": absolute lifetime of a remembered session (idle timeout still applies). */
 export const REMEMBER_DAYS = 30;
 

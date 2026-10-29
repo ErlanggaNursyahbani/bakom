@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   CAPABILITIES,
   CAPABILITY_DEFS,
@@ -71,6 +71,16 @@ describe("capability map", () => {
 });
 
 describe("sessionLimits", () => {
+  it("keeps every tier signed in for 8 idle hours in demo mode", () => {
+    vi.stubEnv("BAKOM_DEMO_NO_LOGIN", "1");
+    vi.stubEnv("BAKOM_DEMO_PUBLIC", "1");
+    try {
+      expect(sessionLimits({ idleMinutes: 30, absoluteHours: 12 }, "super_admin").idleMs).toBe(8 * 60 * 60_000);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   const setting = { idleMinutes: 30, absoluteHours: 12 };
   const H = 3_600_000;
 
